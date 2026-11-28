@@ -12,7 +12,7 @@ body{margin:0;background:#0b0b0e;color:#fff;font-family:PL;width:1600px}
 </style></head><body>
 <script>
 const G={dig:'linear-gradient(90deg,#8b5cf6,#ec4899)',gp:'linear-gradient(90deg,#7bdc3c,#10b981)',mkt:'linear-gradient(90deg,#ff9a1f,#ffd23f)'};
-// Rule: Graphics & Printing centred under the SMR mark; Digital left, Marketing right;
+// Rule: Graphics & Print centred under the SMR mark; Digital left, Marketing right;
 // gap between words = 0.27 x G&P width with a grey dot in the middle at x-height;
 // mark bottom -> top of capitals = 0.10 x G&P width.
 function lock(box,cx,top,markW,ratio){
@@ -20,7 +20,7 @@ function lock(box,cx,top,markW,ratio){
   const m=document.createElement('img');m.src='../../../assets/smr-mark.svg';m.className='mk';
   Object.assign(m.style,{left:(cx-markW/2)+'px',top:top+'px',width:markW+'px'});box.appendChild(m);
   const mk=(t,g)=>{const s=document.createElement('div');s.className='w';s.textContent=t;s.style.backgroundImage=g;box.appendChild(s);return s};
-  const a=mk('Digital',G.dig),b=mk('Graphics & Printing',G.gp),c=mk('Marketing',G.mkt);
+  const a=mk('Digital',G.dig),b=mk('Graphics & Print',G.gp),c=mk('Marketing',G.mkt);
   b.style.fontSize='100px';const fs=100*gpw/b.getBoundingClientRect().width;
   [a,b,c].forEach(e=>e.style.fontSize=fs+'px');
   const gap=.27*gpw, capTop=fs*0.30, ty=top+mH+.10*gpw-capTop; // Poppins cap top sits ~.315em below box top at lh1.3
@@ -32,7 +32,7 @@ function lock(box,cx,top,markW,ratio){
    Object.assign(d.style,{width:ds+'px',height:ds+'px',left:(x-ds/2)+'px',top:dy+'px'});box.appendChild(d)});
 }
 const opts=[['A','Like your post: text row is the hero (G&amp;P 1.6× the mark)',300,1.6],
- ['B','Balanced: SMR bigger, Graphics &amp; Printing a touch wider than the mark (1.15×)',430,1.15],
+ ['B','Balanced: SMR bigger, Graphics &amp; Print a touch wider than the mark (1.15×)',430,1.15],
  ['C','SMR is the hero: row as wide as the mark (1.0×), best for the hoodie back',480,1.0]];
 document.fonts.load('100px PR').then(()=>opts.forEach(([k,t,w,r])=>{const o=document.createElement('div');o.className='opt';o.innerHTML=`<div class="lab"><b>${k}</b> · ${t}</div>`;document.body.appendChild(o);lock(o,800,150,w,r)}));
 </script></body></html>
