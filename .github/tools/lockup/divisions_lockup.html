@@ -1,0 +1,38 @@
+<html><head><style>
+@font-face{font-family:PR;src:url(/usr/share/fonts/truetype/google-fonts/Poppins-Regular.ttf)}
+@font-face{font-family:PL;src:url(/usr/share/fonts/truetype/google-fonts/Poppins-Light.ttf)}
+body{margin:0;background:#0b0b0e;color:#fff;font-family:PL;width:1600px}
+.opt{position:relative;height:560px;border-bottom:1px solid #222}
+.lab{position:absolute;left:40px;top:30px;font-size:30px;color:#bbb}
+.lab b{color:#fff;font-weight:400}
+.lk{position:absolute;left:0;right:0}
+.w{position:absolute;white-space:nowrap;font-family:PR;line-height:1.3;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.1em}
+.d{position:absolute;border-radius:50%;background:#5c5c66}
+.mk{position:absolute}
+</style></head><body>
+<script>
+const G={dig:'linear-gradient(90deg,#8b5cf6,#ec4899)',gp:'linear-gradient(90deg,#7bdc3c,#10b981)',mkt:'linear-gradient(90deg,#ff9a1f,#ffd23f)'};
+// Rule: Graphics & Printing centred under the SMR mark; Digital left, Marketing right;
+// gap between words = 0.27 x G&P width with a grey dot in the middle at x-height;
+// mark bottom -> top of capitals = 0.10 x G&P width.
+function lock(box,cx,top,markW,ratio){
+  const mH=markW*256.4/1000, gpw=markW*ratio;
+  const m=document.createElement('img');m.src='../../../assets/smr-mark.svg';m.className='mk';
+  Object.assign(m.style,{left:(cx-markW/2)+'px',top:top+'px',width:markW+'px'});box.appendChild(m);
+  const mk=(t,g)=>{const s=document.createElement('div');s.className='w';s.textContent=t;s.style.backgroundImage=g;box.appendChild(s);return s};
+  const a=mk('Digital',G.dig),b=mk('Graphics & Printing',G.gp),c=mk('Marketing',G.mkt);
+  b.style.fontSize='100px';const fs=100*gpw/b.getBoundingClientRect().width;
+  [a,b,c].forEach(e=>e.style.fontSize=fs+'px');
+  const gap=.27*gpw, capTop=fs*0.30, ty=top+mH+.10*gpw-capTop; // Poppins cap top sits ~.315em below box top at lh1.3
+  const wa=a.getBoundingClientRect().width,wc=c.getBoundingClientRect().width;
+  b.style.left=(cx-gpw/2)+'px';a.style.left=(cx-gpw/2-gap-wa)+'px';c.style.left=(cx+gpw/2+gap)+'px';
+  [a,b,c].forEach(e=>e.style.top=ty+'px');
+  const ds=fs*.15,dy=ty+fs*.725-ds/2;
+  [cx-gpw/2-gap/2,cx+gpw/2+gap/2].forEach(x=>{const d=document.createElement('div');d.className='d';
+   Object.assign(d.style,{width:ds+'px',height:ds+'px',left:(x-ds/2)+'px',top:dy+'px'});box.appendChild(d)});
+}
+const opts=[['A','Like your post: text row is the hero (G&amp;P 1.6× the mark)',300,1.6],
+ ['B','Balanced: SMR bigger, Graphics &amp; Printing a touch wider than the mark (1.15×)',430,1.15],
+ ['C','SMR is the hero: row as wide as the mark (1.0×), best for the hoodie back',480,1.0]];
+document.fonts.load('100px PR').then(()=>opts.forEach(([k,t,w,r])=>{const o=document.createElement('div');o.className='opt';o.innerHTML=`<div class="lab"><b>${k}</b> · ${t}</div>`;document.body.appendChild(o);lock(o,800,150,w,r)}));
+</script></body></html>
