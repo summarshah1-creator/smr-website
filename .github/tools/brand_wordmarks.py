@@ -25,10 +25,11 @@ def word(txt):
         if bp.bounds: a,b,c,e=bp.bounds; xmin=min(xmin,a);ymin=min(ymin,b);xmax=max(xmax,c);ymax=max(ymax,e)
         x+=hm[gn][0]*sc
     return d,(xmin,ymin,xmax,ymax)
-# SPECTRUM = all three brand gradients in one smooth diagonal fade (owner 28 Nov, spectrum order picked): purple→pink→orange→yellow→lime→emerald, mixed in OKLab so the joins stay clean
-def spec(n=24):
+# SPECTRUM = the three brand gradients across the word, left to right (owner 28 Nov, final): pink→purple | lime→emerald | yellow→orange,
+# each holding most of its third with quick joins (no blue, no red, not rainbow order), mixed in OKLab, gradient fully horizontal
+def spec(n=48):
   import math
-  C=['#8b5cf6','#ff9a1f','#ffd23f','#ec4899','#7bdc3c','#10b981']
+  C=[(0,'#ec4899'),(.26,'#8b5cf6'),(.34,'#7bdc3c'),(.6,'#10b981'),(.68,'#ffd23f'),(1,'#ff9a1f')]
   def lin(c): c/=255; return c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4
   def dl(c): return 255*(12.92*c if c<=.0031308 else 1.055*c**(1/2.4)-.055)
   def tolab(h):
@@ -40,10 +41,12 @@ def spec(n=24):
     l=(L+.3963377774*a+.2158037573*b)**3; m=(L-.1055613458*a-.0638541728*b)**3; s_=(L-.0894841775*a-1.2914855480*b)**3
     r=4.0767416621*l-3.3077115913*m+.2309699292*s_; g=-1.2684380046*l+2.6097574011*m-.3413193965*s_; bb=-.0041960863*l-.7034186147*m+1.7076147010*s_
     return '#'+''.join('%02x'%max(0,min(255,round(dl(max(0,min(1,v)))))) for v in (r,g,bb))
-  P=[tolab(c) for c in C]; out=''
+  P=[(o,tolab(c)) for o,c in C]; out=''
   for i in range(n+1):
-    t=i/n*(len(C)-1); k=min(int(t),len(C)-2); f=t-k
-    L,a,b=[P[k][j]+(P[k+1][j]-P[k][j])*f for j in range(3)]
+    t=i/n; k=0
+    while k<len(P)-2 and t>P[k+1][0]: k+=1
+    (o0,c0),(o1,c1)=P[k],P[k+1]; f=(t-o0)/(o1-o0)
+    L,a,b=[c0[j]+(c1[j]-c0[j])*f for j in range(3)]
     out+=f'<stop offset="{i/n:.3f}" stop-color="{tohex(L,a,b)}"/>'
   return out
 for key,(txt,c1,c2) in WORDS.items():
@@ -55,7 +58,7 @@ for key,(txt,c1,c2) in WORDS.items():
     for variant,mfill in (('',' fill="#fff"'),('-dark',' fill="#0b0b12"')):
         svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="SMR {txt}">
 <!-- SMR {txt} wordmark: mark + Poppins Light outlined, descender included (the g is never clipped). Do not retype the word as live text. -->
-<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="{x0:.0f}" y1="{y0:.0f}" x2="{x1:.0f}" y2="{y1*0.35:.0f}">{spec() if c1=="SPECTRUM" else f'<stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/>'}</linearGradient></defs>
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="{x0:.0f}" y1="{y0:.0f}" x2="{x1:.0f}" y2="{(y0 if c1=="SPECTRUM" else y1*0.35):.0f}">{spec() if c1=="SPECTRUM" else f'<stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/>'}</linearGradient></defs>
 <path{mfill} fill-rule="evenodd" d="{md}"/>
 <path fill="url(#g)" transform="translate({ox:.2f} {oy:.2f})" d="{d}"/>
 </svg>'''
