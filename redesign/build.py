@@ -40,7 +40,7 @@ def header(cur):
 <header class="hdr"><div class="hdr-in">
   <a class="mark" href="index.html" aria-label="SMR Studios home">{MARK}</a>
   <nav class="sw{'' if cur in ('digital','graphics','marketing') else ' none'}" aria-label="Switch between Digital, Graphics &amp; Print and Marketing">
-    <span class="ind" aria-hidden="true"></span>
+    <span class="gh" aria-hidden="true"></span><span class="ind" aria-hidden="true"><i class="a"></i><i class="b"></i></span>
     {a('digital','digital.html','Digital')}
     {a('graphics','graphics.html','Graphics &amp; Print')}
     {a('marketing','marketing.html','Marketing')}
@@ -119,6 +119,7 @@ def enquiry(kind):
   <div class="sent" aria-live="polite"><p>Opening WhatsApp with your message. Just press send.</p></div>
 </div></section>'''
 
+WAPG={'index.html': 'the SMR Studios website', 'digital.html': 'Digital (apps & websites)', 'graphics.html': 'Graphics & Print', 'marketing.html': 'Marketing', 'plates.html': 'SMR Plates'}
 def page(name, cur, title, desc, body, extra_js='', extra_head='', body_cls=''):
     doc = f'''<!doctype html>
 <html lang="en-GB">
@@ -140,6 +141,7 @@ def page(name, cur, title, desc, body, extra_js='', extra_head='', body_cls=''):
 <link rel="preload" href="fonts/Poppins-Light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">{extra_head}
+{"".join(f'<link rel="prefetch" href="{p}">' for p in ("index.html","digital.html","graphics.html","marketing.html","plates.html") if p!=name)}
 <script>/* old links keep working: /#digital, /#graphics, /#marketing, /#plates, /?mockup=… */(function(){{var p=location.pathname,isHome=/(index\\.html|\\/)$/.test(p),m={{'#digital':'digital.html','#graphics':'graphics.html','#marketing':'marketing.html','#plates':'plates.html'}};if(!isHome)return;if(m[location.hash]){{location.replace(m[location.hash]);return}}if(/[?&]mockup=/.test(location.search))location.replace('graphics.html'+location.search)}})()</script>
 <script>/* no zoom (owner rule) */document.addEventListener('gesturestart',function(e){{e.preventDefault()}});</script>
 </head>
@@ -150,6 +152,7 @@ def page(name, cur, title, desc, body, extra_js='', extra_head='', body_cls=''):
 {body}
 </main>
 {footer()}
+<a class="wafab" href="https://wa.me/447931814538" data-wafab="{esc(WAPG.get(name,'your website'))}" aria-label="Message us on WhatsApp" tabindex="-1">{IC['wa']}</a>
 <script src="js/site.js" defer></script>
 <script src="js/lang.js" defer></script>
 <script src="js/a11y.js" defer></script>{extra_js}
@@ -183,7 +186,7 @@ KAYA_DIALOG = dialog('kaya-lounge', f'''
   <div class="pj-gal"><div class="row3" style="grid-template-columns:repeat(2,1fr);max-width:720px;margin:0 auto">{img('assets/work/kaya-front.webp','Kaya Lounge A3 menu, front',900,1264)}{img('assets/work/kaya-back.webp','Kaya Lounge A3 menu, back',900,1264)}</div></div>
   <div class="btns"><a class="btn line" href="digital.html#apps">See the app in action {ARW}</a></div>''')
 
-STAND_SCENE = '<div class="stand cut">'+img('assets/event/backdrop.webp','Printed event backdrop, 2.5m tall',1200,1092,'bd')+img('assets/event/table.webp','Custom printed table cover, 6ft',1000,487,'tb')+img('assets/event/roller.webp','Roller banner, 2m tall',420,907,'rl')+'</div>'
+STAND_SCENE = '<div class="stand">'+img('assets/event/backdrop.webp','Printed event backdrop, 2.5m tall',1200,1092,'bd')+img('assets/event/table.webp','Custom printed table cover, 6ft',1000,487,'tb')+img('assets/event/roller.webp','Roller banner, 2m tall',420,907,'rl')+'</div>'
 FONTS='\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Oswald:wght@600&display=swap">'
 # ------------------------------------------------------------------ HOME
 CLIENTS = [["smash-n-wings","Smash N Wings",0],["kaya-lounge","Kaya Lounge",1],["inspire-fm","Inspire FM",0],["toros","Toro’s Steakhouse",1],["grand-royale","Grand Royale",0],["beef-king","Beef King",1],["krispy","Krispy",0],["round-green-chippy","Round Green Chippy",1],["chai-express","Chai Express",1],["one-ummah","One Ummah",1],["mane-men","Mane Men",1],["chaiikhana","Chaiikhana",1],["the-engine","The Engine",0],["alloy-engineers","Alloy Engineers",0],["frp","FRP Security & Printing",0],["tutorbook","TutorBook",1],["amee-jee","Amee Jee",1]]
@@ -213,7 +216,7 @@ home = f'''
       <span class="cap"><b>Kaya Lounge</b><span>Shisha lounge &amp; live sport app</span><span class="go">See the project {ARW}</span></span>
     </a>
     <a class="shot proj" href="graphics.html#menus">
-      <div class="crop cut" style="aspect-ratio:1800/1271">{img('assets/work/krispy-leaflet.webp','Folded takeaway menu, inside',1800,1271)}</div>
+      <div class="crop" style="aspect-ratio:1800/1271">{img('assets/work/krispy-leaflet.webp','Folded takeaway menu, inside',1800,1271)}</div>
       <span class="cap"><b>Folded takeaway menu</b><span>Designed &amp; printed</span><span class="go">More menus {ARW}</span></span>
     </a>
     <a class="shot proj" href="graphics.html#signs">
@@ -255,8 +258,8 @@ home = f'''
 <section aria-labelledby="a-h"><div class="wrap c">
   <h2 id="a-h" style="font-size:clamp(24px,3vw,34px)">Also from SMR.</h2>
   <div class="also">
-    <a href="plates.html"><img src="assets/ic-plates.svg" alt="" width="44" height="44"><span><b>Number plates</b><small>Show plates &amp; private regs, same day</small></span></a>
-    <a href="graphics.html#tools"><img src="assets/ic-mockup.svg" alt="" width="44" height="44"><span><b>Mock-up Studio</b><small>See your design before you print</small></span></a>
+    <a class="pl" href="plates.html"><span><img class="wm" src="assets/smr-plates.svg" alt="SMR Plates" width="131" height="22"><small>Number plates &amp; private regs, same day</small></span></a>
+    <a href="graphics.html#mockup"><img src="assets/ic-mockup.svg" alt="" width="44" height="44"><span><b>Mock-up Studio</b><small>See your design before you print</small></span></a>
     <a href="https://smrgraphics.co.uk/flappykabootar?s=site">{img('assets/flappy-icon.png','',44,44)}<span><b>Flappy Kabootar</b><small>Free game · around Luton town</small></span></a>
     <a href="https://smrgraphics.co.uk/jummahdash?s=site">{img('assets/jummah-icon.png','',44,44)}<span><b>Jummah Dash</b><small>Free game · late for Jummah again</small></span></a>
   </div>
@@ -402,10 +405,26 @@ graphics = f'''
   <h1>Your brand, <span class="t-g">designed &amp; printed right.</span></h1>
   <p class="lede">Logos, print, signage and custom clothing for businesses that want to look the part. Professional quality and quick turnaround, at prices that make sense.</p>
   <a class="shot hov feat" href="#menus">
-    <div class="crop cut" style="aspect-ratio:1800/1271">{img('assets/work/krispy-leaflet.webp','Folded takeaway menu, inside',1800,1271,lazy=False)}</div>
+    <div class="crop" style="aspect-ratio:1800/1271">{img('assets/work/krispy-leaflet.webp','Folded takeaway menu, inside',1800,1271,lazy=False)}</div>
     <span class="cap"><b>Folded takeaway menu</b><span>Designed &amp; printed</span><span class="go">More menus {ARW}</span></span>
   </a>
   <div class="tick" style="--acc:var(--gg)"><span>High quality</span><span>Fast turnaround</span><span>Great value</span><span>Proof approved</span></div>
+</div></section>
+
+<section id="mockup" class="mkf" aria-labelledby="mk-h"><div class="wrap">
+  <div class="mkf-box">
+    <div class="mkf-t">
+      <span class="eyebrow t-g">New · free to use</span>
+      <h2 id="mk-h">Mock-up Studio.<br><span class="t-g">See it before you print.</span></h2>
+      <p class="lede">Upload your logo or design and see it on a roller banner, poster, leaflet, business card and more, at true size. It all happens on your device, so nothing is uploaded.</p>
+      <div class="btns"><a class="btn" href="#" data-mockup="roller">Open Mock-up Studio {ARW}</a></div>
+    </div>
+    <ul class="mkf-p" aria-label="Try it on">
+      <li><a href="#" data-mockup="roller">Roller banner</a></li><li><a href="#" data-mockup="poster">Poster</a></li><li><a href="#" data-mockup="flyer">Leaflet</a></li>
+      <li><a href="#" data-mockup="card">Business card</a></li><li><a href="#" data-mockup="menu">Menu</a></li><li><a href="#" data-mockup="sticker">Sticker</a></li>
+      <li><a href="#" data-mockup="vinyl">Vinyl banner</a></li><li><a href="#" data-mockup="sign">Sign board</a></li><li><a href="#" data-mockup="aboard">A-board</a></li>
+    </ul>
+  </div>
 </div></section>
 
 <section aria-labelledby="ow-h"><div class="wrap c">
@@ -458,11 +477,10 @@ graphics = f'''
 
   <div class="cat" id="clothing"><h3>Uniforms &amp; clothing</h3><p>Embroidered and printed workwear that makes your team look the part.</p>
     <div class="gal">{flip('assets/work/snw-polo-front.webp','assets/work/snw-polo-back.webp','Smash N Wings embroidered staff polo, front','Smash N Wings embroidered staff polo, back',700,875,'min(300px,62vw)')}
-      <figure>{img('assets/work/snw-cap.webp','Smash N Wings embroidered cap',900,685,extra=' style="width:min(320px,62vw)"')}<figcaption>Smash N Wings cap</figcaption></figure>
-      <figure>{img('assets/work/kaya-hoodie.webp','Kaya Lounge hoodie',1000,1205,extra=' style="width:min(300px,62vw)"')}<figcaption>Kaya Lounge hoodie</figcaption></figure></div></div>
+      <figure>{img('assets/work/snw-cap.webp','Smash N Wings embroidered cap',900,685,extra=' style="width:min(320px,62vw)"')}<figcaption>Smash N Wings cap</figcaption></figure></div></div>
 
-  <div class="cat" id="stickers"><h3>Stickers</h3><p>Die-cut and round stickers for packaging, bags and windows.</p>
-    <div class="gal"><figure>{img('assets/work/sweetlife-sticker.webp','The Sweet Life round sticker',800,800,extra=' style="width:min(300px,64vw);border-radius:50%"')}<figcaption>The Sweet Life</figcaption></figure></div></div>
+  <div class="cat" id="stickers"><h3>Stickers</h3><p>Round, square and die-cut stickers for packaging, bags and windows, supplied on easy-peel sheets.</p>
+    <div class="gal"><figure>{img('assets/work/sweetlife-sheet.webp','A sheet of round The Sweet Life stickers, four in a row, one peeled off',1619,1953,extra=' style="width:min(440px,84vw)"')}<figcaption>The Sweet Life · round stickers on a sheet</figcaption></figure></div></div>
 
   <div class="cat" id="signs"><h3>Shop signs</h3><p>Built-up 3D lettering and full shop fronts, designed and fitted.</p>
     <div class="gal"><figure style="width:min(1000px,100%)"><div class="crop cut" style="aspect-ratio:4/3">{img('assets/work/mrchkn-shop.webp','Mr. CHKN shop front sign',1600,1200)}</div><figcaption>Mr. CHKN</figcaption></figure></div></div>
@@ -497,7 +515,7 @@ graphics = f'''
   <h2 id="tl-h" style="font-size:clamp(24px,3vw,34px)">Try it before you print.</h2>
   <div class="also">
     <a href="#" data-mockup="roller"><img src="assets/ic-mockup.svg" alt="" width="44" height="44"><span><b>Mock-up Studio</b><small>Upload your design, try it on banners, cards &amp; more</small></span></a>
-    <a href="plates.html"><img src="assets/ic-plates.svg" alt="" width="44" height="44"><span><b>Number plates</b><small>Try our new plate builder</small></span></a>
+    <a class="pl" href="plates.html"><span><img class="wm" src="assets/smr-plates.svg" alt="SMR Plates" width="131" height="22"><small>Design your number plate online</small></span></a>
   </div>
 </div></section>
 
@@ -516,7 +534,7 @@ marketing = f'''
   <p class="lede">Adverts, social media management, content creation, automation and strategy for local businesses. We set it up, make the content and keep it posting.</p>
   <p class="catch t-m">Less stress, more money.</p>
   <a class="shot hov feat" href="#content">
-    <div class="row3 cut" style="background:#16120a;padding:clamp(18px,4vw,48px) clamp(14px,4vw,48px) 0;align-items:end">{img('assets/work/fuegos-poster.webp','Fuegos grand opening announcement',900,1273,lazy=False)}{img('assets/work/snw-front.webp','Smash N Wings Hello Luton launch artwork',800,1131,lazy=False)}{img('assets/work/timed-nye-front.webp',"Tim & Ed Cafe New Year's Eve menu",900,1277,lazy=False)}</div>
+    <div class="row3" style="background:#16120a;padding:clamp(18px,4vw,48px) clamp(14px,4vw,48px) 0;align-items:end">{img('assets/work/fuegos-poster.webp','Fuegos grand opening announcement',900,1273,lazy=False)}{img('assets/work/snw-front.webp','Smash N Wings Hello Luton launch artwork',800,1131,lazy=False)}{img('assets/work/timed-nye-front.webp',"Tim & Ed Cafe New Year's Eve menu",900,1277,lazy=False)}</div>
     <span class="cap"><b>Launches, offers &amp; event menus</b><span>Fuegos · Smash N Wings · Tim &amp; Ed Cafe</span><span class="go">What we make {ARW}</span></span>
   </a>
   <div class="btns"><a class="btn ink" href="#ask">Book a free chat {ARW}</a><a class="btn line" href="#plans">See the plans</a></div>
@@ -576,7 +594,6 @@ plates = f'''
 <section class="hero intro"><div class="wrap pl-hero">
   <div>
     <a class="back" href="graphics.html">← Back to Graphics &amp; Print</a><br>
-    <div class="ticker"><span class="dot"></span>Same day&nbsp;<b><span>4D plates</span><span>3D gel</span><span>4D gel</span><span>Hex plates</span><span>Bevelled</span><span>Private regs</span><span>4D plates</span></b></div>
     <h1>Plates that turn heads. <span class="t-p">Same day.</span></h1>
     <p class="lede">Show plates, standard number plates and custom registrations. Top quality at the best prices, with same-day turnaround.</p>
   </div>

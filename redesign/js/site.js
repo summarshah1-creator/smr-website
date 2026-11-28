@@ -11,7 +11,8 @@ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
 
 /* page transitions: native cross-document view transitions where supported, a quick fade otherwise */
-const hasVT='onpagereveal' in window||!!document.startViewTransition&&CSS.supports('view-transition-name: a');
+let hasVT='onpagereveal' in window||!!document.startViewTransition&&CSS.supports('view-transition-name: a');
+try{if(sessionStorage.getItem('smr-novt')){hasVT=false;document.documentElement.classList.add('novt-test')}}catch(e){}
 if(!hasVT)document.body.classList.add('no-vt');
 document.addEventListener('click',e=>{
   if(e.defaultPrevented)return;const a=e.target.closest('a[href]');if(!a||hasVT||RM.matches)return;
@@ -92,21 +93,33 @@ const h=location.hash.slice(1);if(h&&document.getElementById('pj-'+h))openPJ('pj
 /* (the whole shot is a link/button, so no tap is ever wasted) */
 
 window.SMRui={openPJ,RM,$,$$};
-/* header switcher: the S-cut indicator slides to the page you pick, then the page changes */
+/* header switcher: the slanted box slides to the page you pick, then the page changes.
+   Hover, press or keyboard focus shows the outline of the box where it will go. */
 const sw=$('.sw');
-if(sw){const ind=$('.ind',sw);
-  const geo=a=>{const l=Math.max(5,a.offsetLeft-6),r=Math.min(sw.clientWidth-5,a.offsetLeft+a.offsetWidth+6);ind.style.width=(r-l)+'px';ind.style.transform=`translateX(${l}px)`};
-  const put=(a,anim)=>{if(!a){ind.classList.remove('on');sw.classList.add('none');return}
-    if(!anim){sw.classList.add('noanim')}
-    ind.style.setProperty('--g',a.dataset.g);geo(a);sw.classList.remove('none');ind.classList.add('on');
-    if(!anim)requestAnimationFrame(()=>requestAnimationFrame(()=>sw.classList.remove('noanim')))};
+if(sw){const ind=$('.ind',sw),gh=$('.gh',sw),ga=$('i.a',ind),gb=$('i.b',ind);
+  const box=a=>{const l=Math.max(5,a.offsetLeft-6),r=Math.min(sw.clientWidth-5,a.offsetLeft+a.offsetWidth+6);return [l,r-l]};
+  const place=(el,a)=>{const [l,w]=box(a);el.style.width=w+'px';el.style.transform=`translateX(${l}px)`};
   const cur=()=>$('a[aria-current=page]',sw);
-  const init=()=>put(cur(),false);init();document.fonts&&document.fonts.ready.then(init);addEventListener('resize',init);
-  addEventListener('pageshow',init);
+  const snap=()=>{const a=cur();sw.classList.add('noanim');if(a){ga.style.background=a.dataset.g;place(ind,a);ind.classList.add('on');sw.classList.remove('none')}else{ind.classList.remove('on');sw.classList.add('none')}
+    void ind.offsetWidth;sw.classList.remove('noanim')};
+  snap();document.fonts&&document.fonts.ready.then(snap);addEventListener('resize',snap);addEventListener('pageshow',snap);
+  let busy=false;
+  const ghost=a=>{if(!a||a===cur()||busy){gh.classList.remove('on');return}
+    const was=gh.classList.contains('on');if(!was)sw.classList.add('noanim');gh.style.setProperty('--g',a.dataset.g);place(gh,a);void gh.offsetWidth;sw.classList.remove('noanim');gh.classList.add('on')};
   $$('a',sw).forEach(a=>{
-    a.addEventListener('click',e=>{if(a===cur()||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
-      e.preventDefault();const from=cur();$$('a',sw).forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');if(from)put(a,true);else{sw.classList.add('noanim');ind.style.setProperty('--g',a.dataset.g);geo(a);void ind.offsetWidth;sw.classList.remove('noanim','none');ind.classList.add('on')}
-      setTimeout(()=>location.href=a.href,RM.matches?0:460)});
+    a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')ghost(a)});
+    a.addEventListener('pointerdown',()=>ghost(a));
+    a.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!busy)gh.classList.remove('on')});
+    a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))ghost(a)});
+    a.addEventListener('blur',()=>{if(!busy)gh.classList.remove('on')});
+    a.addEventListener('click',e=>{if(a===cur()||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();if(busy)return;busy=true;
+      const from=cur();sw.classList.add('mv');$$('a',sw).forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');
+      const go=()=>{if(hasVT||RM.matches){location.href=a.href;return}document.body.classList.add('leaving');setTimeout(()=>location.href=a.href,150)};
+      if(RM.matches){go();return}
+      if(!from){sw.classList.add('noanim');ga.style.background=a.dataset.g;place(ind,a);void ind.offsetWidth;sw.classList.remove('noanim','none');ind.classList.add('on');gh.classList.remove('on');setTimeout(go,280);return}
+      gb.style.background=a.dataset.g;ind.classList.add('x');place(ind,a);gh.classList.remove('on');
+      let done=false;const fin=ev=>{if(done||(ev&&ev.target!==ind))return;if(ev&&ev.propertyName!=='transform')return;done=true;go()};
+      ind.addEventListener('transitionend',fin);setTimeout(()=>fin(),480)});
   });
 }
 
@@ -132,3 +145,14 @@ window.openWA=openWA;window.CONTACT={whatsapp:CONTACT.whatsapp};
 })();
 /* in-page links land just under the sticky header */
 (function(){const h=document.querySelector('.hdr');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrh',(h.offsetHeight+12)+'px');set();addEventListener('resize',set)})();
+
+/* floating WhatsApp: slides in after the first screen, away near the enquiry form and footer */
+(function(){const f=document.querySelector('.wafab');if(!f)return;
+  const hide=new Set();let past=false;
+  const upd=()=>{const on=past&&hide.size===0&&!document.querySelector('dialog[open]');f.classList.toggle('on',on);f.tabIndex=on?0:-1};
+  const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?hide.add(e.target):hide.delete(e.target));upd()},{rootMargin:'0px 0px -10% 0px'});
+  document.querySelectorAll('#ask,.ftr').forEach(el=>io.observe(el));
+  const sc=()=>{const p=scrollY>innerHeight*.85;if(p!==past){past=p;upd()}};addEventListener('scroll',sc,{passive:true});sc();
+  new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  f.addEventListener('click',e=>{e.preventDefault();const pg=f.dataset.wafab;(window.SMR&&SMR.openWA||(t=>open('https://wa.me/447931814538?text='+encodeURIComponent(t),'_blank')))('Hi SMR Studios! 👋 I was looking at '+pg+' on your website and wanted to ask about…')});
+})();
