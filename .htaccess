@@ -47,6 +47,6 @@ DirectoryIndex index.html
 # smrgraphics.co.uk/plates opens the Plates page
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^plates/$ /plates [R=301,L]
-  RewriteRule ^plates$ index.html [L]
+  RewriteRule ^(plates|digital|graphics|marketing)/$ /$1 [R=301,L]
+  RewriteRule ^(plates|digital|graphics|marketing)$ $1.html [L]
 </IfModule>
