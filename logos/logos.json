@@ -13544,7 +13544,7 @@
    "original_vector": true,
    "quality": "redrawn",
    "details": {},
-   "signed_off": false,
+   "signed_off": true,
    "files": [
     {
      "file": "community-interest-luton-logo.svg",
@@ -13557,30 +13557,23 @@
      "file": "community-interest-luton-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1584,
-     "h": 645
-    },
-    {
-     "file": "community-interest-luton-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 1584,
-     "h": 645,
-     "made": true
-    },
-    {
-     "file": "community-interest-luton-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1584,
-     "h": 645,
-     "made": true
+     "w": 1800,
+     "h": 725
     },
     {
      "file": "community-interest-luton-logo-black.svg",
      "variant": "logo-black",
      "style": "logo",
      "vector": true,
+     "redrawn": true,
+     "made": true
+    },
+    {
+     "file": "community-interest-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1800,
+     "h": 725,
      "made": true
     },
     {
@@ -13588,25 +13581,35 @@
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
+     "redrawn": true,
+     "made": true
+    },
+    {
+     "file": "community-interest-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1800,
+     "h": 725,
+     "made": true
+    },
+    {
+     "file": "community-interest-luton-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true,
      "made": true
     },
     {
      "file": "community-interest-luton-logo-on-dark.png",
      "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1584,
-     "h": 645,
-     "made": true
-    },
-    {
-     "file": "community-interest-luton-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1584,
-     "h": 645,
+     "w": 1800,
+     "h": 725,
      "made": true
     }
-   ]
+   ],
+   "note": "Redrawn 28 Nov 2026 from the original JPEG and approved by the owner. Wordmark font: Figtree SemiBold (outlined). Colours: navy #1B2A47, gold #E2AC33."
   },
   {
    "slug": "cvs",

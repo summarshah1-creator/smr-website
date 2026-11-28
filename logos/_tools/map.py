@@ -218,7 +218,7 @@ M['lcm']=('mosques','Luton Council of Mosques',['LCM'],[('new/lcm.png','logo'),(
 # ---------- added 15 Nov, batch 2 ----------
 M['higher-ground']=('community','Higher Ground',[],[('new/higher-ground.png','logo'),('new/higher-ground-alt.png','logo-alt')])
 M['aegis']=('businesses','Aegis Support Services',['Aegis'],[('new/aegis.png','logo'),('new/aegis-training.png','training')])
-M['community-interest-luton']=('charities','Community Interest Luton',['CIL'],[('new/cil.png','logo')])
+M['community-interest-luton']=('charities','Community Interest Luton',['CIL'],[('hand/community-interest-luton-logo.svg','logo'),('hand/community-interest-luton-logo-white.svg','logo-white'),('hand/community-interest-luton-logo-black.svg','logo-black'),('hand/community-interest-luton-logo-on-dark.svg','logo-on-dark')])  # owner approved redraw 28 Nov 2026 (source: hand/community-interest-luton-source.jpg)
 M['one-eid']=('campaigns','1 Eid',['One Eid'],[('new/one-eid.png','logo')])
 M['luton-mela']=('campaigns','Luton Mela',[],[('new/luton-mela.png','logo-tile')])
 M['diverse-fm']=('media','Diverse FM',['Diverse'],[('new/diverse.png','logo')])
