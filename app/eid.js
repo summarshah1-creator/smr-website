@@ -63,9 +63,7 @@ function render(node) {
   <h3 class="eid-h">Eid charity</h3>
   <div class="eid-ch">${CHARITY.filter(c => sel === 'fitr' ? c[0] !== 'Qurbani' : c[0] !== 'Zakat al-Fitr').map(([t, d, h, b]) => `<a href="${h}"><b>${esc(t)}</b><p>${esc(d)}</p><em>${esc(b)} →</em></a>`).join('')}</div>
 
-  <h3 class="eid-h">Eid events near you</h3>
-  <div class="eid-ev">${EVENTS.map(([t, d, x]) => `<div><b>${esc(t)}</b><p>${esc(d)}</p><span>${esc(x)}</span></div>`).join('')}</div>
-  <p class="eid-p">Masjids and local organisers add their Eid events from the Inspire FM back office. See everything else on in <a href="#whats-on">What's on</a>.</p></div>`;
+  <p class="eid-p">For Eid events near you, see <a href="#whats-on">What's on</a>.</p></div>`;
   $$('[data-eid]', node).forEach(b => b.onclick = () => { store.set('eidSel', b.dataset.eid); render(node); });
   $$('[data-p]', node).forEach(c => c.onchange = () => { const d = store.get('eidPrep', {}); if (c.checked) d[c.dataset.p] = 1; else delete d[c.dataset.p]; store.set('eidPrep', d); const pg = $('.eid-pg', node); if (pg) { const n = PREP[sel].filter((_, i) => d[sel + i]).length; pg.querySelector('i').style.setProperty('--p', n / PREP[sel].length * 100 + '%'); pg.querySelector('span').textContent = `${n} of ${PREP[sel].length} ready`; } });
   $$('[data-f]', node).forEach(c => c.onchange = () => { let f = store.get('eidFollow', []); f = c.checked ? f.concat(c.dataset.f) : f.filter(x => x !== c.dataset.f); store.set('eidFollow', f); X.toast && X.toast(c.checked ? 'Following for Eid updates' : 'Unfollowed'); const sm = c.closest('label').querySelector('small'); const m = M.find(x => x.id === c.dataset.f); if (sm) sm.textContent = c.checked ? 'Following: times will appear here once announced' : (m && m.a || ''); });

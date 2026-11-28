@@ -60,3 +60,10 @@ document.addEventListener('ifm:tool', e => {
   if (k === 'pathfinder' && window.NGSPathfinder && window.NGSPathfinder.draw) { try { window.NGSPathfinder.draw(); } catch (err) {} }
 });
 })();
+
+/* ---------- Inspire FM pages are gone: old links to them go home ---------- */
+(function () {
+  const GONE = ['give', 'eid', 'involved', 'about', 'contact', 'advertise'];
+  const chk = () => { if (GONE.indexOf(location.hash.slice(1)) > -1) location.replace('#home'); };
+  addEventListener('hashchange', chk); chk();
+})();

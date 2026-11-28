@@ -82,7 +82,7 @@ function body() {
   <section class="st-sec"><h3>${ic('globe')}Language</h3>
     <div class="st-row"><div><b>App language</b><small>Translated automatically on the live site</small></div><select id="stLang" aria-label="App language">${langs.map(([v, n]) => `<option value="${v}" ${v === curL ? 'selected' : ''}>${n}</option>`).join('')}</select></div></section>
   <section class="st-sec"><h3>${ic('info')}About</h3>
-    <a class="st-row st-link" href="#about" data-stclose><div><b>About Inspire FM</b></div><span>›</span></a>
+    
     <a class="st-row st-link" href="#privacy" data-stclose><div><b>Privacy</b><small>Your settings, notes and trackers stay on this phone</small></div><span>›</span></a>
     <button type="button" class="st-reset" data-streset>Reset all settings</button></section>`;
 }

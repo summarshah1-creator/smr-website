@@ -28,7 +28,8 @@ It prints a warning line (`!! not found in …`) for any replacement that no lon
 ## Owner decisions so far
 
 - Name **My Sirat** (two words in everything the user sees; renamed 24 Nov 2026); the owner's grey ribbon logo with the graduate figure (`sources/brand/mysirat-logo.png`; `python3 build/make_icons.py` makes every app icon from it on black); sleek look.
-- Theme (24 Nov 2026): black and grey. Dark mode is the default, and the build mutes every colour in the app (same hue, much softer: `SAT_K` / `SAT_MAX` at the end of `build/build_app.py`), so each tool keeps a subtle tint of its own colour (red, green, blue…) without anything bright.
+- Theme (28 Nov 2026): black and grey base, dark mode by default. Every other colour is a pastel of its own hue (royal blue becomes soft blue, hot pink becomes pastel pink), set by `SAT_K` / `SAT_MAX` / `PASTEL` in `build/build_app.py`. The owner turned down the fully greyed-out version.
+- Launch clean-up (28 Nov 2026): the Inspire FM pages (Give, Eid festival, Get involved, About, Contact, Advertise) are removed and links to them hidden. Nothing made up stays in the app: example sponsors, example Eid listings and the example weather are gone. The privacy notice is written for My Sirat and still needs a contact email. Accounts, forms and lock-screen prayer alerts wait for the server.
 - **No radio.** Watch shows **only Islam / dawah videos**.
 - Features: prayer times with adhan alerts and qibla (no ads), local masjid jamaat times and Jummah finder, Ayah a day, duas, Hajj & Umrah guide, zakat and inheritance calculators, Islamic entertainment, Luton news and resources, halal directory, NGS Pathfinder + Skills & Training Finder.
 - Plan: release as a web app on his own server for people to trial, then try it as an iPhone app through TestFlight.

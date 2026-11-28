@@ -53,7 +53,7 @@
   function render(){const L=sorted(filtered());const lbl=[...sel].map(k=>NEEDS.find(n=>n[0]===k)[2].toLowerCase());
     $('hxCrisis').hidden=!sel.has('talk');
     $('hfSum').innerHTML=`${L.length} ${L.length===1?'service':'services'}${lbl.length?' for '+esc(lbl.join(', ')):''}${me?' · closest to '+esc(meLabel)+' first':''}<small>${me?'Distances are in a straight line. Phone and online services are at the end.':sel.size?'Add your postcode to see the closest first.':'Choose what you need above to narrow it down.'}</small>`;
-    $('hfList').innerHTML=L.length?L.map(card).join(''):`<div class="hf-empty">Nothing matches all of those. Try removing a filter, or <a href="#contact">message us</a> and we'll help you find the right place.</div>`;}
+    $('hfList').innerHTML=L.length?L.map(card).join(''):`<div class="hf-empty">Nothing matches all of those. Try removing a filter.</div>`;}
   $('hxChk').innerHTML=`Information checked ${esc(D.checked)}. Times and rules can change, so check with the service before you travel. <a href="mailto:info@nextgenerationscheme.co.uk?subject=${encodeURIComponent('Find help in Luton: update')}">Something wrong or missing? Tell us</a>`;
   const scrollRes=()=>window.NGSScrollTo?NGSScrollTo($('help-map'),true):$('help-map').scrollIntoView();
   $('hfNeeds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.setAttribute('aria-pressed',sel.has(k));render();});

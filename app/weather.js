@@ -115,7 +115,7 @@ function faithHTML(f, pick) {
 }
 
 /* ---------- demo forecast (example data until the live feed is switched on) ---------- */
-const DEMO = true;
+const DEMO = false;
 function demo(p, u) {
   const l = lon(), mo = l.m, seed0 = l.y * 400 + mo * 31 + l.d + Math.round(p.lat * 10 + p.lon * 10);
   let sd = seed0; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;

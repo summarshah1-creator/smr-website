@@ -152,6 +152,41 @@ for root, _, fs in os.walk(OUT):
         t = re.sub(r'font:\s*(700|800|900) ', 'font:600 ', t)
         if t != o: open(q, 'w', encoding='utf-8').write(t)
 print('done')
+# ---------- launch clean-up (owner, 28 Nov 2026): no Inspire FM pages, nothing made up ----------
+GONE = ('give', 'eid', 'involved', 'about', 'contact', 'advertise')
+_p = f'{OUT}/index.html'; _t = open(_p, encoding='utf-8').read()
+for _k in GONE:
+    _t, _n = re.subn(r'\n<div class="page" data-page="%s" hidden>.*?\n</div>\n(?=\n<!--)' % _k, '\n', _t, flags=re.S)
+    if not _n: print('!! page not found:', _k)
+PRIVACY = '''<div class="page" data-page="privacy" hidden>
+  <div class="backbar"><div class="wrap"><a href="#home" class="back"><svg><use href="#i-left"/></svg>Home</a><span class="crumb">My Sirat / <b>Privacy</b></span></div></div>
+  <section class="sec"><div class="wrap" style="max-width:820px"><span class="eyebrow">Your data</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin:12px 0">Privacy notice</h1>
+    <p class="lead">My Sirat is made by SMR Digital in Luton. It has no adverts, no tracking and no analytics, and we never sell your data. <b>Last updated: 29 November 2026</b></p>
+    <div class="ptable" style="margin-top:20px;gap:14px">
+      <div><b>What stays on your phone</b><p style="margin:4px 0 0;color:var(--char)">Your prayer tracker, tasbih counts, streaks, saved duas, reading progress and settings are saved in your browser on this phone only. We can't see them, and they never leave your phone.</p></div>
+      <div><b>Your location</b><p style="margin:4px 0 0;color:var(--char)">If you tap "Use my location" or type a postcode, My Sirat uses it on your phone to work out prayer times, the qibla, your nearest masjids and the weather. It isn't sent to us or stored by us. To do this, the app asks these free services: postcodes.io (to turn a postcode into a place), BigDataCloud (to name the town you're in) and Open-Meteo (for the weather). They receive your rough location, never your name.</p></div>
+      <div><b>Quran, videos and translation</b><p style="margin:4px 0 0;color:var(--char)">Quran text and recitations load from alquran.cloud, quran.com and everyayah.com. Videos in Watch play from YouTube, which may set its own cookies. If you pick another language, the page is translated by Google Translate. Like any website, these services see your device's internet address when they send you their content.</p></div>
+      <div><b>Prayer alerts</b><p style="margin:4px 0 0;color:var(--char)">Alerts are set up on your phone, with your permission. We don't send them from a server.</p></div>
+      <div><b>Accounts and forms</b><p style="margin:4px 0 0;color:var(--char)">Saving your progress to an account, and sending us messages or listings, aren't switched on yet. We'll update this notice before they are, to say exactly what we keep and for how long.</p></div>
+      <div><b>Deleting your data</b><p style="margin:4px 0 0;color:var(--char)">Go to Settings › Reset the app on this phone, or clear this site's data in your browser. That removes everything My Sirat has saved.</p></div>
+      <div><b>Questions or complaints</b><p style="margin:4px 0 0;color:var(--char)">Contact us at <b>[My Sirat contact email to add]</b>. You can also complain to the Information Commissioner's Office at ico.org.uk.</p></div>
+    </div></div></section>
+</div>
+'''
+_t, _n = re.subn(r'<div class="page" data-page="privacy" hidden>.*?\n</div>\n', lambda m: PRIVACY, _t, count=1, flags=re.S)
+if not _n: print('!! privacy page not found')
+open(_p, 'w', encoding='utf-8').write(_t)
+sub('settings.js', [('<a class="st-row st-link" href="#about" data-stclose><div><b>About Inspire FM</b></div><span>›</span></a>', '')])
+sub('weather.js', [('const DEMO = true;', 'const DEMO = false;')])
+sub('eid.js', [("""  <h3 class="eid-h">Eid events near you</h3>
+  <div class="eid-ev">${EVENTS.map(([t, d, x]) => `<div><b>${esc(t)}</b><p>${esc(d)}</p><span>${esc(x)}</span></div>`).join('')}</div>
+  <p class="eid-p">Masjids and local organisers add their Eid events from the Inspire FM back office. See everything else on in <a href="#whats-on">What's on</a>.</p></div>`;""", """  <p class="eid-p">For Eid events near you, see <a href="#whats-on">What's on</a>.</p></div>`;""")])
+_lf = open(f'{OUT}/life.js', encoding='utf-8').read()
+_lf, _n = re.subn(r"const PICKS = \{ wedding: \[.*?\n  baby: \[.*?\] \};", "const PICKS = { wedding: [], baby: [] }; /* sponsored picks: add real sponsors here */", _lf, count=1, flags=re.S)
+if not _n: print('!! life.js PICKS not found')
+open(f'{OUT}/life.js', 'w', encoding='utf-8').write(_lf)
+for _f in ('help.js', 'ngs/help.js'):
+    sub(_f, [(""", or <a href="#contact">message us</a> and we'll help you find the right place.""", '.')])
 # ---------- My Sirat look: black and grey base, every other colour a pastel of its own hue ----------
 import colorsys
 SAT_K, SAT_MAX, PASTEL = .78, .62, .2

@@ -52,7 +52,7 @@
   function render(){const L=sorted(filtered());const lbl=[...sel].map(k=>NEEDS.find(n=>n[0]===k)[2].toLowerCase());
     $('hxCrisis').hidden=!sel.has('talk');
     $('hfSum').innerHTML=`${L.length} ${L.length===1?'service':'services'}${lbl.length?' for '+esc(lbl.join(', ')):''}${me?' · closest to '+esc(meLabel)+' first':''}<small>${me?'Distances are in a straight line. Phone and online services are at the end.':sel.size?'Add your postcode to see the closest first.':'Choose what you need above to narrow it down.'}</small>`;
-    $('hfList').innerHTML=L.length?L.map(card).join(''):`<div class="hf-empty">Nothing matches all of those. Try removing a filter, or <a href="#contact">message us</a> and we'll help you find the right place.</div>`;}
+    $('hfList').innerHTML=L.length?L.map(card).join(''):`<div class="hf-empty">Nothing matches all of those. Try removing a filter.</div>`;}
   $('hxChk').innerHTML=`Information checked ${esc(D.checked)}. Times and rules can change, so check with the service before you travel. <a href="mailto:info@inspirefm.org?subject=${encodeURIComponent('Find help in Luton: update')}">Something wrong or missing? Tell us</a>`;
   $('hfList').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.hx');if(c)c.classList.toggle('open');});
   const scrollRes=()=>$('help-map').scrollIntoView({behavior:'smooth',block:'start'});

@@ -30,3 +30,5 @@ footer .flogo{background:#0b0b0c}
 /* sleek type */
 b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:600}
 h1,h2,h3,.ltitle,.sec-h h2{letter-spacing:-.02em}
+/* Inspire FM pages are gone (owner, 28 Nov 2026): hide every link that pointed to them */
+a[href="#give"],a[href="#eid"],a[href="#involved"],a[href="#about"],a[href="#contact"],a[href="#advertise"],.lf-pkn,[data-page=home] .adv-sec{display:none!important}
