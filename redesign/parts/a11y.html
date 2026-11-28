@@ -1,0 +1,28 @@
+<div class="ax-p" id="axPanel" role="dialog" aria-modal="false" aria-labelledby="axTitle" hidden>
+  <div class="ax-h"><b id="axTitle">Accessibility</b><button class="ax-x" type="button" data-axclose aria-label="Close accessibility options"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ax-sec"><span>Text size</span><div class="ax-size"><button type="button" data-axsize="-1" aria-label="Smaller text">A−</button><output id="axSizeOut" aria-live="polite">100%</output><button type="button" data-axsize="1" aria-label="Bigger text">A+</button></div></div>
+  <div class="ax-sec"><span>Reading</span><div class="ax-g">
+    <button class="ax-t" type="button" data-ax="dys" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9 5l5 14M6 14h6"/><path d="M15.5 12.5c.8-1 1.8-1.5 2.9-1.5 1.7 0 2.6 1 2.6 2.6V19M21 15.5c-3.5 0-5.5.6-5.5 2s1 1.6 2.2 1.6c1.8 0 3.3-1.1 3.3-3.6"/></svg>Dyslexia-friendly font</button>
+    <button class="ax-t" type="button" data-ax="space" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 4v16M2.5 6L4 4l1.5 2M2.5 18L4 20l1.5-2"/></svg>More spacing</button>
+    <button class="ax-t" type="button" data-ax="read" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Tap text to hear it</button>
+    <button class="ax-t" type="button" data-ax="links" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/><path d="M4 22h16"/></svg>Underline links</button>
+    <button class="ax-t" type="button" data-ax="ruler" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h18v6H3z"/><path d="M7 9v3M11 9v2M15 9v3M19 9v2"/></svg>Reading ruler</button>
+    <button class="ax-t" type="button" data-ax="mask" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18v5H3zM3 15h18v5H3z" fill="currentColor" fill-opacity=".25"/><path d="M3 11.9h18"/></svg>Reading mask</button>
+  </div></div>
+  <div class="ax-sec"><span>Colours</span><div class="ax-g">
+    <button class="ax-t" type="button" data-ax="hc" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>Stronger contrast</button>
+    <button class="ax-t" type="button" data-ax="grey" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3z"/><path d="M12 9v10" /></svg>Greyscale</button>
+    <button class="ax-t" type="button" data-ax="still" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>Stop animations</button>
+  </div>
+  <span style="margin-top:12px">Colour overlay</span>
+  <div class="ax-c" role="group" aria-label="Colour overlay">
+    <button type="button" data-axtint="" aria-pressed="true" style="background:#fff">None</button>
+    <button type="button" data-axtint="#fff3c4" aria-pressed="false" style="background:#fff3c4">Cream</button>
+    <button type="button" data-axtint="#d9ecff" aria-pressed="false" style="background:#d9ecff">Blue</button>
+    <button type="button" data-axtint="#dff5df" aria-pressed="false" style="background:#dff5df">Green</button>
+    <button type="button" data-axtint="#ffe0ec" aria-pressed="false" style="background:#ffe0ec">Pink</button>
+  </div></div>
+  <div class="ax-sec"><span>Pointer</span><div class="ax-g"><button class="ax-t" type="button" data-ax="cursor" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 9-6.2 1.3L9.5 20z"/></svg>Big cursor</button></div></div>
+  <p class="ax-msg" id="axMsg" aria-live="polite"><span></span></p>
+  <div class="ax-f"><button class="ax-read" type="button" id="axReadPage">Read this page aloud</button><button class="ax-reset" type="button" id="axReset">Reset all</button></div>
+</div>

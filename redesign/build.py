@@ -26,25 +26,32 @@ def esc(s): return html.escape(s, quote=True)
 def img(src, alt, w, h, cls='', lazy=True, extra=''):
     return f'<img class="fi {cls}" src="{src}" alt="{esc(alt)}" width="{w}" height="{h}"{" loading=\"lazy\" decoding=\"async\"" if lazy else " fetchpriority=\"high\""}{extra}>'
 
+SPLASH = open(R/'parts/splash.html').read()
+LANG = open(R/'parts/lang.html').read()
+A11Y = open(R/'parts/a11y.html').read()
+AXICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.2" r="1.9" fill="currentColor" stroke="none"/><path d="M4.5 8.2c2.4.8 4.9 1.2 7.5 1.2s5.1-.4 7.5-1.2M12 9.4v4.8M12 14.2l-3.4 7M12 14.2l3.4 7"/></svg>'
+
 def header(cur):
-    def a(k, href, label, side):
+    def a(k, href, label):
         c = ' aria-current="page"' if k == cur else ''
-        return f'<a class="n{k[0]}" href="{href}"{c}>{label}</a>'
+        return f'<a class="n{k[0]}" href="{href}" data-g="var(--g{k[0]})"{c}>{label}</a>'
+    ctx = '<a class="ctx" href="plates.html"><i aria-hidden="true"></i><span class="t-p">SMR Plates</span></a>' if cur == 'plates' else ''
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="hdr"><div class="hdr-in">
   <a class="mark" href="index.html" aria-label="SMR Studios home">{MARK}</a>
-  <nav class="nav" aria-label="Main">
-    <span class="l">{a('digital','digital.html','Digital','l')}<i class="dot" aria-hidden="true"></i></span>
-    {a('graphics','graphics.html','Graphics &amp; Print','c')}
-    <span class="r"><i class="dot" aria-hidden="true"></i>{a('marketing','marketing.html','Marketing','r')}</span>
-  </nav>
+  <nav class="sw{'' if cur in ('digital','graphics','marketing') else ' none'}" aria-label="Switch between Digital, Graphics &amp; Print and Marketing">
+    <span class="ind" aria-hidden="true"></span>
+    {a('digital','digital.html','Digital')}
+    {a('graphics','graphics.html','Graphics &amp; Print')}
+    {a('marketing','marketing.html','Marketing')}
+  </nav>{ctx}
 </div></header>'''
 
 def footer():
     return f'''<footer class="ftr"><div class="wrap">
   <a class="mark" href="index.html" aria-label="SMR Studios home">{MARK}</a>
   <div class="div-row"><span class="l"><a href="digital.html" class="t-d" style="text-decoration:none">Digital</a><i class="dot"></i></span><a href="graphics.html" class="t-g" style="text-decoration:none">Graphics &amp; Print</a><span class="r"><i class="dot"></i><a href="marketing.html" class="t-m" style="text-decoration:none">Marketing</a></span></div>
-  <p>High-end apps and websites, marketing, design and print. Professional quality at a price that makes sense.</p>
+  <p>High-end apps and websites, marketing (adverts, social media and automation), design and print. Professional quality at a price that makes sense.</p>
   <div class="contact"><a href="tel:+447931814538">07931 814538</a><a href="mailto:summar@smrgraphics.co.uk">summar@smrgraphics.co.uk</a></div>
   <div class="ig">
     <a href="https://www.instagram.com/smr.graphics/" target="_blank" rel="noopener">{IC['insta']}@smr.graphics</a>
@@ -52,27 +59,36 @@ def footer():
     <a href="https://www.instagram.com/smr.plates/" target="_blank" rel="noopener">{IC['insta']}@smr.plates</a>
   </div>
   <nav class="links" aria-label="More">
-    <a href="https://smrgraphics.co.uk/plates">Number plates</a>
-    <a href="https://smrgraphics.co.uk/calculator/">Commission calculator</a>
-    <a href="https://smrgraphics.co.uk/flappykabootar">Flappy Kabootar</a>
-    <a href="https://smrgraphics.co.uk/jummahdash">Jummah Dash</a>
+    <a href="digital.html">Ordering apps &amp; websites</a>
+    <a href="graphics.html#events">Event printing</a>
+    <a href="plates.html">Number plates</a>
+    <a href="calculator/" target="_blank" rel="noopener">Commission calculator</a>
+    <a href="https://smrgraphics.co.uk/flappykabootar?s=site">Flappy Kabootar</a>
+    <a href="https://smrgraphics.co.uk/jummahdash?s=site">Jummah Dash</a>
     <a href="https://smrgraphics.co.uk/demo-admin/">🔒 SMR Admin</a>
   </nav>
+  <div class="ftr-tools">
+    {LANG}
+    <button class="tool-btn ax-open" id="axBtn" type="button" aria-expanded="false" aria-controls="axPanel">{AXICON}Accessibility</button>
+  </div>
   <p class="small">© <span data-y>2026</span> SMR Studios. All rights reserved.<br>smrstudios.co.uk</p>
-</div></footer>'''
+</div></footer>
+{A11Y}
+<div id="gt_el" hidden></div>'''
 
 SVC = {
  'all':[('Website','Digital'),('Ordering app','Digital'),('Booking system','Digital'),('Loyalty app','Digital'),('Website + app + back end','Digital'),('Shop tablet & admin','Digital'),
         ('Logo / branding','Graphics & Print'),('Leaflets / business cards / menus','Graphics & Print'),('Banners / sign boards / flags','Graphics & Print'),('Stickers / car vinyl','Graphics & Print'),('Clothing / uniforms / embroidery','Graphics & Print'),
-        ('Social media: Starter','Marketing'),('Social media: Growth','Marketing'),('Social media: Pro','Marketing'),('Photo / video shoot','Marketing'),('Content creation','Marketing'),('Strategy','Marketing'),
+        ('Social media: Starter','Marketing'),('Social media: Growth','Marketing'),('Social media: Pro','Marketing'),('Photo / video shoot','Marketing'),('Content creation','Marketing'),('Strategy','Marketing'),('Adverts','Marketing'),('Automation','Marketing'),
         ('Number plates','Plates'),('Something else','')],
  'digital':['Website','Ordering app','Booking system','Loyalty app','Website + app + back end','Shop tablet & admin','Something else'],
  'graphics':['Logo / branding','Leaflets / business cards / menus','Banners / sign boards / flags','Stickers / car vinyl','Clothing / uniforms / embroidery','Something else'],
- 'marketing':['Social media: Starter','Social media: Growth','Social media: Pro','Photo / video shoot','Content creation','Strategy','Something else'],
+ 'marketing':['Social media: Starter','Social media: Growth','Social media: Pro','Photo / video shoot','Content creation','Strategy','Adverts','Automation','Something else'],
+ 'plates':['Number plates','Show plates','Private registration','Something else'],
 }
-BRAND = {'all':'SMR Studios','digital':'SMR Digital','graphics':'SMR Graphics','marketing':'SMR Marketing'}
-IG = {'all':'smr.graphics','digital':'smrdigitaluk','graphics':'smr.graphics','marketing':'smrdigitaluk'}
-HEAD = {'all':('Tell us what you need.',''),'digital':("Let's build your app.",'t-d'),'graphics':("Let's make something great together.",'t-g'),'marketing':("Let's grow your business.",'t-m')}
+BRAND = {'all':'SMR Studios','digital':'SMR Digital','graphics':'SMR Graphics','marketing':'SMR Marketing','plates':'SMR Plates'}
+IG = {'all':'smr.graphics','digital':'smrdigitaluk','graphics':'smr.graphics','marketing':'smrdigitaluk','plates':'smr.plates'}
+HEAD = {'all':('Tell us what you need.',''),'digital':("Let's build your app.",'t-d'),'graphics':("Let's make something great together.",'t-g'),'marketing':("Let's grow your business.",'t-m'),'plates':('Get your plates sorted today.','t-p')}
 
 def enquiry(kind):
     if kind == 'all':
@@ -103,7 +119,7 @@ def enquiry(kind):
   <div class="sent" aria-live="polite"><p>Opening WhatsApp with your message. Just press send.</p></div>
 </div></section>'''
 
-def page(name, cur, title, desc, body, extra_js=''):
+def page(name, cur, title, desc, body, extra_js='', extra_head='', body_cls=''):
     doc = f'''<!doctype html>
 <html lang="en-GB">
 <head>
@@ -115,21 +131,28 @@ def page(name, cur, title, desc, body, extra_js=''):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="https://smrstudios.co.uk/{'' if name=='index.html' else name.replace('.html','')}">
 <meta property="og:image" content="https://smrgraphics.co.uk/assets/og-share.jpg?v=3">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="icon" href="assets/icon-512.png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
 <link rel="preload" href="fonts/Poppins-Light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
-<script>/* old links like /#digital keep working */(function(){{var m={{'#digital':'digital.html','#graphics':'graphics.html','#marketing':'marketing.html'}};if(location.pathname.match(/(index\\.html|\\/)$/)&&m[location.hash])location.replace(m[location.hash])}})()</script>
+<link rel="stylesheet" href="css/site.css">{extra_head}
+<script>/* old links keep working: /#digital, /#graphics, /#marketing, /#plates, /?mockup=… */(function(){{var p=location.pathname,isHome=/(index\\.html|\\/)$/.test(p),m={{'#digital':'digital.html','#graphics':'graphics.html','#marketing':'marketing.html','#plates':'plates.html'}};if(!isHome)return;if(m[location.hash]){{location.replace(m[location.hash]);return}}if(/[?&]mockup=/.test(location.search))location.replace('graphics.html'+location.search)}})()</script>
+<script>/* no zoom (owner rule) */document.addEventListener('gesturestart',function(e){{e.preventDefault()}});</script>
 </head>
-<body>
+<body{f' class="{body_cls}"' if body_cls else ''}>
+{SPLASH}
 {header(cur)}
 <main id="main">
 {body}
 </main>
 {footer()}
-<script src="js/site.js" defer></script>{extra_js}
+<script src="js/site.js" defer></script>
+<script src="js/lang.js" defer></script>
+<script src="js/a11y.js" defer></script>{extra_js}
 </body>
 </html>'''
     doc = doc.replace('{ARW}', ARW)
@@ -140,8 +163,7 @@ def dialog(id_, inner):
   <button class="pj-x" type="button" aria-label="Close">{IC['x']}</button>
   <div class="pj-box">{inner}</div></div></dialog>'''
 
-SNW_COMP = f'''<div class="panel cut" style="--pb:#1b0a38;--pg:#4a1d9a">
-  <div class="snw-comp">{img('assets/snw-laptop.webp','Smash N Wings ordering website on a laptop',1300,797,'lap',lazy=False)}{img('assets/snw-phone.webp','Smash N Wings app on a phone',410,1141,'ph',lazy=False)}</div></div>'''
+SNW_COMP = f'''<div class="devs">{img('assets/snw-laptop.webp','Smash N Wings ordering website on a laptop',1600,1007,'lap',lazy=False)}{img('assets/snw-phone.webp','Smash N Wings app on a phone',640,1267,'ph',lazy=False)}</div>'''
 
 SNW_DIALOG = dialog('smash-n-wings', f'''
   <h2 id="pj-smash-n-wings-h"><span style="white-space:nowrap">Smash N Wings,</span> Bedford.</h2>
@@ -161,6 +183,8 @@ KAYA_DIALOG = dialog('kaya-lounge', f'''
   <div class="pj-gal"><div class="row3" style="grid-template-columns:repeat(2,1fr);max-width:720px;margin:0 auto">{img('assets/work/kaya-front.webp','Kaya Lounge A3 menu, front',900,1264)}{img('assets/work/kaya-back.webp','Kaya Lounge A3 menu, back',900,1264)}</div></div>
   <div class="btns"><a class="btn line" href="digital.html#apps">See the app in action {ARW}</a></div>''')
 
+STAND_SCENE = '<div class="stand cut">'+img('assets/event/backdrop.webp','Printed event backdrop, 2.5m tall',1200,1092,'bd')+img('assets/event/table.webp','Custom printed table cover, 6ft',1000,487,'tb')+img('assets/event/roller.webp','Roller banner, 2m tall',420,907,'rl')+'</div>'
+FONTS='\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Oswald:wght@600&display=swap">'
 # ------------------------------------------------------------------ HOME
 CLIENTS = [["smash-n-wings","Smash N Wings",0],["kaya-lounge","Kaya Lounge",1],["inspire-fm","Inspire FM",0],["toros","Toro’s Steakhouse",1],["grand-royale","Grand Royale",0],["beef-king","Beef King",1],["krispy","Krispy",0],["round-green-chippy","Round Green Chippy",1],["chai-express","Chai Express",1],["one-ummah","One Ummah",1],["mane-men","Mane Men",1],["chaiikhana","Chaiikhana",1],["the-engine","The Engine",0],["alloy-engineers","Alloy Engineers",0],["frp","FRP Security & Printing",0],["tutorbook","TutorBook",1],["amee-jee","Amee Jee",1]]
 def clients():
@@ -189,8 +213,8 @@ home = f'''
       <span class="cap"><b>Kaya Lounge</b><span>Shisha lounge &amp; live sport app</span><span class="go">See the project {ARW}</span></span>
     </a>
     <a class="shot proj" href="graphics.html#menus">
-      <div class="crop cut" style="aspect-ratio:1400/990">{img('assets/work/krispy-outside.webp','Krispy folded takeaway menu, outside',1400,990)}</div>
-      <span class="cap"><b>Krispy</b><span>Folded takeaway menu</span><span class="go">More menus {ARW}</span></span>
+      <div class="crop cut" style="aspect-ratio:1800/1271">{img('assets/work/krispy-leaflet.webp','Folded takeaway menu, inside',1800,1271)}</div>
+      <span class="cap"><b>Folded takeaway menu</b><span>Designed &amp; printed</span><span class="go">More menus {ARW}</span></span>
     </a>
     <a class="shot proj" href="graphics.html#signs">
       <div class="crop cut" style="--op:50% 40%">{img('assets/work/mrchkn-shop.webp','Mr. CHKN shop front sign',1600,1200)}</div>
@@ -207,12 +231,22 @@ home = f'''
   </div>
 </div></section>
 
+
+<section aria-labelledby="ev-h"><div class="wrap c">
+  <h2 id="ev-h">Got an event? <span class="t-g">Your whole stand, printed.</span></h2>
+  <div class="ev-items"><span>Backdrop</span><span>Roller banner</span><span>Custom table cover</span><span>Lanyards / Uniform</span><span>Tabletop displays</span></div>
+  <a class="shot" href="graphics.html#events" style="display:block">
+    {STAND_SCENE}
+    <span class="cap"><b>Event printing</b><span>Everything for your stall, in one order</span><span class="go">See the full stand {ARW}</span></span>
+  </a>
+</div></section>
+
 <section aria-labelledby="d-h"><div class="wrap c">
   <h2 id="d-h">Everything your business needs, under one roof.</h2>
   <div class="div-list">
     <a class="div-item" href="digital.html"><span class="nm t-d">Digital</span><p>High-end apps, websites &amp; back-end systems.</p><i class="bar g-d"></i></a>
     <a class="div-item" href="graphics.html"><span class="nm t-g">Graphics &amp; Print</span><p>Graphic design &amp; printing: logos, print, signage &amp; clothing.</p><i class="bar g-g"></i></a>
-    <a class="div-item" href="marketing.html"><span class="nm t-m">Marketing</span><p>Social media, content &amp; strategy.</p><i class="bar g-m"></i></a>
+    <a class="div-item" href="marketing.html"><span class="nm t-m">Marketing</span><p>Adverts, social media &amp; automation.</p><i class="bar g-m"></i></a>
   </div>
 </div></section>
 
@@ -221,8 +255,8 @@ home = f'''
 <section aria-labelledby="a-h"><div class="wrap c">
   <h2 id="a-h" style="font-size:clamp(24px,3vw,34px)">Also from SMR.</h2>
   <div class="also">
-    <a href="https://smrgraphics.co.uk/plates"><span class="ic">{IC['plate']}</span><span><b>Number plates</b><small>Show plates &amp; private regs, same day</small></span></a>
-    <a href="https://smrgraphics.co.uk/#graphics"><span class="ic">{IC['mock']}</span><span><b>Mock-up Studio</b><small>See your design before you print</small></span></a>
+    <a href="plates.html"><img src="assets/ic-plates.svg" alt="" width="44" height="44"><span><b>Number plates</b><small>Show plates &amp; private regs, same day</small></span></a>
+    <a href="graphics.html#tools"><img src="assets/ic-mockup.svg" alt="" width="44" height="44"><span><b>Mock-up Studio</b><small>See your design before you print</small></span></a>
     <a href="https://smrgraphics.co.uk/flappykabootar?s=site">{img('assets/flappy-icon.png','',44,44)}<span><b>Flappy Kabootar</b><small>Free game · around Luton town</small></span></a>
     <a href="https://smrgraphics.co.uk/jummahdash?s=site">{img('assets/jummah-icon.png','',44,44)}<span><b>Jummah Dash</b><small>Free game · late for Jummah again</small></span></a>
   </div>
@@ -233,7 +267,7 @@ home = f'''
 {KAYA_DIALOG}
 '''
 page('index.html', 'home', 'SMR Studios | Digital · Graphics & Print · Marketing',
-     'SMR Studios, Luton: apps and websites, design and print, and social media marketing. High quality, quick turnaround, great value.', home)
+     'SMR Studios, Luton: apps and websites, design and print, and marketing: adverts, social media and automation. High quality, quick turnaround, great value.', home)
 
 # ------------------------------------------------------------------ DIGITAL
 digital = f'''
@@ -284,7 +318,18 @@ digital = f'''
 <section aria-labelledby="calc-h"><div class="col c">
   <h2 id="calc-h">Busy every night. <span class="t-d">So where's the money?</span></h2>
   <p class="lede">The apps take a cut of every order, even collection orders where you do all the work. Pick the apps you use and see what they really cost you. Not including setup costs.</p>
-  <div class="btns"><a class="btn line" href="https://smrgraphics.co.uk/calculator/" target="_blank" rel="noopener">Open the commission calculator {ARW}</a></div>
+  <iframe id="calcFrame" class="calc" src="calculator/?embed=1" title="Platform commission calculator" loading="lazy"></iframe>
+  <div class="btns"><a class="btn line" href="calculator/" target="_blank" rel="noopener">Open the calculator full screen {ARW}</a></div>
+</div></section>
+
+<section aria-labelledby="gm-h"><div class="wrap c">
+  <h2 id="gm-h" style="font-size:clamp(24px,3vw,34px)">New · Free games, <span class="t-d">designed &amp; built by us.</span></h2>
+  <div class="games">
+    <a class="game cut" style="--gb:linear-gradient(180deg,#2f8fd8 0%,#5fb3ea 70%,#f3c46a 100%)" href="https://smrgraphics.co.uk/flappykabootar?s=site" aria-label="Play Flappy Kabootar, our new game">
+      <img src="assets/flappy-icon.png" alt="" width="84" height="84"><small>New · Free game</small><h3>Try Flappy Kabootar</h3><p>Flap your pigeon around Luton town and spot the places you know.</p><span class="by">Designed &amp; built by SMR Digital</span><span class="btn ink">Play now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="game cut" style="--gb:linear-gradient(180deg,#3b2a7a 0%,#8b3fa0 55%,#f08a4b 100%)" href="https://smrgraphics.co.uk/jummahdash?s=site" aria-label="Play Jummah Dash, our new game">
+      <img src="assets/jummah-icon.png" alt="" width="84" height="84"><small>New · Free game</small><h3>Play Jummah Dash</h3><p>Late for Jummah again. Blast through Luton on a pressure-cooker jetpack, dodge the zappers and grab the coins.</p><span class="by">Designed &amp; built by SMR Digital</span><span class="btn ink">Play now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  </div>
 </div></section>
 
 <section aria-labelledby="off-h"><div class="col c">
@@ -303,6 +348,7 @@ digital = f'''
 <section aria-labelledby="wy-h"><div class="wrap c" style="max-width:980px">
   <h2 id="wy-h">Everything to run it, <span class="t-d">not just an app.</span></h2>
   <p class="lede">Every build comes with the back end behind it, set up for how your business works.</p>
+  <p class="catch t-d">Less stress, more money.</p>
   <div class="list2" style="--acc:var(--gd)">
     <div><h3>Your own admin dashboard</h3><p>Change your menu, prices, photos, opening times and offers yourself, any time.</p></div>
     <div><h3>Booking system</h3><p>Tables, appointments or slots, booked straight into your system.</p></div>
@@ -344,7 +390,7 @@ digital = f'''
 {enquiry('digital')}
 {SNW_DIALOG}
 '''
-page('digital.html', 'digital', 'SMR Digital | High-end apps & websites',
+page('digital.html', 'digital', 'SMR Digital — High-end Apps & Websites, Affordable Prices',
      'High-end apps and websites, custom-built in your brand, with the back end to run it. No commission.', digital, '\n<script src="js/showcase.js" defer></script>')
 
 # ------------------------------------------------------------------ GRAPHICS
@@ -356,8 +402,8 @@ graphics = f'''
   <h1>Your brand, <span class="t-g">designed &amp; printed right.</span></h1>
   <p class="lede">Logos, print, signage and custom clothing for businesses that want to look the part. Professional quality and quick turnaround, at prices that make sense.</p>
   <a class="shot hov feat" href="#menus">
-    <div class="crop cut" style="aspect-ratio:1400/990">{img('assets/work/krispy-outside.webp','Krispy folded takeaway menu, outside',1400,990,lazy=False)}</div>
-    <span class="cap"><b>Krispy</b><span>Folded takeaway menu</span><span class="go">See the inside {ARW}</span></span>
+    <div class="crop cut" style="aspect-ratio:1800/1271">{img('assets/work/krispy-leaflet.webp','Folded takeaway menu, inside',1800,1271,lazy=False)}</div>
+    <span class="cap"><b>Folded takeaway menu</b><span>Designed &amp; printed</span><span class="go">More menus {ARW}</span></span>
   </a>
   <div class="tick" style="--acc:var(--gg)"><span>High quality</span><span>Fast turnaround</span><span>Great value</span><span>Proof approved</span></div>
 </div></section>
@@ -382,7 +428,7 @@ graphics = f'''
 
   <div class="cat" id="menus"><h3>Menus</h3><p>Table menus, folded takeaway menus and big wall menu boards, designed to sell.</p>
     <div class="gal" style="align-items:center">
-      {flip('assets/work/krispy-outside.webp','assets/work/krispy-inside.webp','Krispy folded menu, outside','Krispy folded menu, inside',1400,990,'min(760px,92vw)')}
+      <figure style="width:min(900px,100%)">{img('assets/work/krispy-leaflet.webp','Folded takeaway menu, inside',1800,1271,extra=' style="width:100%"')}<figcaption>Takeaway menu, inside</figcaption></figure>
     </div>
     <div class="gal">
       {flip('assets/work/kaya-front.webp','assets/work/kaya-back.webp','Kaya Lounge A3 menu, front','Kaya Lounge A3 menu, back',900,1264,'min(300px,42vw)')}
@@ -396,9 +442,12 @@ graphics = f'''
       <figure>{img('assets/work/toros-banner.webp',"Toro's Steakhouse Luton vinyl banner",1600,533,extra=' style="width:min(1000px,92vw)"')}<figcaption>Toro's Steakhouse</figcaption></figure>
     </div>
     <div class="gal">
-      <figure>{img('assets/work/jinnah-roller.webp','Jinnah Cup roller banner',595,1400,extra=' style="width:min(190px,27vw)"')}<figcaption>Jinnah Cup</figcaption></figure>
+      <figure>{img('assets/work/tutorbook-roller.webp','TutorBook roller banner',600,1411,extra=' style="width:min(190px,27vw)"')}<figcaption>TutorBook</figcaption></figure>
       <figure>{img('assets/work/raiseup-roller.webp','The Raise Up Foundation roller banner',595,1400,extra=' style="width:min(190px,27vw)"')}<figcaption>Raise Up</figcaption></figure>
       <figure>{img('assets/work/alpha360-roller.webp','Alpha 360 roller banner',595,1400,extra=' style="width:min(190px,27vw)"')}<figcaption>Alpha 360</figcaption></figure>
+    </div>
+    <div class="gal">
+      <figure>{img('assets/work/alloy-roller.webp','Alloy Engineers banner',700,993,extra=' style="width:min(300px,62vw)"')}<figcaption>Alloy Engineers</figcaption></figure>
     </div></div>
 
   <div class="cat" id="posters"><h3>Posters</h3><p>Event posters, launch posters and promotional posters of any kind, designed to stop people in their tracks.</p>
@@ -408,13 +457,30 @@ graphics = f'''
     </div></div>
 
   <div class="cat" id="clothing"><h3>Uniforms &amp; clothing</h3><p>Embroidered and printed workwear that makes your team look the part.</p>
-    <div class="gal">{flip('assets/work/snw-polo-front.webp','assets/work/snw-polo-back.webp','Smash N Wings embroidered staff polo, front','Smash N Wings embroidered staff polo, back',700,875,'min(340px,70vw)')}</div></div>
+    <div class="gal">{flip('assets/work/snw-polo-front.webp','assets/work/snw-polo-back.webp','Smash N Wings embroidered staff polo, front','Smash N Wings embroidered staff polo, back',700,875,'min(300px,62vw)')}
+      <figure>{img('assets/work/snw-cap.webp','Smash N Wings embroidered cap',900,685,extra=' style="width:min(320px,62vw)"')}<figcaption>Smash N Wings cap</figcaption></figure>
+      <figure>{img('assets/work/kaya-hoodie.webp','Kaya Lounge hoodie',1000,1205,extra=' style="width:min(300px,62vw)"')}<figcaption>Kaya Lounge hoodie</figcaption></figure></div></div>
 
   <div class="cat" id="stickers"><h3>Stickers</h3><p>Die-cut and round stickers for packaging, bags and windows.</p>
     <div class="gal"><figure>{img('assets/work/sweetlife-sticker.webp','The Sweet Life round sticker',800,800,extra=' style="width:min(300px,64vw);border-radius:50%"')}<figcaption>The Sweet Life</figcaption></figure></div></div>
 
   <div class="cat" id="signs"><h3>Shop signs</h3><p>Built-up 3D lettering and full shop fronts, designed and fitted.</p>
     <div class="gal"><figure style="width:min(1000px,100%)"><div class="crop cut" style="aspect-ratio:4/3">{img('assets/work/mrchkn-shop.webp','Mr. CHKN shop front sign',1600,1200)}</div><figcaption>Mr. CHKN</figcaption></figure></div></div>
+</div></section>
+
+<section id="services" aria-labelledby="sv-h"><div class="wrap c">
+  <h2 id="sv-h">What we do.</h2>
+  <div class="chips" data-filter="svcList" role="group" aria-label="Filter services"><button class="chip" type="button" data-cat="all" aria-pressed="true">All</button><button class="chip" type="button" data-cat="design" aria-pressed="false">Design</button><button class="chip" type="button" data-cat="print" aria-pressed="false">Print</button><button class="chip" type="button" data-cat="sign" aria-pressed="false">Signage</button><button class="chip" type="button" data-cat="wear" aria-pressed="false">Clothing &amp; merch</button></div>
+  <ul class="svc" id="svcList" style="padding:0"><li data-cat="design"><b>Logo design</b><span>Memorable logos that work everywhere.</span></li><li data-cat="design"><b>Logo animation</b><span>Bring your logo to life for reels &amp; intros.</span></li><li data-cat="design"><b>Branding</b><span>Colours, fonts and a look that sticks.</span></li><li data-cat="design"><b>Social media graphics</b><span>Posts, stories, offers and menus.</span></li><li data-cat="print"><b>Leaflets</b><span>Flyers and leaflets that get noticed.</span></li><li data-cat="print"><b>Business cards</b><span>Premium cards that leave an impression.</span></li><li data-cat="print"><b>Menus</b><span>Takeaway, table and board menus.</span></li><li data-cat="print"><b>Posters</b><span>Any size, sharp and vibrant.</span></li><li data-cat="print"><b>Stickers</b><span>Logo, packaging and window stickers.</span></li><li data-cat="sign"><b>Banners</b><span>Indoor and outdoor, any size.</span></li><li data-cat="sign"><b>Sign boards</b><span>Shop signs that stand out on the street.</span></li><li data-cat="sign"><b>Flags</b><span>Feather flags and branded flags.</span></li><li data-cat="sign"><b>Car vinyl</b><span>Vehicle graphics and lettering.</span></li><li data-cat="sign"><b>Backdrops</b><span>Event, stage and photo backdrops.</span></li><li data-cat="sign"><b>Table cloths</b><span>Branded cloths for stalls and events.</span></li><li data-cat="wear"><b>Embroidery</b><span>Stitched logos on clothing and caps.</span></li><li data-cat="wear"><b>Uniforms &amp; custom clothing</b><span>Workwear, tees and hoodies printed or embroidered.</span></li><li data-cat="wear"><b>Tote bags</b><span>Branded bags for shops and events.</span></li><li data-cat="wear"><b>Lanyards</b><span>Printed lanyards for staff and events.</span></li><li data-cat="wear"><b>Custom air fresheners</b><span>Your logo, hanging in every car.</span></li></ul>
+</div></section>
+
+<section id="events" aria-labelledby="ev2-h"><div class="wrap c">
+  <h2 id="ev2-h">Your whole stand, <span class="t-g">printed.</span></h2>
+  <div class="ev-items"><span>Backdrop</span><span>Roller banner</span><span>Custom table cover</span><span>Lanyards / Uniform</span><span>Tabletop displays</span></div>
+  {STAND_SCENE}
+  <div class="stand-row">{img('assets/event/lanyards.webp','Printed lanyards',800,547,'ly')}{img('assets/event/stands.webp','Tabletop displays',700,551,'st')}</div>
+  <div class="polas"><figure class="pola">{img('assets/event/photo1.webp','A printed stand set up at an expo',1000,808)}<figcaption>Set up and ready</figcaption></figure><figure class="pola">{img('assets/event/photo2.webp','A printed stand in use at an expo',1000,808)}<figcaption>In action at the expo</figcaption></figure></div>
+  <div class="btns"><a class="btn ink" href="#ask" data-ask="Banners / sign boards / flags">Print my stand {ARW}</a></div>
 </div></section>
 
 <section aria-labelledby="hw-h"><div class="col c">
@@ -427,26 +493,28 @@ graphics = f'''
   <div class="btns"><a class="btn ink" href="#ask">Get a free quote {ARW}</a></div>
 </div></section>
 
-<section aria-labelledby="tl-h"><div class="wrap c">
+<section id="tools" aria-labelledby="tl-h"><div class="wrap c">
   <h2 id="tl-h" style="font-size:clamp(24px,3vw,34px)">Try it before you print.</h2>
   <div class="also">
-    <a href="https://smrgraphics.co.uk/#graphics"><span class="ic">{IC['mock']}</span><span><b>Mock-up Studio</b><small>Upload your design, try it on banners, cards &amp; more</small></span></a>
-    <a href="https://smrgraphics.co.uk/plates"><span class="ic">{IC['plate']}</span><span><b>Number plates</b><small>Try our new plate builder</small></span></a>
+    <a href="#" data-mockup="roller"><img src="assets/ic-mockup.svg" alt="" width="44" height="44"><span><b>Mock-up Studio</b><small>Upload your design, try it on banners, cards &amp; more</small></span></a>
+    <a href="plates.html"><img src="assets/ic-plates.svg" alt="" width="44" height="44"><span><b>Number plates</b><small>Try our new plate builder</small></span></a>
   </div>
 </div></section>
 
 {clients()}
 {enquiry('graphics')}
 '''
-page('graphics.html', 'graphics', 'SMR Graphics | Design & print',
-     'Logos, print, signage and custom clothing for businesses that want to look the part. Professional quality and quick turnaround.', graphics)
+page('graphics.html', 'graphics', 'SMR Graphics — Design, Print, Signage & Clothing',
+     'Logos, print, signage and custom clothing for businesses that want to look the part. Professional quality and quick turnaround.', graphics,
+     extra_js='\n<script src="js/mockup.js" defer></script>', extra_head=FONTS)
 
 # ------------------------------------------------------------------ MARKETING
 Y = '<td class="y" aria-label="Included">✓</td>'; X = '<td class="x" aria-label="Not included">–</td>'
 marketing = f'''
 <section class="hero intro"><div class="wrap c">
   <h1>Get seen. Get followed. <span class="t-m">Grow online.</span></h1>
-  <p class="lede">Social media management, content creation and strategy for local businesses. We set it up, make the content and keep it posting.</p>
+  <p class="lede">Adverts, social media management, content creation, automation and strategy for local businesses. We set it up, make the content and keep it posting.</p>
+  <p class="catch t-m">Less stress, more money.</p>
   <a class="shot hov feat" href="#content">
     <div class="row3 cut" style="background:#16120a;padding:clamp(18px,4vw,48px) clamp(14px,4vw,48px) 0;align-items:end">{img('assets/work/fuegos-poster.webp','Fuegos grand opening announcement',900,1273,lazy=False)}{img('assets/work/snw-front.webp','Smash N Wings Hello Luton launch artwork',800,1131,lazy=False)}{img('assets/work/timed-nye-front.webp',"Tim & Ed Cafe New Year's Eve menu",900,1277,lazy=False)}</div>
     <span class="cap"><b>Launches, offers &amp; event menus</b><span>Fuegos · Smash N Wings · Tim &amp; Ed Cafe</span><span class="go">What we make {ARW}</span></span>
@@ -500,6 +568,49 @@ marketing = f'''
 {clients()}
 {enquiry('marketing')}
 '''
-page('marketing.html', 'marketing', 'SMR Marketing | Social media, content & strategy',
-     'Social media management, content creation and strategy for local businesses. We set it up, make the content and keep it posting.', marketing)
+page('marketing.html', 'marketing', 'SMR Marketing — Adverts, Social Media & Automation',
+     'Adverts, social media management, content creation, automation and strategy for local businesses. We set it up, make the content and keep it posting.', marketing)
+
+PL_B,PL_IG,PL_USP,PL_T=__import__('ast').literal_eval(open(''+str(R/'parts/plates_parts.txt')+'').read())
+plates = f'''
+<section class="hero intro"><div class="wrap pl-hero">
+  <div>
+    <a class="back" href="graphics.html">← Back to Graphics &amp; Print</a><br>
+    <div class="ticker"><span class="dot"></span>Same day&nbsp;<b><span>4D plates</span><span>3D gel</span><span>4D gel</span><span>Hex plates</span><span>Bevelled</span><span>Private regs</span><span>4D plates</span></b></div>
+    <h1>Plates that turn heads. <span class="t-p">Same day.</span></h1>
+    <p class="lede">Show plates, standard number plates and custom registrations. Top quality at the best prices, with same-day turnaround.</p>
+  </div>
+  {PL_B}
+</div></section>
+
+<section aria-label="Why SMR Plates" style="padding-top:0">{PL_USP}</section>
+
+<section id="p-insta" aria-labelledby="pi-h"><div class="wrap c">
+  <h2 id="pi-h">Recent plates on <span class="t-p">Instagram.</span></h2>
+  <div style="margin-top:30px;text-align:left">{PL_IG}</div>
+</div></section>
+
+<section id="p-types" aria-labelledby="pt-h"><div class="wrap c">
+  <h2 id="pt-h">We do them <span class="t-p">all.</span></h2>
+  <p class="lede">Mix any letters with any plate shape, then add a tint or border. Tap one to see it on your reg.</p>
+  <div style="text-align:left">{PL_T}</div>
+</div></section>
+
+<section aria-labelledby="pr-h"><div class="wrap">
+  <div class="regs">
+    <div><h2 id="pr-h">Find your <span class="t-p">perfect reg.</span></h2><p class="lede" style="margin-left:0">Your name, your business, your initials. Tell us what you're after and we'll find the best options at the best price.</p></div>
+    <form id="regSearch">
+      <div class="fld"><label for="rs">What would you like your reg to say?</label><input id="rs" placeholder="e.g. SAM 1, AL1 or BIG BOSS" style="font-family:Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:1.25rem"></div>
+      <div class="fld"><label for="rb">Budget <span class="opt">(optional)</span></label><select id="rb"><option>Not sure yet</option><option>Up to £500</option><option>£500 – £1,500</option><option>£1,500 – £5,000</option><option>£5,000+</option></select></div>
+      <button class="btn ink" type="submit">Search via WhatsApp {{ARW}}</button>
+    </form>
+  </div>
+</div></section>
+
+{enquiry('plates')}
+'''
+page('plates.html', 'plates', 'SMR Plates — Show Plates, Number Plates & Private Registrations',
+     'Show plates, standard number plates and custom registrations. Top quality at the best prices, with same-day turnaround.', plates,
+     extra_js='\n<script src="js/plate.js" defer></script>\n<script src="js/plates.js" defer></script>',
+     extra_head=FONTS+'\n<link rel="stylesheet" href="css/plates.css">', body_cls='pl')
 print('built')

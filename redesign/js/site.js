@@ -14,7 +14,7 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].incl
 const hasVT='onpagereveal' in window||!!document.startViewTransition&&CSS.supports('view-transition-name: a');
 if(!hasVT)document.body.classList.add('no-vt');
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href]');if(!a||hasVT||RM.matches)return;
+  if(e.defaultPrevented)return;const a=e.target.closest('a[href]');if(!a||hasVT||RM.matches)return;
   const u=new URL(a.href,location.href);
   if(a.target==='_blank'||u.origin!==location.origin||u.pathname===location.pathname||e.metaKey||e.ctrlKey||e.shiftKey)return;
   e.preventDefault();document.body.classList.add('leaving');setTimeout(()=>location.href=a.href,200);
@@ -92,4 +92,43 @@ const h=location.hash.slice(1);if(h&&document.getElementById('pj-'+h))openPJ('pj
 /* (the whole shot is a link/button, so no tap is ever wasted) */
 
 window.SMRui={openPJ,RM,$,$$};
+/* header switcher: the S-cut indicator slides to the page you pick, then the page changes */
+const sw=$('.sw');
+if(sw){const ind=$('.ind',sw);
+  const geo=a=>{const l=Math.max(5,a.offsetLeft-6),r=Math.min(sw.clientWidth-5,a.offsetLeft+a.offsetWidth+6);ind.style.width=(r-l)+'px';ind.style.transform=`translateX(${l}px)`};
+  const put=(a,anim)=>{if(!a){ind.classList.remove('on');sw.classList.add('none');return}
+    if(!anim){sw.classList.add('noanim')}
+    ind.style.setProperty('--g',a.dataset.g);geo(a);sw.classList.remove('none');ind.classList.add('on');
+    if(!anim)requestAnimationFrame(()=>requestAnimationFrame(()=>sw.classList.remove('noanim')))};
+  const cur=()=>$('a[aria-current=page]',sw);
+  const init=()=>put(cur(),false);init();document.fonts&&document.fonts.ready.then(init);addEventListener('resize',init);
+  addEventListener('pageshow',init);
+  $$('a',sw).forEach(a=>{
+    a.addEventListener('click',e=>{if(a===cur()||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+      e.preventDefault();const from=cur();$$('a',sw).forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');if(from)put(a,true);else{sw.classList.add('noanim');ind.style.setProperty('--g',a.dataset.g);geo(a);void ind.offsetWidth;sw.classList.remove('noanim','none');ind.classList.add('on')}
+      setTimeout(()=>location.href=a.href,RM.matches?0:460)});
+  });
+}
+
+/* commission calculator iframe grows to fit (the calculator posts its height) */
+addEventListener('message',e=>{const f=document.getElementById('calcFrame');if(!f||e.source!==f.contentWindow||!e.data||!e.data.smrCalcHeight)return;const h=Math.ceil(e.data.smrCalcHeight)+4;if(Math.abs(f.offsetHeight-h)>2)f.style.height=h+'px'});
+
+/* "What we do" filter: items fade out, the list closes up, the new ones fade in */
+$$('[data-filter]').forEach(f=>{const list=document.getElementById(f.dataset.filter);if(!list)return;
+  f.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+    $$('.chip',f).forEach(x=>x.setAttribute('aria-pressed',x===b));const cat=b.dataset.cat,items=$$('li',list);
+    items.forEach(li=>li.classList.add('out'));
+    setTimeout(()=>{items.forEach(li=>{const show=cat==='all'||li.dataset.cat===cat;li.classList.toggle('gone',!show)});
+      requestAnimationFrame(()=>items.forEach((li,i)=>{if(!li.classList.contains('gone')){li.style.transitionDelay=Math.min(i,12)*25+'ms';li.classList.remove('out')}}));
+      setTimeout(()=>items.forEach(li=>li.style.transitionDelay=''),700)},RM.matches?0:260)});
+});
+
+/* Share a mock-up: uploads a JPEG, returns a view-only link (kept 30 days). Used by Mock-up Studio and "See it on your car". */
+window.SMRShare={upload(canvas,kind,title){return new Promise((res,rej)=>{const m=1800,k=Math.min(1,m/Math.max(canvas.width,canvas.height));let c=canvas;
+  if(k<1){c=document.createElement('canvas');c.width=Math.round(canvas.width*k);c.height=Math.round(canvas.height*k);c.getContext('2d').drawImage(canvas,0,0,c.width,c.height)}
+  c.toBlob(b=>{if(!b)return rej();fetch('/share/api.php',{method:'POST',body:b,headers:{'Content-Type':'image/jpeg','X-Kind':kind,'X-Title':encodeURIComponent(title||'')}}).then(r=>r.json()).then(j=>j.ok?res(j.url):rej(j.error)).catch(()=>rej())},'image/jpeg',.87)})}};
+window.openWA=openWA;window.CONTACT={whatsapp:CONTACT.whatsapp};
+
 })();
+/* in-page links land just under the sticky header */
+(function(){const h=document.querySelector('.hdr');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrh',(h.offsetHeight+12)+'px');set();addEventListener('resize',set)})();

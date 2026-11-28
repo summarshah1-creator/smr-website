@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2a1c"/><stop offset="1" stop-color="#07120c"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7bdc3c"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
+<rect width="100" height="100" rx="22" fill="url(#g)"/>
+<rect x="22" y="18" width="24" height="58" rx="2.5" fill="url(#a)"/><rect x="18" y="76" width="32" height="5" rx="2.5" fill="#cfd8d3"/><path d="M27 28h14M27 34h10" stroke="#06140d" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<g transform="rotate(-9 66 52)"><rect x="50" y="40" width="34" height="22" rx="2.5" fill="#fff"/><rect x="55" y="45" width="15" height="4" rx="2" fill="url(#a)"/><rect x="55" y="52" width="22" height="3" rx="1.5" fill="#c9d2cd"/></g>
+<path d="M47 62 l0 11 l11 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="M88 41 l0 -11 l-11 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>
