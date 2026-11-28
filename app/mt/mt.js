@@ -30,7 +30,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-play]')) {
 const TAS = [['SubhanAllah', 'سُبْحَانَ ٱللَّٰهِ', 33], ['Alhamdulillah', 'ٱلْحَمْدُ لِلَّٰهِ', 33], ['Allahu Akbar', 'ٱللَّٰهُ أَكْبَرُ', 34]];
 function mountHome() {
   const oa = $('#ahOA'); if (!oa || $('#mtTas')) return !!$('#mtTas');
-  oa.insertAdjacentHTML('beforebegin', `<button class="mt-tas" type="button" id="mtTas" aria-label="Count tasbih"><small>Tasbih · tap</small><div><span class="ar" id="mtTasAr"></span><span class="big" id="mtTasN">0</span> <span class="of" id="mtTasOf"></span></div><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle id="mtTasArc" cx="60" cy="60" r="48" fill="none" stroke="#d2d1cf" stroke-width="10" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" transform="rotate(-90 60 60)"/></svg></button>`);
+  oa.insertAdjacentHTML('beforebegin', `<button class="mt-tas" type="button" id="mtTas" aria-label="Count tasbih"><small>Tasbih · tap</small><div><span class="ar" id="mtTasAr"></span><span class="big" id="mtTasN">0</span> <span class="of" id="mtTasOf"></span></div><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle id="mtTasArc" cx="60" cy="60" r="48" fill="none" stroke="#dddbd6" stroke-width="10" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" transform="rotate(-90 60 60)"/></svg></button>`);
   let tI = store.get('mtTasI', 0), tN = store.get('mtTasN', 0);
   const draw = () => { const [n, ar, max] = TAS[tI]; $('#mtTasAr').textContent = ar; $('#mtTasN').textContent = tN; $('#mtTasOf').textContent = `of ${max}`; $('#mtTasArc').style.strokeDashoffset = 302 - 302 * Math.min(1, tN / max); $('#mtTas').setAttribute('aria-label', `${n}: ${tN} of ${max}. Tap to count`); };
   $('#mtTas').onclick = () => { const max = TAS[tI][2]; tN++; const k = 'ts_' + dkey(new Date()); store.set(k, store.get(k, 0) + 1); if (tN >= max) { tN = 0; tI = (tI + 1) % TAS.length; if (navigator.vibrate) navigator.vibrate([20, 40, 20]); } else if (navigator.vibrate) navigator.vibrate(8); store.set('mtTasI', tI); store.set('mtTasN', tN); draw(); };
@@ -52,7 +52,7 @@ if (T) {
     const s = document.createElement('script'); s.src = 'ngs/skills.js'; s.onload = () => { node.innerHTML = ''; go(); }; document.body.appendChild(s);
   }];
 }
-const THEME = { pathfinder: ['#f6f7f9', '#26313b', '#3b4d5d'], skills: ['#f5f8f6', '#264237', '#437656'] };
+const THEME = { pathfinder: ['#f7f9fb', '#293138', '#404d58'], skills: ['#f6faf7', '#2c3c36', '#33c76a'] };
 document.addEventListener('ifm:tool', e => {
   const k = e.detail, th = THEME[k]; if (!th) return;
   const scr = document.getElementById('scr');

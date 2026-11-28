@@ -152,12 +152,17 @@ for root, _, fs in os.walk(OUT):
         t = re.sub(r'font:\s*(700|800|900) ', 'font:600 ', t)
         if t != o: open(q, 'w', encoding='utf-8').write(t)
 print('done')
-# ---------- My Sirat look: every colour muted (same hue, much softer) so tools keep a subtle tint on black and grey ----------
+# ---------- My Sirat look: black and grey base, every other colour a pastel of its own hue ----------
 import colorsys
-SAT_K, SAT_MAX = .36, .30
+SAT_K, SAT_MAX, PASTEL = .78, .62, .2
 def _mute(r, g, b):
     h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-    s = min(s * SAT_K, SAT_MAX)
+    if l < .30:
+        # dark shades are page and panel backgrounds: keep them near grey so the base stays black and grey
+        s = min(s * .3, .16)
+    else:
+        # everything else becomes a pastel of its own hue: softer and a little lighter (royal blue -> soft blue, hot pink -> pastel pink)
+        s = min(s * SAT_K, SAT_MAX); l = l + (1 - l) * PASTEL
     return tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
 def _hex(m):
     pre, x = m.group(1), m.group(2)

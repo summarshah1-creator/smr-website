@@ -12,7 +12,7 @@ if (S.theme === 'auto') S.theme = 'dark';
 
 /* ---------- apply ---------- */
 const mq = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() { const d = S.theme === 'dark'; H.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#0b0b0c' : '#f5f6f4'; const b = $('#darkBtn span'); if (b) b.textContent = d ? 'Light mode' : 'Dark mode'; }
+function applyTheme() { const d = S.theme === 'dark'; H.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#0b0b0c' : '#f8f9f5'; const b = $('#darkBtn span'); if (b) b.textContent = d ? 'Light mode' : 'Dark mode'; }
 mq.addEventListener && mq.addEventListener('change', () => { if (S.theme === 'auto') applyTheme(); });
 function apply() {
   applyTheme();
@@ -33,8 +33,8 @@ html.ax-dys{--body:"OpenDyslexic",sans-serif!important;--display:"OpenDyslexic",
 html.ax-dys body,html.ax-dys input,html.ax-dys button,html.ax-dys select,html.ax-dys textarea{font-family:"OpenDyslexic",sans-serif!important}
 html.ax-dys [lang=ar],html.ax-dys .ar,html.ax-dys .ur-t{font-family:"Amiri","Noto Nastaliq Urdu",serif!important}
 html.ax-hear p,html.ax-hear h1,html.ax-hear h2,html.ax-hear h3,html.ax-hear h4{cursor:pointer}
-.ax-reading{background:rgba(164,163,161,.28)!important;border-radius:6px;box-shadow:0 0 0 4px rgba(164,163,161,.28)}
-.ax-rul{position:fixed;left:0;right:0;height:52px;z-index:9998;pointer-events:none;display:none;background:rgba(201,192,156,.22);box-shadow:0 0 0 100vmax rgba(0,0,0,.28);border-top:2px solid rgba(166,149,89,.6);border-bottom:2px solid rgba(166,149,89,.6)}
+.ax-reading{background:rgba(184,182,178,.28)!important;border-radius:6px;box-shadow:0 0 0 4px rgba(184,182,178,.28)}
+.ax-rul{position:fixed;left:0;right:0;height:52px;z-index:9998;pointer-events:none;display:none;background:rgba(232,216,156,.22);box-shadow:0 0 0 100vmax rgba(0,0,0,.28);border-top:2px solid rgba(216,189,90,.6);border-bottom:2px solid rgba(216,189,90,.6)}
 html.ax-ruler .ax-rul{display:block}`; document.head.appendChild(axCss);
 const save = () => { store.set('settings', S); store.set('dark', H.classList.contains('dark')); apply(); };
 apply();
@@ -78,7 +78,7 @@ function body() {
   <section class="st-sec"><h3>${ic('colour')}Colours</h3>
     ${sw('hc', 'Stronger contrast')}
     ${sw('grey', 'Greyscale')}
-    <div class="st-row st-col"><div><b>Colour overlay</b><small>A soft tint over the screen can make reading easier</small></div><div class="st-tints">${[['', 'None', '#fff'], ['#eae7d9', 'Cream'], ['#e6ecf2', 'Blue'], ['#e6eee6', 'Green'], ['#f4ebee', 'Pink']].map(([v, n, c]) => `<button type="button" data-tint="${v}" aria-pressed="${S.tint === v}" style="background:${c || v}">${n}</button>`).join('')}</div></div></section>
+    <div class="st-row st-col"><div><b>Colour overlay</b><small>A soft tint over the screen can make reading easier</small></div><div class="st-tints">${[['', 'None', '#fff'], ['#f6f0d9', 'Cream'], ['#e6f0f9', 'Blue'], ['#e7f5e7', 'Green'], ['#faebf1', 'Pink']].map(([v, n, c]) => `<button type="button" data-tint="${v}" aria-pressed="${S.tint === v}" style="background:${c || v}">${n}</button>`).join('')}</div></div></section>
   <section class="st-sec"><h3>${ic('globe')}Language</h3>
     <div class="st-row"><div><b>App language</b><small>Translated automatically on the live site</small></div><select id="stLang" aria-label="App language">${langs.map(([v, n]) => `<option value="${v}" ${v === curL ? 'selected' : ''}>${n}</option>`).join('')}</select></div></section>
   <section class="st-sec"><h3>${ic('info')}About</h3>

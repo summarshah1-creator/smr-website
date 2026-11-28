@@ -1,5 +1,5 @@
 /* MySirat: brand layer over the toolkit engine. Designed & built by SMR Digital. */
-:root{--mt-deep:#1a2c2b;--mt-deep2:#121d1d;--mt-em:#355d55;--mt-em2:#3f6b5d;--mt-gold:#a89572;--mt-gold2:#c1b18c}
+:root{--mt-deep:#1d2928;--mt-deep2:#141b1b;--mt-em:#3d5550;--mt-em2:#33bb8e;--mt-gold:#d3b274;--mt-gold2:#e4c98c}
 /* nothing from the radio station */
 #intro,.player,#player,.inst,.np,.npchip,.rfeed,#ahOA,
 [data-page=home]>.hero,[data-page=home] .sec:has(#podRail),[data-page=home] .reel-sec,[data-page=home] .adv-sec,[data-page=home] .nlp-wrap,
@@ -22,7 +22,7 @@ html.dark .mt-wm b{color:#fff}
 a[href="#advertise"]{display:none!important}
 
 /* MySirat brand */
-:root{--sir-black:#0b0b0c;--sir-char:#1a1918;--sir-stone:#a4a3a1;--sir-stone2:#7c7a78;--sir-paper:#f6f5f2}
+:root{--sir-black:#0b0b0c;--sir-char:#1a1918;--sir-stone:#b8b6b2;--sir-stone2:#989591;--sir-paper:#f6f5f2}
 html:not(.dark) body{background:var(--sir-paper)}
 html:not(.dark) .ah{background:#ecebe7!important;color:#0b0b0c}
 footer .flogo{background:#0b0b0c}
