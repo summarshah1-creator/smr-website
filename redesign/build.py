@@ -440,9 +440,10 @@ graphics = f'''
 
   <div class="cat" id="flyers"><h3>Leaflets &amp; flyers</h3><p>Double-sided A5 flyers that grab attention, and folded leaflets that tell the full story.</p>
     <div class="gal">
-      {flip('assets/work/beefking-front.webp','assets/work/beefking-back.webp','Beef King A5 leaflet, front','Beef King A5 leaflet, back',800,1131,'min(300px,42vw)')}
-      {flip('assets/work/snw-front.webp','assets/work/snw-back.webp','Smash N Wings A5 leaflet, front','Smash N Wings A5 leaflet, back',800,1131,'min(300px,42vw)')}
-      <figure>{img('assets/work/medflow-1.webp','Medflow Dynamics leaflet, cover',760,1075,extra=' style="width:min(300px,42vw)"')}<figcaption>Medflow Dynamics leaflet</figcaption></figure>
+      {flip('assets/work/beefking-front.webp','assets/work/beefking-back.webp','Beef King A5 leaflet, front','Beef King A5 leaflet, back',800,1131,'min(236px,42vw)')}
+      {flip('assets/work/snw-front.webp','assets/work/snw-back.webp','Smash N Wings A5 leaflet, front','Smash N Wings A5 leaflet, back',800,1131,'min(236px,42vw)')}
+      <figure>{img('assets/work/medflow-1.webp','Medflow Dynamics leaflet, cover',760,1075,extra=' style="width:min(236px,42vw)"')}<figcaption>Medflow Dynamics leaflet</figcaption></figure>
+      <figure>{img('assets/work/alloy-roller.webp','Alloy Engineers leaflet',700,993,extra=' style="width:min(236px,42vw)"')}<figcaption>Alloy Engineers leaflet</figcaption></figure>
     </div></div>
 
   <div class="cat" id="menus"><h3>Menus</h3><p>Table menus, folded takeaway menus and big wall menu boards, designed to sell.</p>
@@ -464,9 +465,6 @@ graphics = f'''
       <figure>{img('assets/work/tutorbook-roller.webp','TutorBook roller banner',600,1411,extra=' style="width:min(190px,27vw)"')}<figcaption>TutorBook</figcaption></figure>
       <figure>{img('assets/work/raiseup-roller.webp','The Raise Up Foundation roller banner',595,1400,extra=' style="width:min(190px,27vw)"')}<figcaption>Raise Up</figcaption></figure>
       <figure>{img('assets/work/alpha360-roller.webp','Alpha 360 roller banner',595,1400,extra=' style="width:min(190px,27vw)"')}<figcaption>Alpha 360</figcaption></figure>
-    </div>
-    <div class="gal">
-      <figure>{img('assets/work/alloy-roller.webp','Alloy Engineers banner',700,993,extra=' style="width:min(300px,62vw)"')}<figcaption>Alloy Engineers</figcaption></figure>
     </div></div>
 
   <div class="cat" id="posters"><h3>Posters</h3><p>Event posters, launch posters and promotional posters of any kind, designed to stop people in their tracks.</p>
