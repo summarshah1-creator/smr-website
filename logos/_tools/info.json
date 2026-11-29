@@ -570,7 +570,16 @@
   "postcode": "LU1 3JH",
   "website": "https://www.venue360.co.uk"
  },
- "ltfc-trust": {},
+ "ltfc-trust": {
+  "address": "1 Maple Road East, Luton",
+  "postcode": "LU4 8AW",
+  "phone": "01582 411622",
+  "email": "community@lutontown.co.uk",
+  "website": "https://www.lutontowncommunity.co.uk",
+  "charity_no": "1123078",
+  "note": "Logo re-set by SMR Digital 29 Nov 2026; crest traced from a small file (fine emblems soft: the official file would be sharper).",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
  "luton-council": {
   "address": "Ashcroft Park, Stopsley",
   "postcode": "LU2 9AY",
@@ -976,8 +985,11 @@
  },
  "luton-grappling-club": {
   "address": "Stuart Place Studios, 76 Stuart Place",
-  "postcode": "LU1 5DL",
-  "website": "https://luton-grappling-academy.classforkids.io"
+  "postcode": "LU2 7DW",
+  "website": "https://luton-grappling-academy.classforkids.io",
+  "company_no": "15650528",
+  "note": "CIC: grappling and BJJ classes, including kids classes and holiday camps. Logo redrawn by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026"
  },
  "ultimate-athlete": {
   "address": "88 to 90 Inkerman Street",
@@ -1016,7 +1028,10 @@
   "website": "https://sunnaharcheryclub.com"
  },
  "golden-arrow-archery": {
-  "website": "https://g-arrow.co.uk"
+  "postcode": "LU1 1RR",
+  "company_no": "13497804",
+  "note": "CIC: archery (est. 2012). Logo redrawn by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026"
  },
  "laser-swat": {},
  "delta-force-paintball": {
@@ -1739,5 +1754,167 @@
   "company_no": "13878031",
   "note": "Not-for-profit company limited by guarantee (trading as STREETS). Sport and physical activity to improve health, learning and life chances in Luton. Logo traced from the owner's file (29 Nov 2026); logo-short and icon cut from it.",
   "source": "streets-pro.com and Companies House, checked 29 Nov 2026"
+ },
+ "ramda": {
+  "address": "Bury Park Community Resource Centre, 161-161B Dunstable Road, Luton",
+  "postcode": "LU1 1BW",
+  "phone": "01582 457740",
+  "email": "info@ramda.org.uk",
+  "website": "https://www.ramda.org.uk",
+  "charity_no": "1101595",
+  "note": "Supports Horn of Africa refugee and migrant communities: education, health, advice and information. Logo redrawn by SMR Digital from the owner's small file (approved 29 Nov 2026): book and figures traced to the original, text re-set in a close serif.",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
+ "al-hikmah": {
+  "address": "82-86 Dunstable Road, Luton",
+  "postcode": "LU1 1EH",
+  "phone": "01582 728196",
+  "website": "https://www.alhikmahschool.com",
+  "note": "Independent Islamic school (girls 9-19 at Dunstable Road; also Al Hikmah Boys School). Logo traced and cleaned by SMR Digital 29 Nov 2026.",
+  "source": "GIAS (DfE) URN 134807, checked 29 Nov 2026"
+ },
+ "mehria": {
+  "address": "23 Westbourne Road, Luton",
+  "postcode": "LU4 8JD",
+  "phone": "07930 672266",
+  "note": "Independent Muslim primary school, ages 5-11. Logo redrawn by SMR Digital 29 Nov 2026 (dome, minaret and figures as vectors; text in a close small-caps serif).",
+  "source": "GIAS (DfE) URN 134289, checked 29 Nov 2026"
+ },
+ "william-austin-junior": {
+  "address": "Austin Road, Luton",
+  "postcode": "LU3 1UA",
+  "phone": "01582 572100",
+  "website": "https://www.william-austin.com",
+  "note": "Community junior school, ages 7-11. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "DfE (URN 109560) via schooldash, checked 29 Nov 2026"
+ },
+ "william-austin-infant": {
+  "address": "Culverhouse Road, Luton",
+  "postcode": "LU3 1PZ",
+  "phone": "01582 595198",
+  "email": "office@williamaustininfants.co.uk",
+  "website": "https://williamaustininfants.co.uk",
+  "note": "Infant school. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Luton Council school directory, checked 29 Nov 2026"
+ },
+ "luton-shopmobility": {
+  "address": "C/O Management, 37 Luton Point, Luton",
+  "postcode": "LU1 2LJ",
+  "phone": "01582 738936",
+  "email": "luton.shopmobility@outlook.com",
+  "website": "https://www.lutonshopmobility.co.uk",
+  "charity_no": "1002805",
+  "note": "Lends wheelchairs and scooters to people visiting Luton town centre. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
+ "luton-street-pastors": {
+  "address": "WOFC, 27-29 Alma Street, Luton",
+  "postcode": "LU1 2PL",
+  "phone": "01582 520444",
+  "email": "luton@streetpastors.org.uk",
+  "website": "https://streetpastors.org/locations/luton/",
+  "charity_no": "1150326",
+  "note": "Volunteers on the town-centre streets 10pm-4am Fridays and Saturdays. Logo traced by SMR Digital 29 Nov 2026 (dove redrawn).",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
+ "epic-luton": {
+  "address": "Victory House, Chobham Street, Luton",
+  "postcode": "LU1 3BS",
+  "company_no": "14720007",
+  "note": "CIC: parent carer forum for families of children with SEND in Luton. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "headway-luton": {
+  "address": "Link House, 49-53 Alma Street, Luton",
+  "postcode": "LU1 2PL",
+  "phone": "01582 800242",
+  "email": "enquiries@headwayluton.com",
+  "website": "https://www.headwayluton.com",
+  "charity_no": "1080775",
+  "note": "Brain injury charity. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
+ "luton-law-centre": {
+  "address": "2nd Floor, Apex House, 30-34 Upper George Street, Luton",
+  "postcode": "LU1 2RD",
+  "phone": "01582 482000",
+  "email": "admin@lutonlawcentre.org.uk",
+  "website": "https://www.lutonlawcentre.org.uk",
+  "charity_no": "1039998",
+  "company_no": "02906544",
+  "note": "Free legal advice on housing, immigration, welfare benefits and community care. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
+ "womens-aid-luton": {
+  "address": "32-42 Duke Street, Luton",
+  "postcode": "LU2 0HH",
+  "phone": "01582 876636",
+  "email": "info@womensaidinluton.org",
+  "website": "https://www.womensaidinluton.org",
+  "charity_no": "1160555",
+  "note": "Refuge, outreach and support for women and children affected by domestic abuse. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
+ "healthwatch-luton": {
+  "address": "Futures House, 22 The Moakes, Luton",
+  "postcode": "LU3 3QB",
+  "phone": "01582 817060",
+  "email": "info@healthwatchluton.co.uk",
+  "website": "https://www.healthwatchluton.co.uk",
+  "note": "Independent champion for people who use health and social care services in Luton. Wordmark rebuilt by SMR Digital 29 Nov 2026.",
+  "source": "healthwatchluton.co.uk, checked 29 Nov 2026"
+ },
+ "steel-charitable-trust": {
+  "address": "Suite 2, Hart House Business Centre, Kimpton Road, Luton",
+  "postcode": "LU2 0LA",
+  "phone": "01582 240601",
+  "email": "info@steelcharitabletrust.org.uk",
+  "website": "https://www.steelcharitabletrust.org.uk",
+  "charity_no": "272384",
+  "note": "Grant-maker: Luton Matters programme for charitable activity in Luton, plus a UK Under-26 programme. Logo re-set by SMR Digital 29 Nov 2026.",
+  "source": "Charity Commission register, checked 29 Nov 2026"
+ },
+ "ua-mma": {
+  "postcode": "LU1 1JD",
+  "company_no": "12929802",
+  "note": "CIC: MMA, Muay Thai, BJJ and wrestling. Logo redrawn by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "muslim-golf-association": {
+  "postcode": "LU1 3NG",
+  "company_no": "15289878",
+  "note": "CIC getting Muslims into golf, including taster tours for women. Logo redrawn by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "strong-soul-fitness": {
+  "postcode": "LU2 0FN",
+  "company_no": "14648508",
+  "note": "CIC (fitness). Logo rebuilt by SMR Digital 29 Nov 2026 from a screenshot. Current sessions not confirmed.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "luton-jets": {
+  "postcode": "LU2 7FF",
+  "company_no": "15965931",
+  "note": "CIC (basketball). Logo cleaned by SMR Digital 29 Nov 2026. Current sessions not confirmed.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "luton-fitness-park": {
+  "postcode": "LU3 2EH",
+  "company_no": "17271021",
+  "note": "CIC (fitness). Logo redrawn by SMR Digital 29 Nov 2026; logo = dark green text for light backgrounds, logo-on-dark = the original white-text version. Current sessions not confirmed.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "boxing-saves-lives": {
+  "postcode": "LU3 3EQ",
+  "company_no": "12522348",
+  "note": "CIC using boxing to keep young people away from knife crime, with work in Luton schools (supported by Luton Rising). Logo re-set by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026; lutonrising.org.uk"
+ },
+ "big-health-fitness": {
+  "postcode": "LU2 9DD",
+  "company_no": "09646295",
+  "tagline": "Every Body Matters",
+  "note": "CIC: community health and fitness sessions. Logo redrawn by SMR Digital 29 Nov 2026 from a tiny file.",
+  "source": "Companies House, checked 29 Nov 2026"
  }
 }

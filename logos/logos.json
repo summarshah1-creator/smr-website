@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-25",
+ "updated": "2026-11-29",
  "categories": {
   "mosques": "Mosques & Islamic centres",
   "schools": "Schools & colleges",
@@ -4554,7 +4554,8 @@
    "name": "Al-Hikmah (Bury Park Educational Institute)",
    "aliases": [
     "Al Hikmah",
-    "Bury Park Educational Institute"
+    "Bury Park Educational Institute",
+    "Al-Hikmah Secondary School"
    ],
    "category": "schools",
    "category_name": "Schools & colleges",
@@ -4562,32 +4563,44 @@
    "styles": [
     "logo"
    ],
-   "original_vector": false,
-   "quality": "hd",
-   "details": {},
-   "signed_off": false,
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "82-86 Dunstable Road, Luton",
+    "postcode": "LU1 1EH",
+    "phone": "01582 728196",
+    "website": "https://www.alhikmahschool.com",
+    "note": "Independent Islamic school (girls 9-19 at Dunstable Road; also Al Hikmah Boys School). Logo traced and cleaned by SMR Digital 29 Nov 2026.",
+    "source": "GIAS (DfE) URN 134807, checked 29 Nov 2026"
+   },
+   "signed_off": true,
    "files": [
+    {
+     "file": "al-hikmah-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
     {
      "file": "al-hikmah-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1579,
-     "h": 699
+     "w": 1892,
+     "h": 831
     },
     {
-     "file": "al-hikmah-logo-black.png",
-     "variant": "logo-black",
+     "file": "al-hikmah-logo-on-dark.svg",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1579,
-     "h": 699,
+     "vector": true,
      "made": true
     },
     {
-     "file": "al-hikmah-logo-white.png",
-     "variant": "logo-white",
+     "file": "al-hikmah-logo-on-dark.png",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1579,
-     "h": 699,
+     "w": 1892,
+     "h": 831,
      "made": true
     },
     {
@@ -4598,6 +4611,14 @@
      "made": true
     },
     {
+     "file": "al-hikmah-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 831,
+     "made": true
+    },
+    {
      "file": "al-hikmah-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
@@ -4605,19 +4626,11 @@
      "made": true
     },
     {
-     "file": "al-hikmah-logo-on-dark.png",
-     "variant": "logo-on-dark",
+     "file": "al-hikmah-logo-white.png",
+     "variant": "logo-white",
      "style": "logo",
-     "w": 1579,
-     "h": 699,
-     "made": true
-    },
-    {
-     "file": "al-hikmah-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1579,
-     "h": 699,
+     "w": 1892,
+     "h": 831,
      "made": true
     }
    ]
@@ -8630,40 +8643,53 @@
    "slug": "mehria",
    "name": "Mehria Primary School",
    "aliases": [
-    "Mehria"
+    "Mehria",
+    "Mehria School"
    ],
    "category": "schools",
    "category_name": "Schools & colleges",
    "path": "schools/mehria/",
    "styles": [
-    "logo"
+    "logo",
+    "icon"
    ],
-   "original_vector": false,
-   "quality": "hd",
-   "details": {},
-   "signed_off": false,
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "23 Westbourne Road, Luton",
+    "postcode": "LU4 8JD",
+    "phone": "07930 672266",
+    "note": "Independent Muslim primary school, ages 5-11. Logo redrawn by SMR Digital 29 Nov 2026 (dome, minaret and figures as vectors; text in a close small-caps serif).",
+    "source": "GIAS (DfE) URN 134289, checked 29 Nov 2026"
+   },
+   "signed_off": true,
    "files": [
+    {
+     "file": "mehria-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
     {
      "file": "mehria-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1480,
-     "h": 1524
+     "w": 1851,
+     "h": 1891
     },
     {
-     "file": "mehria-logo-black.png",
-     "variant": "logo-black",
+     "file": "mehria-logo-on-dark.svg",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1480,
-     "h": 1524,
+     "vector": true,
      "made": true
     },
     {
-     "file": "mehria-logo-white.png",
-     "variant": "logo-white",
+     "file": "mehria-logo-on-dark.png",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1480,
-     "h": 1524,
+     "w": 1851,
+     "h": 1891,
      "made": true
     },
     {
@@ -8674,6 +8700,14 @@
      "made": true
     },
     {
+     "file": "mehria-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1851,
+     "h": 1891,
+     "made": true
+    },
+    {
      "file": "mehria-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
@@ -8681,11 +8715,41 @@
      "made": true
     },
     {
-     "file": "mehria-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
+     "file": "mehria-logo-white.png",
+     "variant": "logo-white",
      "style": "logo",
-     "w": 1480,
-     "h": 1524,
+     "w": 1851,
+     "h": 1891,
+     "made": true
+    },
+    {
+     "file": "mehria-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "mehria-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 776,
+     "h": 1136,
+     "made": true
+    },
+    {
+     "file": "mehria-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "mehria-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 776,
+     "h": 1136,
      "made": true
     }
    ]
@@ -12225,6 +12289,208 @@
    ]
   },
   {
+   "slug": "william-austin-infant",
+   "name": "William Austin Infant School",
+   "aliases": [
+    "WAIS",
+    "William Austin Infants"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/william-austin-infant/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Culverhouse Road, Luton",
+    "postcode": "LU3 1PZ",
+    "phone": "01582 595198",
+    "email": "office@williamaustininfants.co.uk",
+    "website": "https://williamaustininfants.co.uk",
+    "note": "Infant school. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Luton Council school directory, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "william-austin-infant-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "william-austin-infant-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 1305
+    },
+    {
+     "file": "william-austin-infant-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-infant-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1892,
+     "h": 1305,
+     "made": true
+    },
+    {
+     "file": "william-austin-infant-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-infant-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 1305,
+     "made": true
+    },
+    {
+     "file": "william-austin-infant-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-infant-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 1305,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "william-austin-junior",
+   "name": "William Austin Junior School",
+   "aliases": [
+    "William Austin",
+    "William Austin Juniors"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/william-austin-junior/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Austin Road, Luton",
+    "postcode": "LU3 1UA",
+    "phone": "01582 572100",
+    "website": "https://www.william-austin.com",
+    "note": "Community junior school, ages 7-11. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "DfE (URN 109560) via schooldash, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "william-austin-junior-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "william-austin-junior-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 926
+    },
+    {
+     "file": "william-austin-junior-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1892,
+     "h": 926,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 926,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 926,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1135,
+     "h": 582,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "william-austin-junior-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1135,
+     "h": 582,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "woodlands",
    "name": "Woodlands Secondary School",
    "aliases": [],
@@ -14171,6 +14437,91 @@
    "notes": "Owner rule: on pink backgrounds use the on-pink versions (white circle, pink icon). Brand A has no crossbar (like EDUCATION): use the EE A font (Montserrat with crossbar removed) in headings and text."
   },
   {
+   "slug": "epic-luton",
+   "name": "EPIC Luton Parent Carer Forum",
+   "aliases": [
+    "EPIC",
+    "Luton Parent Carer Forum",
+    "EPIC Luton"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/epic-luton/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Victory House, Chobham Street, Luton",
+    "postcode": "LU1 3BS",
+    "company_no": "14720007",
+    "note": "CIC: parent carer forum for families of children with SEND in Luton. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "epic-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "epic-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 1028
+    },
+    {
+     "file": "epic-luton-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "epic-luton-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1892,
+     "h": 1028,
+     "made": true
+    },
+    {
+     "file": "epic-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "epic-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 1028,
+     "made": true
+    },
+    {
+     "file": "epic-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "epic-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 1028,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "ethar-relief",
    "name": "Ethar Relief",
    "aliases": [],
@@ -15469,6 +15820,162 @@
      "style": "icon",
      "w": 382,
      "h": 472,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "headway-luton",
+   "name": "Headway Luton",
+   "aliases": [
+    "Headway Luton Ltd"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/headway-luton/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Link House, 49-53 Alma Street, Luton",
+    "postcode": "LU1 2PL",
+    "phone": "01582 800242",
+    "email": "enquiries@headwayluton.com",
+    "website": "https://www.headwayluton.com",
+    "charity_no": "1080775",
+    "note": "Brain injury charity. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "headway-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "headway-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 876
+    },
+    {
+     "file": "headway-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "headway-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 876,
+     "made": true
+    },
+    {
+     "file": "headway-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "headway-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 876,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "healthwatch-luton",
+   "name": "Healthwatch Luton",
+   "aliases": [
+    "Healthwatch"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/healthwatch-luton/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Futures House, 22 The Moakes, Luton",
+    "postcode": "LU3 3QB",
+    "phone": "01582 817060",
+    "email": "info@healthwatchluton.co.uk",
+    "website": "https://www.healthwatchluton.co.uk",
+    "note": "Independent champion for people who use health and social care services in Luton. Wordmark rebuilt by SMR Digital 29 Nov 2026.",
+    "source": "healthwatchluton.co.uk, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "healthwatch-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "healthwatch-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1893,
+     "h": 446
+    },
+    {
+     "file": "healthwatch-luton-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "healthwatch-luton-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1893,
+     "h": 446,
+     "made": true
+    },
+    {
+     "file": "healthwatch-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "healthwatch-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1893,
+     "h": 446,
+     "made": true
+    },
+    {
+     "file": "healthwatch-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "healthwatch-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1893,
+     "h": 446,
      "made": true
     }
    ]
@@ -17137,6 +17644,124 @@
    "notes": "Redrawn 24 Nov 2026 (owner approved)."
   },
   {
+   "slug": "luton-law-centre",
+   "name": "Luton Law Centre",
+   "aliases": [
+    "Law Centre Luton"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-law-centre/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "2nd Floor, Apex House, 30-34 Upper George Street, Luton",
+    "postcode": "LU1 2RD",
+    "phone": "01582 482000",
+    "email": "admin@lutonlawcentre.org.uk",
+    "website": "https://www.lutonlawcentre.org.uk",
+    "charity_no": "1039998",
+    "company_no": "02906544",
+    "note": "Free legal advice on housing, immigration, welfare benefits and community care. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "luton-law-centre-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-law-centre-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 903
+    },
+    {
+     "file": "luton-law-centre-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1892,
+     "h": 903,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 903,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 903,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 596,
+     "h": 1134,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-law-centre-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 596,
+     "h": 1134,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "luton-point",
    "name": "Luton Point",
    "aliases": [],
@@ -17274,6 +17899,77 @@
    "notes": "Redrawn 24 Nov 2026 (owner approved)."
   },
   {
+   "slug": "luton-shopmobility",
+   "name": "Luton Shopmobility",
+   "aliases": [
+    "Shopmobility Luton"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-shopmobility/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "C/O Management, 37 Luton Point, Luton",
+    "postcode": "LU1 2LJ",
+    "phone": "01582 738936",
+    "email": "luton.shopmobility@outlook.com",
+    "website": "https://www.lutonshopmobility.co.uk",
+    "charity_no": "1002805",
+    "note": "Lends wheelchairs and scooters to people visiting Luton town centre. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "luton-shopmobility-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-shopmobility-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1894,
+     "h": 1894
+    },
+    {
+     "file": "luton-shopmobility-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-shopmobility-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1894,
+     "h": 1894,
+     "made": true
+    },
+    {
+     "file": "luton-shopmobility-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-shopmobility-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1894,
+     "h": 1894,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "luton-sikh-soup-kitchen",
    "name": "Luton Sikh Soup Kitchen",
    "aliases": [
@@ -17330,50 +18026,148 @@
    ]
   },
   {
+   "slug": "luton-street-pastors",
+   "name": "Luton Street Pastors",
+   "aliases": [
+    "Street Pastors Luton",
+    "LSP"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-street-pastors/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "WOFC, 27-29 Alma Street, Luton",
+    "postcode": "LU1 2PL",
+    "phone": "01582 520444",
+    "email": "luton@streetpastors.org.uk",
+    "website": "https://streetpastors.org/locations/luton/",
+    "charity_no": "1150326",
+    "note": "Volunteers on the town-centre streets 10pm-4am Fridays and Saturdays. Logo traced by SMR Digital 29 Nov 2026 (dove redrawn).",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "luton-street-pastors-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-street-pastors-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 1439
+    },
+    {
+     "file": "luton-street-pastors-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-street-pastors-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1892,
+     "h": 1439,
+     "made": true
+    },
+    {
+     "file": "luton-street-pastors-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-street-pastors-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 1439,
+     "made": true
+    },
+    {
+     "file": "luton-street-pastors-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-street-pastors-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 1439,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "ltfc-trust",
    "name": "Luton Town FC Community Trust",
-   "aliases": [],
+   "aliases": [
+    "LTFC Community Trust",
+    "Luton Town Community Trust",
+    "Hatters Community Trust"
+   ],
    "category": "charities",
    "category_name": "Charities",
    "path": "charities/ltfc-trust/",
    "styles": [
     "logo",
-    "icon"
+    "icon",
+    "logo-stacked"
    ],
-   "original_vector": false,
-   "quality": "hd",
-   "details": {},
-   "signed_off": false,
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "1 Maple Road East, Luton",
+    "postcode": "LU4 8AW",
+    "phone": "01582 411622",
+    "email": "community@lutontown.co.uk",
+    "website": "https://www.lutontowncommunity.co.uk",
+    "charity_no": "1123078",
+    "note": "Logo re-set by SMR Digital 29 Nov 2026; crest traced from a small file (fine emblems soft: the official file would be sharper).",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
    "files": [
+    {
+     "file": "ltfc-trust-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
     {
      "file": "ltfc-trust-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1300,
-     "h": 402
+     "w": 1892,
+     "h": 531
     },
     {
-     "file": "ltfc-trust-icon.png",
-     "variant": "icon",
-     "style": "icon",
-     "w": 402,
-     "h": 402,
+     "file": "ltfc-trust-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
      "made": true
     },
     {
-     "file": "ltfc-trust-logo-black.png",
-     "variant": "logo-black",
+     "file": "ltfc-trust-logo-on-dark.png",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1300,
-     "h": 402,
-     "made": true
-    },
-    {
-     "file": "ltfc-trust-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1300,
-     "h": 402,
+     "w": 1892,
+     "h": 531,
      "made": true
     },
     {
@@ -17384,6 +18178,14 @@
      "made": true
     },
     {
+     "file": "ltfc-trust-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 531,
+     "made": true
+    },
+    {
      "file": "ltfc-trust-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
@@ -17391,47 +18193,31 @@
      "made": true
     },
     {
-     "file": "ltfc-trust-logo-on-dark.png",
-     "variant": "logo-on-dark",
+     "file": "ltfc-trust-logo-white.png",
+     "variant": "logo-white",
      "style": "logo",
-     "w": 1300,
-     "h": 402,
+     "w": 1892,
+     "h": 531,
      "made": true
     },
     {
-     "file": "ltfc-trust-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1300,
-     "h": 402,
-     "made": true
-    },
-    {
-     "file": "ltfc-trust-icon-black.png",
-     "variant": "icon-black",
-     "style": "icon",
-     "w": 402,
-     "h": 402,
-     "made": true
-    },
-    {
-     "file": "ltfc-trust-icon-white.png",
-     "variant": "icon-white",
-     "style": "icon",
-     "w": 402,
-     "h": 402,
-     "made": true
-    },
-    {
-     "file": "ltfc-trust-icon-black.svg",
-     "variant": "icon-black",
+     "file": "ltfc-trust-icon.svg",
+     "variant": "icon",
      "style": "icon",
      "vector": true,
      "made": true
     },
     {
-     "file": "ltfc-trust-icon-white.svg",
-     "variant": "icon-white",
+     "file": "ltfc-trust-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1134,
+     "h": 1118,
+     "made": true
+    },
+    {
+     "file": "ltfc-trust-icon-on-dark.svg",
+     "variant": "icon-on-dark",
      "style": "icon",
      "vector": true,
      "made": true
@@ -17440,16 +18226,66 @@
      "file": "ltfc-trust-icon-on-dark.png",
      "variant": "icon-on-dark",
      "style": "icon",
-     "w": 402,
-     "h": 402,
+     "w": 1134,
+     "h": 1118,
      "made": true
     },
     {
-     "file": "ltfc-trust-icon-brand-colour.png",
-     "variant": "icon-brand-colour",
-     "style": "icon",
-     "w": 402,
-     "h": 402,
+     "file": "ltfc-trust-logo-stacked.svg",
+     "variant": "logo-stacked",
+     "style": "logo-stacked",
+     "vector": true
+    },
+    {
+     "file": "ltfc-trust-logo-stacked.png",
+     "variant": "logo-stacked",
+     "style": "logo-stacked",
+     "w": 1291,
+     "h": 1892
+    },
+    {
+     "file": "ltfc-trust-logo-stacked-on-dark.svg",
+     "variant": "logo-stacked-on-dark",
+     "style": "logo-stacked",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ltfc-trust-logo-stacked-on-dark.png",
+     "variant": "logo-stacked-on-dark",
+     "style": "logo-stacked",
+     "w": 1291,
+     "h": 1892,
+     "made": true
+    },
+    {
+     "file": "ltfc-trust-logo-stacked-black.svg",
+     "variant": "logo-stacked-black",
+     "style": "logo-stacked",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ltfc-trust-logo-stacked-black.png",
+     "variant": "logo-stacked-black",
+     "style": "logo-stacked",
+     "w": 1291,
+     "h": 1892,
+     "made": true
+    },
+    {
+     "file": "ltfc-trust-logo-stacked-white.svg",
+     "variant": "logo-stacked-white",
+     "style": "logo-stacked",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ltfc-trust-logo-stacked-white.png",
+     "variant": "logo-stacked-white",
+     "style": "logo-stacked",
+     "w": 1291,
+     "h": 1892,
      "made": true
     }
    ]
@@ -19201,6 +20037,124 @@
    ]
   },
   {
+   "slug": "ramda",
+   "name": "RAMDA (Refugee and Migrant Development Association)",
+   "aliases": [
+    "RAMDA",
+    "Refugee and Migrant Development Association"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/ramda/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Bury Park Community Resource Centre, 161-161B Dunstable Road, Luton",
+    "postcode": "LU1 1BW",
+    "phone": "01582 457740",
+    "email": "info@ramda.org.uk",
+    "website": "https://www.ramda.org.uk",
+    "charity_no": "1101595",
+    "note": "Supports Horn of Africa refugee and migrant communities: education, health, advice and information. Logo redrawn by SMR Digital from the owner's small file (approved 29 Nov 2026): book and figures traced to the original, text re-set in a close serif.",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "ramda-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "ramda-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1891,
+     "h": 1293
+    },
+    {
+     "file": "ramda-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ramda-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1891,
+     "h": 1293,
+     "made": true
+    },
+    {
+     "file": "ramda-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ramda-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1891,
+     "h": 1293,
+     "made": true
+    },
+    {
+     "file": "ramda-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ramda-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1891,
+     "h": 1293,
+     "made": true
+    },
+    {
+     "file": "ramda-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ramda-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1136,
+     "h": 971,
+     "made": true
+    },
+    {
+     "file": "ramda-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ramda-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1136,
+     "h": 971,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "read-foundation",
    "name": "READ Foundation",
    "aliases": [
@@ -20795,6 +21749,93 @@
    ]
   },
   {
+   "slug": "steel-charitable-trust",
+   "name": "The Steel Charitable Trust",
+   "aliases": [
+    "Steel Charitable Trust",
+    "Steel Trust"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/steel-charitable-trust/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Suite 2, Hart House Business Centre, Kimpton Road, Luton",
+    "postcode": "LU2 0LA",
+    "phone": "01582 240601",
+    "email": "info@steelcharitabletrust.org.uk",
+    "website": "https://www.steelcharitabletrust.org.uk",
+    "charity_no": "272384",
+    "note": "Grant-maker: Luton Matters programme for charitable activity in Luton, plus a UK Under-26 programme. Logo re-set by SMR Digital 29 Nov 2026.",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "steel-charitable-trust-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "steel-charitable-trust-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 1161
+    },
+    {
+     "file": "steel-charitable-trust-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "steel-charitable-trust-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1892,
+     "h": 1161,
+     "made": true
+    },
+    {
+     "file": "steel-charitable-trust-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "steel-charitable-trust-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 1161,
+     "made": true
+    },
+    {
+     "file": "steel-charitable-trust-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "steel-charitable-trust-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 1161,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "thrive-hub",
    "name": "Thrive Hub",
    "aliases": [
@@ -21301,6 +22342,124 @@
      "style": "icon",
      "w": 608,
      "h": 608,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "womens-aid-luton",
+   "name": "Women's Aid in Luton",
+   "aliases": [
+    "Women's Aid Luton",
+    "Womens Aid Luton"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/womens-aid-luton/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "32-42 Duke Street, Luton",
+    "postcode": "LU2 0HH",
+    "phone": "01582 876636",
+    "email": "info@womensaidinluton.org",
+    "website": "https://www.womensaidinluton.org",
+    "charity_no": "1160555",
+    "note": "Refuge, outreach and support for women and children affected by domestic abuse. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "womens-aid-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "womens-aid-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1894,
+     "h": 1282
+    },
+    {
+     "file": "womens-aid-luton-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1894,
+     "h": 1282,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1894,
+     "h": 1282,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1894,
+     "h": 1282,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1134,
+     "h": 896,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "womens-aid-luton-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1134,
+     "h": 896,
      "made": true
     }
    ]
@@ -22964,6 +24123,189 @@
    ]
   },
   {
+   "slug": "big-health-fitness",
+   "name": "BIG Health & Fitness",
+   "aliases": [
+    "BIG Health and Fitness CIC",
+    "Big Health & Fitness CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/big-health-fitness/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU2 9DD",
+    "company_no": "09646295",
+    "tagline": "Every Body Matters",
+    "note": "CIC: community health and fitness sessions. Logo redrawn by SMR Digital 29 Nov 2026 from a tiny file.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "big-health-fitness-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "big-health-fitness-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1625,
+     "h": 1928
+    },
+    {
+     "file": "big-health-fitness-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1625,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1625,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1625,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1134,
+     "h": 1074,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "big-health-fitness-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1134,
+     "h": 1074,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "boxing-saves-lives",
+   "name": "Boxing Saves Lives",
+   "aliases": [
+    "Boxing Saves Lives CIC",
+    "BSL"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/boxing-saves-lives/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU3 3EQ",
+    "company_no": "12522348",
+    "note": "CIC using boxing to keep young people away from knife crime, with work in Luton schools (supported by Luton Rising). Logo re-set by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026; lutonrising.org.uk"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "boxing-saves-lives-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "boxing-saves-lives-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 2000,
+     "h": 2000
+    },
+    {
+     "file": "boxing-saves-lives-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "boxing-saves-lives-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 2000,
+     "h": 2000,
+     "made": true
+    },
+    {
+     "file": "boxing-saves-lives-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "boxing-saves-lives-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 2000,
+     "h": 2000,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "bramingham-park-church",
    "name": "Bramingham Park Church",
    "aliases": [
@@ -24556,8 +25898,7 @@
    "slug": "golden-arrow-archery",
    "name": "Golden Arrow Archery",
    "aliases": [
-    "Golden Arrow Archery CIC",
-    "Golden Arrow"
+    "Golden Arrow Archery CIC"
    ],
    "category": "community",
    "category_name": "Council, public & youth",
@@ -24565,34 +25906,42 @@
    "styles": [
     "logo"
    ],
-   "original_vector": false,
-   "quality": "hd",
+   "original_vector": true,
+   "quality": "redrawn",
    "details": {
-    "website": "https://g-arrow.co.uk"
+    "postcode": "LU1 1RR",
+    "company_no": "13497804",
+    "note": "CIC: archery (est. 2012). Logo redrawn by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026"
    },
-   "signed_off": false,
+   "signed_off": true,
    "files": [
+    {
+     "file": "golden-arrow-archery-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
     {
      "file": "golden-arrow-archery-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1592,
-     "h": 1600
+     "w": 1877,
+     "h": 1879
     },
     {
-     "file": "golden-arrow-archery-logo-black.png",
-     "variant": "logo-black",
+     "file": "golden-arrow-archery-logo-on-dark.svg",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1592,
-     "h": 1600,
+     "vector": true,
      "made": true
     },
     {
-     "file": "golden-arrow-archery-logo-white.png",
-     "variant": "logo-white",
+     "file": "golden-arrow-archery-logo-on-dark.png",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1592,
-     "h": 1600,
+     "w": 1877,
+     "h": 1879,
      "made": true
     },
     {
@@ -24603,6 +25952,14 @@
      "made": true
     },
     {
+     "file": "golden-arrow-archery-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1877,
+     "h": 1879,
+     "made": true
+    },
+    {
      "file": "golden-arrow-archery-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
@@ -24610,19 +25967,11 @@
      "made": true
     },
     {
-     "file": "golden-arrow-archery-logo-on-dark.png",
-     "variant": "logo-on-dark",
+     "file": "golden-arrow-archery-logo-white.png",
+     "variant": "logo-white",
      "style": "logo",
-     "w": 1592,
-     "h": 1600,
-     "made": true
-    },
-    {
-     "file": "golden-arrow-archery-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1592,
-     "h": 1600,
+     "w": 1877,
+     "h": 1879,
      "made": true
     }
    ]
@@ -27058,6 +28407,102 @@
    ]
   },
   {
+   "slug": "luton-fitness-park",
+   "name": "Luton Fitness Park",
+   "aliases": [
+    "Luton Fitness Park CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/luton-fitness-park/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU3 2EH",
+    "company_no": "17271021",
+    "note": "CIC (fitness). Logo redrawn by SMR Digital 29 Nov 2026; logo = dark green text for light backgrounds, logo-on-dark = the original white-text version. Current sessions not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "luton-fitness-park-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-fitness-park-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 939
+    },
+    {
+     "file": "luton-fitness-park-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-fitness-park-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 939,
+     "made": true
+    },
+    {
+     "file": "luton-fitness-park-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-fitness-park-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 939,
+     "made": true
+    },
+    {
+     "file": "luton-fitness-park-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-fitness-park-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1095,
+     "h": 1134,
+     "made": true
+    },
+    {
+     "file": "luton-fitness-park-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-fitness-park-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1927,
+     "h": 939
+    }
+   ]
+  },
+  {
    "slug": "lfpgs",
    "name": "Luton Friends of Parks and Green Spaces",
    "aliases": [
@@ -27196,6 +28641,7 @@
    "slug": "luton-grappling-club",
    "name": "Luton Grappling Club",
    "aliases": [
+    "Luton Grappling CIC",
     "Luton Grappling Academy",
     "Luton BJJ"
    ],
@@ -27208,47 +28654,39 @@
    "original_vector": true,
    "quality": "redrawn",
    "details": {
-    "address": "Stuart Place Studios, 76 Stuart Place",
-    "postcode": "LU1 5DL",
-    "website": "https://luton-grappling-academy.classforkids.io"
+    "postcode": "LU2 7DW",
+    "company_no": "15650528",
+    "note": "CIC: grappling and BJJ classes, including kids classes and holiday camps. Logo redrawn by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026"
    },
-   "signed_off": false,
+   "signed_off": true,
    "files": [
     {
      "file": "luton-grappling-club-logo.svg",
      "variant": "logo",
      "style": "logo",
-     "vector": true,
-     "redrawn": true
+     "vector": true
     },
     {
      "file": "luton-grappling-club-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1600,
-     "h": 1600
-    },
-    {
-     "file": "luton-grappling-club-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 1600,
-     "h": 1600,
-     "made": true
-    },
-    {
-     "file": "luton-grappling-club-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1600,
-     "h": 1600,
-     "made": true
+     "w": 1926,
+     "h": 1927
     },
     {
      "file": "luton-grappling-club-logo-black.svg",
      "variant": "logo-black",
      "style": "logo",
      "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-grappling-club-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1926,
+     "h": 1927,
      "made": true
     },
     {
@@ -27259,11 +28697,11 @@
      "made": true
     },
     {
-     "file": "luton-grappling-club-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
+     "file": "luton-grappling-club-logo-white.png",
+     "variant": "logo-white",
      "style": "logo",
-     "w": 1600,
-     "h": 1600,
+     "w": 1926,
+     "h": 1927,
      "made": true
     }
    ]
@@ -27744,6 +29182,68 @@
      "style": "icon",
      "w": 296,
      "h": 374,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "luton-jets",
+   "name": "Luton Jets",
+   "aliases": [
+    "Luton Jets Sports CIC",
+    "Luton Jets Basketball"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/luton-jets/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "postcode": "LU2 7FF",
+    "company_no": "15965931",
+    "note": "CIC (basketball). Logo cleaned by SMR Digital 29 Nov 2026. Current sessions not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "luton-jets-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1928,
+     "h": 1600
+    },
+    {
+     "file": "luton-jets-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-jets-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1928,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "luton-jets-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-jets-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1928,
+     "h": 1600,
      "made": true
     }
    ]
@@ -32187,6 +33687,278 @@
    ]
   },
   {
+   "slug": "streets",
+   "name": "STREETS (International Sports Management Consultancy Ltd)",
+   "aliases": [
+    "Streets",
+    "Streets Pro",
+    "STREETS",
+    "International Sports Management Consultancy"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/streets/",
+   "styles": [
+    "logo",
+    "logo-short",
+    "icon"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "23-27 King Street, Luton",
+    "postcode": "LU1 2DW",
+    "website": "https://streets-pro.com",
+    "email": "admin@streets-pro.com",
+    "phone": "07427 599338",
+    "instagram": "https://www.instagram.com/streetsprogram",
+    "x": "https://x.com/streetsprogram",
+    "company_no": "13878031",
+    "note": "Not-for-profit company limited by guarantee (trading as STREETS). Sport and physical activity to improve health, learning and life chances in Luton. Logo traced from the owner's file (29 Nov 2026); logo-short and icon cut from it.",
+    "source": "streets-pro.com and Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "streets-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 1024,
+     "h": 1024,
+     "made": true
+    },
+    {
+     "file": "streets-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 1024,
+     "h": 1024,
+     "made": true
+    },
+    {
+     "file": "streets-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1024,
+     "h": 1024
+    },
+    {
+     "file": "streets-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "traced": true
+    },
+    {
+     "file": "streets-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-black.png",
+     "variant": "logo-short-black",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-black.svg",
+     "variant": "logo-short-black",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-on-dark.png",
+     "variant": "logo-short-on-dark",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-on-dark.svg",
+     "variant": "logo-short-on-dark",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-white.png",
+     "variant": "logo-short-white",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-white.svg",
+     "variant": "logo-short-white",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short.png",
+     "variant": "logo-short",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543
+    },
+    {
+     "file": "streets-logo-short.svg",
+     "variant": "logo-short",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true
+    },
+    {
+     "file": "streets-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 543
+    },
+    {
+     "file": "streets-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "traced": true
+    }
+   ]
+  },
+  {
+   "slug": "strong-soul-fitness",
+   "name": "Strong Soul Fitness",
+   "aliases": [
+    "Strong Soul Fitness CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/strong-soul-fitness/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU2 0FN",
+    "company_no": "14648508",
+    "note": "CIC (fitness). Logo rebuilt by SMR Digital 29 Nov 2026 from a screenshot. Current sessions not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "strong-soul-fitness-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "strong-soul-fitness-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 2000,
+     "h": 2000
+    },
+    {
+     "file": "strong-soul-fitness-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "strong-soul-fitness-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 2000,
+     "h": 2000,
+     "made": true
+    },
+    {
+     "file": "strong-soul-fitness-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "strong-soul-fitness-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 2000,
+     "h": 2000,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "suez",
    "name": "SUEZ",
    "aliases": [],
@@ -32783,6 +34555,121 @@
      "style": "icon",
      "w": 518,
      "h": 885,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "muslim-golf-association",
+   "name": "The Muslim Golf Association",
+   "aliases": [
+    "MGA",
+    "Muslim Golf Association",
+    "The Muslim Golf Association CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/muslim-golf-association/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 3NG",
+    "company_no": "15289878",
+    "note": "CIC getting Muslims into golf, including taster tours for women. Logo redrawn by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "muslim-golf-association-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "muslim-golf-association-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1643,
+     "h": 1928
+    },
+    {
+     "file": "muslim-golf-association-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1643,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1643,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1643,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1136,
+     "h": 1109,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "muslim-golf-association-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1136,
+     "h": 1109,
      "made": true
     }
    ]
@@ -33556,6 +35443,90 @@
      "style": "wide",
      "w": 1102,
      "h": 360,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "ua-mma",
+   "name": "UA MMA (Ultimate Athlete MMA)",
+   "aliases": [
+    "UA MMA CIC",
+    "Ultimate Athlete MMA",
+    "Ultimate Athlete MMA Combat Facility"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/ua-mma/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 1JD",
+    "company_no": "12929802",
+    "note": "CIC: MMA, Muay Thai, BJJ and wrestling. Logo redrawn by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "ua-mma-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "ua-mma-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 1927
+    },
+    {
+     "file": "ua-mma-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ua-mma-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1927,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "ua-mma-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ua-mma-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "ua-mma-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ua-mma-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 1927,
      "made": true
     }
    ]
@@ -41779,211 +43750,6 @@
      "w": 1024,
      "h": 1024,
      "made": true
-    }
-   ]
-  },
-  {
-   "slug": "streets",
-   "name": "STREETS (International Sports Management Consultancy Ltd)",
-   "aliases": [
-    "Streets",
-    "Streets Pro",
-    "STREETS",
-    "International Sports Management Consultancy"
-   ],
-   "category": "community",
-   "category_name": "Council, public & youth",
-   "path": "community/streets/",
-   "styles": [
-    "logo",
-    "logo-short",
-    "icon"
-   ],
-   "original_vector": false,
-   "quality": "hd",
-   "details": {
-    "address": "23-27 King Street, Luton",
-    "postcode": "LU1 2DW",
-    "website": "https://streets-pro.com",
-    "email": "admin@streets-pro.com",
-    "phone": "07427 599338",
-    "instagram": "https://www.instagram.com/streetsprogram",
-    "x": "https://x.com/streetsprogram",
-    "company_no": "13878031",
-    "note": "Not-for-profit company limited by guarantee (trading as STREETS). Sport and physical activity to improve health, learning and life chances in Luton. Logo traced from the owner's file (29 Nov 2026); logo-short and icon cut from it.",
-    "source": "streets-pro.com and Companies House, checked 29 Nov 2026"
-   },
-   "signed_off": false,
-   "files": [
-    {
-     "file": "streets-icon-black.png",
-     "variant": "icon-black",
-     "style": "icon",
-     "w": 1024,
-     "h": 1024,
-     "made": true
-    },
-    {
-     "file": "streets-icon-black.svg",
-     "variant": "icon-black",
-     "style": "icon",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-icon-white.png",
-     "variant": "icon-white",
-     "style": "icon",
-     "w": 1024,
-     "h": 1024,
-     "made": true
-    },
-    {
-     "file": "streets-icon-white.svg",
-     "variant": "icon-white",
-     "style": "icon",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-icon.png",
-     "variant": "icon",
-     "style": "icon",
-     "w": 1024,
-     "h": 1024
-    },
-    {
-     "file": "streets-icon.svg",
-     "variant": "icon",
-     "style": "icon",
-     "vector": true,
-     "traced": true
-    },
-    {
-     "file": "streets-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 1600,
-     "h": 543,
-     "made": true
-    },
-    {
-     "file": "streets-logo-black.svg",
-     "variant": "logo-black",
-     "style": "logo",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-logo-on-dark.png",
-     "variant": "logo-on-dark",
-     "style": "logo",
-     "w": 1600,
-     "h": 543,
-     "made": true
-    },
-    {
-     "file": "streets-logo-on-dark.svg",
-     "variant": "logo-on-dark",
-     "style": "logo",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-logo-short-black.png",
-     "variant": "logo-short-black",
-     "style": "logo-short",
-     "w": 1600,
-     "h": 543,
-     "made": true
-    },
-    {
-     "file": "streets-logo-short-black.svg",
-     "variant": "logo-short-black",
-     "style": "logo-short",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-logo-short-on-dark.png",
-     "variant": "logo-short-on-dark",
-     "style": "logo-short",
-     "w": 1600,
-     "h": 543,
-     "made": true
-    },
-    {
-     "file": "streets-logo-short-on-dark.svg",
-     "variant": "logo-short-on-dark",
-     "style": "logo-short",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-logo-short-white.png",
-     "variant": "logo-short-white",
-     "style": "logo-short",
-     "w": 1600,
-     "h": 543,
-     "made": true
-    },
-    {
-     "file": "streets-logo-short-white.svg",
-     "variant": "logo-short-white",
-     "style": "logo-short",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-logo-short.png",
-     "variant": "logo-short",
-     "style": "logo-short",
-     "w": 1600,
-     "h": 543
-    },
-    {
-     "file": "streets-logo-short.svg",
-     "variant": "logo-short",
-     "style": "logo-short",
-     "vector": true,
-     "traced": true
-    },
-    {
-     "file": "streets-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1600,
-     "h": 543,
-     "made": true
-    },
-    {
-     "file": "streets-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "traced": true,
-     "made": true
-    },
-    {
-     "file": "streets-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 1600,
-     "h": 543
-    },
-    {
-     "file": "streets-logo.svg",
-     "variant": "logo",
-     "style": "logo",
-     "vector": true,
-     "traced": true
     }
    ]
   }

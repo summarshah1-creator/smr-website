@@ -571,3 +571,28 @@ M['stanton-road-baptist']=('community','Stanton Road Baptist Church (SMR-made te
 
 # ---------- owner 29 Nov 2026 ----------
 M['streets']=('community','STREETS (International Sports Management Consultancy Ltd)',['Streets','Streets Pro','STREETS'],[('hand/streets-logo.svg','logo'),('hand/streets-logo-short.svg','logo-short'),('hand/streets-icon.svg','icon')])
+
+# ---------- owner 29 Nov 2026: remade logos (top-12 additions + sport & youth CICs) ----------
+M['ramda']=('charities','RAMDA (Refugee and Migrant Development Association)',['RAMDA', 'Refugee and Migrant Development Association'],[('hand/ramda-logo.svg', 'logo')])
+M['al-hikmah']=('schools','Al-Hikmah (Bury Park Educational Institute)',['Al Hikmah', 'Bury Park Educational Institute', 'Al-Hikmah Secondary School'],[('hand/al-hikmah-logo.svg', 'logo')])
+M['mehria']=('schools','Mehria Primary School',['Mehria', 'Mehria School'],[('hand/mehria-logo.svg', 'logo')])
+M['william-austin-junior']=('schools','William Austin Junior School',['William Austin', 'William Austin Juniors'],[('hand/william-austin-junior-logo.svg', 'logo')])
+M['william-austin-infant']=('schools','William Austin Infant School',['WAIS', 'William Austin Infants'],[('hand/william-austin-infant-logo.svg', 'logo')])
+M['luton-shopmobility']=('charities','Luton Shopmobility',['Shopmobility Luton'],[('hand/luton-shopmobility-logo.svg', 'logo')])
+M['luton-street-pastors']=('charities','Luton Street Pastors',['Street Pastors Luton', 'LSP'],[('hand/luton-street-pastors-logo.svg', 'logo')])
+M['ltfc-trust']=('charities','Luton Town FC Community Trust',['LTFC Community Trust', 'Luton Town Community Trust', 'Hatters Community Trust'],[('hand/ltfc-trust-logo.svg', 'logo'), ('hand/ltfc-trust-logo-stacked.svg', 'logo-stacked')])
+M['epic-luton']=('charities','EPIC Luton Parent Carer Forum',['EPIC', 'Luton Parent Carer Forum', 'EPIC Luton'],[('hand/epic-luton-logo.svg', 'logo')])
+M['headway-luton']=('charities','Headway Luton',['Headway Luton Ltd'],[('hand/headway-luton-logo.svg', 'logo')])
+M['luton-law-centre']=('charities','Luton Law Centre',['Law Centre Luton'],[('hand/luton-law-centre-logo.svg', 'logo')])
+M['womens-aid-luton']=('charities',"Women's Aid in Luton",["Women's Aid Luton", 'Womens Aid Luton'],[('hand/womens-aid-luton-logo.svg', 'logo')])
+M['healthwatch-luton']=('charities','Healthwatch Luton',['Healthwatch'],[('hand/healthwatch-luton-logo.svg', 'logo')])
+M['steel-charitable-trust']=('charities','The Steel Charitable Trust',['Steel Charitable Trust', 'Steel Trust'],[('hand/steel-charitable-trust-logo.svg', 'logo')])
+M['ua-mma']=('community','UA MMA (Ultimate Athlete MMA)',['UA MMA CIC', 'Ultimate Athlete MMA', 'Ultimate Athlete MMA Combat Facility'],[('hand/ua-mma-logo.svg', 'logo')])
+M['muslim-golf-association']=('community','The Muslim Golf Association',['MGA', 'Muslim Golf Association', 'The Muslim Golf Association CIC'],[('hand/muslim-golf-association-logo.svg', 'logo')])
+M['strong-soul-fitness']=('community','Strong Soul Fitness',['Strong Soul Fitness CIC'],[('hand/strong-soul-fitness-logo.svg', 'logo')])
+M['luton-jets']=('community','Luton Jets',['Luton Jets Sports CIC', 'Luton Jets Basketball'],[('hand/luton-jets-logo.png', 'logo')])
+M['luton-grappling-club']=('community','Luton Grappling Club',['Luton Grappling CIC','Luton Grappling Academy','Luton BJJ'],[('hand/luton-grappling-club-logo.svg','logo')])
+M['luton-fitness-park']=('community','Luton Fitness Park',['Luton Fitness Park CIC'],[('hand/luton-fitness-park-logo.svg', 'logo'), ('hand/luton-fitness-park-logo-on-dark.svg', 'logo-on-dark')])
+M['golden-arrow-archery']=('community','Golden Arrow Archery',['Golden Arrow Archery CIC'],[('hand/golden-arrow-archery-logo.svg', 'logo')])
+M['boxing-saves-lives']=('community','Boxing Saves Lives',['Boxing Saves Lives CIC', 'BSL'],[('hand/boxing-saves-lives-logo.svg', 'logo')])
+M['big-health-fitness']=('community','BIG Health & Fitness',['BIG Health and Fitness CIC', 'Big Health & Fitness CIC'],[('hand/big-health-fitness-logo.svg', 'logo')])
