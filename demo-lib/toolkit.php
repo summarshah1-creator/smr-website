@@ -27,6 +27,17 @@ function tk_db(): PDO {
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_chat_msgs (id INTEGER PRIMARY KEY, chat_id INTEGER NOT NULL, at INTEGER, who TEXT NOT NULL, text TEXT NOT NULL)");
         $pdo->exec("CREATE INDEX IF NOT EXISTS tk_chat_msgs_c ON tk_chat_msgs(chat_id, id)");
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_stats (uid INTEGER NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL, k TEXT NOT NULL DEFAULT '', src TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (uid, day, kind, k, src))");
+        /* management (SMR Admin → Toolkit, owner 29 Nov): suspend accounts, take pages down, reports, settings */
+        add_col($pdo, 'tk_users', 'suspended', 'INTEGER DEFAULT 0');
+        add_col($pdo, 'tk_users', 'susp_why', "TEXT DEFAULT ''");
+        add_col($pdo, 'tk_users', 'terms_at', 'INTEGER DEFAULT 0');
+        add_col($pdo, 'tk_users', 'notes', "TEXT DEFAULT ''");
+        add_col($pdo, 'tk_biz', 'down', 'INTEGER DEFAULT 0');
+        add_col($pdo, 'tk_biz', 'down_why', "TEXT DEFAULT ''");
+        add_col($pdo, 'tk_biz', 'down_at', 'INTEGER DEFAULT 0');
+        $pdo->exec("CREATE TABLE IF NOT EXISTS tk_reports (id INTEGER PRIMARY KEY, uid INTEGER DEFAULT 0, handle TEXT DEFAULT '', reason TEXT DEFAULT '', note TEXT DEFAULT '', at INTEGER, iph TEXT DEFAULT '', status TEXT DEFAULT 'open', done_at INTEGER DEFAULT 0, action TEXT DEFAULT '')");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS tk_kv (k TEXT PRIMARY KEY, v TEXT)");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS tk_events_at ON tk_events(at)");
         $ok = true;
     }
     return $pdo;
@@ -40,7 +51,7 @@ function tk_ev(int $uid, string $ev, string $val = ''): void {
 function tk_session(): ?array {
     $raw = (string) ($_COOKIE[TK_COOKIE] ?? '');
     if (!preg_match('/^[A-Za-z0-9_-]{30,64}$/', $raw)) return null;
-    $st = tk_db()->prepare('SELECT s.csrf, u.* FROM tk_sess s JOIN tk_users u ON u.id = s.uid WHERE s.id = ? AND s.expires > ?');
+    $st = tk_db()->prepare('SELECT s.csrf, u.* FROM tk_sess s JOIN tk_users u ON u.id = s.uid WHERE s.id = ? AND s.expires > ? AND u.suspended = 0');
     $st->execute([hash('sha256', $raw), now()]);
     $r = $st->fetch();
     return $r ?: null;
@@ -104,7 +115,11 @@ function tk_biz(int $uid): array {
     $r['data'] = json_decode($r['data'], true) ?: [];
     return $r;
 }
-function tk_handle_ok(string $h): bool { return (bool) preg_match('/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/', $h) && !in_array($h, TK_RESERVED, true); }
+function tk_handle_ok(string $h): bool {
+    if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/', $h) || in_array($h, TK_RESERVED, true)) return false;
+    if (in_array($h, tk_lines(tk_cfg()['reserved']), true)) return false;
+    return tk_banned_hit($h) === '';
+}
 function tk_handle_suggest(string $name): string {
     $h = strtolower(preg_replace('/[^a-z0-9]+/i', '', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: $name));
     $h = substr($h, 0, 26);
@@ -379,4 +394,90 @@ function tk_stats(int $uid, int $days = 30): array {
     arsort($taps); arsort($src);
     $week = 0; foreach (array_slice($byDay, -7, 7, true) as $n) $week += $n;
     return ['days' => $byDay, 'views' => $views, 'week' => $week, 'taps' => $taps, 'tapsN' => $tapsN, 'src' => $src, 'hours' => $hours];
+}
+
+/* ---------- settings (SMR Admin → Toolkit → Settings), stored in tk_kv ---------- */
+const TK_BANNED_DEFAULT = "porn\nxxx\nescort\nonlyfans\ncasino\nviagra\ncrypto doubler\nbitcoin giveaway\nfree money\nloan shark\nfake id\nweed\ncocaine";
+function tk_kv(string $k, ?string $set = null): string {
+    if ($set !== null) { tk_db()->prepare('INSERT OR REPLACE INTO tk_kv (k, v) VALUES (?, ?)')->execute([$k, $set]); return $set; }
+    $st = tk_db()->prepare('SELECT v FROM tk_kv WHERE k = ?'); $st->execute([$k]); $v = $st->fetchColumn();
+    return $v === false ? '' : (string) $v;
+}
+function tk_cfg(): array {
+    static $c = null; if ($c !== null) return $c;
+    $j = json_decode(tk_kv('cfg'), true) ?: [];
+    $c = array_merge(['signups' => 1, 'names' => 1, 'names_limit' => 8, 'ai_remind' => 1, 'reserved' => '', 'banned' => TK_BANNED_DEFAULT, 'announce' => ''], $j);
+    $c['signups'] = (int) $c['signups']; $c['names'] = (int) $c['names']; $c['names_limit'] = max(1, min(50, (int) $c['names_limit'])); $c['ai_remind'] = (int) $c['ai_remind'];
+    return $c;
+}
+function tk_cfg_save(array $in): array {
+    $c = tk_cfg();
+    foreach (['signups', 'names', 'ai_remind'] as $k) if (array_key_exists($k, $in)) $c[$k] = $in[$k] ? 1 : 0;
+    if (isset($in['names_limit'])) $c['names_limit'] = max(1, min(50, (int) $in['names_limit']));
+    foreach (['reserved' => 3000, 'banned' => 5000, 'announce' => 200] as $k => $max) if (isset($in[$k])) $c[$k] = mb_substr(trim(str_replace("\r", '', (string) $in[$k])), 0, $max);
+    tk_kv('cfg', json_encode($c, JSON_UNESCAPED_UNICODE));
+    return $c;
+}
+function tk_lines(string $s): array { return array_values(array_filter(array_map(function ($l) { return strtolower(trim($l)); }, explode("\n", $s)), 'strlen')); }
+/* First banned word or phrase found in $text ('' when clean). Short words (≤4 letters) only as whole words, so "Essex" never matches "sex". */
+function tk_banned_hit(string $text): string {
+    $t = ' ' . strtolower(preg_replace('/[^a-z0-9]+/i', ' ', $text)) . ' ';
+    $flat = strtolower(preg_replace('/[^a-z0-9]+/i', '', $text));
+    foreach (tk_lines(tk_cfg()['banned']) as $w) {
+        $wn = trim(preg_replace('/[^a-z0-9]+/', ' ', $w)); if ($wn === '') continue;
+        if (strpos($t, ' ' . $wn . ' ') !== false) return $w;
+        if (strlen(str_replace(' ', '', $wn)) > 4 && strpos($flat, str_replace(' ', '', $wn)) !== false) return $w;
+    }
+    return '';
+}
+/* A link the page owner typed: refuses javascript:/data: and other non-web schemes, and bare IP addresses. Returns an error message or ''. */
+function tk_bad_url(string $u): string {
+    $u = trim($u); if ($u === '') return '';
+    if (preg_match('/^\s*(javascript|data|vbscript|file|blob)\s*:/i', $u)) return 'That link type isn\'t allowed.';
+    if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $u) && !preg_match('#^https?://#i', $u)) return 'Links need to start with https://';
+    $host = strtolower((string) parse_url(preg_match('#^https?://#i', $u) ? $u : 'https://' . $u, PHP_URL_HOST));
+    if ($host === '' ) return 'That link doesn\'t look right.';
+    if (filter_var(trim($host, '[]'), FILTER_VALIDATE_IP)) return 'Links to a bare IP address aren\'t allowed. Use the website\'s name.';
+    return '';
+}
+/* Everything a user typed on their page, checked before saving: banned words + link rules. Returns an error message or ''. */
+function tk_page_check(array $d): string {
+    foreach (['biz' => 'business name', 'about' => 'one line about you'] as $k => $lbl) { $w = tk_banned_hit((string) ($d[$k] ?? '')); if ($w !== '') return 'Your ' . $lbl . ' has a word we don\'t allow on SMR Link pages ("' . $w . '").'; }
+    foreach (['website', 'facebook', 'review', 'maps', 'menu', 'booking', 'order'] as $k) { $e = tk_bad_url((string) ($d[$k] ?? '')); if ($e !== '') return $e . ' (' . $k . ')'; }
+    foreach ((array) ($d['links'] ?? []) as $l) {
+        $w = tk_banned_hit((string) ($l['t'] ?? '')); if ($w !== '') return 'One of your extra links has a word we don\'t allow ("' . $w . '").';
+        $e = tk_bad_url((string) ($l['u'] ?? '')); if ($e !== '') return $e . ' (' . mb_substr((string) ($l['t'] ?? 'extra link'), 0, 30) . ')';
+    }
+    return '';
+}
+/* Is this page available to the public? (live, not taken down, owner not suspended) */
+function tk_page_ok(array $biz): bool {
+    if (!(int) $biz['live'] || (int) ($biz['down'] ?? 0)) return false;
+    $st = tk_db()->prepare('SELECT suspended FROM tk_users WHERE id = ?'); $st->execute([(int) $biz['uid']]);
+    return !(int) $st->fetchColumn();
+}
+/* Same clean-up as the user's own "Delete my account" (also used by SMR Admin). */
+function tk_delete_user(int $uid): void {
+    $pdo = tk_db();
+    foreach (['webp', 'png', 'jpg'] as $e) @unlink(tk_dir() . '/' . $uid . '.' . $e);
+    foreach (['DELETE FROM tk_sess WHERE uid = ?', 'DELETE FROM tk_resets WHERE uid = ?', 'DELETE FROM tk_biz WHERE uid = ?', 'DELETE FROM tk_users WHERE id = ?', 'UPDATE tk_events SET uid = 0 WHERE uid = ?',
+        'DELETE FROM tk_chat_msgs WHERE chat_id IN (SELECT id FROM tk_chats WHERE uid = ?)', 'DELETE FROM tk_chats WHERE uid = ?', 'DELETE FROM tk_stats WHERE uid = ?', "UPDATE tk_reports SET status = 'closed' WHERE uid = ? AND status = 'open'"] as $q) $pdo->prepare($q)->execute([$uid]);
+}
+/* A password reset link (1 hour). Emailed from the SMR mailbox when it's set up; the link is returned either way. */
+function tk_reset_link(array $u, bool $mail): array {
+    $tok = rand_token(24);
+    tk_db()->prepare('INSERT INTO tk_resets (id, uid, expires) VALUES (?,?,?)')->execute([hash('sha256', $tok), (int) $u['id'], now() + 3600]);
+    $link = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/toolkit/#reset=' . $tok;
+    $sent = false;
+    if ($mail) {
+        require_once __DIR__ . '/mail.php';
+        $cfg = mail_cfg();
+        if ($cfg) {
+            try {
+                [$msg] = mail_build($cfg, [$u['email']], [], 'Reset your SMR Toolkit password', "Hi " . $u['name'] . ",\n\nTap this link to choose a new password for your SMR Toolkit account (it works for 1 hour):\n\n" . $link . "\n\nIf you didn't ask for this, you can ignore this email.\n\nQuestions? Email us at " . TK_CHAT_EMAIL . " or open the chat in the toolkit.\n\nSMR Digital");
+                smtp_send($cfg, [$u['email']], $msg); $sent = true;
+            } catch (Throwable $e) {}
+        }
+    }
+    return ['link' => $link, 'sent' => $sent];
 }

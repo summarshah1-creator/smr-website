@@ -384,6 +384,198 @@ if (strpos($a, 'pf_') === 0) {
     json_out(['error' => 'Unknown action'], 400);
 }
 
+/* ---------- SMR Toolkit management (SMR Admin → Toolkit, toolkit.js; owner 29 Nov) ---------- */
+if (strpos($a, 'tk_adm_') === 0) {
+    require_once dirname(__DIR__) . '/demo-lib/toolkit.php';
+    $pdo = tk_db(); $now = now();
+    $uid = (int) ($in['id'] ?? 0);
+    $user = function () use ($pdo, $uid) { $st = $pdo->prepare('SELECT * FROM tk_users WHERE id = ?'); $st->execute([$uid]); $u = $st->fetch(); if (!$u) json_out(['error' => 'Account not found.'], 404); return $u; };
+    $cnt = function (string $q, array $p = []) use ($pdo) { $st = $pdo->prepare($q); $st->execute($p); return (int) $st->fetchColumn(); };
+    $row = function (array $u) use ($pdo) {   // one account for lists
+        $st = $pdo->prepare('SELECT handle, live, views, down, data, logo FROM tk_biz WHERE uid = ?'); $st->execute([(int) $u['id']]); $b = $st->fetch() ?: [];
+        $d = json_decode($b['data'] ?? '{}', true) ?: [];
+        $st = $pdo->prepare("SELECT COALESCE(SUM(n),0) FROM tk_stats WHERE uid = ? AND kind = 'view' AND day >= ?"); $st->execute([(int) $u['id'], date('Y-m-d', strtotime('-29 days'))]);
+        return ['id' => (int) $u['id'], 'name' => $u['name'], 'email' => $u['email'], 'biz' => (string) ($d['biz'] ?? ''), 'type' => (string) ($d['type'] ?? ''), 'joined' => (int) $u['created'], 'last' => (int) $u['last'],
+            'tips' => (int) $u['tips'], 'src' => (string) $u['src'], 'suspended' => (int) $u['suspended'], 'handle' => (string) ($b['handle'] ?? ''), 'live' => (int) ($b['live'] ?? 0), 'down' => (int) ($b['down'] ?? 0),
+            'views30' => (int) $st->fetchColumn(), 'logo' => !empty($b['logo']) ? '/toolkit/api.php?a=logo&u=' . (int) $u['id'] . '&v=' . (int) $b['logo'] : '',
+            'phone' => (string) (($d['wa'] ?? '') ?: ($d['phone'] ?? ''))];
+    };
+    switch ($a) {
+    case 'tk_adm_badge':   // open reports + new sign-ups since the given time (last look, kept on the phone)
+        $since = max(0, (int) ($in['since'] ?? 0));
+        json_out(['ok' => true, 'reports' => $cnt("SELECT COUNT(*) FROM tk_reports WHERE status = 'open'"), 'new' => $since ? $cnt('SELECT COUNT(*) FROM tk_users WHERE created > ?', [$since]) : 0]);
+
+    case 'tk_adm_overview':
+        $since = max(0, (int) ($in['since'] ?? 0));
+        $days = (int) ($in['days'] ?? 7);
+        $from = $days > 0 ? strtotime('today') - ($days - 1) * 86400 : 0;
+        $fromDay = $days > 0 ? date('Y-m-d', $from) : '0000-00-00';
+        $sinceBox = null;
+        if ($since) {
+            $sinceBox = ['accounts' => $cnt('SELECT COUNT(*) FROM tk_users WHERE created > ?', [$since]),
+                'live' => $cnt("SELECT COUNT(DISTINCT uid) FROM tk_events WHERE ev = 'page_live' AND at > ?", [$since]),
+                'chats' => $cnt('SELECT COUNT(*) FROM tk_chats WHERE created > ?', [$since]),
+                'messages' => $cnt("SELECT COUNT(*) FROM tk_chat_msgs WHERE who = 'u' AND at > ?", [$since]),
+                'briefs' => $cnt("SELECT COUNT(*) FROM tk_events WHERE ev = 'brief' AND at > ?", [$since]),
+                'checkups' => $cnt("SELECT COUNT(*) FROM tk_events WHERE ev = 'quiz_done' AND at > ?", [$since]),
+                'reports' => $cnt('SELECT COUNT(*) FROM tk_reports WHERE at > ?', [$since])];
+        }
+        $tools = [];
+        $st = $pdo->prepare("SELECT val, COUNT(*) n FROM tk_events WHERE ev = 'tool' AND at >= ? GROUP BY val ORDER BY n DESC LIMIT 14"); $st->execute([$from]);
+        foreach ($st->fetchAll() as $r) $tools[] = ['k' => $r['val'], 'n' => (int) $r['n']];
+        $evs = [];
+        $st = $pdo->prepare("SELECT ev, COUNT(*) n FROM tk_events WHERE at >= ? AND ev NOT IN ('tool','login') GROUP BY ev ORDER BY n DESC LIMIT 30"); $st->execute([$from]);
+        foreach ($st->fetchAll() as $r) $evs[$r['ev']] = (int) $r['n'];
+        $scores = []; $weak = [];
+        $st = $pdo->prepare("SELECT val FROM tk_events WHERE ev = 'quiz_done' AND at >= ?"); $st->execute([$from]);
+        foreach ($st->fetchAll() as $r) {
+            $parts = explode('|', (string) $r['val'], 2); $scores[] = (int) $parts[0];
+            foreach (array_filter(array_map('trim', explode(',', $parts[1] ?? ''))) as $w) $weak[$w] = ($weak[$w] ?? 0) + 1;
+        }
+        arsort($weak);
+        $srcs = [];
+        $st = $pdo->prepare("SELECT CASE WHEN src = '' THEN 'direct' ELSE src END s, COUNT(*) n FROM tk_users WHERE created >= ? GROUP BY s ORDER BY n DESC"); $st->execute([$from]);
+        foreach ($st->fetchAll() as $r) $srcs[] = ['k' => $r['s'], 'n' => (int) $r['n']];
+        $chartDays = $days > 0 ? max(7, $days) : 30; if ($chartDays > 90) $chartDays = 90;
+        $chart = [];
+        for ($i = $chartDays - 1; $i >= 0; $i--) $chart[date('Y-m-d', strtotime('-' . $i . ' days'))] = 0;
+        $st = $pdo->prepare('SELECT created FROM tk_users WHERE created >= ?'); $st->execute([strtotime('today') - ($chartDays - 1) * 86400]);
+        foreach ($st->fetchAll() as $r) { $k = date('Y-m-d', (int) $r['created']); if (isset($chart[$k])) $chart[$k]++; }
+        $st = $pdo->prepare("SELECT kind, COALESCE(SUM(n),0) n FROM tk_stats WHERE day >= ? AND kind IN ('view','tap') GROUP BY kind"); $st->execute([$fromDay]);
+        $vt = ['view' => 0, 'tap' => 0]; foreach ($st->fetchAll() as $r) $vt[$r['kind']] = (int) $r['n'];
+        $ai = ['spent' => 0, 'cap' => 0, 'on' => false];
+        try { require_once dirname(__DIR__) . '/demo-lib/ai.php'; $ai = ['spent' => round(ai_spent(), 3), 'cap' => ai_cap(), 'on' => ai_key() !== '']; } catch (Throwable $e) {}
+        $monthStart = strtotime(date('Y-m-01'));
+        json_out(['ok' => true, 'since' => $sinceBox, 'days' => $days,
+            'accounts' => $cnt('SELECT COUNT(*) FROM tk_users WHERE created >= ?', [$from]), 'total' => $cnt('SELECT COUNT(*) FROM tk_users'),
+            'active' => $cnt('SELECT COUNT(*) FROM tk_users WHERE last >= ?', [$from]),
+            'live' => $cnt('SELECT COUNT(*) FROM tk_biz b JOIN tk_users u ON u.id = b.uid WHERE b.live = 1 AND b.down = 0 AND u.suspended = 0'),
+            'down' => $cnt('SELECT COUNT(*) FROM tk_biz WHERE down = 1'), 'suspended' => $cnt('SELECT COUNT(*) FROM tk_users WHERE suspended = 1'),
+            'views' => $vt['view'], 'taps' => $vt['tap'], 'tools' => $tools, 'events' => $evs,
+            'checkups' => count($scores), 'avg' => $scores ? (int) round(array_sum($scores) / count($scores)) : 0, 'weak' => array_slice($weak, 0, 5, true),
+            'sources' => $srcs, 'chart' => $chart,
+            'chats' => $cnt('SELECT COUNT(*) FROM tk_chats WHERE created >= ?', [$from]), 'reports' => $cnt("SELECT COUNT(*) FROM tk_reports WHERE status = 'open'"),
+            'ai' => $ai + ['names' => $cnt("SELECT COUNT(*) FROM tk_events WHERE ev IN ('names','slogans') AND at >= ?", [$monthStart])],
+            'cfg' => tk_cfg()]);
+
+    case 'tk_adm_users':   // q = search, f = all|live|nopage|down|suspended|tips, sort = new|last|views|name
+        $q = trim(mb_substr((string) ($in['q'] ?? ''), 0, 80)); $f = (string) ($in['f'] ?? 'all'); $sort = (string) ($in['sort'] ?? 'new');
+        $rows = array_map($row, $pdo->query('SELECT * FROM tk_users ORDER BY created DESC LIMIT 2000')->fetchAll());
+        if ($q !== '') { $ql = mb_strtolower($q); $rows = array_values(array_filter($rows, function ($r) use ($ql) { return mb_strpos(mb_strtolower($r['name'] . ' ' . $r['email'] . ' ' . $r['biz'] . ' ' . $r['handle'] . ' ' . $r['type']), $ql) !== false; })); }
+        $rows = array_values(array_filter($rows, function ($r) use ($f) {
+            if ($f === 'live') return $r['live'] && !$r['down'] && !$r['suspended'];
+            if ($f === 'nopage') return !$r['live'];
+            if ($f === 'down') return $r['down'];
+            if ($f === 'suspended') return $r['suspended'];
+            if ($f === 'tips') return $r['tips'];
+            return true;
+        }));
+        usort($rows, function ($x, $y) use ($sort) {
+            if ($sort === 'last') return $y['last'] <=> $x['last'];
+            if ($sort === 'views') return $y['views30'] <=> $x['views30'];
+            if ($sort === 'name') return strcasecmp($x['biz'] ?: $x['name'], $y['biz'] ?: $y['name']);
+            return $y['joined'] <=> $x['joined'];
+        });
+        json_out(['ok' => true, 'users' => array_slice($rows, 0, 500), 'n' => count($rows)]);
+
+    case 'tk_adm_user':
+        $u = $user(); $b = tk_biz((int) $u['id']);
+        $ev = []; $tools = [];
+        $st = $pdo->prepare('SELECT at, ev, val FROM tk_events WHERE uid = ? ORDER BY id DESC LIMIT 80'); $st->execute([(int) $u['id']]);
+        foreach ($st->fetchAll() as $r) $ev[] = ['at' => (int) $r['at'], 'ev' => $r['ev'], 'val' => $r['val']];
+        $st = $pdo->prepare("SELECT val, COUNT(*) n FROM tk_events WHERE uid = ? AND ev = 'tool' GROUP BY val ORDER BY n DESC"); $st->execute([(int) $u['id']]);
+        foreach ($st->fetchAll() as $r) $tools[] = ['k' => $r['val'], 'n' => (int) $r['n']];
+        $st = $pdo->prepare('SELECT * FROM tk_chats WHERE uid = ? ORDER BY last DESC'); $st->execute([(int) $u['id']]);
+        $chats = array_map('tk_chat_row', $st->fetchAll());
+        $leads = [];
+        try { require_once dirname(__DIR__) . '/demo-lib/clients.php'; $st = cl_db()->prepare("SELECT id, what, status, created, source FROM leads WHERE lower(email) = ? ORDER BY created DESC LIMIT 20"); $st->execute([strtolower($u['email'])]); $leads = $st->fetchAll(); } catch (Throwable $e) {}
+        $st = $pdo->prepare('SELECT * FROM tk_reports WHERE uid = ? ORDER BY at DESC LIMIT 20'); $st->execute([(int) $u['id']]);
+        json_out(['ok' => true, 'user' => $row($u) + ['notes' => (string) $u['notes'], 'susp_why' => (string) $u['susp_why'], 'terms_at' => (int) $u['terms_at']],
+            'biz' => $b['data'], 'page' => ['handle' => $b['handle'], 'live' => (int) $b['live'], 'down' => (int) ($b['down'] ?? 0), 'down_why' => (string) ($b['down_why'] ?? ''), 'down_at' => (int) ($b['down_at'] ?? 0), 'url' => TK_LINK_BASE . '/@' . $b['handle'], 'views' => (int) $b['views']],
+            'stats' => tk_stats((int) $u['id'], 30), 'events' => $ev, 'tools' => $tools, 'chats' => $chats, 'leads' => $leads, 'reports' => $st->fetchAll()]);
+
+    case 'tk_adm_notes':
+        $u = $user(); $pdo->prepare('UPDATE tk_users SET notes = ? WHERE id = ?')->execute([mb_substr((string) ($in['notes'] ?? ''), 0, 4000), (int) $u['id']]);
+        json_out(['ok' => true]);
+
+    case 'tk_adm_page':   // take the SMR Link down / put it back up (reason shown to the page owner in their toolkit)
+        $u = $user(); tk_biz((int) $u['id']);
+        $down = !empty($in['down']); $why = mb_substr(trim((string) ($in['why'] ?? '')), 0, 300);
+        $pdo->prepare('UPDATE tk_biz SET down = ?, down_why = ?, down_at = ? WHERE uid = ?')->execute([$down ? 1 : 0, $down ? $why : '', $down ? $now : 0, (int) $u['id']]);
+        if (!$down) $pdo->prepare("UPDATE tk_reports SET status = 'closed', done_at = ?, action = 'back up' WHERE uid = ? AND status = 'open'")->execute([$now, (int) $u['id']]);
+        tk_ev((int) $u['id'], $down ? 'adm_down' : 'adm_up', $why);
+        json_out(['ok' => true]);
+
+    case 'tk_adm_suspend':   // can't log in, page off; sessions ended
+        $u = $user(); $on = !empty($in['on']); $why = mb_substr(trim((string) ($in['why'] ?? '')), 0, 300);
+        $pdo->prepare('UPDATE tk_users SET suspended = ?, susp_why = ? WHERE id = ?')->execute([$on ? 1 : 0, $on ? $why : '', (int) $u['id']]);
+        if ($on) $pdo->prepare('DELETE FROM tk_sess WHERE uid = ?')->execute([(int) $u['id']]);
+        tk_ev((int) $u['id'], $on ? 'adm_suspend' : 'adm_unsuspend', $why);
+        json_out(['ok' => true]);
+
+    case 'tk_adm_delete':
+        $u = $user();
+        if (strtolower(trim((string) ($in['confirm'] ?? ''))) !== 'delete') json_out(['error' => 'Type DELETE to confirm.'], 400);
+        tk_delete_user((int) $u['id']);
+        json_out(['ok' => true]);
+
+    case 'tk_adm_reset':   // reset link: emailed from your mailbox when it's set up, and shown to you to send yourself
+        $u = $user();
+        if ((int) $u['suspended']) json_out(['error' => 'Unsuspend the account first.'], 400);
+        $r = tk_reset_link($u, !empty($in['mail']));
+        json_out(['ok' => true] + $r);
+
+    case 'tk_adm_message':   // start (or add to) their chat thread with a message from you
+        $u = $user(); $t = trim(mb_substr((string) ($in['text'] ?? ''), 0, 4000));
+        if ($t === '') json_out(['error' => 'Type a message first.'], 400);
+        $st = $pdo->prepare('SELECT * FROM tk_chats WHERE uid = ? ORDER BY last DESC LIMIT 1'); $st->execute([(int) $u['id']]); $c = $st->fetch();
+        if (!$c) { $pdo->prepare("INSERT INTO tk_chats (uid, vid, name, contact, status, created, last, src_page) VALUES (?, '', ?, '', 'open', ?, ?, 'admin')")->execute([(int) $u['id'], (string) $u['name'], $now, $now]); $cid = (int) $pdo->lastInsertId(); }
+        else $cid = (int) $c['id'];
+        tk_chat_add($cid, 'o', $t);
+        json_out(['ok' => true, 'chat' => $cid]);
+
+    case 'tk_adm_reports':   // f = open|all
+        $f = ($in['f'] ?? 'open') === 'all' ? '' : "WHERE r.status = 'open'";
+        $rows = $pdo->query("SELECT r.*, u.name uname, u.email uemail, u.suspended susp, b.live, b.down, b.data FROM tk_reports r LEFT JOIN tk_users u ON u.id = r.uid LEFT JOIN tk_biz b ON b.uid = r.uid $f ORDER BY r.at DESC LIMIT 300")->fetchAll();
+        $out = [];
+        foreach ($rows as $r) { $d = json_decode($r['data'] ?? '{}', true) ?: []; $out[] = ['id' => (int) $r['id'], 'uid' => (int) $r['uid'], 'handle' => $r['handle'], 'biz' => (string) ($d['biz'] ?? ''), 'owner' => (string) $r['uname'], 'email' => (string) $r['uemail'], 'reason' => $r['reason'], 'note' => $r['note'], 'at' => (int) $r['at'], 'iph' => $r['iph'], 'status' => $r['status'], 'action' => $r['action'], 'live' => (int) $r['live'], 'down' => (int) $r['down'], 'suspended' => (int) $r['susp'], 'gone' => $r['uname'] === null]; }
+        json_out(['ok' => true, 'linkBase' => TK_LINK_BASE, 'reports' => $out, 'open' => $cnt("SELECT COUNT(*) FROM tk_reports WHERE status = 'open'")]);
+
+    case 'tk_adm_report':   // act = dismiss | down | suspend
+        $st = $pdo->prepare('SELECT * FROM tk_reports WHERE id = ?'); $st->execute([(int) ($in['rid'] ?? 0)]); $r = $st->fetch();
+        if (!$r) json_out(['error' => 'Report not found.'], 404);
+        $act = (string) ($in['act'] ?? ''); $why = mb_substr(trim((string) ($in['why'] ?? '')), 0, 300);
+        if ($act === 'down' && (int) $r['uid']) { tk_biz((int) $r['uid']); $pdo->prepare('UPDATE tk_biz SET down = 1, down_why = ?, down_at = ? WHERE uid = ?')->execute([$why, $now, (int) $r['uid']]); tk_ev((int) $r['uid'], 'adm_down', $why); }
+        elseif ($act === 'suspend' && (int) $r['uid']) { $pdo->prepare('UPDATE tk_users SET suspended = 1, susp_why = ? WHERE id = ?')->execute([$why, (int) $r['uid']]); $pdo->prepare('DELETE FROM tk_sess WHERE uid = ?')->execute([(int) $r['uid']]); tk_ev((int) $r['uid'], 'adm_suspend', $why); }
+        elseif ($act !== 'dismiss') json_out(['error' => 'Unknown action.'], 400);
+        $label = ['dismiss' => 'dismissed', 'down' => 'page taken down', 'suspend' => 'account suspended'][$act];
+        if ($act === 'dismiss') $pdo->prepare("UPDATE tk_reports SET status = 'dismissed', done_at = ?, action = ? WHERE id = ?")->execute([$now, $label, (int) $r['id']]);
+        else $pdo->prepare("UPDATE tk_reports SET status = 'closed', done_at = ?, action = ? WHERE uid = ? AND status = 'open'")->execute([$now, $label, (int) $r['uid']]);
+        json_out(['ok' => true]);
+
+    case 'tk_adm_cfg':   // read (no fields) or save settings
+        $keys = array_intersect(array_keys($in), ['signups', 'names', 'names_limit', 'ai_remind', 'reserved', 'banned', 'announce']);
+        $c = $keys ? tk_cfg_save($in) : tk_cfg();
+        $ai = ['spent' => 0, 'cap' => 0, 'on' => false];
+        try { require_once dirname(__DIR__) . '/demo-lib/ai.php'; $ai = ['spent' => round(ai_spent(), 3), 'cap' => ai_cap(), 'on' => ai_key() !== '']; } catch (Throwable $e) {}
+        json_out(['ok' => true, 'cfg' => $c, 'linkBase' => TK_LINK_BASE, 'reservedBuiltIn' => TK_RESERVED, 'ai' => $ai]);
+
+    case 'tk_adm_csv':   // accounts as CSV; "ok to email" column = they ticked tips & offers
+        $rows = $pdo->query('SELECT * FROM tk_users ORDER BY created DESC')->fetchAll();
+        $only = !empty($in['tipsOnly']);
+        $f = fopen('php://temp', 'w+');
+        fputcsv($f, ['Name', 'Business', 'Email', 'Type', 'Joined', 'OK to email tips & offers', 'Page', 'Suspended']);
+        foreach ($rows as $u) {
+            if ($only && !(int) $u['tips']) continue;
+            $r = $row($u);
+            fputcsv($f, [$r['name'], $r['biz'], $r['email'], $r['type'], date('Y-m-d', $r['joined']), $r['tips'] ? 'Yes' : 'No', $r['handle'] ? TK_LINK_BASE . '/@' . $r['handle'] . ($r['live'] ? '' : ' (not live)') : '', $r['suspended'] ? 'Yes' : 'No']);
+        }
+        rewind($f); $csv = stream_get_contents($f); fclose($f);
+        json_out(['ok' => true, 'csv' => $csv, 'name' => 'smr-toolkit-accounts-' . date('Y-m-d') . ($only ? '-ok-to-email' : '') . '.csv']);
+    }
+    json_out(['error' => 'Unknown action'], 400);
+}
+
 /* ---------- SMR Toolkit live chat (demo-lib/toolkit.php; toolkit "Ask us a question" ↔ Chats) ---------- */
 if (strpos($a, 'tk_chat_') === 0) {
     require_once dirname(__DIR__) . '/demo-lib/toolkit.php';

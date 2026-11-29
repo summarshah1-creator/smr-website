@@ -12,12 +12,14 @@ $ipk = hash('sha256', client_ip() . 'tk');
 $me = tk_session();
 
 function tk_out_me(?array $u, ?string $csrf = null): void {
-    if (!$u) json_out(['user' => null, 'linkBase' => TK_LINK_BASE]);
+    $cfg = tk_cfg();
+    $pub = ['linkBase' => TK_LINK_BASE, 'signups' => $cfg['signups'], 'names' => $cfg['names'], 'announce' => $cfg['announce']];
+    if (!$u) json_out(['user' => null] + $pub);
     $b = tk_biz((int) $u['id']);
     json_out(['user' => ['name' => $u['name'], 'email' => $u['email'], 'tips' => (int) $u['tips'], 'since' => (int) $u['created']],
         'csrf' => $csrf ?? $u['csrf'], 'biz' => $b['data'], 'handle' => $b['handle'], 'live' => (int) $b['live'], 'views' => (int) $b['views'],
         'logo' => $b['logo'] ? '/toolkit/api.php?a=logo&u=' . $u['id'] . '&v=' . $b['logo'] : '',
-        'logoAbs' => $b['logo'] ? 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/toolkit/api.php?a=logo&u=' . $u['id'] . '&v=' . $b['logo'] : '', 'ai' => tk_ai_on(), 'linkBase' => TK_LINK_BASE]);
+        'logoAbs' => $b['logo'] ? 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/toolkit/api.php?a=logo&u=' . $u['id'] . '&v=' . $b['logo'] : '', 'ai' => tk_ai_on() && $cfg['names'], 'down' => (int) ($b['down'] ?? 0) ? ['why' => (string) ($b['down_why'] ?? ''), 'at' => (int) ($b['down_at'] ?? 0)] : null] + $pub);
 }
 function tk_ai_on(): bool { try { require_once dirname(__DIR__) . '/demo-lib/ai.php'; return ai_key() !== '' && ai_spent() < ai_cap(); } catch (Throwable $e) { return false; } }
 function need_me(?array $me): array {
@@ -35,6 +37,8 @@ case 'me':
 
 case 'signup':
     if (!$post || !same_origin()) json_out(['error' => 'Bad request.'], 400);
+    if (!tk_cfg()['signups']) json_out(['error' => 'New accounts are paused for a little while. Please try again soon, or ask us a question in the chat.', 'closed' => true], 403);
+    if (empty($in['terms'])) json_out(['error' => 'Please tick to agree to the terms of use and privacy notice.'], 400);
     if (too_many('tk-signup:' . $ipk, 6, 3600)) json_out(['error' => 'Too many new accounts from here. Try again in an hour.'], 429);
     $email = strtolower(s($in, 'email', 120)); $pass = (string) ($in['pass'] ?? ''); $name = s($in, 'name', 60); $biz = s($in, 'biz', 80);
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['error' => 'That email doesn\'t look right.'], 400);
@@ -45,7 +49,7 @@ case 'signup':
     if ($st->fetchColumn()) json_out(['error' => 'There\'s already an account with that email. Log in instead.', 'exists' => true], 400);
     note_fail('tk-signup:' . $ipk);
     $src = preg_replace('/[^a-z0-9_-]/i', '', s($in, 'src', 30));
-    $pdo->prepare('INSERT INTO tk_users (email, pass, name, tips, src, created, last) VALUES (?,?,?,?,?,?,?)')->execute([$email, password_hash($pass, PASSWORD_DEFAULT), $name, !empty($in['tips']) ? 1 : 0, $src, now(), now()]);
+    $pdo->prepare('INSERT INTO tk_users (email, pass, name, tips, src, created, last, terms_at) VALUES (?,?,?,?,?,?,?,?)')->execute([$email, password_hash($pass, PASSWORD_DEFAULT), $name, !empty($in['tips']) ? 1 : 0, $src, now(), now(), now()]);
     $uid = (int) $pdo->lastInsertId();
     $type = s($in, 'type', 30);
     $pdo->prepare('INSERT INTO tk_biz (uid, handle, data, updated) VALUES (?,?,?,?)')->execute([$uid, tk_handle_suggest($biz), json_encode(tk_clean(['biz' => $biz, 'type' => $type, 'email' => $email])), now()]);
@@ -64,6 +68,7 @@ case 'login':
     if (too_many('tk-login:' . $ipk, 10, 900) || too_many('tk-login:' . $email, 8, 900)) json_out(['error' => 'Too many tries. Wait 15 minutes, or reset your password.'], 429);
     $st = tk_db()->prepare('SELECT * FROM tk_users WHERE email = ?'); $st->execute([$email]); $u = $st->fetch();
     if (!$u || !password_verify((string) ($in['pass'] ?? ''), $u['pass'])) { note_fail('tk-login:' . $ipk); note_fail('tk-login:' . $email); json_out(['error' => 'That email and password don\'t match.'], 400); }
+    if ((int) $u['suspended']) json_out(['error' => 'This account is paused at the moment. Ask us a question in the chat and we\'ll sort it out with you.', 'suspended' => true], 403);
     $csrf = tk_login((int) $u['id']);
     tk_ev((int) $u['id'], 'login');
     $u['csrf'] = $csrf;
@@ -79,18 +84,9 @@ case 'forgot':   // emails a reset link (from the SMR mailbox) if the address ha
     $email = strtolower(s($in, 'email', 120));
     $st = tk_db()->prepare('SELECT * FROM tk_users WHERE email = ?'); $st->execute([$email]); $u = $st->fetch();
     $sent = false;
-    if ($u) {
+    if ($u && !(int) $u['suspended']) {
         require_once dirname(__DIR__) . '/demo-lib/mail.php';
-        $cfg = mail_cfg();
-        if ($cfg) {
-            $tok = rand_token(24);
-            tk_db()->prepare('INSERT INTO tk_resets (id, uid, expires) VALUES (?,?,?)')->execute([hash('sha256', $tok), (int) $u['id'], now() + 3600]);
-            $link = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/toolkit/#reset=' . $tok;
-            try {
-                [$msg] = mail_build($cfg, [$email], [], 'Reset your SMR Toolkit password', "Hi " . $u['name'] . ",\n\nTap this link to choose a new password for your SMR Toolkit account (it works for 1 hour):\n\n" . $link . "\n\nIf you didn't ask for this, you can ignore this email.\n\nQuestions? Email us at " . TK_CHAT_EMAIL . " or open the chat in the toolkit.\n\nSMR Digital");
-                smtp_send($cfg, [$email], $msg); $sent = true;
-            } catch (Throwable $e) {}
-        }
+        if (mail_cfg()) $sent = tk_reset_link($u, true)['sent'];
     }
     json_out(['ok' => true, 'mail' => $sent || !$u]);
 
@@ -98,7 +94,7 @@ case 'reset':
     if (!$post || !same_origin()) json_out(['error' => 'Bad request.'], 400);
     $tok = (string) ($in['token'] ?? ''); $pass = (string) ($in['pass'] ?? '');
     if (strlen($pass) < 8) json_out(['error' => 'Use at least 8 characters.'], 400);
-    $st = tk_db()->prepare('SELECT uid FROM tk_resets WHERE id = ? AND expires > ?'); $st->execute([hash('sha256', $tok), now()]); $uid = (int) $st->fetchColumn();
+    $st = tk_db()->prepare('SELECT r.uid FROM tk_resets r JOIN tk_users u ON u.id = r.uid WHERE r.id = ? AND r.expires > ? AND u.suspended = 0'); $st->execute([hash('sha256', $tok), now()]); $uid = (int) $st->fetchColumn();
     if (!$uid) json_out(['error' => 'That reset link has run out. Ask for a new one.'], 400);
     $pdo = tk_db();
     $pdo->prepare('UPDATE tk_users SET pass = ? WHERE id = ?')->execute([password_hash($pass, PASSWORD_DEFAULT), $uid]);
@@ -110,6 +106,8 @@ case 'reset':
 
 case 'save':   // the business profile (+ link page buttons)
     $me = need_me($me);
+    $err = tk_page_check((array) ($in['biz'] ?? []));
+    if ($err !== '') json_out(['error' => $err], 400);
     $d = tk_clean((array) ($in['biz'] ?? []));
     $pdo = tk_db(); tk_biz((int) $me['id']);
     $set = ['data = ?', 'updated = ?']; $vals = [json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), now()];
@@ -122,7 +120,8 @@ case 'save':   // the business profile (+ link page buttons)
 case 'handle':   // check (dry) or set the /@handle
     $me = need_me($me);
     $h = strtolower(s($in, 'h', 30));
-    if (!tk_handle_ok($h)) json_out(['ok' => false, 'why' => '3–30 letters, numbers or dashes, starting and ending with a letter or number.']);
+    if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/', $h)) json_out(['ok' => false, 'why' => '3–30 letters, numbers or dashes, starting and ending with a letter or number.']);
+    if (!tk_handle_ok($h)) json_out(['ok' => false, 'why' => 'That name isn\'t available. Try another.']);
     if (tk_handle_taken($h, (int) $me['id'])) json_out(['ok' => false, 'why' => 'Someone already has that one.']);
     if (!empty($in['set'])) { tk_biz((int) $me['id']); tk_db()->prepare('UPDATE tk_biz SET handle = ? WHERE uid = ?')->execute([$h, (int) $me['id']]); }
     json_out(['ok' => true, 'h' => $h]);
@@ -153,7 +152,9 @@ case 'logo':   // public: the logo shown on a link page
 
 case 'names':   // business name + slogan ideas (AI). Leads into the logo brief, never makes logos.
     $me = need_me($me);
-    if (too_many('tk-names:' . $me['id'], 8, 86400) || too_many('tk-names:' . $ipk, 15, 86400)) json_out(['error' => 'That\'s today\'s ideas used up. Come back tomorrow, or message us and we\'ll help you choose.'], 429);
+    $tc = tk_cfg();
+    if (!$tc['names']) json_out(['error' => 'The ideas tool is resting right now. Try again later, or ask us a question and we\'ll help.'], 503);
+    if (too_many('tk-names:' . $me['id'], $tc['names_limit'], 86400) || too_many('tk-names:' . $ipk, 15, 86400)) json_out(['error' => 'That\'s today\'s ideas used up. Come back tomorrow, or message us and we\'ll help you choose.'], 429);
     $what = s($in, 'what', 200); $words = s($in, 'words', 120); $vibe = s($in, 'vibe', 40); $mode = ($in['mode'] ?? '') === 'slogans' ? 'slogans' : 'names'; $name = s($in, 'name', 80);
     if ($what === '') json_out(['error' => 'Say what the business does first.'], 400);
     require_once dirname(__DIR__) . '/demo-lib/ai.php';
@@ -298,9 +299,7 @@ case 'chat_send':   // {text, name?, contact?, page?, topic?} → message to SMR
 case 'delete':   // the account and everything in it, gone
     $me = need_me($me);
     if (!password_verify((string) ($in['pass'] ?? ''), $me['pass'])) json_out(['error' => 'That password isn\'t right.'], 400);
-    $uid = (int) $me['id']; $pdo = tk_db();
-    foreach (['webp', 'png', 'jpg'] as $e) @unlink(tk_dir() . '/' . $uid . '.' . $e);
-    foreach (['DELETE FROM tk_sess WHERE uid = ?', 'DELETE FROM tk_resets WHERE uid = ?', 'DELETE FROM tk_biz WHERE uid = ?', 'DELETE FROM tk_users WHERE id = ?', 'UPDATE tk_events SET uid = 0 WHERE uid = ?', 'DELETE FROM tk_chat_msgs WHERE chat_id IN (SELECT id FROM tk_chats WHERE uid = ?)', 'DELETE FROM tk_chats WHERE uid = ?'] as $q) $pdo->prepare($q)->execute([$uid]);
+    tk_delete_user((int) $me['id']);
     set_cookie(TK_COOKIE, '', 1, '/', 'Lax');
     json_out(['ok' => true]);
 }

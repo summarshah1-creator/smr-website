@@ -309,6 +309,26 @@ html.lt .chq button{background:#fbf9f4}
 html.lt .chf{background:linear-gradient(transparent,var(--bgc,#12111f) 22%)}
 html.lt .chf textarea{background:#fbf9f4}
 html.lt .chf .snd{background:var(--grad);color:#fff}
+html.lt .tkseg{background:#fbf9f4;color:#1d1b26}
+html.lt .tkseg button.on{background:rgba(40,32,70,0.090)}
+html.lt .tkseg button i{color:#1d1b26}
+html.lt .tksince{background:var(--grad);color:#fff}
+html.lt .tksince .g div{background:rgba(40,32,70,0.140)}
+html.lt .tkbar i{background:rgba(40,32,70,0.072)}
+html.lt .tkbar i u{background:var(--grad)}
+html.lt .tkchart div{background:var(--grad)}
+html.lt .tkrow .lg{background:var(--grad);color:#fff}
+html.lt .tkrow .lg img{background:#1d1b26}
+html.lt .tkpill{background:rgba(40,32,70,0.072)}
+html.lt .tkpill.on{background:#c7f1db}
+html.lt .tkpill.bad{background:#fcccd0}
+html.lt .tkpill.warn{background:#fce7c5}
+html.lt .tkchips button.on{background:rgba(40,32,70,0.090)}
+html.lt .tktop .lg{background:var(--grad);color:#fff}
+html.lt .tktop .lg img{background:#1d1b26}
+html.lt .tkwarn{background:#fcd7d9;color:#db062e}
+html.lt .tksw{background:rgba(40,32,70,0.126)}
+html.lt .tksw::after{background:#1d1b26}
 html.lt body{background:#12111f;color:#f2f2fa}
 html.lt a{color:#6a3fd0}
 html.lt .top,html.lt .drawer,html.lt .subtabs{--ink:#f2f2fa;--muted:#a3a3bd;--line:rgba(255,255,255,.1);color:#f2f2fa}

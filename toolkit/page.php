@@ -15,6 +15,15 @@ $r = null;
 if (preg_match('/^[a-z0-9-]{3,30}$/', $h)) { $st = tk_db()->prepare('SELECT * FROM tk_biz WHERE handle = ?'); $st->execute([$h]); $r = $st->fetch() ?: null; }
 $me = tk_session();
 $mine = $r && $me && (int) $me['id'] === (int) $r['uid'];
+/* Taken down by SMR or the owner's account suspended: a neutral page for everyone (the owner sees the reason in their toolkit). */
+if ($r && !$mine && ((int) ($r['down'] ?? 0) || (int) $r['live']) && !tk_page_ok($r)) {
+    http_response_code(410);
+    header('X-Robots-Tag: noindex');
+    echo '<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>This page isn\'t available</title>'
+        . '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#f3f2ee;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}a{color:#ec4899}</style>'
+        . '<div><h1 style="font-weight:500">This page isn\'t available</h1><p>It may have been taken down or paused.</p><p><a href="/toolkit/?s=410">SMR Toolkit</a></p></div></html>';
+    exit;
+}
 if (!$r || (!(int) $r['live'] && !$mine)) {
     http_response_code(404);
     header('X-Robots-Tag: noindex');
@@ -78,12 +87,13 @@ h1{font:400 clamp(26px,7vw,32px)/1.3 Pop,sans-serif;margin:18px 0 4px;letter-spa
 .addr{margin-top:12px;color:var(--mut);font-size:14px}
 .badge{margin-top:34px;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);text-decoration:none;padding:7px 12px;border-radius:99px;border:1px solid var(--line)}
 .badge img{height:15px;width:auto}
+.report{margin-top:14px;font-size:11.5px;color:var(--mut);opacity:.75;text-decoration:underline;text-underline-offset:2px}
 .prev{position:fixed;top:0;left:0;right:0;z-index:5;background:#ffd23f;color:#201600;font-size:13px;font-weight:700;text-align:center;padding:7px 10px}
 .prev a{color:inherit}
 </style>
 </head>
 <body>
-<?php if ($mine && !(int) $r['live']): ?><div class="prev">Only you can see this. <a href="/toolkit/#tool=page">Make it live</a></div><?php endif; ?>
+<?php if ($mine && (int) ($r['down'] ?? 0)): ?><div class="prev">This page has been taken down by SMR, so only you can see it. <a href="/toolkit/#tool=page">See why</a></div><?php elseif ($mine && !(int) $r['live']): ?><div class="prev">Only you can see this. <a href="/toolkit/#tool=page">Make it live</a></div><?php endif; ?>
 <div class="glow"></div>
 <main>
   <div class="logo"><?php if ($logo): ?><img src="<?= h($logo) ?>" alt="<?= h($name) ?> logo"><?php else: ?><b><?= h($init) ?></b><?php endif; ?></div>
@@ -97,6 +107,7 @@ h1{font:400 clamp(26px,7vw,32px)/1.3 Pop,sans-serif;margin:18px 0 4px;letter-spa
   <?php if (trim((string) ($d['hours'] ?? '')) !== ''): ?><div class="hours"><strong>Opening hours</strong><?= h($d['hours']) ?></div><?php endif; ?>
   <?php if (trim(($d['address'] ?? '') . ($d['postcode'] ?? '')) !== ''): ?><div class="addr"><?= h(trim(($d['address'] ?? '') . ', ' . ($d['postcode'] ?? ''), ', ')) ?></div><?php endif; ?>
   <a class="badge" href="/toolkit/?s=badge">Made with <img src="/assets/brand/smr-link<?= $light ? '-dark' : '' ?>.svg" alt="SMR Link"></a>
+  <a class="report" href="/toolkit/report.php?h=<?= h(rawurlencode($h)) ?>" rel="nofollow">Report this page</a>
 </main>
 </body>
 </html>

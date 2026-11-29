@@ -100,6 +100,8 @@ TK.setMe = function (j) {
   var S = TK.S;
   if (j.linkBase && /^https:\/\/[a-z0-9.-]+$/i.test(j.linkBase)) TK.LINK_BASE = j.linkBase;
   S.user = j.user || null;
+  if ('signups' in j) S.signups = j.signups !== 0; if ('announce' in j) S.announce = j.announce || ''; if ('names' in j) S.names = j.names !== 0;
+  S.down = j.user && j.down ? j.down : null;
   if (j.user) { S.biz = j.biz || {}; S.handle = j.handle || ''; S.live = j.live || 0; S.views = j.views || 0; S.logo = j.logo || ''; S.logoAbs = j.logoAbs || ''; S.csrf = j.csrf || S.csrf; S.ai = !!j.ai; }
   else { S.biz = {}; S.handle = ''; S.live = 0; S.logo = ''; S.csrf = ''; }
   drawAcct();
@@ -197,7 +199,7 @@ function footer() {
     + '<p>Free tools from SMR Digital in Luton. We build apps and websites, design and print, and run marketing for businesses like yours.</p>'
     + '<div class="ask"><button class="btn line sm" type="button" data-chat="">' + icon('sms') + 'Ask us a question</button></div>'
     + '<div class="quiet"><a href="mailto:' + TK.EMAIL + '">' + TK.EMAIL + '</a><a href="https://wa.me/' + TK.SMR_WA + '" target="_blank" rel="noopener">WhatsApp 07931 814538</a><a href="tel:+447931814538">Call 07931 814538</a></div>'
-    + '<div class="links"><a href="../digital.html">Apps &amp; websites</a><a href="../graphics.html">Graphics &amp; Print</a><a href="../marketing.html">Marketing</a><a href="#privacy">Privacy</a></div>'
+    + '<div class="links"><a href="../digital.html">Apps &amp; websites</a><a href="../graphics.html">Graphics &amp; Print</a><a href="../marketing.html">Marketing</a><a href="#terms">Terms of use</a><a href="#privacy">Privacy</a></div>'
     + '<p class="small">No ads. We never sell your details.</p></div></footer>';
 }
 function bindFooter() {}
@@ -259,6 +261,10 @@ function busy(btn, on, txt) { if (on) { btn.dataset.t = btn.textContent; btn.tex
 TK.busy = busy;
 function signup(q) {
   var quiz = TK.ls('quiz');
+  if (TK.S.signups === false) {
+    TK.render('<div class="auth"><span class="eyebrow">Back soon</span><h1>New accounts are paused</h1><p class="lede">We\'re making a few improvements, so new sign-ups are switched off for a little while. Please come back soon.</p><div class="btns"><a class="btn line" href="#check">Take the free check-up</a><button class="btn line" type="button" data-chat="">Ask us a question</button></div><p class="alt">Already have an account? <a href="#login">Log in</a></p></div>');
+    return;
+  }
   var t = TK.render('<div class="auth"><span class="eyebrow">Free, no card needed</span><h1>Make your free account</h1><p class="lede">Add your business once and every tool fills itself in.</p>'
     + (quiz ? '<div class="msg info" style="margin-top:18px">Your check-up score (' + quiz.score + '/100) will be saved to your account.</div>' : '')
     + '<form id="f" novalidate>'
@@ -267,20 +273,21 @@ function signup(q) {
     + '<div class="fld"><label for="ty">What kind of business?</label><select id="ty"><option value="">Pick one</option>' + TYPES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></div>'
     + '<div class="fld"><label for="e">Email</label><input id="e" type="email" autocomplete="email" required maxlength="120" inputmode="email"></div>'
     + pwField('p', 'Password <span class="opt">(8 or more characters)</span>', 'new-password')
-    + '<label class="chk"><input type="checkbox" id="tips"> Send me the odd tip and offer by email. No spam.</label>'
+    + '<label class="chk"><input type="checkbox" id="terms"> <span>I agree to the <a href="#terms" target="_blank">terms of use</a> and <a href="#privacy" target="_blank">privacy notice</a>.</span></label>'
+    + '<label class="chk"><input type="checkbox" id="tips"> <span>Send me the odd tip and offer by email. No spam. <span class="opt">(optional)</span></span></label>'
     + '<div class="msg bad" id="m" role="alert"></div>'
     + '<button class="btn ink full" type="submit">Make my account</button>'
-    + '<p class="fine">By making an account you agree we keep your details to run your toolkit. <a href="#privacy">How we use them</a>.</p>'
     + '</form><p class="alt">Already have one? <a href="#login">Log in</a></p></div>');
   var f = $('#f', t);
   f.onsubmit = function (e) {
     e.preventDefault();
     var m = $('#m', t), btn = $('button[type=submit]', f);
-    var d = { name: $('#n', f).value.trim(), biz: $('#b', f).value.trim(), type: $('#ty', f).value, email: $('#e', f).value.trim(), pass: $('#p', f).value, tips: $('#tips', f).checked, src: TK.src, quiz: quiz };
+    var d = { name: $('#n', f).value.trim(), biz: $('#b', f).value.trim(), type: $('#ty', f).value, email: $('#e', f).value.trim(), pass: $('#p', f).value, tips: $('#tips', f).checked, terms: $('#terms', f).checked, src: TK.src, quiz: quiz };
     m.textContent = '';
     if (!d.name || !d.biz) { m.textContent = 'Add your name and your business name.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { m.textContent = 'That email doesn\'t look right.'; return; }
     if (d.pass.length < 8) { m.textContent = 'Use at least 8 characters for your password.'; return; }
+    if (!d.terms) { m.textContent = 'Please tick to agree to the terms of use and privacy notice.'; return; }
     busy(btn, true, 'Making your account…');
     TK.api('signup', d).then(function (j) {
       TK.setMe(j); TK.ls('quiz', null);
@@ -342,6 +349,8 @@ function dash() {
   var S = TK.S, p = TK.progress(), first = (S.user.name || '').split(' ')[0];
   var lq = TK.ls('lastquiz');
   var t = TK.render('<div class="wrap c dash"><span class="eyebrow">' + esc(S.biz.biz || 'Your toolkit') + '</span><h1>Hi ' + esc(first) + '.</h1><p class="lede">Pick a tool. Everything uses your business details, so you only type them once.</p>'
+    + (S.announce ? '<div class="msg info" style="width:min(560px,100%);margin:20px auto 0">' + esc(S.announce) + '</div>' : '')
+    + TK.downNote()
     + (p.pct < 100 ? '<div class="setup"><b>Your business details: ' + p.pct + '% done</b><p>Still to add: ' + esc(p.miss.slice(0, 3).join(', ')) + (p.miss.length > 3 ? ' and ' + (p.miss.length - 3) + ' more' : '') + '.</p><div class="bar"><i style="width:' + p.pct + '%"></i></div><a class="btn ink sm" href="#tool=profile">Finish my details</a></div>'
       : '<div class="setup"><b>Your business details are all done</b><p>Every tool fills itself in from them.</p><a class="btn line sm" href="#tool=profile" style="margin-top:12px">Edit my details</a></div>')
     + '<div class="mypage"><span class="dot' + (S.live ? ' on' : '') + '"></span><div class="t"><b>' + (S.live ? 'Your SMR Link is live' : 'Your SMR Link isn\'t live yet') + '</b><span>' + esc(TK.pageURLShort()) + (S.live ? ' · ' + S.views + ' view' + (S.views === 1 ? '' : 's') : '') + '</span></div>'
@@ -376,6 +385,25 @@ function account() {
 }
 
 /* ---------- privacy ---------- */
+/* shown when SMR has taken their SMR Link down (dashboard + link page tool) */
+TK.downNote = function () {
+  var d = TK.S.down; if (!d) return '';
+  return '<div class="msg bad" style="width:min(560px,100%);margin:20px auto 0;text-align:left">Your SMR Link has been taken down by SMR, so visitors can\'t see it right now.' + (d.why ? '<br><span style="font-weight:500">Reason: ' + esc(d.why) + '</span>' : '') + '<br><button class="btn line sm" type="button" data-chat="Hi SMR, my SMR Link was taken down. Can we sort it out?" style="margin-top:10px">Ask us a question</button></div>';
+};
+function terms() {
+  TK.render(TK.toolHead('Plain English', 'Terms of use', 'The short rules for using SMR Toolkit and SMR Link.')
+    + '<div class="prose">'
+    + '<h2>Who runs it</h2><p>SMR Toolkit and SMR Link are run by SMR Digital (SMR Studios), Luton. Questions: ask us in the chat, or email ' + TK.EMAIL + '.</p>'
+    + '<h2>A free service, as it is</h2><p>The toolkit is free. We work hard to keep it running and accurate, but we provide it as it is, without promises that it will always be available or error-free. We may change, pause or stop any tool, or the whole toolkit, at any time.</p>'
+    + '<h2>Your page, your responsibility</h2><p>You\'re responsible for everything you put on your SMR Link and in your account: your business details, logo, links and wording. Only add things you have the right to use.</p>'
+    + '<h2>Not allowed</h2><ul><li>Scams, phishing, fake businesses or pretending to be someone else.</li><li>Anything illegal, or links to illegal goods or services.</li><li>Hateful, threatening, sexual or adult content.</li><li>Misleading claims, fake offers or fake reviews.</li><li>Other people\'s trademarks, logos or photos without permission.</li><li>Links to malware, or anything that harms people\'s phones or computers.</li></ul>'
+    + '<h2>What we can do</h2><p>If a page or account breaks these rules, or we get a report we need to look into, we can take the page down, pause the account or delete it. Where it makes sense we\'ll tell you why. Anyone can report a page using the "Report this page" link at the bottom of every SMR Link.</p>'
+    + '<h2>Guidance, not advice</h2><p>Calculators, check-ups, templates and tips are general guidance to help you. They aren\'t legal, tax or financial advice. Check anything important with a qualified adviser.</p>'
+    + '<h2>Your data</h2><p>How we use your details is in our <a href="#privacy">privacy notice</a>. You can delete your account any time in Account.</p>'
+    + '<h2>Changes</h2><p>We may update these terms. If it\'s a big change, we\'ll let you know in the toolkit.</p>'
+    + '<p style="margin-top:22px">Last updated 29 November 2026.</p>'
+    + '</div>');
+}
 function privacy() {
   TK.render(TK.toolHead('Plain English', 'Privacy', 'What we keep, why, and how to delete it.')
     + '<div class="prose">'
@@ -559,6 +587,7 @@ function route() {
   if (h.indexOf('reset=') === 0) return reset(h.slice(6));
   if (h === 'check') return window.TKQuiz ? window.TKQuiz.start() : landing();
   if (h === 'privacy') return privacy();
+  if (h === 'terms') return terms();
   if (h === 'chat') { if (S.user) dash(); else landing(); return; }   // chat.js opens the chat on #chat
   if (h === 'signup') return S.user ? (location.hash = '#') : signup(r.q);
   if (h === 'login') return S.user ? (location.hash = '#') : login(r.q);

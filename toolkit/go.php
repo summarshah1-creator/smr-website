@@ -10,12 +10,13 @@ $h = strtolower((string) ($_GET['h'] ?? '')); $k = (string) ($_GET['k'] ?? ''); 
 $r = null;
 if (preg_match('/^[a-z0-9-]{3,30}$/', $h)) { $st = tk_db()->prepare('SELECT * FROM tk_biz WHERE handle = ?'); $st->execute([$h]); $r = $st->fetch() ?: null; }
 if (!$r) { header('Location: /toolkit/'); exit; }
+$me = tk_session();
+if (!tk_page_ok($r) && !($me && (int) $me['id'] === (int) $r['uid'])) { header('Location: /@' . $h); exit; }
 $d = json_decode($r['data'], true) ?: [];
 $url = '';
 if (preg_match('/^x([0-5])$/', $k, $m)) { $l = ($d['links'] ?? [])[(int) $m[1]] ?? null; if ($l) $url = (string) $l['u']; }
 else foreach (tk_page_buttons($d) as $b) if ($b['k'] === $k) { $url = $b['u']; break; }
 if ($url === '') { header('Location: /@' . $h); exit; }
-$me = tk_session();
 if ((int) $r['live'] && !($me && (int) $me['id'] === (int) $r['uid']) && !tk_is_bot()) tk_count((int) $r['uid'], 'tap', preg_match('/^x[0-5]$/', $k) ? $k : (in_array($k, TK_BUTTONS, true) ? $k : 'other'), in_array($s, TK_SRC, true) ? $s : 'site');
 if (preg_match('#^https?://#i', $url)) { header('Location: ' . $url, true, 302); exit; }
 /* tel: / mailto: open from a tiny page (some browsers won't follow a redirect to them) */

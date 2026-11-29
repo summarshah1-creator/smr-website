@@ -57,7 +57,7 @@ function result() {
   var areaPct = Object.keys(AREAS).map(function (a) { return { a: a, p: Math.round(per[a] / cnt[a] * 100) }; });
   var weak = areaPct.slice().sort(function (x, y) { return x.p - y.p; }).filter(function (x) { return x.p < 100; }).slice(0, 2).map(function (x) { return AREAS[x.a]; });
   var data = { score: score, weak: weak.join(', '), at: Date.now() };
-  TK.ev('quiz_done', String(score));
+  TK.ev('quiz_done', score + '|' + weak.join(', '));
   var R = 84, C = 2 * Math.PI * R, word = score >= 80 ? 'You\'re in great shape.' : score >= 55 ? 'A good start, with some easy wins.' : 'Plenty of quick wins here.';
   var h = '<div class="qz"><span class="eyebrow">Your business check-up</span>'
     + '<div class="score"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="' + R + '" fill="none" stroke="#24242b" stroke-width="14"/><circle id="ring" cx="100" cy="100" r="' + R + '" fill="none" stroke="url(#qg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" style="transition:stroke-dashoffset 1.2s cubic-bezier(.22,.8,.24,1)"/><defs><linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs></svg><div class="v"><b id="sv">0</b><small>out of 100</small></div></div>'

@@ -9,8 +9,8 @@ var RES = ['admin', 'smr', 'smrdigital', 'smrgraphics', 'smrstudios', 'toolkit',
 var hOK = function (h) { return /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/.test(h) && RES.indexOf(h) < 0; };
 var taken = function (h, email) { var u = users(); return Object.keys(u).some(function (e) { return e !== email && u[e].handle === h; }); };
 var out = function (u) {
-  if (!u) return { user: null };
-  return { user: { name: u.name, email: u.email, tips: u.tips ? 1 : 0, since: u.created }, csrf: 'preview', biz: u.biz || {}, handle: u.handle || '', live: u.live ? 1 : 0, views: u.views || 0, logo: u.logo || '', ai: true };
+  if (!u) return { user: null, signups: 1, names: 1, announce: '' };
+  return { signups: 1, names: 1, announce: '', down: null, user: { name: u.name, email: u.email, tips: u.tips ? 1 : 0, since: u.created }, csrf: 'preview', biz: u.biz || {}, handle: u.handle || '', live: u.live ? 1 : 0, views: u.views || 0, logo: u.logo || '', ai: true };
 };
 var put = function (u) { var all = users(); all[u.email] = u; p('users', all); };
 var err = function (m, x) { return Promise.reject(Object.assign({ error: m }, x || {})); };
@@ -52,6 +52,7 @@ window.TKMock = { call: function (a, body, get) {
       var e = String(body.email || '').trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return err('That email doesn\'t look right.');
       if ((body.pass || '').length < 8) return err('Use at least 8 characters for your password.');
+      if (!body.terms) return err('Please tick to agree to the terms of use and privacy notice.');
       if (users()[e]) return err('There\'s already an account with that email. Log in instead.', { exists: true });
       var nu = { email: e, pass: body.pass, name: body.name, tips: !!body.tips, created: Math.floor(Date.now() / 1000), biz: clean({ biz: body.biz, type: body.type, email: e }), handle: '', live: 0, views: 0, logo: '' };
       nu.handle = suggest(body.biz, e); put(nu); p('sess', e); return Promise.resolve(out(nu));
