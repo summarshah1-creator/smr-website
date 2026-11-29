@@ -22863,6 +22863,119 @@
    ]
   },
   {
+   "slug": "childrens-society",
+   "name": "The Children's Society",
+   "aliases": [
+    "Children's Society",
+    "Houghton Regis Youth Club (The Children's Society)"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/childrens-society/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "website": "https://www.childrenssociety.org.uk",
+    "source": "owner-supplied logo, traced by SMR Digital 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "childrens-society-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "childrens-society-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 760
+    },
+    {
+     "file": "childrens-society-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 442,
+     "h": 760,
+     "made": true
+    },
+    {
+     "file": "childrens-society-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 760,
+     "made": true
+    },
+    {
+     "file": "childrens-society-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 760,
+     "made": true
+    },
+    {
+     "file": "childrens-society-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "childrens-society-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "childrens-society-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 442,
+     "h": 760,
+     "made": true
+    },
+    {
+     "file": "childrens-society-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 442,
+     "h": 760,
+     "made": true
+    },
+    {
+     "file": "childrens-society-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "childrens-society-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "childrens-society-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 442,
+     "h": 760,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "courtney-foundation",
    "name": "The Courtney Foundation",
    "aliases": [
@@ -29547,6 +29660,67 @@
     },
     {
      "file": "hope-church-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "houghton-regis-tc",
+   "name": "Houghton Regis Town Council",
+   "aliases": [
+    "HRTC",
+    "Houghton Regis Town Council youth groups"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/houghton-regis-tc/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "website": "https://houghtonregis-tc.gov.uk",
+    "phone": "01582 708540",
+    "source": "Central Bedfordshire youth clubs directory, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "houghton-regis-tc-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 860,
+     "h": 1162
+    },
+    {
+     "file": "houghton-regis-tc-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 860,
+     "h": 1162,
+     "made": true
+    },
+    {
+     "file": "houghton-regis-tc-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 860,
+     "h": 1162,
+     "made": true
+    },
+    {
+     "file": "houghton-regis-tc-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "houghton-regis-tc-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
