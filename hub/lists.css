@@ -28,16 +28,35 @@
 .ls-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
 .ls-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 14px;background:color-mix(in srgb,var(--board) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px}
 @media (min-width:1060px){.ls-tabs{top:70px}}
-.ls-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:12px;background:none;font:inherit;font-size:.78rem;font-weight:700;line-height:1.15;color:var(--mut);cursor:pointer;text-align:center}
+.ls-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:12px;background:none;font:inherit;font-size:min(.78rem,3.3vw);font-weight:700;line-height:1.15;color:var(--mut);cursor:pointer;text-align:center;overflow-wrap:anywhere}
 .ls-tab svg.ti{width:24px;height:24px;filter:grayscale(1) opacity(.7)}
 .ls-tab[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,40,.08),0 2px 8px rgba(20,20,40,.06)}
 .ls-tab[aria-pressed=true] svg.ti{filter:none}
 .ls-tab.dim[aria-pressed=true]{background:none;box-shadow:none;color:var(--mut)}
 .ls-tab:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-@media (min-width:600px){.ls-tab{flex-direction:row;gap:8px;font-size:.9rem;min-height:48px}}
+@media (min-width:600px){.ls-tab{flex-direction:row;gap:8px;font-size:min(.9rem,1.9vw);min-height:48px}}
 @media (min-width:860px){.ls-tools #lsPanel>.ls-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ls-tools #lsPanel>.ls-list>li+li{border-top:0}.ls-tools #lsPanel>.ls-list>li{border-bottom:1px solid var(--line)}.ls-tools #lsPanel>.ls-list>li:nth-child(odd){border-right:1px solid var(--line)}}
 
 /* group pages */
 .ls-group .ls-list{margin-top:12px}
 .ls-group .t3links:empty{display:none}
 @media (prefers-reduced-motion:reduce){.ls-page *{transition:none!important}}
+
+/* ---------- centred headers (owner rule 29 Nov: centre headings, ledes, back bars, buttons; lists stay left) ---------- */
+.ls-page>.back{justify-content:center;flex-wrap:wrap;gap:6px 10px}
+.ls-page>.back .pgs,.ls-page>.back [data-sharehere]{margin-left:0}
+.ls-page>h1,.ls-page>.sec-h h1{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;text-align:center}
+.ls-page>h1 .ti.pg,.ls-page>.sec-h h1 .ti.pg{margin-right:0}
+.ls-page>.lede,.ls-page>.sec-h .lede,.ls-page>.sec-h p{text-align:center;margin-left:auto;margin-right:auto;max-width:36em}
+.ls-page>.sec-h{display:block;text-align:center}
+.ls-page .ls-search{max-width:640px;margin-left:auto;margin-right:auto}
+.ls-page .ls-tabs{max-width:760px;margin-left:auto;margin-right:auto}
+.ls-note{text-align:center;max-width:40em;margin-left:auto;margin-right:auto}
+.ls-h3{text-align:center}
+.ls-sh{text-align:center;padding-top:12px;margin:28px 0 12px;border-top:2px solid var(--ink)}
+.ls-sh h2{font-size:1.15rem;margin:0}
+.ls-sh p{margin:4px auto 0;color:var(--mut);font-size:.875rem;max-width:40em}
+.ls-page .row,.ls-page .btnrow,.ls-page .pg-cta{justify-content:center}
+.ls-page .empty{text-align:center}
+.ls-page .whyacct{margin-left:auto;margin-right:auto}
+.back [data-sharehere]{min-height:44px}

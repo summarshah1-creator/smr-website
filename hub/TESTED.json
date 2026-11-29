@@ -422,6 +422,22 @@
    "tested": "2026-11-29",
    "result": "pass with notes",
    "notes": "29 Nov: 25/25 Playwright checks at 360/390/1440 (fold content, tasks, Back scroll restore, both funding questions, policy results, bulletin buttons/keys/count, preview focus in/trap/return/scroll, tour, eligibility, listing form, search x3, 44px targets, footer aria-expanded, desktop keyboard order + visible focus, 130% text at 360/390, reduced motion, dark theme). Link diff vs before: footer/tabs/sidebar unchanged except the duplicate Sections > Funding; #lp-what (broken anchor) and the Luton This Week preview button gone (bulletin is inline). Still to check on a physical phone: iPhone safe areas with the bottom bar, keyboard in the search sheet, real swipe on the bulletin, VoiceOver on preview dialogs, Back-swipe."
+  },
+  {
+   "id": "lists-tools-groups",
+   "name": "Whole-app redesign phase 1: All tools page (search + Help/Funding/Marketing/Design/Yours switch, rows, Coming soon by section, tab kept on Back) and group pages (#find #fundsup #tools #mine) as rows without duplicate launchers; centred headers",
+   "route": "#alltools, #alltools-<section>, #find, #fundsup, #tools, #mine",
+   "files": [
+    "lists.js",
+    "lists.css",
+    "app.html",
+    "app.js",
+    "f2.js"
+   ],
+   "sha256": "dcc674bbdf671656bb8001423c736610c246b43aec5a4562e764d4edbbf26f21",
+   "tested": "2026-11-29",
+   "result": "pass",
+   "notes": "29 Nov: 18/18 checks at 360/390/1440 (tab switch, aria-pressed, Back keeps tab, arrow keys, search + empty state, 44px targets, 130% text at 360/390 no sideways scroll, focus visible, no JS errors); crawl 109 routes x 390/1280: no errors, no overflow; every tool from SECTIONS is in one of the 5 tabs; link diff: only the Tools page shows one section at a time (others one tap away)."
   }
  ]
 }
