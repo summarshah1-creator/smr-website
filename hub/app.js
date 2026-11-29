@@ -244,6 +244,21 @@ V.directory = () => {
   ${addBar('listing', 'a place')}
   <div class="grid">${list.map(o => `<a class="card link" href="#org-${esc(o.id)}"><div class="row" style="justify-content:space-between;align-items:center">${o.lg ? logoImg('lg/' + o.lg + '.webp', o.n) : mono(o.n)}${o.added && isNewTs(o.added) ? '<span class="tag new">New</span>' : ''}${isVerified(o.id) ? '<span class="verified">✓ Verified</span>' : ''}</div><h3>${esc(o.n)}</h3><div class="meta"><span class="tag">${esc(o.sub)}</span><span>${esc(o.pc || o.a)}</span></div></a>`).join('') || '<div class="empty">No matches. Try another word, or recommend a place.</div>'}</div></div>`;
 };
+/* contact rows on a listing (owner 29 Nov): Call, Email, Website, Instagram, Facebook, Directions; only the ones we have */
+const CTI = { ph: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z', em: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6', web: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z', ig: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01', fb: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z', map: 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' };
+const ctIc = k => `<svg class="cti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CTI[k]}"/></svg>`;
+const igUrl = v => !v ? '' : /^https?:/.test(v) ? v : 'https://www.instagram.com/' + v.replace(/^@/, '').replace(/\/$/, '') + '/';
+const igName = v => '@' + v.replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '');
+const fbUrl = v => !v ? '' : /^https?:/.test(v) ? v : 'https://www.facebook.com/' + v.replace(/^@/, '');
+const fbName = v => v.replace(/^https?:\/\/(www\.|m\.)?facebook\.com\//, '').replace(/\/$/, '').replace(/^profile\.php\?id=.*/, 'Facebook page') || 'Facebook page';
+const contactRows = (o, map) => { const r = [];
+  if (o.ph) r.push(['ph', 'Call', o.ph, 'tel:' + o.ph.replace(/[^\d+]/g, '')]);
+  if (o.em) r.push(['em', 'Email', o.em, 'mailto:' + o.em]);
+  if (okUrl(o.web)) r.push(['web', 'Website', o.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), okUrl(o.web), 1]);
+  if (o.ig) r.push(['ig', 'Instagram', igName(o.ig), igUrl(o.ig), 1]);
+  if (o.fb) r.push(['fb', 'Facebook', fbName(o.fb), fbUrl(o.fb), 1]);
+  if (o.a) r.push(['map', 'Directions', o.a, map, 1]);
+  return r.length ? `<ul class="ctrows">${r.map(([k, t, v, h, ext]) => `<li><a href="${esc(h)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${ctIc(k)}<span><b>${t}</b><small>${esc(v)}</small></span></a></li>`).join('')}</ul>` : ''; };
 V.org = id => {
   const o = H.DIR.find(x => x.id === id);
   if (!o) return `<div class="wrap">${back('directory', 'Directory')}<div class="empty">This listing isn’t in the directory yet.</div></div>`;
@@ -253,7 +268,7 @@ V.org = id => {
   <div class="two" style="align-items:start"><div class="card">
   <div style="min-height:90px;display:flex;align-items:center">${o.lg ? `<img src="lg/${o.lg}.webp" alt="${esc(o.n)} logo" style="max-height:110px;max-width:260px">` : mono(o.n)}</div>
   <h1 style="font-size:clamp(26px,4vw,36px)">${esc(o.n)}</h1><div class="meta"><span class="tag">${esc(o.sub)}</span>${verBadge(o.id)}</div><p style="color:var(--ink)">${esc(o.d || '')}</p>
-  <dl class="dl">${o.a ? `<dt>Address</dt><dd>${esc(o.a)}</dd>` : ''}${o.ph ? `<dt>Phone</dt><dd>${esc(o.ph)}</dd>` : ''}${okUrl(o.web) ? `<dt>Website</dt><dd><a href="${esc(okUrl(o.web))}" target="_blank" rel="noopener">${esc(o.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}<dt>Source</dt><dd class="note">${esc(o.src || 'Public sources')}</dd></dl>
+  ${contactRows(o, map)}<p class="note ctsrc">Source: ${esc(o.src || 'Public sources')}</p>
   <div class="row"><a class="btn s sm" href="${map}" target="_blank" rel="noopener">${ic('map')} Map</a><button class="btn s sm" data-share="${esc(o.n + ' — ' + (o.a || '') + (o.web ? ' ' + o.web : ''))}">${ic('wa')} Share</button>${enquireBtn(o)}</div></div>
   <div class="form">${logoPanel(o)}
   <div class="dlbox"><h3>Manage this listing</h3><p class="note">Amend details, remove parts, or remove the listing. All changes are checked by us before they go live.</p><div class="row"><button class="btn p sm" data-manage="${esc(o.id)}">Manage this listing</button><button class="btn o sm" data-report="${esc(o.id)}">Report or remove</button></div></div>

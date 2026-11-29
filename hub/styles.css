@@ -979,3 +979,12 @@ table .pkb,.t .pkb{min-height:38px;padding:6px 10px}
 .lgbox,.lgbox img,img.pg-logo{background:none!important;box-shadow:none!important}
 :root:not([data-theme="dark"]) .lgbox.lg-white img,:root:not([data-theme="dark"]) img.pg-logo.lg-white{filter:invert(1) hue-rotate(180deg)}
 :root[data-theme="dark"] .lgbox.lg-black img,:root[data-theme="dark"] img.pg-logo.lg-black{filter:invert(1) hue-rotate(180deg)}
+
+/* listing contact rows (owner 29 Nov) */
+.ctrows{list-style:none;margin:12px 0 6px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sheet);text-align:left}
+.ctrows li+li{border-top:1px solid var(--line)}
+.ctrows a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;color:var(--ink);text-decoration:none}
+.ctrows a:active{background:var(--soft)}
+.ctrows .cti{width:22px;height:22px;flex:none;color:var(--sec,var(--blue))}
+.ctrows span{display:grid;min-width:0}.ctrows b{font-size:.9rem}.ctrows small{color:var(--mut);font-size:.86rem;overflow-wrap:anywhere}
+.ctsrc{margin:4px 0 10px}
