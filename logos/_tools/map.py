@@ -596,3 +596,14 @@ M['luton-fitness-park']=('community','Luton Fitness Park',['Luton Fitness Park C
 M['golden-arrow-archery']=('community','Golden Arrow Archery',['Golden Arrow Archery CIC'],[('hand/golden-arrow-archery-logo.svg', 'logo')])
 M['boxing-saves-lives']=('community','Boxing Saves Lives',['Boxing Saves Lives CIC', 'BSL'],[('hand/boxing-saves-lives-logo.svg', 'logo')])
 M['big-health-fitness']=('community','BIG Health & Fitness',['BIG Health and Fitness CIC', 'Big Health & Fitness CIC'],[('hand/big-health-fitness-logo.svg', 'logo')])
+
+# ---------- owner 29 Nov 2026: remade logos (arts & culture CICs) ----------
+M['luton-comic-con']=('community','Luton Comic Con',['Luton Comic Con CIC', 'Luton Comic Convention'],[('hand/luton-comic-con-logo.png', 'logo')])
+M['lugus-ceramics']=('community','Lugus Ceramics',['Lugus Ceramics CIC', 'Lugus Ceramics C.I.C.'],[('hand/lugus-ceramics-logo.svg', 'logo')])
+M['jamrock-media']=('community','Jamrock Media',['Jamrock Media CIC', 'Jamrock Studios'],[('hand/jamrock-media-logo.svg', 'logo'), ('hand/jamrock-media-logo-on-dark.svg', 'logo-on-dark')])
+M['insaan-arts']=('community','Insaan Arts',['Insaan Arts CIC', 'Insaan Jummaraat Jam'],[('hand/insaan-arts-logo.svg', 'logo')])
+M['lu-bhangra']=('community','LU Bhangra (Luton Bhangra Classes)',['LU Bhangra CIC', 'Luton Bhangra', 'Luton Bhangra Classes', 'LUB'],[('hand/lu-bhangra-logo.svg', 'logo')])
+M['history-knights']=('community','History Knights Initiative',['History Knights', 'History Knights Initiative CIC'],[('hand/history-knights-logo.svg', 'logo')])
+M['creative-beginnings']=('community','Creative Beginnings',['Creative Beginnings CIC'],[('hand/creative-beginnings-logo.svg', 'logo')])
+M['desi-arts']=('community','Desi Arts Development Group',['Desi Arts Development Group CIC', 'Desi Arts'],[('hand/desi-arts-logo.svg', 'logo'), ('hand/desi-arts-logo-on-dark.svg', 'logo-on-dark')])
+M['dance-minds-collective']=('community','DanceMinds Collective',['DanceMinds Collective CIC', 'Dance Minds Collective'],[('hand/dance-minds-collective-logo.svg', 'logo')])

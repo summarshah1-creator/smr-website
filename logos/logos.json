@@ -24962,6 +24962,88 @@
    ]
   },
   {
+   "slug": "creative-beginnings",
+   "name": "Creative Beginnings",
+   "aliases": [
+    "Creative Beginnings CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/creative-beginnings/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 5SH",
+    "company_no": "11549438",
+    "note": "CIC: performing arts, music and artistic creation. Logo redrawn by SMR Digital 29 Nov 2026 (light beam with gradients, text in Oswald). Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "creative-beginnings-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "creative-beginnings-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1786,
+     "h": 1938
+    },
+    {
+     "file": "creative-beginnings-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "creative-beginnings-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1786,
+     "h": 1938,
+     "made": true
+    },
+    {
+     "file": "creative-beginnings-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "creative-beginnings-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1786,
+     "h": 1938,
+     "made": true
+    },
+    {
+     "file": "creative-beginnings-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "creative-beginnings-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1786,
+     "h": 1938,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "cvs-bedfordshire",
    "name": "CVS Bedfordshire",
    "aliases": [
@@ -25010,6 +25092,171 @@
      "w": 2000,
      "h": 1424,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "dance-minds-collective",
+   "name": "DanceMinds Collective",
+   "aliases": [
+    "DanceMinds Collective CIC",
+    "Dance Minds Collective"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/dance-minds-collective/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU2 7ER",
+    "company_no": "12972733",
+    "tagline": "Empowering dance educators, nurturing positivity",
+    "note": "CIC supporting dance educators (training and professional support). Logo re-set by SMR Digital 29 Nov 2026. Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "dance-minds-collective-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "dance-minds-collective-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 774
+    },
+    {
+     "file": "dance-minds-collective-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dance-minds-collective-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1927,
+     "h": 774,
+     "made": true
+    },
+    {
+     "file": "dance-minds-collective-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dance-minds-collective-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 774,
+     "made": true
+    },
+    {
+     "file": "dance-minds-collective-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dance-minds-collective-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 774,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "desi-arts",
+   "name": "Desi Arts Development Group",
+   "aliases": [
+    "Desi Arts Development Group CIC",
+    "Desi Arts"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/desi-arts/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU4 8JT",
+    "company_no": "14680750",
+    "note": "CIC: South Asian arts, cultural education and performing arts. Logo redrawn by SMR Digital 29 Nov 2026; logo = deeper gold for light backgrounds, logo-on-dark = the original gold. Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "desi-arts-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "desi-arts-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1892,
+     "h": 1115
+    },
+    {
+     "file": "desi-arts-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "desi-arts-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1892,
+     "h": 1115,
+     "made": true
+    },
+    {
+     "file": "desi-arts-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "desi-arts-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1892,
+     "h": 1115,
+     "made": true
+    },
+    {
+     "file": "desi-arts-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "desi-arts-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1892,
+     "h": 1115
     }
    ]
   },
@@ -26537,6 +26784,74 @@
    ]
   },
   {
+   "slug": "history-knights",
+   "name": "History Knights Initiative",
+   "aliases": [
+    "History Knights",
+    "History Knights Initiative CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/history-knights/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU3 1DL",
+    "company_no": "14640801",
+    "note": "CIC: history and cultural education. Logo redrawn by SMR Digital 29 Nov 2026 (gold shield with gradients, text in a close decorative serif). Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "history-knights-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "history-knights-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1664,
+     "h": 1926
+    },
+    {
+     "file": "history-knights-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "history-knights-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1664,
+     "h": 1926,
+     "made": true
+    },
+    {
+     "file": "history-knights-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "history-knights-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1664,
+     "h": 1926,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "hockwell-ring-abc",
    "name": "Hockwell Ring Amateur Boxing Club",
    "aliases": [
@@ -26848,6 +27163,202 @@
      "style": "logo",
      "vector": true,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "insaan-arts",
+   "name": "Insaan Arts",
+   "aliases": [
+    "Insaan Arts CIC",
+    "Insaan Jummaraat Jam"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/insaan-arts/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU2 8BN",
+    "company_no": "16805857",
+    "note": "CIC (incorporated Oct 2025): music and arts, runs the Insaan Jummaraat Jam open mic nights and South Asian and Afghan music events with The Culture Trust. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026; culturetrust.com"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "insaan-arts-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "insaan-arts-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1576,
+     "h": 1927
+    },
+    {
+     "file": "insaan-arts-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1576,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1576,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1576,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1136,
+     "h": 1001,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "insaan-arts-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1136,
+     "h": 1001,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "jamrock-media",
+   "name": "Jamrock Media",
+   "aliases": [
+    "Jamrock Media CIC",
+    "Jamrock Studios"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/jamrock-media/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Jamrock Studios, Unit 1, 63-67 Wellington Street, Luton",
+    "postcode": "LU1 5AA",
+    "company_no": "11960257",
+    "note": "CIC (media and music training). Companies House shows an active proposal to strike off (29 Nov 2026). Logo re-set by SMR Digital 29 Nov 2026 in TeX Gyre Adventor (ITC Avant Garde style), fitted to the original; logo = dark \"rock\" for light backgrounds, logo-on-dark = white \"rock\".",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "jamrock-media-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "jamrock-media-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 671
+    },
+    {
+     "file": "jamrock-media-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "jamrock-media-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 671,
+     "made": true
+    },
+    {
+     "file": "jamrock-media-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "jamrock-media-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 671,
+     "made": true
+    },
+    {
+     "file": "jamrock-media-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "jamrock-media-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1927,
+     "h": 671
     }
    ]
   },
@@ -27357,6 +27868,145 @@
      "style": "icon",
      "w": 1600,
      "h": 1860
+    }
+   ]
+  },
+  {
+   "slug": "lu-bhangra",
+   "name": "LU Bhangra (Luton Bhangra Classes)",
+   "aliases": [
+    "LU Bhangra CIC",
+    "Luton Bhangra",
+    "Luton Bhangra Classes",
+    "LUB"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/lu-bhangra/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 5HN",
+    "company_no": "17539281",
+    "note": "CIC (incorporated Oct 2026): bhangra dance classes. Logo redrawn by SMR Digital 29 Nov 2026 from a tiny file.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "lu-bhangra-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "lu-bhangra-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1926,
+     "h": 1926
+    },
+    {
+     "file": "lu-bhangra-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "lu-bhangra-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1926,
+     "h": 1926,
+     "made": true
+    },
+    {
+     "file": "lu-bhangra-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "lu-bhangra-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1926,
+     "h": 1926,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "lugus-ceramics",
+   "name": "Lugus Ceramics",
+   "aliases": [
+    "Lugus Ceramics CIC",
+    "Lugus Ceramics C.I.C."
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/lugus-ceramics/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Studio 6, Stockwood Discovery Centre, Farley Hill, Luton",
+    "postcode": "LU1 4LX",
+    "company_no": "14988034",
+    "note": "CIC: pottery studio running clay clubs and family clay workshops at Stockwood Discovery Centre (with The Culture Trust). Logo cut out and traced by SMR Digital 29 Nov 2026, hand-drawn frame kept.",
+    "source": "Companies House, checked 29 Nov 2026; culturetrust.com"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "lugus-ceramics-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "lugus-ceramics-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1449,
+     "h": 1927
+    },
+    {
+     "file": "lugus-ceramics-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "lugus-ceramics-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1449,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "lugus-ceramics-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "lugus-ceramics-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1449,
+     "h": 1927,
+     "made": true
     }
    ]
   },
@@ -28013,6 +28663,65 @@
      "w": 345,
      "h": 346,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "luton-comic-con",
+   "name": "Luton Comic Con",
+   "aliases": [
+    "Luton Comic Con CIC",
+    "Luton Comic Convention"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/luton-comic-con/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "postcode": "LU2 9LH",
+    "company_no": "16265245",
+    "website": "https://www.eventbrite.co.uk/o/121333074529",
+    "note": "CIC (incorporated Feb 2025): community comic convention for Luton, tickets via Eventbrite. Logo = the organisation's own files supplied by the owner 29 Nov 2026 (background removed; mono-black is their own one-colour version).",
+    "source": "Companies House, checked 29 Nov 2026; Eventbrite organiser page"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "luton-comic-con-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1998,
+     "h": 1421
+    },
+    {
+     "file": "luton-comic-con-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-comic-con-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 2000,
+     "h": 1458
+    },
+    {
+     "file": "luton-comic-con-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-comic-con-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 2000,
+     "h": 1458
     }
    ]
   },
