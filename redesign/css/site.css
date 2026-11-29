@@ -309,7 +309,7 @@ dialog.pj.closing .pj-box{opacity:0;transform:translateY(16px) scale(.99);transi
 .gal figcaption{color:var(--mut);font-size:0.875rem;text-align:center}
 .gal img{height:auto;box-shadow:0 26px 50px -26px rgba(0,0,0,.9)}
 .flip{position:relative;perspective:1600px;cursor:pointer;border:0;padding:0;background:none;display:block}
-.flip .fc{position:relative;transform-style:preserve-3d;transition:transform .8s var(--ease)}
+.flip .fc{display:block;position:relative;transform-style:preserve-3d;transition:transform .8s var(--ease)}
 .flip.on .fc{transform:rotateY(180deg)}
 .flip img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip .bk{position:absolute;inset:0;transform:rotateY(180deg);width:100%;height:100%}

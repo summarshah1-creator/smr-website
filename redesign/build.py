@@ -63,8 +63,8 @@ def footer():
     <a href="graphics.html#events">Event printing</a>
     <a href="plates.html">Number plates</a>
     <a href="calculator/" target="_blank" rel="noopener">Commission calculator</a>
-    <a href="https://smrgraphics.co.uk/flappykabootar?s=site">Flappy Kabootar</a>
-    <a href="https://smrgraphics.co.uk/jummahdash?s=site">Jummah Dash</a>
+    <a href="/flappykabootar?s=site">Flappy Kabootar</a>
+    <a href="/jummahdash?s=site">Jummah Dash</a>
     <a href="https://smrgraphics.co.uk/demo-admin/">🔒 SMR Admin</a>
   </nav>
   <div class="ftr-tools">
@@ -128,7 +128,6 @@ def page(name, cur, title, desc, body, extra_js='', extra_head='', body_cls=''):
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -260,8 +259,8 @@ home = f'''
   <div class="also">
     <a class="pl" href="plates.html"><span><img class="wm" src="assets/smr-plates.svg" alt="SMR Plates" width="131" height="22"><small>Number plates &amp; private regs, same day</small></span></a>
     <a href="graphics.html#mockup"><img src="assets/ic-mockup.svg" alt="" width="44" height="44"><span><b>Mock-up Studio</b><small>See your design before you print</small></span></a>
-    <a href="https://smrgraphics.co.uk/flappykabootar?s=site">{img('assets/flappy-icon.png','',44,44)}<span><b>Flappy Kabootar</b><small>Free game · around Luton town</small></span></a>
-    <a href="https://smrgraphics.co.uk/jummahdash?s=site">{img('assets/jummah-icon.png','',44,44)}<span><b>Jummah Dash</b><small>Free game · late for Jummah again</small></span></a>
+    <a href="/flappykabootar?s=site">{img('assets/flappy-icon.png','',44,44)}<span><b>Flappy Kabootar</b><small>Free game · around Luton town</small></span></a>
+    <a href="/jummahdash?s=site">{img('assets/jummah-icon.png','',44,44)}<span><b>Jummah Dash</b><small>Free game · late for Jummah again</small></span></a>
   </div>
 </div></section>
 
@@ -328,9 +327,9 @@ digital = f'''
 <section aria-labelledby="gm-h"><div class="wrap c">
   <h2 id="gm-h" style="font-size:clamp(24px,3vw,34px)">New · Free games, <span class="t-d">designed &amp; built by us.</span></h2>
   <div class="games">
-    <a class="game cut" style="--gb:linear-gradient(180deg,#2f8fd8 0%,#5fb3ea 70%,#f3c46a 100%)" href="https://smrgraphics.co.uk/flappykabootar?s=site" aria-label="Play Flappy Kabootar, our new game">
+    <a class="game cut" style="--gb:linear-gradient(180deg,#2f8fd8 0%,#5fb3ea 70%,#f3c46a 100%)" href="/flappykabootar?s=site" aria-label="Play Flappy Kabootar, our new game">
       <img src="assets/flappy-icon.png" alt="" width="84" height="84"><small>New · Free game</small><h3>Try Flappy Kabootar</h3><p>Flap your pigeon around Luton town and spot the places you know.</p><span class="by">Designed &amp; built by SMR Digital</span><span class="btn ink">Play now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="game cut" style="--gb:linear-gradient(180deg,#3b2a7a 0%,#8b3fa0 55%,#f08a4b 100%)" href="https://smrgraphics.co.uk/jummahdash?s=site" aria-label="Play Jummah Dash, our new game">
+    <a class="game cut" style="--gb:linear-gradient(180deg,#3b2a7a 0%,#8b3fa0 55%,#f08a4b 100%)" href="/jummahdash?s=site" aria-label="Play Jummah Dash, our new game">
       <img src="assets/jummah-icon.png" alt="" width="84" height="84"><small>New · Free game</small><h3>Play Jummah Dash</h3><p>Late for Jummah again. Blast through Luton on a pressure-cooker jetpack, dodge the zappers and grab the coins.</p><span class="by">Designed &amp; built by SMR Digital</span><span class="btn ink">Play now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   </div>
 </div></section>
@@ -433,8 +432,8 @@ graphics = f'''
 
   <div class="cat" id="cards"><h3>Business &amp; loyalty cards</h3><p>Crisp, double-sided cards that people actually keep.</p>
     <div class="gal">
-      {flip('assets/work/hamzah-front.webp','assets/work/hamzah-back.webp','Hamzah Khan business card, front','Hamzah Khan business card, back',900,583,'min(400px,86vw)')}
       {flip('assets/work/chai-front.webp','assets/work/chai-back.webp','Chai Express card, front','Chai Express loyalty card, back',900,514,'min(400px,86vw)')}
+      {flip('assets/work/hamzah-front.webp','assets/work/hamzah-back.webp','Hamzah Khan business card, front','Hamzah Khan business card, back',900,583,'min(400px,86vw)')}
       {flip('assets/work/crochet-front.webp','assets/work/crochet-back.webp','Crochet by Si business card, front','Crochet by Si business card, back',900,605,'min(400px,86vw)')}
     </div></div>
 
@@ -522,7 +521,7 @@ graphics = f'''
 '''
 page('graphics.html', 'graphics', 'SMR Graphics — Design, Print, Signage & Clothing',
      'Logos, print, signage and custom clothing for businesses that want to look the part. Professional quality and quick turnaround.', graphics,
-     extra_js='\n<script src="js/mockup.js" defer></script>', extra_head=FONTS)
+     extra_js='\n<script src="/mockup.js" defer></script>', extra_head=FONTS)
 
 # ------------------------------------------------------------------ MARKETING
 Y = '<td class="y" aria-label="Included">✓</td>'; X = '<td class="x" aria-label="Not included">–</td>'
@@ -626,6 +625,6 @@ plates = f'''
 '''
 page('plates.html', 'plates', 'SMR Plates — Show Plates, Number Plates & Private Registrations',
      'Show plates, standard number plates and custom registrations. Top quality at the best prices, with same-day turnaround.', plates,
-     extra_js='\n<script src="js/plate.js" defer></script>\n<script src="js/plates.js" defer></script>',
+     extra_js='\n<script src="/plate.js" defer></script>\n<script src="js/plates.js" defer></script>',
      extra_head=FONTS+'\n<link rel="stylesheet" href="css/plates.css">', body_cls='pl')
 print('built')
