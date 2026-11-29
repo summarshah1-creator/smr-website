@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Report a page · SMR Link</title>
+<link rel="icon" href="/toolkit/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/toolkit/icon-32.png"><link rel="apple-touch-icon" href="/toolkit/icon-180.png">
 <style>
 @font-face{font-family:Pop;font-weight:400;font-display:swap;src:url(/fonts/Poppins-Regular.woff2) format("woff2")}
 @font-face{font-family:Man;font-weight:500;font-display:swap;src:url(/fonts/manrope-latin-500-normal.woff2) format("woff2")}
