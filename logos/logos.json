@@ -26219,6 +26219,86 @@
    ]
   },
   {
+   "slug": "fatherhood-community-solutions",
+   "name": "Fatherhood Community Solutions",
+   "aliases": [
+    "Fatherhood Community Solutions CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/fatherhood-community-solutions/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU2 9DE",
+    "company_no": "08486481",
+    "note": "CIC (since 2013): support for fathers and families. Companies House shows an active proposal to strike off (29 Nov 2026). Logo = owner-supplied white version traced by SMR Digital; logo = navy for light backgrounds, logo-on-dark = white.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "fatherhood-community-solutions-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "fatherhood-community-solutions-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 600
+    },
+    {
+     "file": "fatherhood-community-solutions-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "fatherhood-community-solutions-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 600,
+     "made": true
+    },
+    {
+     "file": "fatherhood-community-solutions-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "fatherhood-community-solutions-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 600,
+     "made": true
+    },
+    {
+     "file": "fatherhood-community-solutions-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "fatherhood-community-solutions-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1927,
+     "h": 600
+    }
+   ]
+  },
+  {
    "slug": "fellowship-baptist-luton",
    "name": "Fellowship Baptist Church",
    "aliases": [
@@ -28292,6 +28372,73 @@
      "style": "logo",
      "w": 1927,
      "h": 1881,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "living-with-hearing-loss",
+   "name": "Living with Hearing Loss",
+   "aliases": [
+    "Living with Hearing Loss CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/living-with-hearing-loss/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 3PE",
+    "company_no": "13366476",
+    "note": "CIC (since 2021) around living with hearing loss; registered office is an accountant's address. Logo redrawn by SMR Digital 29 Nov 2026 (round disc, text traced). Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "living-with-hearing-loss-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "living-with-hearing-loss-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1926,
+     "h": 1927
+    },
+    {
+     "file": "living-with-hearing-loss-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "living-with-hearing-loss-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1926,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "living-with-hearing-loss-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "living-with-hearing-loss-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1926,
+     "h": 1927,
      "made": true
     }
    ]
@@ -31406,6 +31553,78 @@
    ]
   },
   {
+   "slug": "marsh-farm-outreach",
+   "name": "Marsh Farm Outreach",
+   "aliases": [
+    "Marsh Farm Outreach CIC",
+    "MFO"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/marsh-farm-outreach/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Marsh House Community Centre, Bramingham Road, Luton",
+    "postcode": "LU3 2SR",
+    "company_no": "05382631",
+    "email": "marshfarmoutreach@gmail.com",
+    "phone": "01582 345555",
+    "website": "http://www.marshfarmoutreach.org.uk/",
+    "note": "CIC (since 2005): volunteer-run grassroots group on the Marsh Farm estate: resident-led regeneration, community businesses, festivals, arts and music events, discussions and campaigns. Logo = owner-supplied file traced by SMR Digital 29 Nov 2026 (white sticker outline is part of the logo).",
+    "source": "Companies House, checked 29 Nov 2026; Community Organisers (corganisers.org.uk) hub page"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "marsh-farm-outreach-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "marsh-farm-outreach-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 641
+    },
+    {
+     "file": "marsh-farm-outreach-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "marsh-farm-outreach-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 641,
+     "made": true
+    },
+    {
+     "file": "marsh-farm-outreach-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "marsh-farm-outreach-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 641,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "moving-image-luton",
    "name": "Moving Image Luton",
    "aliases": [
@@ -32367,6 +32586,151 @@
    ]
   },
   {
+   "slug": "rising-stars-youth-club",
+   "name": "Rising Stars Youth Club",
+   "aliases": [
+    "Rising Hatters Youth Club CIC",
+    "Rising Hatters Youth Club",
+    "Rising Stars Youth Club CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/rising-stars-youth-club/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU2 0QX",
+    "company_no": "16120203",
+    "registered_name": "Rising Hatters Youth Club Community Interest Company",
+    "note": "Youth club; registered at Companies House as Rising Hatters Youth Club CIC (incorporated Dec 2024, SIC other sports activities). Listed as Rising Stars Youth Club at the owner's request (29 Nov 2026). Logo traced by SMR Digital; logo-on-dark has the arched text in white.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "rising-stars-youth-club-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "rising-stars-youth-club-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1929,
+     "h": 1731
+    },
+    {
+     "file": "rising-stars-youth-club-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "rising-stars-youth-club-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1929,
+     "h": 1731,
+     "made": true
+    },
+    {
+     "file": "rising-stars-youth-club-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "rising-stars-youth-club-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1929,
+     "h": 1731,
+     "made": true
+    },
+    {
+     "file": "rising-stars-youth-club-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "rising-stars-youth-club-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1929,
+     "h": 1731
+    }
+   ]
+  },
+  {
+   "slug": "romanian-contact-point-uk",
+   "name": "Romanian Contact Point UK",
+   "aliases": [
+    "Romanian Contact Point UK CIC",
+    "Punctul de Contact al Romanilor din UK"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/romanian-contact-point-uk/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "postcode": "LU1 1TP",
+    "company_no": "15662868",
+    "note": "CIC (incorporated Apr 2024): advice, education and a contact point for the Romanian community in the UK. Logo: grey background removed by SMR Digital 29 Nov 2026 (high-res cut-out, not vector, to keep the gradient ring). Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "romanian-contact-point-uk-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1829,
+     "h": 1830
+    },
+    {
+     "file": "romanian-contact-point-uk-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "romanian-contact-point-uk-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1829,
+     "h": 1830,
+     "made": true
+    },
+    {
+     "file": "romanian-contact-point-uk-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "romanian-contact-point-uk-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1829,
+     "h": 1830,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "romanian-orthodox-luton",
    "name": "Romanian Orthodox Parish, Luton (SMR-made text logo)",
    "aliases": [
@@ -32520,6 +32884,89 @@
      "w": 990,
      "h": 322,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "royal-elderly-care-wellbeing",
+   "name": "Royal Elderly Care & Wellbeing",
+   "aliases": [
+    "Royal Elderly Care & Wellbeing CIC",
+    "Elderly Care and Wellbeing CIC",
+    "Elderly Care and Wellbeing"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/royal-elderly-care-wellbeing/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU4 0XQ",
+    "company_no": "16798996",
+    "registered_name": "Elderly Care and Wellbeing CIC",
+    "note": "CIC (incorporated Oct 2025): care and wellbeing for older people. Registered as Elderly Care and Wellbeing CIC; listed under its logo name at the owner's request. Logo traced by SMR Digital 29 Nov 2026 with the gold crown gradient rebuilt; logo-on-dark has white text. May not be trading yet.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "royal-elderly-care-wellbeing-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "royal-elderly-care-wellbeing-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1926,
+     "h": 1670
+    },
+    {
+     "file": "royal-elderly-care-wellbeing-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "royal-elderly-care-wellbeing-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1926,
+     "h": 1670,
+     "made": true
+    },
+    {
+     "file": "royal-elderly-care-wellbeing-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "royal-elderly-care-wellbeing-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1926,
+     "h": 1670,
+     "made": true
+    },
+    {
+     "file": "royal-elderly-care-wellbeing-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "royal-elderly-care-wellbeing-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1926,
+     "h": 1670
     }
    ]
   },
@@ -32818,6 +33265,73 @@
      "style": "logo",
      "w": 1948,
      "h": 1959,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "somali-voices-enabled",
+   "name": "Somali Voices Enabled",
+   "aliases": [
+    "Somali Voices Enabled CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/somali-voices-enabled/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 3JA",
+    "company_no": "15993794",
+    "note": "CIC (incorporated Oct 2024) for the Somali community in Luton (social, cultural and education services). Logo traced by SMR Digital 29 Nov 2026. Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "somali-voices-enabled-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "somali-voices-enabled-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 1224
+    },
+    {
+     "file": "somali-voices-enabled-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "somali-voices-enabled-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 1224,
+     "made": true
+    },
+    {
+     "file": "somali-voices-enabled-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "somali-voices-enabled-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 1224,
      "made": true
     }
    ]
@@ -35133,6 +35647,89 @@
      "w": 1964,
      "h": 1954,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "street-fathers-luton",
+   "name": "Street Fathers Luton",
+   "aliases": [
+    "Street Fathers Luton CIC",
+    "StreetFathers Luton",
+    "Streetfathers"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/street-fathers-luton/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Marsh House Community Centre, Bramingham Road, Luton",
+    "postcode": "LU3 2SR",
+    "company_no": "16762485",
+    "note": "CIC (incorporated Oct 2025): community social work (SIC 88990). Logo = owner-supplied white version traced crisp by SMR Digital 29 Nov 2026; logo = near-black for light backgrounds, logo-on-dark = the original white. Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "street-fathers-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "street-fathers-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 1681
+    },
+    {
+     "file": "street-fathers-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "street-fathers-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 1681,
+     "made": true
+    },
+    {
+     "file": "street-fathers-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "street-fathers-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 1681,
+     "made": true
+    },
+    {
+     "file": "street-fathers-luton-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "street-fathers-luton-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1927,
+     "h": 1681
     }
    ]
   },

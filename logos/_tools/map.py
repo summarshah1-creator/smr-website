@@ -621,3 +621,13 @@ M['orange-picture-club']=('community','The Orange Picture Club',['The Orange Pic
 M['cultural-history-cic']=('community','The Cultural History CIC',['Cultural History CIC', 'Luton Cultural Histories'],[('hand/cultural-history-cic-logo.svg', 'logo')])
 M['spring-bleau-dementia-cafe']=('charities','Spring Bleau Dementia Café',['Spring Bleau Dementia Cafe CIC', 'Spring Bleau', 'Spring Bleaú'],[('hand/spring-bleau-dementia-cafe-logo.svg', 'logo'), ('hand/spring-bleau-dementia-cafe-logo-on-dark.svg', 'logo-on-dark')])
 M['ltfc-trust']=('charities','Luton Town FC Community Trust',['LTFC Community Trust', 'Luton Town Community Trust', 'Hatters Community Trust'],[('hand/ltfc-trust-logo.svg', 'logo'), ('hand/ltfc-trust-logo-stacked.svg', 'logo-stacked')])
+
+# ---------- owner 29 Nov 2026: remade logos (community CICs, batch 4) ----------
+M['marsh-farm-outreach']=('community','Marsh Farm Outreach',['Marsh Farm Outreach CIC', 'MFO'],[('hand/marsh-farm-outreach-logo.svg', 'logo')])
+M['rising-stars-youth-club']=('community','Rising Stars Youth Club',['Rising Hatters Youth Club CIC', 'Rising Hatters Youth Club', 'Rising Stars Youth Club CIC'],[('hand/rising-stars-youth-club-logo.svg', 'logo'), ('hand/rising-stars-youth-club-logo-on-dark.svg', 'logo-on-dark')])
+M['street-fathers-luton']=('community','Street Fathers Luton',['Street Fathers Luton CIC', 'StreetFathers Luton', 'Streetfathers'],[('hand/street-fathers-luton-logo.svg', 'logo'), ('hand/street-fathers-luton-logo-on-dark.svg', 'logo-on-dark')])
+M['somali-voices-enabled']=('community','Somali Voices Enabled',['Somali Voices Enabled CIC'],[('hand/somali-voices-enabled-logo.svg', 'logo')])
+M['fatherhood-community-solutions']=('community','Fatherhood Community Solutions',['Fatherhood Community Solutions CIC'],[('hand/fatherhood-community-solutions-logo.svg', 'logo'), ('hand/fatherhood-community-solutions-logo-on-dark.svg', 'logo-on-dark')])
+M['royal-elderly-care-wellbeing']=('community','Royal Elderly Care & Wellbeing',['Royal Elderly Care & Wellbeing CIC', 'Elderly Care and Wellbeing CIC', 'Elderly Care and Wellbeing'],[('hand/royal-elderly-care-wellbeing-logo.svg', 'logo'), ('hand/royal-elderly-care-wellbeing-logo-on-dark.svg', 'logo-on-dark')])
+M['romanian-contact-point-uk']=('community','Romanian Contact Point UK',['Romanian Contact Point UK CIC', 'Punctul de Contact al Romanilor din UK'],[('hand/romanian-contact-point-uk-logo.png', 'logo')])
+M['living-with-hearing-loss']=('community','Living with Hearing Loss',['Living with Hearing Loss CIC'],[('hand/living-with-hearing-loss-logo.svg', 'logo')])
