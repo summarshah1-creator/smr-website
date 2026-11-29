@@ -306,6 +306,10 @@ svg{display:block}
 .xopt .xi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.1);flex:none}
 .xopt.pri .xi{background:#fff;color:#130f1c}
 .xopt .xi .ic{width:22px;height:22px}
+.tvcode{display:flex;gap:10px;margin:12px 0 4px}.tvcode input{flex:1;min-width:0;font:700 26px/1 Manrope;letter-spacing:.5em;text-align:center;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff}
+.tvcode button{padding:0 18px;border-radius:14px;background:var(--g);color:#fff;font:800 14px Manrope}
+.tvmsg{min-height:18px;font:600 13px Manrope;color:var(--mut);margin-top:6px}.tvmsg.err{color:#ff8a8a}
+.tools button#tTv.act{color:#fff;background:rgba(255,255,255,.12)}
 .xopt b{display:block;font:800 15.5px Manrope}.xopt small{display:block;color:#bfb6d2;font:600 13px Manrope;margin-top:1px}
 
 .xnote{font:600 12.5px/1.45 Manrope;color:var(--mut);padding:2px 6px 8px}
@@ -403,6 +407,7 @@ svg{display:block}
     </div>
     <div class="tools">
       <button id="tShare"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>
+      <button id="tTv" aria-label="Play on TV"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
       <span class="sp"></span>
       <button id="tQueue"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h13M3 12h13M3 18h9M18 14v7M21 18l-3 3-3-3"/></svg></button>
       <span hidden><button id="tSpeed"><svg class="ic" viewBox="0 0 24 24"><path d="M12 13l4-4"/><path d="M3.5 18a10 10 0 1 1 17 0"/></svg><span class="lbl" id="spLbl">1×</span></button><button id="tSleep" style="position:relative"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="sleepbadge" id="slBadge" hidden></span></button></span>
@@ -432,6 +437,7 @@ svg{display:block}
 <input type="file" id="artIn" accept="image/*" hidden>
 <input type="file" id="lrcIn" accept=".lrc,.txt,text/plain" hidden>
 <audio id="au" preload="metadata" playsinline></audio>
+<video id="castV" playsinline webkit-playsinline x-webkit-airplay="allow" preload="none" aria-hidden="true" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
 
 <script>
 (() => {
@@ -1000,6 +1006,7 @@ const IC = {
   dl: '<path d="M12 4v12M6 10l6 6 6-6M5 20h14"/>', share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>',
   edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>', up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
   del: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>', airplay: '<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="m12 15 5 6H7z"/>', cast: '<path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 20h.01"/>',
   play: '<path d="M7 4.5v15l13-7.5z"/>', home: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6M9 10h6"/>', star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>', link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>', lyr: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'
 };
 const ico = k => '<svg class="ic" viewBox="0 0 24 24">' + IC[k] + '</svg>';
@@ -1128,6 +1135,89 @@ function saveSheet(t) {
   });
 }
 $('#tShare').onclick = () => cur() && share(cur());
+/* ---------- Play on TV (owner 29 Nov): AirPlay (iPhone), Cast (Android Chrome: Google TV / smart TVs), or the TV page smrgraphics.co.uk/tv
+   (Fire Stick / any TV browser: the TV shows a code, the phone sends the track). A track with a cast file (video + song in one MP4)
+   sends picture and sound together; the phone's own audio is muted and follows the TV so the controls here keep working. ---------- */
+const castV = $('#castV');
+const HAS_AIRPLAY = !!window.WebKitPlaybackTargetAvailabilityEvent;
+const HAS_REMOTE = !HAS_AIRPLAY && 'remote' in HTMLMediaElement.prototype && !!castV.remote;
+let castOn = false, castSync = false, castVol = 1;
+function castStart() {
+  if (castOn) return; castOn = true; castVol = au.volume;
+  try { castV.currentTime = au.currentTime; } catch (e) {}
+  au.muted = true;
+  if (!au.paused) { const p = castV.play(); if (p && p.catch) p.catch(() => {}); }
+  $('#tTv').classList.add('act'); toast('Playing on your TV');
+}
+function castStop() {
+  if (!castOn) return; castOn = false;
+  castSync = true; try { au.currentTime = castV.currentTime; } catch (e) {} castSync = false;
+  castV.pause(); au.muted = false; au.volume = castVol;
+  $('#tTv').classList.remove('act');
+}
+// the phone's controls drive the TV
+au.addEventListener('play', () => { if (castOn && castV.paused) { const p = castV.play(); if (p && p.catch) p.catch(() => {}); } });
+au.addEventListener('pause', () => { if (castOn && !castV.paused) castV.pause(); });
+au.addEventListener('seeked', () => { if (castOn && !castSync && Math.abs(castV.currentTime - au.currentTime) > .8) { try { castV.currentTime = au.currentTime; } catch (e) {} } });
+au.addEventListener('emptied', () => { if (castOn) castStop(); });
+// the TV keeps time: the muted phone follows it
+castV.addEventListener('timeupdate', () => { if (castOn && Math.abs(au.currentTime - castV.currentTime) > 1.2) { castSync = true; try { au.currentTime = castV.currentTime; } catch (e) {} setTimeout(() => castSync = false, 50); } });
+castV.addEventListener('ended', () => { if (castOn) { castStop(); next(true); } });
+if (HAS_AIRPLAY) castV.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => { castV.webkitCurrentPlaybackTargetIsWireless ? castStart() : castStop(); });
+if (HAS_REMOTE) { castV.remote.addEventListener('connect', castStart); castV.remote.addEventListener('disconnect', castStop); }
+function castPick(t, withVideo) {
+  AN.send('cast', t.id);
+  const el = withVideo ? castV : au;
+  if (withVideo && castV.dataset.id !== t.id) { castV.src = t.cast; castV.poster = t.poster || t.art || ''; castV.dataset.id = t.id; castV.load(); }
+  try {
+    if (HAS_AIRPLAY) el.webkitShowPlaybackTargetPicker();
+    else if (HAS_REMOTE) el.remote.prompt().catch(err => { if (err && err.name === 'NotFoundError') toast('No TV found on this Wi-Fi'); });
+  } catch (e) { toast('Casting isn’t available in this browser'); }
+}
+function tvSheet() {
+  const t = cur(); if (!t) return;
+  const vidOK = !!t.cast;
+  const opt = (k, ic, title, sub, pri) => '<button class="xopt' + (pri ? ' pri' : '') + '" data-x="' + k + '"><span class="xi">' + ico(ic) + '</span><span><b>' + title + '</b><small>' + sub + '</small></span></button>';
+  let h = '';
+  if (castOn) h += opt('stop', 'tv', 'Playing on your TV', 'Tap to bring it back to this phone', true);
+  if (HAS_AIRPLAY) {
+    if (vidOK) h += opt('apv', 'airplay', 'AirPlay the video', 'Picture and sound on an Apple TV, AirPlay TV, or a Fire Stick with an AirPlay app', !castOn);
+    h += opt('apa', 'airplay', vidOK ? 'AirPlay the song only' : 'AirPlay', 'Sound on your TV or speaker', !castOn && !vidOK);
+  }
+  if (HAS_REMOTE) {
+    if (vidOK) h += opt('rmv', 'cast', 'Cast the video', 'Picture and sound on a Google TV or smart TV on this Wi-Fi', !castOn);
+    h += opt('rma', 'cast', vidOK ? 'Cast the song only' : 'Cast to a TV', 'Sound on your TV or speaker', !castOn && !vidOK);
+  }
+  h += opt('code', 'tv', 'Fire Stick or any TV browser', 'Open smrgraphics.co.uk/tv on the TV and type its code', !HAS_AIRPLAY && !HAS_REMOTE);
+  h += '<div class="xsteps" id="xTv"><ol><li>On the TV, open the browser (on a Fire Stick: <span class="k">Silk Browser</span>)</li><li>Go to <span class="k">smrgraphics.co.uk/tv</span></li><li>Type the 4-digit code shown on the TV:</li></ol>'
+    + '<div class="tvcode"><input id="tvIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="TV code"><button id="tvGo">Play</button></div><div class="tvmsg" id="tvMsg"></div></div>';
+  openSheet('Play on your TV', h, b => {
+    b.onclick = e => {
+      const x = e.target.closest('[data-x]'); if (!x) return;
+      const a = x.dataset.x;
+      if (a === 'stop') { if (HAS_AIRPLAY) castV.webkitShowPlaybackTargetPicker(); else if (HAS_REMOTE) castV.remote.prompt().catch(() => {}); return; }
+      if (a === 'apv' || a === 'rmv') { closeSheet(); castPick(t, true); }
+      if (a === 'apa' || a === 'rma') { closeSheet(); castPick(t, false); }
+      if (a === 'code') { b.querySelector('#xTv').classList.toggle('on'); setTimeout(() => b.querySelector('#tvIn').focus(), 250); }
+    };
+    const inp = b.querySelector('#tvIn'), msg = b.querySelector('#tvMsg');
+    const send = async () => {
+      const c = inp.value.replace(/\D/g, '');
+      if (c.length !== 4) { msg.textContent = 'Type the 4 numbers shown on the TV'; msg.className = 'tvmsg err'; return; }
+      msg.textContent = 'Sending…'; msg.className = 'tvmsg';
+      const f = new FormData(); f.append('c', c); f.append('id', t.id); f.append('pos', String(Math.floor(au.currentTime || 0))); f.append('video', vidOK ? '1' : '0');
+      try {
+        const r = await fetch('/music/api.php?a=tv_send', { method: 'POST', body: f, credentials: 'same-origin' }).then(r => r.json());
+        if (!r.ok) { msg.textContent = r.error || 'That didn’t work. Try again.'; msg.className = 'tvmsg err'; return; }
+        AN.send('tv', t.id); au.pause(); closeSheet(); toast('Sent to your TV. Press OK on the remote if it asks.');
+      } catch (er) { msg.textContent = 'No connection. Try again.'; msg.className = 'tvmsg err'; }
+    };
+    b.querySelector('#tvGo').onclick = send;
+    inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); if (inp.value.length === 4) send(); });
+  });
+}
+$('#tTv').onclick = () => cur() && tvSheet();
+
 $('#tQueue').onclick = showQueue;
 function showQueue() {
   const rows = S.queue.map((id, i) => { const t = byId(id); if (!t) return ''; const art = t.art ? ' style="background-image:url(\'' + esc(t.art) + '\')"' : '';

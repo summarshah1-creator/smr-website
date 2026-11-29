@@ -36,6 +36,7 @@ function music_db(): PDO {
         try { music_seed_import(); } catch (Throwable $e) {}
         try { music_video_seed_import(); } catch (Throwable $e) {}
         try { music_audio_seed_import(); } catch (Throwable $e) {}
+        try { music_cast_seed_import(); } catch (Throwable $e) {}
         // one-off: remove the stray "Untitled" track the replacement-audio pack created by mistake (22 Nov)
         if (music_kv('fix:untitled-dupe') === null) {
             $st = $pdo->query("SELECT code, slug FROM music_tracks WHERE (title = 'Untitled' OR title = '') AND artist = '' AND album = ''");
@@ -71,7 +72,7 @@ function music_by_slug(string $slug): ?array {
     $st = music_db()->prepare('SELECT * FROM music_tracks WHERE slug = ? AND ready = 1'); $st->execute([strtolower($slug)]);
     return $st->fetch() ?: null;
 }
-const MUSIC_EVENTS = ['open', 'play', 'listen', 'p25', 'p50', 'p75', 'done', 'time', 'dl', 'home', 'install', 'fav', 'copy', 'share', 'video', 'fs', 'lyrics', 'keep'];
+const MUSIC_EVENTS = ['open', 'play', 'listen', 'p25', 'p50', 'p75', 'done', 'time', 'dl', 'home', 'install', 'fav', 'copy', 'share', 'video', 'fs', 'lyrics', 'keep', 'cast', 'tv'];
 function music_today(?int $at = null): string { $d = new DateTime('@' . ($at ?? time())); $d->setTimezone(new DateTimeZone('Europe/London')); return $d->format('Y-m-d'); }
 function music_is_bot(string $ua): bool { return $ua === '' || (bool) preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|skype|curl|wget|python|headless|lighthouse/i', $ua); }
 function music_dir(?string $code = null): string {
@@ -101,6 +102,7 @@ function music_public(array $t, bool $owner = false): array {
         'genre' => $t['genre'], 'track' => $t['track_no'], 'duration' => (float) $t['duration'],
         'slug' => (string) ($t['slug'] ?? ''), 'art' => $t['art'] !== '' ? '/music/api.php?a=art&id=' . $t['code'] . '&v=' . $t['updated_at'] : '',
         'video' => !empty($t['video']) ? '/music/api.php?a=video&id=' . $t['code'] . '&v=' . $t['updated_at'] : '',
+        'cast' => is_file(music_dir($t['code']) . '/cast.mp4') ? '/music/api.php?a=cast&id=' . $t['code'] . '&v=' . $t['updated_at'] : '',
         'poster' => !empty($t['video']) && is_file(music_dir($t['code']) . '/poster.jpg') ? '/music/api.php?a=poster&id=' . $t['code'] . '&v=' . $t['updated_at'] : '',
         'src' => '/music/api.php?a=play&id=' . $t['code'] . '&v=' . $t['updated_at'],
         'lyrics' => $t['lyrics'], 'about' => (string) ($t['about'] ?? ''), 'download' => (bool) $t['download'] || $s['download_all'], 'ext' => $t['ext']];
@@ -180,6 +182,47 @@ function music_video_seed_import(): void {
         @unlink($tmp);
         if ($done) music_kv('vseed:' . $name, (string) now());
     }
+}
+/* Cast files shipped with the site (owner 29 Nov): demo-data/music-seed/<name>.cast.pack.php (PHP that exits + ZIP of cast.mp4,
+   meta.json {"slug"}): the music video with the song's audio in one file, so AirPlay / casting / the TV page play picture and sound
+   together. Added once (music_kv 'cseed:<name>'). A track with a cast file gets 'cast' in music_public(). Replacing or removing the
+   video deletes cast.mp4 (it would be out of step); make a new one with ffmpeg (-c:v copy, AAC audio, +faststart) and a new pack. */
+function music_cast_seed_import(): void {
+    $dir = SITE_ROOT . '/demo-data/music-seed';
+    if (!is_dir($dir) || !class_exists('ZipArchive')) return;
+    foreach (glob($dir . '/*.cast.pack.php') ?: [] as $pack) {
+        $name = basename($pack, '.cast.pack.php');
+        if (music_kv('cseed:' . $name) !== null) continue;
+        $in = fopen($pack, 'rb'); $head = (string) fread($in, 256);
+        $at = strpos($head, '__halt_compiler();'); if ($at === false) { fclose($in); continue; }
+        fseek($in, $at + strlen('__halt_compiler();'));
+        $tmp = music_dir() . '/.cseed-' . bin2hex(random_bytes(4)) . '.zip';
+        $o = fopen($tmp, 'wb'); stream_copy_to_stream($in, $o); fclose($o); fclose($in);
+        $z = new ZipArchive(); $done = false;
+        if ($z->open($tmp) === true) {
+            $m = json_decode((string) $z->getFromName('meta.json'), true) ?: [];
+            $st = db()->prepare('SELECT code FROM music_tracks WHERE slug = ?'); $st->execute([(string) ($m['slug'] ?? '')]);
+            $code = $st->fetchColumn();
+            if ($code) {
+                $d = music_dir((string) $code);
+                if ($z->extractTo($d, ['cast.mp4']) && is_file("$d/cast.mp4")) {
+                    db()->prepare('UPDATE music_tracks SET updated_at = ? WHERE code = ?')->execute([now(), $code]);
+                    $done = true;
+                }
+            } else $done = true;
+            $z->close();
+        }
+        @unlink($tmp);
+        if ($done) music_kv('cseed:' . $name, (string) now());
+    }
+}
+/* TV page (owner 29 Nov): smrgraphics.co.uk/tv shows a 4-digit code; the phone sends a track to it (tv_send), the TV polls (tv_poll).
+   Codes live 30 minutes in music_kv 'tv:<code>' as JSON {at, id, pos, seq, video}. */
+function music_tv_get(string $c): ?array {
+    if (!preg_match('/^\d{4}$/', $c)) return null;
+    $v = json_decode((string) music_kv('tv:' . $c), true);
+    if (!is_array($v) || (int) ($v['at'] ?? 0) < now() - 1800) return null;
+    return $v;
 }
 /* Replacement audio for a track that's already on the site: demo-data/music-seed/<name>.audio.pack.php (PHP that exits + ZIP of
    audio.<ext>, meta.json {"slug"}), swapped in once (music_kv 'aseed:<name>'). Bumps updated_at so phones fetch the new file. */

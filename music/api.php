@@ -63,6 +63,42 @@ if ($a === 'stats' && $method !== 'POST') {
     header('Cache-Control: no-store');
     json_out(music_stats((string) ($_GET['track'] ?? ''), (string) ($_GET['from'] ?? ''), (string) ($_GET['to'] ?? ''), (int) ($_GET['since'] ?? 0)));
 }
+if ($a === 'cast' && $method !== 'POST') {
+    $t = music_track((string) ($_GET['id'] ?? ''));
+    $f = $t ? music_dir($t['code']) . '/cast.mp4' : '';
+    if (!$t || !is_file($f)) { http_response_code(404); exit; }
+    music_send($f, 'video/mp4');
+}
+// TV page: new code / poll / phone sends a track (owner 29 Nov)
+if ($a === 'tv_new' && $method === 'POST') {
+    $k = 'mu_tvn:' . client_ip(); if (too_many($k, 30, 3600)) json_out(['ok' => false], 429); note_fail($k);
+    music_db()->prepare("DELETE FROM music_kv WHERE k LIKE 'tv:%' AND CAST(json_extract(v, '$.at') AS INTEGER) < ?")->execute([now() - 1800]);
+    for ($i = 0; $i < 20; $i++) { $c = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT); if (!music_tv_get($c)) break; }
+    music_kv('tv:' . $c, json_encode(['at' => now(), 'id' => '', 'pos' => 0, 'seq' => 0, 'video' => 1]));
+    json_out(['ok' => true, 'code' => $c]);
+}
+if ($a === 'tv_poll') {
+    music_db();
+    $c = (string) ($_GET['c'] ?? ''); $v = music_tv_get($c);
+    if (!$v) json_out(['ok' => false, 'gone' => true]);
+    $out = ['ok' => true, 'seq' => (int) $v['seq']];
+    if ($v['id'] !== '' && (int) ($_GET['seq'] ?? -1) !== (int) $v['seq']) {
+        $t = music_track((string) $v['id']);
+        if ($t && $t['ready']) $out += ['track' => music_public($t), 'pos' => (float) $v['pos'], 'video' => (int) $v['video']];
+    }
+    json_out($out);
+}
+if ($a === 'tv_send' && $method === 'POST') {
+    $k = 'mu_tvs:' . client_ip(); if (too_many($k, 12, 600)) json_out(['ok' => false, 'error' => 'Too many tries. Wait a few minutes.'], 429); note_fail($k);
+    music_db();
+    $c = trim((string) ($_POST['c'] ?? '')); $v = music_tv_get($c);
+    if (!$v) json_out(['ok' => false, 'error' => 'That code isn’t on a TV right now. Check the code on the TV screen.']);
+    $t = music_track((string) ($_POST['id'] ?? ''));
+    if (!$t || !$t['ready']) json_out(['ok' => false, 'error' => 'Track not found']);
+    $v = ['at' => now(), 'id' => $t['code'], 'pos' => max(0, (float) ($_POST['pos'] ?? 0)), 'seq' => (int) $v['seq'] + 1, 'video' => !empty($_POST['video']) ? 1 : 0];
+    music_kv('tv:' . $c, json_encode($v));
+    json_out(['ok' => true]);
+}
 if (($a === 'video' || $a === 'poster') && $method !== 'POST') {
     $t = music_track((string) ($_GET['id'] ?? ''));
     $f = $t ? music_dir($t['code']) . '/' . ($a === 'video' ? 'video.mp4' : 'poster.jpg') : '';
@@ -195,7 +231,7 @@ switch ($a) {
         file_put_contents($part, file_get_contents($f['tmp_name']), FILE_APPEND | LOCK_EX);
         clearstatcache();
         if (filesize($part) === $total) {
-            rename($part, "$dir/video.mp4");
+            rename($part, "$dir/video.mp4"); @unlink("$dir/cast.mp4"); // the old video+song file would be out of step
             if (!empty($_FILES['poster']) && ($_FILES['poster']['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file($_FILES['poster']['tmp_name']) && filesize($_FILES['poster']['tmp_name']) < MUSIC_ART_MAX)
                 move_uploaded_file($_FILES['poster']['tmp_name'], "$dir/poster.jpg");
             music_db()->prepare('UPDATE music_tracks SET video = 1, updated_at = ? WHERE code = ?')->execute([now(), $t['code']]);
@@ -206,7 +242,7 @@ switch ($a) {
     case 'vid_del': {
         $t = music_track((string) ($in['id'] ?? ''));
         if (!$t) json_out(['error' => 'Track not found.'], 404);
-        $dir = music_dir($t['code']); foreach (['video.mp4', 'video.part', 'poster.jpg'] as $x) @unlink("$dir/$x");
+        $dir = music_dir($t['code']); foreach (['video.mp4', 'video.part', 'poster.jpg', 'cast.mp4'] as $x) @unlink("$dir/$x");
         music_db()->prepare('UPDATE music_tracks SET video = 0, updated_at = ? WHERE code = ?')->execute([now(), $t['code']]);
         json_out(['ok' => true, 'track' => music_public(music_track($t['code']), true)]);
     }

@@ -34,6 +34,8 @@ DirectoryIndex index.html
   # SMR Player (music): /player = all public tracks, /player/<slug> = one track (also private/hidden ones)
   RewriteRule ^player/?$ music/index.php [L,QSA]
   RewriteRule ^player/([A-Za-z0-9-]{1,80})/?$ music/index.php?t=$1 [L,QSA]
+  # SMR Player on a TV (Fire Stick / smart TV browser): shows a code, the phone sends the track (owner 29 Nov)
+  RewriteRule ^tv/?$ music/tv.php [L,QSA]
   # Finished designs for a client: /d/<token> (works 14 days)
   RewriteRule ^d/([A-Za-z0-9_-]{12,40})/?$ designs/index.php?k=$1 [L,QSA]
   # Job quote / agreement / payment page for a client: /j/<token>
