@@ -175,7 +175,7 @@ body.bs-lock{overflow:hidden}
 .empty2 p{margin:0 0 6px;color:var(--mut)}
 .vck{display:block;width:100%;margin-top:2px}
 /* skeleton shimmer while logos and pictures load */
-img[loading=lazy]{background:linear-gradient(90deg,var(--soft) 25%,var(--tint) 50%,var(--soft) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
+img[loading=lazy]:not([data-ok]){background:linear-gradient(90deg,var(--soft) 25%,var(--tint) 50%,var(--soft) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
 @keyframes skel{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){img[loading=lazy]{animation:none}}
 .tflow .tfh{margin:4px 0 12px}

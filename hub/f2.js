@@ -1784,6 +1784,11 @@ const tintCards = () => { $$(CARDSEL).forEach(cd => { if (cd.dataset.lt) return;
   if (!img) { if (!cd.style.getPropertyValue('--lc')) cd.style.setProperty('--lc', getComputedStyle(cd).getPropertyValue('--sec').trim() || 'var(--blue)'); return; }
   logoColour(img).then(v => { if (!v) return; const box = img.closest('.logo, .dlogo, .olg, .mono, figure, span, div') || img.parentElement; box.classList.add('lgbox', 'lg-' + v.kind); if (v.col) cd.style.setProperty('--lc', v.col); else cd.classList.add('ln-' + v.kind); }); }); };
 L.after.push(() => { requestAnimationFrame(tintCards); setTimeout(tintCards, 600); });
+/* loaded images drop the loading shimmer (it showed as a grey box behind transparent logos); org page logo gets the same white/black check */
+const imgOk = e => { const t = e.target; if (t && t.tagName === 'IMG') t.dataset.ok = 1; };
+document.addEventListener('load', imgOk, true); document.addEventListener('error', imgOk, true);
+const markImgs = () => { $$('img[loading=lazy]:not([data-ok])').forEach(i => { if (i.complete) i.dataset.ok = 1; }); $$('img.pg-logo:not([data-lk])').forEach(i => { i.dataset.lk = 1; logoColour(i).then(v => { if (v && v.kind !== 'col') i.classList.add('lg-' + v.kind); }); }); };
+L.after.push(() => { requestAnimationFrame(markImgs); setTimeout(markImgs, 600); });
 document.addEventListener('click', e => { if (e.target.closest('[data-ftab],.chip,[data-ctype]')) setTimeout(tintCards, 60); });
 
 
