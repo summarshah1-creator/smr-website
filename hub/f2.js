@@ -1771,7 +1771,7 @@ PASS.careers = 'Pass these on to anyone looking for work, a course or a change o
    mostly-white logos sit on a dark tile, mostly-black ones on a plain white tile; no logo = a tint of the
    section colour. Colours worked out once per logo in the browser and kept on the device.
    ===================================================================== */
-const LCOL = store.get('logocol', {}) || {};
+const LCOL = store.get('logocol2', {}) || {};
 const logoColour = img => new Promise(res => { let key = img.currentSrc || img.src; if (!key) return res(null);
   if (key.includes('/lgd/')) { key = key.replace('/lgd/', '/lg/'); const im2 = new Image(); im2.src = key; img = im2; } /* colours always come from the normal (light-background) logo */
   if (LCOL[key]) return res(LCOL[key]);
@@ -1779,7 +1779,12 @@ const logoColour = img => new Promise(res => { let key = img.currentSrc || img.s
     let w = 0, k = 0, tot = 0; const bins = {}; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 120) continue; tot++; const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       if (mn > 225) { w++; continue; } if (mx < 45) { k++; continue; } if (mx - mn < 28) { mx > 140 ? w += .5 : k += .5; continue; } const q = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5); const o = bins[q] || (bins[q] = [0, 0, 0, 0]); o[0] += r; o[1] += g; o[2] += b; o[3]++; }
     if (!tot) return res(null); const best = Object.values(bins).sort((a, b) => b[3] - a[3])[0], col = best && best[3] > tot * .08 ? '#' + [0, 1, 2].map(j => Math.round(best[j] / best[3]).toString(16).padStart(2, '0')).join('') : null;
-    const kind = col ? 'col' : w > k ? 'white' : 'black', v = { kind, col }; LCOL[key] = v; store.set('logocol', LCOL); res(v); } catch (e) { res(null); } };
+    /* pale outline test (owner 29 Nov): if most of the logo's outer edge is white/near-white it would vanish on a pale card */
+    let ed = 0, pl = 0; const A = (x, y) => x < 0 || y < 0 || x >= n || y >= n ? 0 : d[(y * n + x) * 4 + 3];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4; if (d[i + 3] < 120) continue; if (A(x + 1, y) >= 120 && A(x - 1, y) >= 120 && A(x, y + 1) >= 120 && A(x, y - 1) >= 120) continue;
+      ed++; const r = d[i], g = d[i + 1], b = d[i + 2]; if ((.2126 * r + .7152 * g + .0722 * b) / 255 > .85 && Math.max(r, g, b) - Math.min(r, g, b) < 40) pl++; }
+    const pale = ed > 0 && pl / ed > .6;
+    const kind = pale ? 'white' : col ? 'col' : 'black', v = { kind, col: kind === 'col' ? col : null }; LCOL[key] = v; store.set('logocol2', LCOL); res(v); } catch (e) { res(null); } };
   img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
 const CARDSEL = '#main .card, #main .dcard, #main .ocard, #main .dlcard, #main .orgcard, #main .lcard, #main .vcard, #main .fcard, #main .dealcard, #main .orghead';
 const tintCards = () => { $$(CARDSEL).forEach(cd => { if (cd.dataset.lt) return; cd.dataset.lt = 1; cd.classList.add('ltint'); const img = cd.querySelector('img:not(.ti):not([aria-hidden="true"])');
@@ -1793,7 +1798,7 @@ const markImgs = () => { $$('img[loading=lazy]:not([data-ok])').forEach(i => { i
 L.after.push(() => { requestAnimationFrame(markImgs); setTimeout(markImgs, 600); });
 /* DARK-MODE LOGOS (owner 29 Nov): any lg/<slug>.webp whose logo has an on-dark version in the library (window.LOGOD, built by
    hub_logos.py into lgd/<slug>.webp) shows that version while the theme is dark, and the normal one again in light. */
-const LGD = new Set(window.LOGOD || []), LGRE = /(^|\/)(lgd?)\/([a-z0-9-]+)\.webp(\?.*)?$/;
+const LGD = new Set(window.HUB_LOGO_SWAP ? (window.LOGOD || []) : []) /* swap switched off (owner 29 Nov): dark mode shows the normal logo on a white tile */, LGRE = /(^|\/)(lgd?)\/([a-z0-9-]+)\.webp(\?.*)?$/;
 const lgdSwap = root => { const dark = document.documentElement.dataset.theme === 'dark';
   (root && root.querySelectorAll ? root : document).querySelectorAll('img[src*="lg/"],img[src*="lgd/"]').forEach(i => { const src = i.getAttribute('src') || '', m = src.match(LGRE); if (!m || !LGD.has(m[3])) return;
     i.dataset.lgd = 1; const want = dark ? 'lgd' : 'lg'; if (m[2] !== want) i.setAttribute('src', src.slice(0, m.index + m[1].length) + want + '/' + m[3] + '.webp' + (m[4] || '')); }); };

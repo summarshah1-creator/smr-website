@@ -197,3 +197,11 @@ body.ls-tint .ftabs{background:color-mix(in oklab,var(--sec) var(--secw2),var(--
 .ls-flow h3>a{display:inline-flex;align-items:center;min-height:44px}
 .bgl-c{min-height:44px!important}
 .ls-page :is(.gdwrap,.nxflow)>h2{text-align:center}
+/* directory rows: the "what's on" line sits under the name, one line, never in the logo column (owner 29 Nov) */
+.grid>a.card>.svline{display:block;margin-top:4px;font-size:.8rem;line-height:1.35;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:700px){
+  body.ls-sec #main .grid.ls-vlist>a.card.link>.svline{grid-column:2;margin:2px 0 0}
+  body.ls-sec #main .grid.ls-vlist>a.card.link{grid-template-rows:auto auto auto}
+  body.ls-sec #main .grid.ls-vlist>a.card.link>.row{grid-row:1/-1}
+  body.ls-sec #main .grid.ls-vlist>a.card.link>*{min-width:0}
+}

@@ -977,8 +977,6 @@ table .pkb,.t .pkb{min-height:38px;padding:6px 10px}
 
 /* Logos never sit on a box (owner 29 Nov): no tile behind any logo; a white-only logo on a light page, or a black-only logo on a dark page, is flipped instead */
 .lgbox,.lgbox img,img.pg-logo{background:none!important;box-shadow:none!important}
-:root:not([data-theme="dark"]) .lgbox.lg-white img,:root:not([data-theme="dark"]) img.pg-logo.lg-white{filter:invert(1) hue-rotate(180deg)}
-:root[data-theme="dark"] .lgbox.lg-black img,:root[data-theme="dark"] img.pg-logo.lg-black{filter:invert(1) hue-rotate(180deg)}
 
 /* listing contact rows (owner 29 Nov) */
 .ctrows{list-style:none;margin:12px 0 6px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sheet);text-align:left}
@@ -990,4 +988,14 @@ table .pkb,.t .pkb{min-height:38px;padding:6px 10px}
 .ctsrc{margin:4px 0 10px}
 
 /* logos with a proper on-dark version (lgd/) never get the invert fallback */
-:root[data-theme="dark"] img[data-lgd]{filter:none!important}
+/* Dark mode (owner 29 Nov): every logo stays as it is and sits on a white rounded tile; light mode = no background.
+   Logo boxes get the tile on the box (padding, so nothing is clipped); loose logo images get a white ring. */
+:root[data-theme="dark"] .lgbox{background:#fff!important;border-radius:10px!important;padding:5px!important;box-sizing:border-box}
+:root[data-theme="dark"] .lgbox img{filter:none!important}
+:root[data-theme="dark"] img.pg-logo{background:#fff!important;border-radius:14px!important;padding:10px!important;filter:none!important}
+:root[data-theme="dark"] img[src*="lg/"]:not(.lgbox img):not(.pg-logo),:root[data-theme="dark"] img[src*="lgs/"]:not(.lgbox img){background:#fff!important;box-shadow:0 0 0 6px #fff!important;border-radius:1px;filter:none!important}
+/* Light mode (owner 29 Nov): a logo that is mostly white / very pale would vanish on a pale card, so that whole card turns a deep contrasting colour instead (logo untouched) */
+:root:not([data-theme="dark"]) .ltint.ln-white{background:#2c2b3b!important;border-color:#2c2b3b!important;color:#fff}
+:root:not([data-theme="dark"]) .ltint.ln-white h3,:root:not([data-theme="dark"]) .ltint.ln-white .meta,:root:not([data-theme="dark"]) .ltint.ln-white .meta span,:root:not([data-theme="dark"]) .ltint.ln-white p,:root:not([data-theme="dark"]) .ltint.ln-white .svline{color:#fff!important}
+:root:not([data-theme="dark"]) .ltint.ln-white .tag{background:rgba(255,255,255,.14);color:#fff}
+:root:not([data-theme="dark"]) img.pg-logo.lg-white{background:#2c2b3b;border-radius:14px;padding:10px}
