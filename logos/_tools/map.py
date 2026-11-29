@@ -661,3 +661,5 @@ M['hospice-at-home-volunteers']=('charities','Hospice at Home Volunteers',['Hosp
 M['sorted-counselling']=('charities','SORTED Counselling Services',['Sorted Counselling','SORTED'],[('hand/sorted-counselling-logo.svg','logo')])
 M['dunstable-foodbank']=('charities','Dunstable Foodbank',['Dunstable Food Bank'],[('hand/dunstable-foodbank-logo.webp','logo')])
 M['dunstable-men-in-sheds']=('community','Dunstable Men in Sheds',['Dunstable Mens Shed'],[('hand/dunstable-men-in-sheds-logo.webp','logo')])
+M['relate']=('charities','Relate',['Dunstable Relate','Relate Bedfordshire'],[('hand/relate-logo.svg','logo')])
+M['grove-corner']=('community','Grove Corner',['Grove Corner Youth','GC Dunstable'],[('hand/grove-corner-logo.svg','logo')])

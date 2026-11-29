@@ -22071,6 +22071,73 @@
    ]
   },
   {
+   "slug": "relate",
+   "name": "Relate",
+   "aliases": [
+    "Dunstable Relate",
+    "Relate Bedfordshire"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/relate/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Beacon House, 5 Regent Street, Dunstable",
+    "postcode": "LU6 1LP",
+    "source": "NHS service directory, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "relate-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "relate-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 398
+    },
+    {
+     "file": "relate-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 398,
+     "made": true
+    },
+    {
+     "file": "relate-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 398,
+     "made": true
+    },
+    {
+     "file": "relate-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "relate-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "salam-charity",
    "name": "Salam Charity",
    "aliases": [],
@@ -28473,6 +28540,73 @@
      "style": "logo",
      "w": 1877,
      "h": 1879,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "grove-corner",
+   "name": "Grove Corner",
+   "aliases": [
+    "Grove Corner Youth",
+    "GC Dunstable"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/grove-corner/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "website": "https://www.dunstable.gov.uk/young-people",
+    "note": "Dunstable Town Council youth and community centre.",
+    "source": "Dunstable Town Council, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "grove-corner-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "grove-corner-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1484,
+     "h": 1600
+    },
+    {
+     "file": "grove-corner-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1484,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "grove-corner-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1484,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "grove-corner-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "grove-corner-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
      "made": true
     }
    ]

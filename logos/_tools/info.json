@@ -2282,5 +2282,15 @@
  },
  "beds-rcc": {
   "note": "Logo updated 29 Nov 2026 from the owner-supplied HD file."
+ },
+ "relate": {
+  "address": "Beacon House, 5 Regent Street, Dunstable",
+  "postcode": "LU6 1LP",
+  "source": "NHS service directory, checked 29 Nov 2026"
+ },
+ "grove-corner": {
+  "website": "https://www.dunstable.gov.uk/young-people",
+  "note": "Dunstable Town Council youth and community centre.",
+  "source": "Dunstable Town Council, checked 29 Nov 2026"
  }
 }
