@@ -6,7 +6,7 @@ import re
 F=TTFont('/usr/share/fonts/truetype/google-fonts/Poppins-Light.ttf'); gs=F.getGlyphSet(); cmap=F.getBestCmap(); upm=F['head'].unitsPerEm
 mark=open('/home/claude/smr-website/assets/smr-mark.svg').read()
 md=re.search(r' d="([^"]+)"',mark).group(1)
-WORDS={'digital':('Digital','#5b5bff','#d63bff'),'graphics':('Graphics','#7bdc3c','#10b981'),'marketing':('Marketing','#ff3d8b','#ff8a3d'),'plates':('Plates','#ff4d4d','#a3101d'),'player':('Player','#5b5bff','#d63bff'),'studio':('Studio','SPECTRUM',''),'studios':('Studios','SPECTRUM',''),'admin':('Admin','#5b5bff','#d63bff'),'printing':('Printing','#7bdc3c','#10b981')}
+WORDS={'digital':('Digital','#5b5bff','#d63bff'),'graphics':('Graphics','#7bdc3c','#10b981'),'marketing':('Marketing','#ff3d8b','#ff8a3d'),'plates':('Plates','#ff4d4d','#a3101d'),'player':('Player','#5b5bff','#d63bff'),'studio':('Studio','SPECTRUM',''),'studios':('Studios','SPECTRUM',''),'admin':('Admin','#5b5bff','#d63bff'),'printing':('Printing','#7bdc3c','#10b981'),'graphics-print':('Graphics & Print','#7bdc3c','#10b981')}
 EM=240.0   # word size in mark units (mark is 1000 x 256.4 = 76 x 19.5 px at 24 px text)
 s=EM/upm*(19.5/ (EM/24*19.5/ (1000*19.5/76/ (EM/24))) ) if False else None
 # mark px->units: 76px = 1000 units -> 1px = 13.158 units; text 24px = 315.8 units
@@ -56,8 +56,8 @@ for key,(txt,c1,c2) in WORDS.items():
     pad=48
     vb=f"{-pad:.1f} {top-pad:.1f} {right+2*pad:.1f} {bot-top+2*pad:.1f}"
     for variant,mfill in (('',' fill="#fff"'),('-dark',' fill="#0b0b12"')):
-        svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="SMR {txt}">
-<!-- SMR {txt} wordmark: mark + Poppins Light outlined, descender included (the g is never clipped). Do not retype the word as live text. -->
+        svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="SMR {txt.replace('&','&amp;')}">
+<!-- SMR {txt.replace('&','and')} wordmark: mark + Poppins Light outlined, descender included (the g is never clipped). Do not retype the word as live text. -->
 <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="{x0:.0f}" y1="{y0:.0f}" x2="{x1:.0f}" y2="{(y0 if c1=="SPECTRUM" else y1*0.35):.0f}">{spec() if c1=="SPECTRUM" else f'<stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/>'}</linearGradient></defs>
 <path{mfill} fill-rule="evenodd" d="{md}"/>
 <path fill="url(#g)" transform="translate({ox:.2f} {oy:.2f})" d="{d}"/>
