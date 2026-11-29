@@ -11,4 +11,5 @@ if (PHP_SAPI !== 'cli') {
     if (!preg_match('/^[A-Za-z0-9_-]{24,}$/', $k) || !hash_equals(pl_key(), $k)) { http_response_code(404); exit; }
     header('Content-Type: application/json');
 }
+try { require_once dirname(__DIR__) . '/demo-lib/toolkit.php'; tk_chat_mail_tick(); } catch (Throwable $e) {}   // toolkit chat: email unread replies
 echo json_encode(['ok' => true, 'log' => pl_tick()]), "\n";

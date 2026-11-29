@@ -1,5 +1,5 @@
 <?php
-/* Public link page: smrgraphics.co.uk/@<handle> (root .htaccess → toolkit/page.php?h=). Free with the SMR Toolkit. */
+/* SMR Link (public link page): shared as TK_LINK_BASE/@<handle>, e.g. smrstudios.co.uk/@kayalounge (forwarded to this site) (root .htaccess → toolkit/page.php?h=). Free with the SMR Toolkit. */
 define('SMR_DEMO', 1);
 require dirname(__DIR__) . '/demo-lib/bootstrap.php';
 require dirname(__DIR__) . '/demo-lib/toolkit.php';
@@ -38,7 +38,7 @@ $light = ($d['theme'] ?? 'dark') === 'light';
 $logo = $r['logo'] ? '/toolkit/api.php?a=logo&u=' . (int) $r['uid'] . '&v=' . (int) $r['logo'] : '';
 $name = (string) ($d['biz'] ?? $h);
 $about = (string) ($d['about'] ?? '');
-$url = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/@' . $h;
+$url = TK_LINK_BASE . '/@' . $h;   // the public SMR Link address (one setting in demo-lib/toolkit.php)
 $init = strtoupper(mb_substr(preg_replace('/^(the)\s+/i', '', $name), 0, 1));
 ?><!doctype html>
 <html lang="en-GB">
@@ -96,7 +96,7 @@ h1{font:400 clamp(26px,7vw,32px)/1.3 Pop,sans-serif;margin:18px 0 4px;letter-spa
   </nav>
   <?php if (trim((string) ($d['hours'] ?? '')) !== ''): ?><div class="hours"><strong>Opening hours</strong><?= h($d['hours']) ?></div><?php endif; ?>
   <?php if (trim(($d['address'] ?? '') . ($d['postcode'] ?? '')) !== ''): ?><div class="addr"><?= h(trim(($d['address'] ?? '') . ', ' . ($d['postcode'] ?? ''), ', ')) ?></div><?php endif; ?>
-  <a class="badge" href="/toolkit/?s=badge"><img src="/assets/brand/smr-toolkit<?= $light ? '-dark' : '' ?>.svg" alt="SMR Toolkit"> Free page</a>
+  <a class="badge" href="/toolkit/?s=badge">Made with <img src="/assets/brand/smr-link<?= $light ? '-dark' : '' ?>.svg" alt="SMR Link"></a>
 </main>
 </body>
 </html>

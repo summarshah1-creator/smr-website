@@ -82,6 +82,19 @@ window.TKMock = { call: function (a, body, get) {
     case 'stats': return Promise.resolve({ preview: true });
     case 'webcheck': return new Promise(function (r) { setTimeout(function () { r({ preview: true }); }, 400); });
     case 'ev': return Promise.resolve({ ok: true });
+    case 'chat_poll': { var ch = g('chat', null); if (!ch) return Promise.resolve({ has: false, unread: 0 }); var since = +get.since || 0; return Promise.resolve({ has: true, status: 'open', name: ch.name, contact: ch.contact, unread: 0, msgs: ch.msgs.filter(function (m) { return m.id > since; }) }); }
+    case 'chat_send': {
+      var text = String(body.text || '').trim(); if (!text) return err('Type your message first.');
+      if (text.length > 2000) return err('That\'s a long one. Keep it under 2,000 characters, or send it in two parts.');
+      var c2 = g('chat', null), now = Math.floor(Date.now() / 1000), fresh = !c2;
+      var nm = u ? u.name : String(body.name || '').trim();
+      if (fresh) { if (!nm) return err('Add your first name so we know who we\'re talking to.', { need: 'name' }); c2 = { name: nm, contact: String(body.contact || ''), msgs: [], n: 0 }; }
+      c2.msgs.push({ id: ++c2.n, at: now, who: 'u', text: text });
+      if (fresh) { var em = u ? u.email : (/@/.test(c2.contact) ? c2.contact : ''); c2.msgs.push({ id: ++c2.n, at: now, who: 'auto', text: 'Thanks ' + nm.split(' ')[0] + '! You\'re through to SMR Digital. We usually reply within a few hours. Our reply will show up right here' + (em ? ' and we\'ll email you at ' + em + ' too' : '') + '. If you close this, just open the chat again later. (This is the preview: messages stay on this device and don\'t reach SMR.)' }); }
+      p('chat', c2);
+      var s2 = +body.since || 0;
+      return Promise.resolve({ has: true, status: 'open', name: c2.name, contact: c2.contact, unread: 0, msgs: c2.msgs.filter(function (m) { return m.id > s2; }) });
+    }
   }
   return err('Unknown action');
 } };

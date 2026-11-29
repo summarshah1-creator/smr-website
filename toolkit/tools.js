@@ -250,17 +250,17 @@ function fld(id, label, val, o) {
 function v(root, id) { var e = $('#' + id, root); return e ? e.value.trim() : ''; }
 function host(u) { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return u; } }
 function niceURL(u) { return String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); }
-function needLive() { return !TK.S.live ? '<div class="msg info">Your link page isn\'t live yet. <a href="#tool=page" style="color:var(--ink)">Switch it on</a> so this code opens it.</div>' : ''; }
+function needLive() { return !TK.S.live ? '<div class="msg info">Your SMR Link isn\'t live yet. <a href="#tool=page" style="color:var(--ink)">Switch it on</a> so this code opens it.</div>' : ''; }
 
 /* =====================================================================
    1. Link page
    ===================================================================== */
-TK.reg('page', { name: 'Your link page', line: 'One link for your bio with WhatsApp, menu, directions and reviews.', icon: 'page', group: 'found', render: function (q) {
+TK.reg('page', { name: 'Your SMR Link', line: 'One link for your bio with WhatsApp, menu, directions and reviews.', icon: 'page', group: 'found', render: function (q) {
   var S = TK.S, d = JSON.parse(JSON.stringify(S.biz)), handle = S.handle, live = !!S.live, hOK = true;
   d.links = d.links || [];
   var all = TK.LP_ALL;
   var enabled = (d.buttons && d.buttons.length ? d.buttons : all.filter(function (k) { return TK.lpHas(k, d); })).slice();
-  var t = TK.render(TK.toolHead(q.first ? 'Step 3 of 3' : 'Get found', 'Your link page', 'One page with everything customers need. Put the link in your Instagram and TikTok bio, Google profile and WhatsApp.')
+  var t = TK.render(TK.toolHead(q.first ? 'Step 3 of 3' : 'Get found', 'Your SMR Link', 'Your own free link page with everything customers need. Put the link in your Instagram and TikTok bio, Google profile and WhatsApp.')
     + '<div class="tbody wide"><div class="split"><div class="stack">'
     + '<div class="box stack"><h3>Your page address</h3><div class="fld"><label for="hd">smrgraphics.co.uk/@</label><div class="pre" style="--pl:16px"><input id="hd" value="' + esc(handle) + '" maxlength="30" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></div><span class="help" id="hdm">Letters, numbers and dashes. Keep it short and like your business name.</span></div></div>'
     + '<div class="box stack"><h3>Buttons<small>Turn them on or off and put the most important first.</small></h3><div class="lst" id="bl"></div></div>'
@@ -275,9 +275,9 @@ TK.reg('page', { name: 'Your link page', line: 'One link for your bio with Whats
     + '<div class="cta-row" style="margin:0"><button class="btn line sm" id="sh" type="button">' + icon('share') + 'Share</button><button class="btn line sm" id="op" type="button">' + icon('open') + 'Open</button><a class="btn line sm" href="#tool=qr?t=page">' + icon('qr') + 'QR code</a></div>'
     + '</div></div>'
     + '<div class="box stack" id="stx"><h3>Your stats<small>Last 30 days. Visits and taps only: nothing about who your visitors are.</small></h3><div id="stb"><p class="sub" style="text-align:center;margin:0">Loading…</p></div></div>'
-    + TK.pro('', 'If you\'d rather we did it:', 'when you want your own web address or online ordering, we can build it in your brand.', 'Message SMR', 'Hi SMR! I\'ve made my free link page and I\'d like to ask about a website or ordering app.')
+    + TK.pro('', 'If you\'d rather we did it:', 'when you want your own web address or online ordering, we can build it in your brand.', 'Ask us a question', 'Hi SMR! I\'ve made my free SMR Link page and I\'d like to ask about a website or ordering app.')
     + '</div>');
-  function preview() { $('#pv', t).innerHTML = TK.lpHTML(Object.assign({}, d, { buttons: enabled }), S.logo); $('#u', t).textContent = location.host + '/@' + (handle || 'yourname'); }
+  function preview() { $('#pv', t).innerHTML = TK.lpHTML(Object.assign({}, d, { buttons: enabled }), S.logo); $('#u', t).textContent = TK.pageURLShort((handle || 'yourname')); }
   function drawList() {
     var rows = enabled.concat(all.filter(function (k) { return enabled.indexOf(k) < 0; }));
     $('#bl', t).innerHTML = rows.map(function (k) {
@@ -286,7 +286,7 @@ TK.reg('page', { name: 'Your link page', line: 'One link for your bio with Whats
       return '<div class="li' + (on ? '' : ' off') + '">' + icon(k, 'i') + '<div class="t"><b>' + TK.LP_LABEL[k] + '</b>' + (has ? '<small>' + sub + '</small>' : '<small class="miss">Not in your details yet</small>') + '</div>'
         + (has ? (on ? '<button class="ib" type="button" data-mv="' + k + '" data-d="-1" aria-label="Move up"' + (ei === 0 ? ' disabled' : '') + '>' + icon('up') + '</button><button class="ib" type="button" data-mv="' + k + '" data-d="1" aria-label="Move down"' + (ei === enabled.length - 1 ? ' disabled' : '') + '>' + icon('down') + '</button>' : '')
           + '<button class="sw2" type="button" role="switch" data-tg="' + k + '" aria-checked="' + on + '" aria-label="Show ' + TK.LP_LABEL[k] + '"></button>'
-          : '<a class="btn line sm" href="#tool=profile" style="min-height:36px;padding:0 12px">Add</a>') + '</div>';
+          : '<a class="btn line sm" href="#tool=profile" style="padding:0 14px">Add</a>') + '</div>';
     }).join('');
     enabled = enabled.filter(function (k) { return TK.lpHas(k, d); });
   }
@@ -327,8 +327,8 @@ TK.reg('page', { name: 'Your link page', line: 'One link for your bio with Whats
   hd.oninput = function () { var c = hd.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); if (c !== hd.value) hd.value = c; handle = c; preview(); chk(); };
   var lv = $('#lv', t);
   lv.onclick = function () { live = !live; lv.setAttribute('aria-checked', live); $('#lvt', t).textContent = live ? 'Live when you save' : 'Not live'; };
-  $('#cp', t).onclick = function () { TK.copy(location.origin + '/@' + handle, 'Link copied'); };
-  $('#sh', t).onclick = function () { TK.share({ title: d.biz, text: (d.biz || '') + ': message us, see the menu and find us here', url: location.origin + '/@' + handle }); TK.ev('page_share'); };
+  $('#cp', t).onclick = function () { TK.copy(TK.pageURL(handle), 'Link copied'); };
+  $('#sh', t).onclick = function () { TK.share({ title: d.biz, text: (d.biz || '') + ': message us, see the menu and find us here', url: TK.pageURL(handle) }); TK.ev('page_share'); };
   $('#op', t).onclick = function () {
     if (TK.S.mock) { TK.dlg('<div class="mph" style="margin:0 auto"><div class="s">' + TK.lpHTML(Object.assign({}, d, { buttons: enabled }), S.logo, { live: 1 }) + '</div></div><div class="cta-row"><button class="btn line" data-close>Close</button></div>'); return; }
     window.open('/@' + (S.handle || handle), '_blank', 'noopener');
@@ -343,7 +343,7 @@ TK.reg('page', { name: 'Your link page', line: 'One link for your bio with Whats
     p.then(function () { return TK.save({ buttons: enabled, links: d.links, theme: d.theme || 'dark', colour: d.colour || '', waMsg: d.waMsg || '' }, { live: live ? 1 : 0 }); })
       .then(function () {
         TK.busy(btn, false); drawX();
-        if (live) TK.dlg('<span class="eyebrow">' + (q.first ? 'All set up' : 'Saved') + '</span><h2>Your page is live</h2><p>' + esc(location.host + '/@' + S.handle) + '</p><div class="cta-row"><button class="btn ink" data-copy="' + esc(location.origin + '/@' + S.handle) + '">Copy the link</button><a class="btn line" href="#tool=qr?t=page" data-close>Make a QR code for it</a><a class="btn line" href="#" data-close>Back to my tools</a></div><ol class="steps2"><li>Put the link in your Instagram and TikTok bio.</li><li>Add it to your Google Business Profile as your website if you don\'t have one.</li><li>Print the QR code for your counter and window.</li></ol>');
+        if (live) TK.dlg('<span class="eyebrow">' + (q.first ? 'All set up' : 'Saved') + '</span><h2>Your page is live</h2><p>' + esc(TK.pageURLShort(S.handle)) + '</p><div class="cta-row"><button class="btn ink" data-copy="' + esc(TK.pageURL(S.handle)) + '">Copy the link</button><a class="btn line" href="#tool=qr?t=page" data-close>Make a QR code for it</a><a class="btn line" href="#" data-close>Back to my tools</a></div><ol class="steps2"><li>Put the link in your Instagram and TikTok bio.</li><li>Add it to your Google Business Profile as your website if you don\'t have one.</li><li>Print the QR code for your counter and window.</li></ol>');
         else TK.toast('Saved. Switch it on when you\'re ready.');
       }).catch(function (e) { TK.busy(btn, false); m.textContent = TK.err(e); });
   };
@@ -409,13 +409,13 @@ TK.reg('wa', { name: 'WhatsApp link', line: 'A link and QR that opens a chat wit
     + '<div class="cta-row" style="margin:0"><button class="btn wa sm" id="ts" type="button">' + icon('wa') + 'Test it</button><button class="btn line sm" id="sh" type="button">' + icon('share') + 'Share</button><button class="btn line sm" id="sp" type="button">Save to my details</button></div>'
     + '<div class="qrcard" id="qr" style="margin:6px auto 0;box-shadow:none"><b>Scan to message us</b></div><a class="btn line sm" href="#tool=qr?t=wa" style="justify-self:center">' + icon('qr') + 'Style this QR code</a></div>'
     + '<div class="box"><h3>Where to use it</h3><ol class="steps2"><li>Your Instagram and TikTok bio, as the link or under "Contact".</li><li>Google Business Profile: add it as your chat or website link.</li><li>Flyers, menus and the shop window, as the QR code.</li><li>Facebook posts and ads: "Message us to order".</li></ol></div>'
-    + TK.pro('', 'If you\'d rather we did it:', 'we can set up an ordering app that takes the order and payment for you.', 'Message SMR', 'Hi SMR! I use WhatsApp for orders and I\'d like to ask about an ordering app.')
+    + TK.pro('', 'If you\'d rather we did it:', 'we can set up an ordering app that takes the order and payment for you.', 'Ask us a question', 'Hi SMR! I use WhatsApp for orders and I\'d like to ask about an ordering app.')
     + '</div>');
   var qrBox = $('#qr', t), cv = document.createElement('canvas'); qrBox.insertBefore(cv, $('b', qrBox));
   function link() { var n = TK.waNum(v(t, 'n')), m = $('#msg', t).value.trim(); return 'https://wa.me/' + n + (m ? '?text=' + encodeURIComponent(m) : ''); }
   function upd() {
     var ok = TK.validMobile(v(t, 'n'));
-    $('#m', t).textContent = v(t, 'n') && !ok ? 'That number doesn\'t look right. Use a mobile, e.g. 07931 814538.' : '';
+    $('#m', t).textContent = v(t, 'n') && !ok ? 'That number doesn\'t look right. Use a mobile, e.g. 07700 900123.' : '';
     $('#u', t).textContent = ok ? link().replace('https://', '') : 'Add your number above';
     Q.draw(cv, ok ? link() : 'https://wa.me/', { size: 320, body: 'rounded', eye: 'rounded', ball: 'rounded', fg: '#111111' });
     cv.style.opacity = ok ? 1 : .25;
@@ -427,7 +427,7 @@ TK.reg('wa', { name: 'WhatsApp link', line: 'A link and QR that opens a chat wit
   $('#cp', t).onclick = function () { if (ok()) TK.copy(link(), 'Link copied'); };
   $('#ts', t).onclick = function () { if (ok()) window.open(link(), '_blank', 'noopener'); };
   $('#sh', t).onclick = function () { if (ok()) TK.share({ text: 'Message us on WhatsApp', url: link() }); };
-  $('#sp', t).onclick = function () { if (!ok()) return; var btn = this; TK.busy(btn, true, 'Saving…'); TK.save({ wa: v(t, 'n'), waMsg: $('#msg', t).value.trim() }).then(function () { TK.busy(btn, false); TK.toast('Saved. Your link page uses it too.'); }).catch(function (e) { TK.busy(btn, false); TK.toast(TK.err(e)); }); };
+  $('#sp', t).onclick = function () { if (!ok()) return; var btn = this; TK.busy(btn, true, 'Saving…'); TK.save({ wa: v(t, 'n'), waMsg: $('#msg', t).value.trim() }).then(function () { TK.busy(btn, false); TK.toast('Saved. Your SMR Link uses it too.'); }).catch(function (e) { TK.busy(btn, false); TK.toast(TK.err(e)); }); };
 } });
 
 /* =====================================================================
@@ -464,28 +464,28 @@ TK.reg('qr', { name: 'QR code studio', line: 'QR codes in your colours with your
     + '<div class="split" style="margin-top:16px"><div class="stack">'
     + '<div class="box stack" id="ct"></div>'
     + '<div class="box stack"><h3>Style</h3><div class="chips c" id="lk">' + LOOKS.map(function (l, i) { return '<button type="button" class="chip" data-l="' + i + '">' + l.n + '</button>'; }).join('') + '</div>'
-    + '<details class="more"><summary>Shapes</summary><div class="in"><span class="lbl2">Pattern</span>' + shapes('body', [['square', 'Square'], ['rounded', 'Rounded'], ['soft', 'Soft'], ['dots', 'Dots'], ['diamond', 'Diamond']], o.body, 'body')
+    + '<details class="more" open><summary>Shapes</summary><div class="in"><span class="lbl2">Pattern</span>' + shapes('body', [['square', 'Square'], ['rounded', 'Rounded'], ['soft', 'Soft'], ['dots', 'Dots'], ['diamond', 'Diamond']], o.body, 'body')
     + '<span class="lbl2">Corner frames</span>' + shapes('eye', [['square', 'Square'], ['rounded', 'Rounded'], ['circle', 'Circle'], ['leaf', 'Leaf']], o.eye, 'eye')
     + '<span class="lbl2">Corner centres</span>' + shapes('ball', [['square', 'Square'], ['rounded', 'Rounded'], ['circle', 'Circle'], ['leaf', 'Leaf']], o.ball, 'ball') + '</div></details>'
-    + '<details class="more"><summary>Colours</summary><div class="in"><span class="lbl2">Code colour</span>' + swatches('fg', o.fg, ['#111111', '#1e1b4b', '#6d28d9', '#be185d', '#065f46', '#0c4a6e', '#9a3412', '#7f1d1d'])
+    + '<details class="more" open><summary>Colours</summary><div class="in"><span class="lbl2">Code colour</span>' + swatches('fg', o.fg, ['#111111', '#1e1b4b', '#6d28d9', '#be185d', '#065f46', '#0c4a6e', '#9a3412', '#7f1d1d'])
     + '<label class="chk" style="justify-content:center"><input type="checkbox" id="gr"' + (o.grad ? ' checked' : '') + '> Fade into a second colour</label><div id="gro"' + (o.grad ? '' : ' hidden') + ' class="stack">' + swatches('fg2', o.fg2, ['#6d28d9', '#db2777', '#0e7490', '#047857', '#b45309', '#111111']) + chips('gt', [['linear', 'Corner to corner'], ['radial', 'From the middle']], o.gradType) + '</div>'
     + '<label class="chk" style="justify-content:center"><input type="checkbox" id="ec"' + (o.eyeCol ? ' checked' : '') + '> Different colour for the corners</label><div id="eco"' + (o.eyeCol ? '' : ' hidden') + '>' + swatches('eyc', o.eyeCol || '#db2777', ['#db2777', '#6d28d9', '#ea580c', '#059669', '#111111']) + '</div>'
     + '<span class="lbl2">Background</span>' + chips('bg', [['#ffffff', 'White'], ['transparent', 'See-through'], ['#fbf6ee', 'Cream'], ['custom', 'Pick']], ['#ffffff', 'transparent', '#fbf6ee'].indexOf(o.bg) >= 0 ? o.bg : 'custom') + '<input type="color" id="bgc" value="' + (/^#/.test(o.bg) ? o.bg : '#ffffff') + '" hidden></div></details>'
-    + '<details class="more"><summary>Logo in the middle</summary><div class="in" id="lgo"></div></details>'
-    + '<details class="more"><summary>Frame and words</summary><div class="in">' + chips('fr', [['none', 'No frame'], ['label', 'Label underneath'], ['bubble', 'Full frame']], o.frame)
+    + '<details class="more" open><summary>Logo in the middle</summary><div class="in" id="lgo"></div></details>'
+    + '<details class="more" open><summary>Frame and words</summary><div class="in">' + chips('fr', [['none', 'No frame'], ['label', 'Label underneath'], ['bubble', 'Full frame']], o.frame)
     + '<div id="fro" class="stack"><div class="chips c" id="ctc">' + CTA.map(function (c) { return '<button type="button" class="chip" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>'
     + '<div class="fld"><label for="ft">Words</label><input id="ft" maxlength="28" value="' + esc(o.frameText) + '"></div><span class="lbl2" style="text-align:center">Frame colour</span>' + swatches('fc', o.frameCol, ['#111111', '#6d28d9', '#db2777', '#25d366', '#0c4a6e', '#ea580c', '#b91c1c']) + '</div></div></details>'
     + '</div></div>'
     + '<div class="side"><div class="qrstage" id="stage"><div class="qrprev" id="qp"><canvas id="cv"></canvas></div><span class="scan ok" id="sc"></span>'
     + '<div class="cta-row" style="margin:0"><button class="btn ink sm" id="dp" type="button">' + icon('dl') + 'Download PNG</button><button class="btn line sm" id="ds" type="button">SVG for print</button><button class="btn line sm" id="sh" type="button">' + icon('share') + 'Share</button></div>'
     + '<p class="fine" style="max-width:300px">Print it at least 2.5 cm wide, bigger for windows and posters. Test it with your own phone before you print lots.</p></div></div></div>'
-    + TK.pro('', 'If you\'d rather we did it:', 'we can print table cards, stickers or counter stands with your code on.', 'Message SMR', 'Hi SMR! I\'ve made a QR code with the SMR Toolkit and I\'d like to ask about printing it.')
+    + TK.pro('', 'If you\'d rather we did it:', 'we can print table cards, stickers or counter stands with your code on.', 'Ask us a question', 'Hi SMR! I\'ve made a QR code with the SMR Toolkit and I\'d like to ask about printing it.')
     + '</div>');
   var cv = $('#cv', t);
   var payload = function () {
     var W = function (id) { return v(t, id); };
     switch (type) {
-      case 'page': return TK.S.handle ? location.origin + '/@' + TK.S.handle + '?s=qr' : '';
+      case 'page': return TK.S.handle ? TK.pageURL(TK.S.handle) + '?s=qr' : '';
       case 'wa': { var n = TK.waNum(W('qn')); return TK.validMobile(W('qn')) ? 'https://wa.me/' + n + (W('qm') ? '?text=' + encodeURIComponent(W('qm')) : '') : ''; }
       case 'review': return W('qr') ? (/^https?:/i.test(W('qr')) ? W('qr') : 'https://' + W('qr')) : '';
       case 'link': return W('ql') ? (/^[a-z]+:/i.test(W('ql')) ? W('ql') : 'https://' + W('ql')) : '';
@@ -501,12 +501,12 @@ TK.reg('qr', { name: 'QR code studio', line: 'QR codes in your colours with your
   function content() {
     var h = '';
     switch (type) {
-      case 'page': h = '<h3>Your link page</h3>' + (TK.S.handle ? '<div class="out"><code>' + esc(location.host + '/@' + TK.S.handle) + '</code></div>' + needLive() : '<div class="msg info">Set up your link page first.</div><a class="btn ink sm" href="#tool=page" style="justify-self:center">Make my link page</a>'); break;
+      case 'page': h = '<h3>Your link page</h3>' + (TK.S.handle ? '<div class="out"><code>' + esc(TK.pageURLShort(TK.S.handle)) + '</code></div>' + needLive() : '<div class="msg info">Set up your SMR Link first.</div><a class="btn ink sm" href="#tool=page" style="justify-self:center">Make my link page</a>'); break;
       case 'wa': h = '<h3>WhatsApp chat</h3>' + fld('qn', 'WhatsApp number', b.wa, { type: 'tel', im: 'tel', ph: '07…' }) + fld('qm', 'Message typed for them', b.waMsg || 'Hi! ', { opt: 1, max: 200 }); break;
       case 'review': h = '<h3>Google reviews</h3>' + fld('qr', 'Your Google review link', b.review, { type: 'url', im: 'url', ph: 'https://g.page/r/…', help: '<a href="#tool=reviews" style="color:var(--mut)">How to find it</a>' }); break;
       case 'link': h = '<h3>Any link</h3>' + fld('ql', 'Web address', b.website || b.menu || b.order || '', { type: 'url', im: 'url', ph: 'https://' }); break;
       case 'wifi': h = '<h3>Wi-Fi<small>Customers scan it to join, no typing. This is never sent to us: it stays on this phone.</small></h3>' + fld('ws', 'Network name', wifi.s, { ac: 'off' }) + fld('wp', 'Password', wifi.p, { ac: 'off' }) + chips('sec', [['WPA', 'WPA/WPA2'], ['WEP', 'WEP'], ['none', 'No password']], wifi.sec); break;
-      case 'contact': h = '<h3>Save my contact<small>Scanning adds you straight to their phone\'s contacts. Great on business cards.</small></h3><div class="row2">' + fld('cn', 'Name', TK.S.user ? TK.S.user.name : '', { ac: 'name' }) + fld('cj', 'Job title', '', { opt: 1 }) + '</div>' + fld('co', 'Business', b.biz) + '<div class="row2">' + fld('ct', 'Phone', b.phone || b.wa, { type: 'tel', im: 'tel' }) + fld('cem', 'Email', b.email, { type: 'email', im: 'email' }) + '</div>' + fld('cu', 'Website', b.website || (TK.S.handle && TK.S.live ? location.origin + '/@' + TK.S.handle : ''), { opt: 1, type: 'url', im: 'url' }) + '<div class="row2">' + fld('ca', 'Address', b.address, { opt: 1 }) + fld('cpc', 'Postcode', b.postcode, { opt: 1, max: 12 }) + '</div>'; break;
+      case 'contact': h = '<h3>Save my contact<small>Scanning adds you straight to their phone\'s contacts. Great on business cards.</small></h3><div class="row2">' + fld('cn', 'Name', TK.S.user ? TK.S.user.name : '', { ac: 'name' }) + fld('cj', 'Job title', '', { opt: 1 }) + '</div>' + fld('co', 'Business', b.biz) + '<div class="row2">' + fld('ct', 'Phone', b.phone || b.wa, { type: 'tel', im: 'tel' }) + fld('cem', 'Email', b.email, { type: 'email', im: 'email' }) + '</div>' + fld('cu', 'Website', b.website || (TK.S.handle && TK.S.live ? TK.pageURL(TK.S.handle) : ''), { opt: 1, type: 'url', im: 'url' }) + '<div class="row2">' + fld('ca', 'Address', b.address, { opt: 1 }) + fld('cpc', 'Postcode', b.postcode, { opt: 1, max: 12 }) + '</div>'; break;
       case 'instagram': h = '<h3>Instagram</h3>' + fld('qi', 'Instagram name', b.instagram ? '@' + b.instagram : '', { ph: '@yourname' }); break;
       case 'tiktok': h = '<h3>TikTok</h3>' + fld('qt', 'TikTok name', b.tiktok ? '@' + b.tiktok : '', { ph: '@yourname' }); break;
       case 'email': h = '<h3>Email</h3>' + fld('qe', 'Email address', b.email, { type: 'email', im: 'email' }) + fld('qs', 'Subject', 'Enquiry', { opt: 1 }); break;
@@ -602,7 +602,7 @@ TK.reg('reviews', { name: 'Get more reviews', line: 'Your Google review link, re
     + '<div class="box stack"><h3>3. Ask at the right moment<small>Right after a good visit or a nice message. Copy one, or send it on WhatsApp.</small></h3><div id="msgs" class="stack"></div></div>'
     + '<div class="box stack" style="text-align:center"><h3>4. Put it on the counter</h3><div class="qrcard" id="qr" style="margin:0 auto;box-shadow:none"></div><div class="cta-row" style="margin:0"><button class="btn ink sm" id="qd" type="button">' + icon('dl') + 'Download</button><a class="btn line sm" href="#tool=qr?t=review">' + icon('qr') + 'Style it</a></div></div>'
     + '<div class="box"><h3>Good to know</h3><ol class="steps2"><li>Google doesn\'t allow paying for reviews or giving discounts or freebies in return for them, so just ask nicely.</li><li>Ask everyone, not only the people you think will be kind. Picking and choosing is also against Google\'s rules.</li><li>Reply to every review, good or bad. Other customers read the replies.</li></ol></div>'
-    + TK.pro('', 'If you\'d rather we did it:', 'our apps and websites can send review requests for you after each order.', 'Message SMR', 'Hi SMR! I\'d like to ask about getting more Google reviews.')
+    + TK.pro('', 'If you\'d rather we did it:', 'our apps and websites can send review requests for you after each order.', 'Ask us a question', 'Hi SMR! I\'d like to ask about getting more Google reviews.')
     + '</div>');
   var cv = document.createElement('canvas'); $('#qr', t).appendChild(cv);
   function link() { var u = v(t, 'rl'); return u ? (/^https?:/i.test(u) ? u : 'https://' + u) : ''; }
@@ -621,7 +621,7 @@ TK.reg('reviews', { name: 'Get more reviews', line: 'Your Google review link, re
   upd();
   $('#rl', t).oninput = TK.debounce(upd, 250);
   $('#rt', t).onclick = function () { if (link()) window.open(link(), '_blank', 'noopener'); else TK.toast('Paste your link first'); };
-  $('#rs', t).onclick = function () { var btn = this; if (!link()) { TK.toast('Paste your link first'); return; } TK.busy(btn, true, 'Saving…'); TK.save({ review: link() }).then(function () { TK.busy(btn, false); TK.toast('Saved. It\'s on your link page too.'); }).catch(function (e) { TK.busy(btn, false); TK.toast(TK.err(e)); }); };
+  $('#rs', t).onclick = function () { var btn = this; if (!link()) { TK.toast('Paste your link first'); return; } TK.busy(btn, true, 'Saving…'); TK.save({ review: link() }).then(function () { TK.busy(btn, false); TK.toast('Saved. It\'s on your SMR Link too.'); }).catch(function (e) { TK.busy(btn, false); TK.toast(TK.err(e)); }); };
   $('#qd', t).onclick = function () { if (!link()) { TK.toast('Paste your link first'); return; } var c = document.createElement('canvas'); Q.draw(c, link(), { size: 2000, body: 'rounded', eye: 'rounded', ball: 'circle', fg: '#111111', frame: 'label', frameText: 'Leave us a review', frameCol: '#111111' }); Q.blob(c).then(function (bl) { TK.download(bl, 'review-qr-' + (TK.slug(b.biz) || 'smr') + '.png'); }); };
 } });
 
@@ -645,7 +645,7 @@ TK.reg('webcheck', { name: 'Website check', line: 'Is your website working, secu
   var t = TK.render(TK.toolHead('Get found', 'Website check', 'One quick look at your website: does it work, is it secure, is it quick, and does it look right on phones?')
     + '<div class="tbody stack"><div class="box stack"><div class="fld"><label for="wu">Your website</label><input id="wu" value="' + esc(niceURL(b.website || '')) + '" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="yourbusiness.co.uk" maxlength="200"></div><button class="btn ink" id="go" type="button" style="justify-self:center">Check my website</button><p class="fine">We look at the page once, like a visitor would. Nothing is saved.</p></div>'
     + '<div id="res" class="stack"></div>'
-    + TK.pro('', 'If you\'d rather we fixed these:', 'our care plan keeps an eye on your website, security and renewals for you, or we can build you a new one.', 'Message SMR', 'Hi SMR! I\'ve run the website check in the SMR Toolkit and I\'d like help with my website.')
+    + TK.pro('', 'If you\'d rather we fixed these:', 'our care plan keeps an eye on your website, security and renewals for you, or we can build you a new one.', 'Ask us a question', 'Hi SMR! I\'ve run the website check in the SMR Toolkit and I\'d like help with my website.')
     + '</div>');
   var res = $('#res', t);
   function row(lvl, title, val, what, tip, extra) {
@@ -768,7 +768,7 @@ TK.reg('names', { name: 'Name & slogan ideas', line: 'Ideas for a business name 
       TK.busy(btn, false); last = j.items || [];
       if (!last.length) { m.textContent = 'No ideas came back that time. Try again or change the words.'; return; }
       drawRes(); $('#res', t).scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }).catch(function (e) { TK.busy(btn, false); m.innerHTML = esc(TK.err(e)) + ' <a href="https://wa.me/' + TK.SMR_WA + '?text=' + encodeURIComponent('Hi SMR! I\'d like help choosing a business name.') + '" target="_blank" rel="noopener" style="color:inherit">Message us</a>'; });
+    }).catch(function (e) { TK.busy(btn, false); m.innerHTML = esc(TK.err(e)) + ' <button class="lnk" type="button" data-chat="Hi SMR! I\'d like help choosing a business name." style="color:inherit">Ask us instead</button>'; });
   };
 } });
 
@@ -781,7 +781,7 @@ TK.reg('domain', { name: 'Domain check', line: 'See if your .co.uk or .com is fr
     + '<div class="tbody stack"><div class="box stack"><div class="fld"><label for="dn">Name to check</label><div class="pre" style="--pl:16px"><input id="dn" value="' + esc(start) + '" maxlength="50" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" placeholder="yourbusiness"></div><span class="help">Just the name: no www or .co.uk.</span></div><button class="btn ink" id="go" type="button" style="justify-self:center">Check it</button></div>'
     + '<div id="res" class="stack"></div>'
     + '<div class="box"><h3>Which ending?</h3><ol class="steps2"><li><b>.co.uk</b> is the one most UK customers expect for a local business.</li><li><b>.com</b> is good if you want to grow beyond the UK.</li><li>If you can, get both, so nobody else takes the other.</li></ol></div>'
-    + TK.pro('', 'If you\'d rather we did it:', 'we can register it in your name and set up your website and email.', 'Message SMR', 'Hi SMR! I\'d like to ask about a domain, website and email for my business.')
+    + TK.pro('', 'If you\'d rather we did it:', 'we can register it in your name and set up your website and email.', 'Ask us a question', 'Hi SMR! I\'d like to ask about a domain, website and email for my business.')
     + '</div>');
   var inp = $('#dn', t);
   inp.oninput = function () { var c = inp.value.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\..*$/, '').replace(/[^a-z0-9-]/g, ''); if (c !== inp.value) inp.value = c; };
@@ -818,7 +818,7 @@ TK.reg('domain', { name: 'Domain check', line: 'See if your .co.uk or .com is fr
 TK.reg('brief', { name: 'Get a logo made', line: 'A quick brief for our designers. Drawn by people, not AI.', icon: 'pen', group: 'brand', tint: 'g', render: function (q) {
   var b = TK.S.biz, st = [], cols = [], use = [], when = 'In the next month', refresh = q.kind === 'refresh';
   var COLS = [['Black & white', '<i style="width:12px;height:12px;border-radius:50%;background:linear-gradient(90deg,#111 50%,#fff 50%);box-shadow:0 0 0 1px #555"></i>Black & white'], ['Red', '<i style="width:12px;height:12px;border-radius:50%;background:#dc2626"></i>Red'], ['Orange', '<i style="width:12px;height:12px;border-radius:50%;background:#f97316"></i>Orange'], ['Yellow / gold', '<i style="width:12px;height:12px;border-radius:50%;background:#eab308"></i>Yellow / gold'], ['Green', '<i style="width:12px;height:12px;border-radius:50%;background:#16a34a"></i>Green'], ['Blue', '<i style="width:12px;height:12px;border-radius:50%;background:#2563eb"></i>Blue'], ['Purple', '<i style="width:12px;height:12px;border-radius:50%;background:#7c3aed"></i>Purple'], ['Pink', '<i style="width:12px;height:12px;border-radius:50%;background:#ec4899"></i>Pink'], ['You choose', 'You choose']];
-  var t = TK.render(TK.toolHead('Start & brand', refresh ? 'Refresh my logo' : 'Get a logo made', refresh ? 'We redraw your logo as a clean, sharp file that works on signs, print and screens. Tell us a bit about it.' : 'Answer a few questions and our designers will get back to you on WhatsApp. Drawn by people, not AI, and no obligation.')
+  var t = TK.render(TK.toolHead('Start & brand', refresh ? 'Refresh my logo' : 'Get a logo made', refresh ? 'We redraw your logo as a clean, sharp file that works on signs, print and screens. Tell us a bit about it.' : 'Answer a few questions and our designers will get back to you. Drawn by people, not AI, and no obligation.')
     + '<div class="tbody stack"><div class="box stack">'
     + fld('nm', 'Business name', q.name || b.biz, { max: 80 })
     + fld('wt', 'What do you do?', b.about || b.type || '', { max: 200, ph: 'e.g. Peri peri chicken takeaway' })
@@ -829,7 +829,7 @@ TK.reg('brief', { name: 'Get a logo made', line: 'A quick brief for our designer
     + fld('av', 'Anything to avoid?', '', { opt: 1, max: 200, ph: 'e.g. no cartoon chickens' })
     + '<span class="lbl2" style="text-align:center;margin:4px 0 0">When do you need it?</span>' + chips('wn', ['As soon as possible', 'In the next 2 weeks', 'In the next month', 'No rush'], when)
     + fld('ph', 'Best number to reach you', b.wa || b.phone, { type: 'tel', im: 'tel' })
-    + '<div class="msg bad" id="m"></div><button class="btn wa" id="go" type="button" style="justify-self:center">' + icon('wa') + 'Send my brief</button><p class="fine">It opens WhatsApp with your brief ready to send to SMR. No obligation.</p></div><div id="done"></div></div>');
+    + '<div class="msg bad" id="m"></div><button class="btn ink" id="go" type="button" style="justify-self:center">Send my brief to SMR</button><p class="fine">It goes straight to our designers. Their reply shows up in the chat on this page. No obligation, and we\'ll tell you the price before we start.</p></div><div id="done"></div></div>');
   bindChips(t, 'st', function (x) { st = x; }); bindChips(t, 'cl', function (x) { cols = x; }); bindChips(t, 'us', function (x) { use = x; }); bindChips(t, 'wn', function (x) { when = x; });
   $('#go', t).onclick = function () {
     var m = $('#m', t), btn = this; m.textContent = '';
@@ -843,14 +843,13 @@ TK.reg('brief', { name: 'Get a logo made', line: 'A quick brief for our designer
     if (v(t, 'av')) L.push('Avoid: ' + v(t, 'av'));
     L.push('When: ' + when);
     if (v(t, 'ph')) L.push('Number: ' + v(t, 'ph'));
-    L.push('', '(Sent from the SMR Toolkit)');
+    L.push('', '(Logo brief from the SMR Toolkit)');
     var text = L.join('\n');
     TK.busy(btn, true, 'Sending…');
-    TK.api('brief', { kind: refresh ? 'logo refresh' : 'logo', text: text, phone: v(t, 'ph') }).catch(function () {}).then(function () {
+    TK.chat.send(text, refresh ? 'logo refresh brief' : 'logo brief').then(function () {
       TK.busy(btn, false);
-      TK.openSMR(text, 'brief');
-      $('#done', t).innerHTML = '<div class="msg ok" style="text-align:center">Your brief is ready in WhatsApp: just press send. If WhatsApp didn\'t open, message 07931 814538 or email summar@smrgraphics.co.uk.</div>';
-    });
+      $('#done', t).innerHTML = '<div class="msg ok" style="text-align:center">Sent. Our designers have your brief, and their reply will show up in the chat on this page. <button class="lnk" type="button" data-chat="" style="color:inherit">Open the chat</button></div>';
+    }).catch(function (e) { TK.busy(btn, false); m.textContent = TK.err(e); });
   };
 } });
 
@@ -859,7 +858,7 @@ TK.reg('brief', { name: 'Get a logo made', line: 'A quick brief for our designer
    ===================================================================== */
 TK.reg('signature', { name: 'Email signature', line: 'A smart signature with your logo for Gmail, Outlook and Apple Mail.', icon: 'email', group: 'brand', tint: 'g', render: function () {
   var b = TK.S.biz, u = TK.S.user || {};
-  var st = Object.assign({ name: u.name || '', title: '', phone: b.phone || b.wa || '', wa: !!b.wa, email: b.email || u.email || '', web: b.website || (TK.S.live && TK.S.handle ? location.host + '/@' + TK.S.handle : ''), addr: [b.address, b.postcode].filter(Boolean).join(', '), socials: true, offer: '', layout: 'side', col: b.colour || '', logo: true }, TK.ls('sig') || {});
+  var st = Object.assign({ name: u.name || '', title: '', phone: b.phone || b.wa || '', wa: !!b.wa, email: b.email || u.email || '', web: b.website || (TK.S.live && TK.S.handle ? TK.pageURLShort(TK.S.handle) : ''), addr: [b.address, b.postcode].filter(Boolean).join(', '), socials: true, offer: '', layout: 'side', col: b.colour || '', logo: true }, TK.ls('sig') || {});
   var logoURL = (location.protocol === 'https:' && TK.S.logoAbs) || TK.S.logo || '';
   var t = TK.render(TK.toolHead('Start & brand', 'Email signature', 'A clean signature with your logo and details. Make it here, copy it, paste it into your email settings.')
     + '<div class="tbody wide"><div class="split"><div class="stack">'
@@ -883,7 +882,7 @@ TK.reg('signature', { name: 'Email signature', line: 'A smart signature with you
     + '<details class="more" style="margin-top:8px"><summary>Apple Mail on a Mac</summary><div class="in"><ol class="steps2"><li>Open Mail, then <b>Mail</b> → <b>Settings</b> → <b>Signatures</b>.</li><li>Pick your account, click <b>+</b>, and paste into the box on the right.</li><li>Untick <b>Always match my default message font</b> so it keeps its look.</li></ol></div></details>'
     + '<details class="more" style="margin-top:8px"><summary>iPhone Mail</summary><div class="in"><ol class="steps2"><li>Open <b>Settings</b>, then <b>Apps</b> → <b>Mail</b> → <b>Signature</b> (on older iPhones: Settings → Mail → Signature).</li><li>Paste it in. Pictures don\'t always paste on iPhone, so if the logo doesn\'t appear, use <b>Copy as plain text</b> instead.</li></ol></div></details>'
     + '</div>'
-    + TK.pro('', 'If you\'d rather we did it:', 'we can design matching email signatures, business cards and letterheads for your whole team.', 'Message SMR', 'Hi SMR! I\'ve made an email signature with the SMR Toolkit and I\'d like help with matching branding.')
+    + TK.pro('', 'If you\'d rather we did it:', 'we can design matching email signatures, business cards and letterheads for your whole team.', 'Ask us a question', 'Hi SMR! I\'ve made an email signature with the SMR Toolkit and I\'d like help with matching branding.')
     + '</div></div>');
   var chk = TK.ls('logochk'); if (chk && chk.need && TK.S.logo && chk.k === TK.S.logo.slice(-48)) $('#lgn', t).hidden = false;
   var col = function () { return st.col || '#7c3aed'; };
@@ -966,7 +965,7 @@ TK.reg('margin', { name: 'Price & profit', line: 'What to charge, what you keep,
     + '<div id="body" class="stack"></div>'
     + '<details class="more"><summary>Margin or markup?</summary><div class="in"><p class="sub" style="margin:0"><b style="color:var(--ink)">Margin</b> is the share of the price you keep. Sell for £10, it costs £4, you keep £6: a 60% margin.</p><p class="sub" style="margin:0"><b style="color:var(--ink)">Markup</b> is how much you add on top of the cost. £4 cost, £6 added: a 150% markup. Same sale, different number, so always check which one someone means.</p><p class="sub" style="margin:0">Costs here means what goes into each item: ingredients, packaging, the product itself. Rent, wages and bills come out of what you keep.</p></div></details>'
     + '<a class="btn line" href="#tool=apps" style="justify-self:center">Open the savings calculator</a>'
-    + TK.pro('', 'If you\'d rather we did it:', 'we build ordering apps with 0% commission, so more of each order stays with you.', 'Message SMR', 'Hi SMR! I\'ve worked out my margins with the SMR Toolkit and I\'d like to ask about an ordering app.') + '</div>');
+    + TK.pro('', 'If you\'d rather we did it:', 'we build ordering apps with 0% commission, so more of each order stays with you.', 'Ask us a question', 'Hi SMR! I\'ve worked out my margins with the SMR Toolkit and I\'d like to ask about an ordering app.') + '</div>');
   var save = TK.debounce(function () { TK.ls('margin', st); }, 300);
   var num = function (x) { var n = parseFloat(String(x).replace(/[^\d.]/g, '')); return isFinite(n) ? n : NaN; };
   var vf = function () { return st.vat ? 5 / 6 : 1; }, ff = function () { var f = num(st.fee); return isFinite(f) ? Math.min(f, 95) / 100 : 0; };
@@ -1034,7 +1033,7 @@ TK.reg('margin', { name: 'Price & profit', line: 'What to charge, what you keep,
 TK.reg('apps', { name: 'Delivery app costs', line: 'See what Uber Eats, Just Eat and Deliveroo really take each month.', icon: 'order', group: 'money', tint: 'm', open: true, render: function () {
   var t = TK.render(TK.toolHead('Money', 'What do the apps take?', 'Put in your orders and see what the delivery apps take each week, month and year.')
     + '<div class="tbody wide"><iframe id="cf" src="../calculator/index.html?embed=1" title="Platform commission calculator" style="width:100%;height:1200px;border:0;border-radius:20px;background:transparent" loading="lazy"></iframe></div>'
-    + '<div class="tbody">' + TK.pro('', 'If you\'d rather we did it:', 'we build ordering apps in your brand with 0% commission on each order.', 'Message SMR', 'Hi SMR! I\'ve used the toolkit\'s app costs calculator and I\'d like to ask about my own ordering app.') + '</div>');
+    + '<div class="tbody">' + TK.pro('', 'If you\'d rather we did it:', 'we build ordering apps in your brand with 0% commission on each order.', 'Ask us a question', 'Hi SMR! I\'ve used the toolkit\'s app costs calculator and I\'d like to ask about my own ordering app.') + '</div>');
   var f = $('#cf', t);
   var on = function (e) { if (e.data && e.data.smrCalcHeight && f.isConnected) f.style.height = (e.data.smrCalcHeight + 24) + 'px'; };
   window.addEventListener('message', on);

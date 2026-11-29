@@ -76,8 +76,12 @@ TK.openSMR = function (text, ev) { TK.ev(ev || 'wa_smr'); window.open('https://w
 TK.slug = function (s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ''); };
 TK.debounce = function (f, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { f.apply(s, a); }, ms); }; };
 TK.ls = function (k, v) { try { if (arguments.length > 1) { localStorage.setItem('tk_' + k, JSON.stringify(v)); return v; } var r = localStorage.getItem('tk_' + k); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
-TK.pageURL = function () { return location.origin + '/@' + (TK.S.handle || ''); };
-TK.pageURLShort = function () { return location.host + '/@' + (TK.S.handle || ''); };
+/* link pages are shared on the brand address (smrstudios.co.uk sends visitors on to this site, keeping the path and ?s=) */
+TK.LINK_BASE = 'https://smrstudios.co.uk';   // replaced by the server's TK_LINK_BASE (sent as linkBase)
+TK.PAGE_HOST = 'smrstudios.co.uk';
+TK.EMAIL = 'hello@smrstudios.co.uk';
+TK.pageURL = function (h) { return TK.LINK_BASE + '/@' + (h || TK.S.handle || ''); };
+TK.pageURLShort = function (h) { return TK.LINK_BASE.replace(/^https?:\/\//, '') + '/@' + (h || TK.S.handle || ''); };
 
 /* ---------- API (falls back to the on-device preview when the server isn't there) ---------- */
 TK.api = function (a, body, get) {
@@ -94,6 +98,7 @@ TK.api = function (a, body, get) {
 };
 TK.setMe = function (j) {
   var S = TK.S;
+  if (j.linkBase && /^https:\/\/[a-z0-9.-]+$/i.test(j.linkBase)) TK.LINK_BASE = j.linkBase;
   S.user = j.user || null;
   if (j.user) { S.biz = j.biz || {}; S.handle = j.handle || ''; S.live = j.live || 0; S.views = j.views || 0; S.logo = j.logo || ''; S.logoAbs = j.logoAbs || ''; S.csrf = j.csrf || S.csrf; S.ai = !!j.ai; }
   else { S.biz = {}; S.handle = ''; S.live = 0; S.logo = ''; S.csrf = ''; }
@@ -162,13 +167,14 @@ TK.lpHTML = function (b, logo, opts) {
   if ((b.hours || '').trim()) h += '<div class="hr"><strong>Opening hours</strong>' + esc(b.hours) + '</div>';
   var ad = [b.address, b.postcode].filter(Boolean).join(', ');
   if (ad) h += '<div class="ad">' + esc(ad) + '</div>';
-  h += '<span class="bd">SMR Toolkit · Free page</span></div>';
+  h += '<span class="bd">Made with <img src="../assets/brand/smr-link' + (light ? '-dark' : '') + '.svg" alt="SMR Link"></span></div>';
   return h;
 };
 
 /* ---------- screens ---------- */
 var app = $('#app');
 TK.render = function (html, cls) {
+  if (html.indexOf('class="tkback"') >= 0) html += '<div class="wrap c endback"><a class="btn line" href="#">' + icon('back') + 'Back to all tools</a></div>';
   app.innerHTML = '<div class="scr ' + (cls || '') + '">' + html + '</div>' + footer();
   bindFooter();
   window.scrollTo(0, 0);
@@ -176,7 +182,7 @@ TK.render = function (html, cls) {
   return $('.scr', app);
 };
 TK.toolHead = function (t, title, lede) {
-  return '<div class="wrap c tool"><a class="back" href="#">' + icon('back') + 'All tools</a><span class="eyebrow">' + esc(t) + '</span><h1>' + title + '</h1>' + (lede ? '<p class="lede">' + lede + '</p>' : '') + '</div>';
+  return '<div class="tkback"><div class="wrap"><a class="back" href="#">' + icon('back') + 'All tools</a></div></div><div class="wrap c tool"><span class="eyebrow">' + esc(t) + '</span><h1>' + title + '</h1>' + (lede ? '<p class="lede">' + lede + '</p>' : '') + '</div>';
 };
 TK.pro = function (eyebrow, title, text, btn, msg) {   // low-key: one per tool, at the very end, worded as an option
   return '<div class="pro"><p><b>' + esc(title) + '</b> ' + esc(text) + '</p><button class="lnk" type="button" data-pro="' + esc(msg) + '">' + esc(btn) + '</button></div>';
@@ -189,7 +195,8 @@ function footer() {
   return '<footer class="ftr tk-ftr"><div class="wrap">'
     + '<img src="../assets/brand/smr-digital.svg" alt="SMR Digital" style="height:30px;width:auto;margin:0 auto">'
     + '<p>Free tools from SMR Digital in Luton. We build apps and websites, design and print, and run marketing for businesses like yours.</p>'
-    + '<div class="contact"><a href="https://wa.me/' + TK.SMR_WA + '" target="_blank" rel="noopener">WhatsApp 07931 814538</a><a href="mailto:summar@smrgraphics.co.uk">summar@smrgraphics.co.uk</a></div>'
+    + '<div class="ask"><button class="btn line sm" type="button" data-chat="">' + icon('sms') + 'Ask us a question</button></div>'
+    + '<div class="quiet"><a href="mailto:' + TK.EMAIL + '">' + TK.EMAIL + '</a><a href="https://wa.me/' + TK.SMR_WA + '" target="_blank" rel="noopener">WhatsApp 07931 814538</a><a href="tel:+447931814538">Call 07931 814538</a></div>'
     + '<div class="links"><a href="../digital.html">Apps &amp; websites</a><a href="../graphics.html">Graphics &amp; Print</a><a href="../marketing.html">Marketing</a><a href="#privacy">Privacy</a></div>'
     + '<p class="small">No ads. We never sell your details.</p></div></footer>';
 }
@@ -203,7 +210,7 @@ function landing() {
     '<section class="tk-hero"><div class="wrap c">'
     + '<span class="eyebrow">Free for every business</span>'
     + '<h1>Everything your business needs. In one place.</h1>'
-    + '<p class="lede">Your own link page, WhatsApp link, QR codes, more Google reviews, price and profit sums, name ideas and more. Set up your business once and every tool fills itself in.</p>'
+    + '<p class="lede">Your own SMR Link page, WhatsApp link, QR codes, more Google reviews, price and profit sums, name ideas and more. Set up your business once and every tool fills itself in.</p>'
     + '<p class="catch t-s">Less stress, more money.</p>'
     + '<div class="btns"><a class="btn ink" href="#signup">Make your free account</a><a class="btn line" href="#check">Take the 2-minute check-up</a></div>'
     + '<div class="tick"><span>Free</span><span>No ads, ever</span><span>Made in Luton</span></div>'
@@ -231,7 +238,7 @@ function groupsHTML(signedIn) {
     ts.forEach(function (id) {
       var t = TK.tools[id], href = signedIn || t.open ? '#tool=' + id : '#signup?t=' + id, pill = '';
       if (signedIn && id === 'page') pill = TK.S.live ? '<span class="pill on">Live</span>' : '';
-      h += '<a class="tile ' + (t.tint || '') + '" href="' + href + '"><span class="ic">' + icon(t.icon) + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span>' + pill + '</a>';
+      h += '<a class="tile ' + (t.tint || '') + '" href="' + href + '"><span class="ic">' + icon(t.icon) + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span><em class="op">Open' + TK.ARW + '</em>' + pill + '</a>';
     });
     h += '</div></div>';
   });
@@ -313,7 +320,7 @@ function forgot() {
     TK.api('forgot', { email: $('#e', f).value.trim() }).then(function (j) {
       busy(btn, false);
       m.className = 'msg ' + (j.mail ? 'ok' : 'info');
-      m.innerHTML = j.mail ? 'If there\'s an account with that email, the link is on its way. Check your junk folder too.' : 'We couldn\'t send the email just now. <a href="https://wa.me/' + TK.SMR_WA + '?text=' + encodeURIComponent('Hi SMR, I need help getting back into my SMR Toolkit account.') + '" target="_blank" rel="noopener">Message us on WhatsApp</a> and we\'ll sort it.';
+      m.innerHTML = j.mail ? 'If there\'s an account with that email, the link is on its way. Check your junk folder too.' : 'We couldn\'t send the email just now. <button class="lnk" type="button" data-chat="Hi SMR, I need help getting back into my SMR Toolkit account. My email is ' + esc($('#e', f).value.trim()) + '." data-topic="chat" style="color:inherit">Ask us in the chat</button> and we\'ll sort it.';
     }).catch(function (er) { busy(btn, false); m.className = 'msg bad'; m.textContent = TK.err(er); });
   };
 }
@@ -336,12 +343,12 @@ function dash() {
   var lq = TK.ls('lastquiz');
   var t = TK.render('<div class="wrap c dash"><span class="eyebrow">' + esc(S.biz.biz || 'Your toolkit') + '</span><h1>Hi ' + esc(first) + '.</h1><p class="lede">Pick a tool. Everything uses your business details, so you only type them once.</p>'
     + (p.pct < 100 ? '<div class="setup"><b>Your business details: ' + p.pct + '% done</b><p>Still to add: ' + esc(p.miss.slice(0, 3).join(', ')) + (p.miss.length > 3 ? ' and ' + (p.miss.length - 3) + ' more' : '') + '.</p><div class="bar"><i style="width:' + p.pct + '%"></i></div><a class="btn ink sm" href="#tool=profile">Finish my details</a></div>'
-      : '<div class="setup"><b>Your business details are all done</b><p>Every tool fills itself in from them. <a href="#tool=profile" style="color:var(--ink)">Edit</a></p></div>')
-    + '<div class="mypage"><span class="dot' + (S.live ? ' on' : '') + '"></span><div class="t"><b>' + (S.live ? 'Your page is live' : 'Your link page isn\'t live yet') + '</b><span>' + esc(TK.pageURLShort()) + (S.live ? ' · ' + S.views + ' view' + (S.views === 1 ? '' : 's') : '') + '</span></div>'
+      : '<div class="setup"><b>Your business details are all done</b><p>Every tool fills itself in from them.</p><a class="btn line sm" href="#tool=profile" style="margin-top:12px">Edit my details</a></div>')
+    + '<div class="mypage"><span class="dot' + (S.live ? ' on' : '') + '"></span><div class="t"><b>' + (S.live ? 'Your SMR Link is live' : 'Your SMR Link isn\'t live yet') + '</b><span>' + esc(TK.pageURLShort()) + (S.live ? ' · ' + S.views + ' view' + (S.views === 1 ? '' : 's') : '') + '</span></div>'
     + (S.live ? '<button class="btn line sm" id="cp">Copy</button>' : '<a class="btn grad sm" href="#tool=page">Set it up</a>') + '</div>'
     + groupsHTML(true)
-    + '<div class="tgroups"><div class="tgroup"><h3>Your check-up</h3><p>' + (lq ? 'Last score: ' + lq.score + '/100.' : 'See what\'s stopping customers finding you.') + '</p><div class="tiles"><a class="tile m" href="#check"><span class="ic">' + icon('chart') + '</span><b>' + (lq ? 'Take it again' : 'Business check-up') + '</b><span>12 quick questions, a score and your biggest win.</span></a></div></div></div>'
-    + '<div style="width:min(620px,100%);margin:clamp(40px,6vw,64px) auto 0">' + TK.pro('', 'Rather we did some of it?', 'We\'re a Luton studio and happy to help with websites, apps, print or marketing.', 'Message us', 'Hi SMR! I\'m using the SMR Toolkit and I\'d like a hand with something.') + '</div>'
+    + '<div class="tgroups"><div class="tgroup"><h3>Your check-up</h3><p>' + (lq ? 'Last score: ' + lq.score + '/100.' : 'See what\'s stopping customers finding you.') + '</p><div class="tiles"><a class="tile m" href="#check"><span class="ic">' + icon('chart') + '</span><b>' + (lq ? 'Take it again' : 'Business check-up') + '</b><span>12 quick questions, a score and your biggest win.</span><em class="op">Open' + TK.ARW + '</em></a></div></div></div>'
+    + '<div style="width:min(620px,100%);margin:clamp(40px,6vw,64px) auto 0">' + TK.pro('', 'Rather we did some of it?', 'We\'re a Luton studio and happy to help with websites, apps, print or marketing.', 'Ask us a question', 'Hi SMR! I\'m using the SMR Toolkit and I\'d like a hand with something.') + '</div>'
     + '</div>');
   var cp = $('#cp', t); if (cp) cp.onclick = function () { TK.copy(TK.pageURL(), 'Link copied'); };
   if (S.live && TK.stats) TK.stats().then(function (st) {
@@ -360,7 +367,7 @@ function account() {
     + '<label class="chk"><input type="checkbox" id="tips"' + (u.tips ? ' checked' : '') + '> Send me the odd tip and offer by email</label><div class="msg" id="m1"></div><button class="btn ink" id="s1" style="justify-self:center">Save</button></div>'
     + '<div class="box stack"><h3>Change password</h3>' + pwField('p0', 'Current password', 'current-password') + pwField('p1', 'New password', 'new-password') + '<div class="msg" id="m2"></div><button class="btn line" id="s2" style="justify-self:center">Change password</button></div>'
     + '<div class="box stack" style="text-align:center"><a class="btn line" href="#tool=profile">Edit business details</a><button class="btn line" id="out">Log out</button></div>'
-    + '<details class="more"><summary>Delete my account</summary><div class="in"><p class="sub" style="margin:0">This removes your account, business details, logo and link page straight away. It can\'t be undone, and your page link will stop working.</p>' + pwField('p2', 'Type your password to confirm', 'current-password') + '<div class="msg" id="m3"></div><button class="btn line" id="del" style="justify-self:center;color:#ff8e8e">Delete everything</button></div></details>'
+    + '<details class="more"><summary>Delete my account</summary><div class="in"><p class="sub" style="margin:0">This removes your account, business details, logo and SMR Link page straight away. It can\'t be undone, and your page link will stop working.</p>' + pwField('p2', 'Type your password to confirm', 'current-password') + '<div class="msg" id="m3"></div><button class="btn line" id="del" style="justify-self:center;color:#ff8e8e">Delete everything</button></div></details>'
     + '</div>');
   $('#s1', t).onclick = function () { var b = this, m = $('#m1', t); busy(b, true); TK.api('account', { name: $('#n', t).value, tips: $('#tips', t).checked }).then(function (j) { busy(b, false); TK.setMe(j); m.className = 'msg ok'; m.textContent = 'Saved.'; }).catch(function (e) { busy(b, false); m.className = 'msg bad'; m.textContent = TK.err(e); }); };
   $('#s2', t).onclick = function () { var b = this, m = $('#m2', t); busy(b, true); TK.api('account', { pass: $('#p0', t).value, newpass: $('#p1', t).value }).then(function (j) { busy(b, false); TK.setMe(j); m.className = 'msg ok'; m.textContent = 'Password changed.'; $('#p0', t).value = $('#p1', t).value = ''; }).catch(function (e) { busy(b, false); m.className = 'msg bad'; m.textContent = TK.err(e); }); };
@@ -372,13 +379,13 @@ function account() {
 function privacy() {
   TK.render(TK.toolHead('Plain English', 'Privacy', 'What we keep, why, and how to delete it.')
     + '<div class="prose">'
-    + '<h2>Who we are</h2><p>SMR Toolkit is run by SMR Digital (SMR Studios), Luton. Questions: summar@smrgraphics.co.uk or WhatsApp 07931 814538.</p>'
-    + '<h2>What we keep</h2><ul><li>Your name, email and password (the password is scrambled so nobody, including us, can read it).</li><li>The business details and logo you add.</li><li>Simple counts of which tools get used.</li><li>For your link page: daily totals of visits and button taps, and roughly where visitors came from (for example Instagram or a QR code). We don\'t keep anything about who the visitors are, and we don\'t set cookies for them.</li></ul>'
+    + '<h2>Who we are</h2><p>SMR Toolkit is run by SMR Digital (SMR Studios), Luton. Questions: ask us in the chat, or email ' + TK.EMAIL + '.</p>'
+    + '<h2>What we keep</h2><ul><li>Your name, email and password (the password is scrambled so nobody, including us, can read it).</li><li>The business details and logo you add.</li><li>Simple counts of which tools get used.</li><li>Messages you send us in the chat, with the name and any email or number you leave, so we can reply.</li><li>For your SMR Link page: daily totals of visits and button taps, and roughly where visitors came from (for example Instagram or a QR code). We don\'t keep anything about who the visitors are, and we don\'t set cookies for them.</li></ul>'
     + '<p>The Wi-Fi password in the QR tool is never sent to us. It stays on your phone.</p>'
     + '<h2>Why</h2><ul><li>To run your toolkit and your link page.</li><li>To get in touch about your account, or once to say hello and ask if you need a hand.</li><li>To send tips and offers, only if you ticked the box. Untick it any time in Account.</li></ul>'
     + '<h2>What\'s public</h2><p>Only your link page, and only once you switch it on. Everything else is private to you.</p>'
     + '<h2>What we never do</h2><p>We never sell or share your details, and there are no outside ads or trackers in the toolkit.</p>'
-    + '<h2>Deleting</h2><p>Delete your account any time in Account → Delete my account. Everything goes straight away.</p>'
+    + '<h2>Deleting</h2><p>Delete your account any time in Account → Delete my account. Everything goes straight away, including your chat. To have a chat deleted without an account, ask us in the chat or email ' + TK.EMAIL + '.</p>'
     + '</div>');
 }
 
@@ -415,7 +422,7 @@ function profile(q) {
     + f('email', 'Business email', b.email, { type: 'email', im: 'email', opt: 1 })
     + '<div class="row2">' + f('address', 'Address', b.address, { opt: 1, ac: 'street-address' }) + f('postcode', 'Postcode', b.postcode, { max: 12, opt: 1, ac: 'postal-code' }) + '</div>'
     + '</div>'
-    + '<div class="box stack"><h3>Opening hours<small>Shown on your link page once you change them. Tap Closed for days you\'re shut.</small></h3><div class="hrs" id="hrs"></div><label class="chk"><input type="checkbox" id="nohrs"' + (b.hrsj === 'none' ? ' checked' : '') + '> Don\'t show opening hours</label></div>'
+    + '<div class="box stack"><h3>Opening hours<small>Shown on your SMR Link once you change them. Tap Closed for days you\'re shut.</small></h3><div class="hrs" id="hrs"></div><label class="chk"><input type="checkbox" id="nohrs"' + (b.hrsj === 'none' ? ' checked' : '') + '> Don\'t show opening hours</label></div>'
     + '<div class="box stack"><h3>Your links<small>Paste whatever you have. Buttons only show for the ones you fill in.</small></h3>'
     + f('order', 'Order online', b.order, { type: 'url', im: 'url', ph: 'https://', opt: 1 })
     + f('menu', 'Menu or price list', b.menu, { type: 'url', im: 'url', ph: 'https://', opt: 1 })
@@ -434,7 +441,7 @@ function profile(q) {
     + '</div>');
   var hb = $('#hrs', t);
   function drawH() {
-    hb.innerHTML = g.map(function (d, i) { return '<div class="hrow' + (d.c ? ' cl' : '') + '"><b>' + DAYS[i] + '</b><div class="tm"><input type="time" data-i="' + i + '" data-k="o" value="' + d.o + '" aria-label="' + DAYS[i] + ' opens"><span>–</span><input type="time" data-i="' + i + '" data-k="e" value="' + d.e + '" aria-label="' + DAYS[i] + ' closes"></div><button class="chip" type="button" data-c="' + i + '" aria-pressed="' + d.c + '" style="min-height:34px;padding:0 11px">Closed</button></div>'; }).join('')
+    hb.innerHTML = g.map(function (d, i) { return '<div class="hrow' + (d.c ? ' cl' : '') + '"><b>' + DAYS[i] + '</b><div class="tm"><input type="time" data-i="' + i + '" data-k="o" value="' + d.o + '" aria-label="' + DAYS[i] + ' opens"><span>–</span><input type="time" data-i="' + i + '" data-k="e" value="' + d.e + '" aria-label="' + DAYS[i] + ' closes"></div><button class="chip" type="button" data-c="' + i + '" aria-pressed="' + d.c + '">Closed</button></div>'; }).join('')
       + '<button class="lnk" type="button" id="cpd" style="justify-self:center;margin-top:6px">Copy Monday to every day</button>';
   }
   drawH();
@@ -463,7 +470,7 @@ function profile(q) {
     var btn = this, m = $('#m', t), v = function (id) { return $('#' + id, t).value.trim(); };
     m.textContent = '';
     if (!v('biz')) { m.textContent = 'Add your business name.'; $('#biz', t).focus(); return; }
-    if (v('wa') && !TK.validMobile(v('wa'))) { m.textContent = 'That WhatsApp number doesn\'t look right. Use a mobile, e.g. 07931 814538.'; $('#wa', t).focus(); return; }
+    if (v('wa') && !TK.validMobile(v('wa'))) { m.textContent = 'That WhatsApp number doesn\'t look right. Use a mobile, e.g. 07700 900123.'; $('#wa', t).focus(); return; }
     var no = $('#nohrs', t).checked;
     var patch = { biz: v('biz'), type: $('#type', t).value, about: v('about'), wa: v('wa'), phone: v('phone'), email: v('email'), address: v('address'), postcode: v('postcode').toUpperCase(),
       order: v('order'), menu: v('menu'), booking: v('booking'), website: v('website'), review: v('review'), maps: v('maps'), instagram: v('instagram').replace(/^@/, ''), tiktok: v('tiktok').replace(/^@/, ''), facebook: v('facebook'),
@@ -552,6 +559,7 @@ function route() {
   if (h.indexOf('reset=') === 0) return reset(h.slice(6));
   if (h === 'check') return window.TKQuiz ? window.TKQuiz.start() : landing();
   if (h === 'privacy') return privacy();
+  if (h === 'chat') { if (S.user) dash(); else landing(); return; }   // chat.js opens the chat on #chat
   if (h === 'signup') return S.user ? (location.hash = '#') : signup(r.q);
   if (h === 'login') return S.user ? (location.hash = '#') : login(r.q);
   if (h === 'forgot') return forgot();

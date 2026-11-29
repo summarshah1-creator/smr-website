@@ -5,7 +5,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 $h = (string) file_get_contents(__DIR__ . '/app.html');
-$h = preg_replace_callback('/(src|href)="((?:tk|tools|quiz|qr|mock)\.(?:js|css))"/', function ($m) {
+$h = preg_replace_callback('/(src|href)="((?:tk|tools|quiz|qr|mock|chat)\.(?:js|css))"/', function ($m) {
     return $m[1] . '="' . $m[2] . '?v=' . @filemtime(__DIR__ . '/' . $m[2]) . '"';
 }, $h);
 echo $h;

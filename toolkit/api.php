@@ -12,12 +12,12 @@ $ipk = hash('sha256', client_ip() . 'tk');
 $me = tk_session();
 
 function tk_out_me(?array $u, ?string $csrf = null): void {
-    if (!$u) json_out(['user' => null]);
+    if (!$u) json_out(['user' => null, 'linkBase' => TK_LINK_BASE]);
     $b = tk_biz((int) $u['id']);
     json_out(['user' => ['name' => $u['name'], 'email' => $u['email'], 'tips' => (int) $u['tips'], 'since' => (int) $u['created']],
         'csrf' => $csrf ?? $u['csrf'], 'biz' => $b['data'], 'handle' => $b['handle'], 'live' => (int) $b['live'], 'views' => (int) $b['views'],
         'logo' => $b['logo'] ? '/toolkit/api.php?a=logo&u=' . $u['id'] . '&v=' . $b['logo'] : '',
-        'logoAbs' => $b['logo'] ? 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/toolkit/api.php?a=logo&u=' . $u['id'] . '&v=' . $b['logo'] : '', 'ai' => tk_ai_on()]);
+        'logoAbs' => $b['logo'] ? 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/toolkit/api.php?a=logo&u=' . $u['id'] . '&v=' . $b['logo'] : '', 'ai' => tk_ai_on(), 'linkBase' => TK_LINK_BASE]);
 }
 function tk_ai_on(): bool { try { require_once dirname(__DIR__) . '/demo-lib/ai.php'; return ai_key() !== '' && ai_spent() < ai_cap(); } catch (Throwable $e) { return false; } }
 function need_me(?array $me): array {
@@ -26,6 +26,8 @@ function need_me(?array $me): array {
     return $me;
 }
 function s(array $in, string $k, int $max): string { return mb_substr(trim((string) ($in[$k] ?? '')), 0, $max); }
+
+if ($a !== 'logo') { try { tk_chat_mail_tick(); } catch (Throwable $e) {} }
 
 switch ($a) {
 case 'me':
@@ -85,7 +87,7 @@ case 'forgot':   // emails a reset link (from the SMR mailbox) if the address ha
             tk_db()->prepare('INSERT INTO tk_resets (id, uid, expires) VALUES (?,?,?)')->execute([hash('sha256', $tok), (int) $u['id'], now() + 3600]);
             $link = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk') . '/toolkit/#reset=' . $tok;
             try {
-                [$msg] = mail_build($cfg, [$email], [], 'Reset your SMR Toolkit password', "Hi " . $u['name'] . ",\n\nTap this link to choose a new password for your SMR Toolkit account (it works for 1 hour):\n\n" . $link . "\n\nIf you didn't ask for this, you can ignore this email.\n\nSMR Digital");
+                [$msg] = mail_build($cfg, [$email], [], 'Reset your SMR Toolkit password', "Hi " . $u['name'] . ",\n\nTap this link to choose a new password for your SMR Toolkit account (it works for 1 hour):\n\n" . $link . "\n\nIf you didn't ask for this, you can ignore this email.\n\nQuestions? Email us at " . TK_CHAT_EMAIL . " or open the chat in the toolkit.\n\nSMR Digital");
                 smtp_send($cfg, [$email], $msg); $sent = true;
             } catch (Throwable $e) {}
         }
@@ -240,12 +242,65 @@ case 'account':   // name, tips, password
     }
     tk_out_me($me);
 
+case 'chat_poll':   // this person's chat thread (account or this device); open=1 marks SMR's replies as read
+    $c = tk_chat_find($me, false);
+    if (!$c) json_out(['has' => false, 'unread' => 0]);
+    $since = max(0, (int) ($_GET['since'] ?? 0));
+    if (!empty($_GET['open']) && (int) $c['unread_user']) { tk_db()->prepare('UPDATE tk_chats SET unread_user = 0 WHERE id = ?')->execute([(int) $c['id']]); $c['unread_user'] = 0; }
+    json_out(['has' => true, 'status' => $c['status'], 'name' => $c['name'], 'contact' => $c['contact'], 'unread' => (int) $c['unread_user'], 'msgs' => tk_chat_msgs((int) $c['id'], $since)]);
+
+case 'chat_send':   // {text, name?, contact?, page?, topic?} → message to SMR (a new chat also makes a lead + an automatic friendly reply)
+    if (!$post || !same_origin()) json_out(['error' => 'Bad request.'], 400);
+    if ($me) need_me($me);
+    $vk = $me ? 'u' . $me['id'] : 'v' . tk_vid(false) . $ipk;
+    if (too_many('tk-chat:' . $vk, 20, 600) || too_many('tk-chat:' . $ipk, 40, 600)) json_out(['error' => 'That\'s a lot of messages in a short time. Give it a few minutes and try again.'], 429);
+    $text = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', (string) ($in['text'] ?? '')));
+    if ($text === '') json_out(['error' => 'Type your message first.'], 400);
+    if (mb_strlen($text) > 2000) json_out(['error' => 'That\'s a long one. Keep it under 2,000 characters, or send it in two parts.'], 400);
+    $topic = preg_replace('/[^a-z ]/', '', strtolower(s($in, 'topic', 30)));
+    $pdo = tk_db();
+    $c = tk_chat_find($me, true);
+    $new = !$c;
+    $name = $me ? (string) $me['name'] : s($in, 'name', 60);
+    $contact = s($in, 'contact', 120);
+    if ($new) {
+        if ($name === '') json_out(['error' => 'Add your first name so we know who we\'re talking to.', 'need' => 'name'], 400);
+        if (too_many('tk-chatnew:' . $ipk, 5, 3600)) json_out(['error' => 'Too many new chats from here. Try again later.'], 429);
+        note_fail('tk-chatnew:' . $ipk);
+        $pdo->prepare("INSERT INTO tk_chats (uid, vid, name, contact, status, created, last, src_page) VALUES (?,?,?,?, 'open', ?, ?, ?)")
+            ->execute([$me ? (int) $me['id'] : 0, tk_vid(true), $name, $contact, now(), now(), s($in, 'page', 60)]);
+        $c = tk_chat_find($me, false);
+    } elseif ($contact !== '' && $contact !== $c['contact']) $pdo->prepare('UPDATE tk_chats SET contact = ? WHERE id = ?')->execute([$contact, (int) $c['id']]);
+    note_fail('tk-chat:' . $vk); note_fail('tk-chat:' . $ipk);
+    $cid = (int) $c['id'];
+    tk_chat_add($cid, 'u', $text);
+    $biz = $me ? (string) (tk_biz((int) $me['id'])['data']['biz'] ?? '') : '';
+    $email = $me ? (string) $me['email'] : (filter_var($contact, FILTER_VALIDATE_EMAIL) ? strtolower($contact) : '');
+    $phone = !$email && preg_match('/^[\d\s+()-]{10,20}$/', $contact) ? $contact : '';
+    if ($new || ($topic !== '' && $topic !== 'chat')) {   // a lead for every new chat, and for every brief sent through it
+        $lid = tk_lead($name, $biz, $email, $phone, $topic !== '' && $topic !== 'chat' ? $topic : 'chat', mb_substr($text, 0, 1500), 'SMR Toolkit chat', false, 'Reply in SMR Admin → Chats');
+        if ($lid) $pdo->prepare('UPDATE tk_chats SET lead_id = ? WHERE id = ?')->execute([$lid, $cid]);
+    }
+    if ($topic !== '') tk_ev($me ? (int) $me['id'] : 0, $topic === 'chat' ? 'chat' : $topic, '');
+    if ($new) {
+        $first = trim(explode(' ', $name)[0]);
+        $how = $email !== '' ? ' and we\'ll email you at ' . $email . ' too' : ($phone !== '' ? ', or we may message you on WhatsApp' : '');
+        tk_chat_add($cid, 'auto', 'Thanks ' . $first . '! You\'re through to SMR Digital. We usually reply within a few hours. Our reply will show up right here' . $how . '. If you close this, just open the chat again later.');
+    }
+    if ((int) $c['last_push'] < now() - 120) {
+        $pdo->prepare('UPDATE tk_chats SET last_push = ? WHERE id = ?')->execute([now(), $cid]);
+        try { require_once dirname(__DIR__) . '/demo-lib/push.php'; push_all('Toolkit chat · ' . ($biz !== '' ? $biz . ' · ' : '') . $name, mb_substr($text, 0, 140), '/demo-admin/#chats', 'tkchat-' . $cid); } catch (Throwable $e) {}
+    }
+    $c = tk_chat_find($me, false);
+    if (!empty($in['open']) && $c) { $pdo->prepare('UPDATE tk_chats SET unread_user = 0 WHERE id = ?')->execute([$cid]); $c['unread_user'] = 0; }
+    json_out(['has' => true, 'status' => $c['status'], 'name' => $c['name'], 'contact' => $c['contact'], 'unread' => (int) $c['unread_user'], 'msgs' => tk_chat_msgs($cid, max(0, (int) ($in['since'] ?? 0)))]);
+
 case 'delete':   // the account and everything in it, gone
     $me = need_me($me);
     if (!password_verify((string) ($in['pass'] ?? ''), $me['pass'])) json_out(['error' => 'That password isn\'t right.'], 400);
     $uid = (int) $me['id']; $pdo = tk_db();
     foreach (['webp', 'png', 'jpg'] as $e) @unlink(tk_dir() . '/' . $uid . '.' . $e);
-    foreach (['DELETE FROM tk_sess WHERE uid = ?', 'DELETE FROM tk_resets WHERE uid = ?', 'DELETE FROM tk_biz WHERE uid = ?', 'DELETE FROM tk_users WHERE id = ?', 'UPDATE tk_events SET uid = 0 WHERE uid = ?'] as $q) $pdo->prepare($q)->execute([$uid]);
+    foreach (['DELETE FROM tk_sess WHERE uid = ?', 'DELETE FROM tk_resets WHERE uid = ?', 'DELETE FROM tk_biz WHERE uid = ?', 'DELETE FROM tk_users WHERE id = ?', 'UPDATE tk_events SET uid = 0 WHERE uid = ?', 'DELETE FROM tk_chat_msgs WHERE chat_id IN (SELECT id FROM tk_chats WHERE uid = ?)', 'DELETE FROM tk_chats WHERE uid = ?'] as $q) $pdo->prepare($q)->execute([$uid]);
     set_cookie(TK_COOKIE, '', 1, '/', 'Lax');
     json_out(['ok' => true]);
 }

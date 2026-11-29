@@ -8,7 +8,7 @@ var QS = [
   { a: 'found', q: 'Can people find you on Google Maps, with the right opening hours?', why: 'It\'s often the first thing people check before they visit or order.',
     fix: 'Claim your free Google Business Profile', tip: 'Go to google.com/business, claim or create your profile, and check your address, hours, phone and photos. Then ask for reviews so you show up more.', tool: ['reviews', 'Get more reviews'] },
   { a: 'found', q: 'Do you have one link that has everything: menu, WhatsApp, directions?', why: 'Your Instagram, TikTok and Google profile each only give you one link.',
-    fix: 'Make your free link page', tip: 'One page with your WhatsApp, menu, directions, hours and reviews. Put the link in every bio.', tool: ['page', 'Make my link page'], help: 'want a full website instead? We can help' },
+    fix: 'Make your free link page', tip: 'One page with your WhatsApp, menu, directions, hours and reviews. Put the link in every bio.', tool: ['page', 'Make my SMR Link'], help: 'want a full website instead? We can help' },
   { a: 'found', q: 'Do you post on social media at least once a week?', why: 'Regular posts keep you in people\'s heads.',
     fix: 'Pick two days and stick to them', tip: 'Choose two days a week and post your best seller, a busy moment or a happy customer (with their OK). Short videos shot on your phone are fine. Same days every week makes it a habit.', help: 'rather someone ran your socials? We can help' },
   { a: 'pro', q: 'Do you have a proper logo that looks sharp on signs, screens and print?', why: 'A blurry or stretched logo makes a good business look less trustworthy.',
@@ -89,7 +89,7 @@ function result() {
     var n = 0, sv = $('#sv', s), step = function () { n = Math.min(score, n + Math.max(1, Math.ceil(score / 40))); sv.textContent = n; if (n < score) requestAnimationFrame(step); }; step();
   }, 60); });
   $('#again', s).onclick = function (e) { e.preventDefault(); Q.start(); };
-  $('#shr', s).onclick = function () { TK.share({ title: 'Free business check-up', text: 'I just did a free 2-minute check-up on my business. See what\'s holding yours back:', url: location.origin + location.pathname + '#check' }); TK.ev('quiz_share'); };
+  $('#shr', s).onclick = function () { TK.share({ title: 'Free business check-up', text: 'I just did a free 2-minute check-up on my business. See what\'s holding yours back:', url: 'https://' + TK.PAGE_HOST + '/toolkit/?s=checkup#check' }); TK.ev('quiz_share'); };
   $('#rep', s).onclick = function () {
     var lines = ['Hi SMR! I did the SMR Toolkit check-up.', 'Score: ' + score + '/100'];
     areaPct.forEach(function (x) { lines.push(AREAS[x.a] + ': ' + x.p + '%'); });

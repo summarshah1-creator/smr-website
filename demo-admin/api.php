@@ -384,6 +384,35 @@ if (strpos($a, 'pf_') === 0) {
     json_out(['error' => 'Unknown action'], 400);
 }
 
+/* ---------- SMR Toolkit live chat (demo-lib/toolkit.php; toolkit "Ask us a question" ↔ Chats) ---------- */
+if (strpos($a, 'tk_chat_') === 0) {
+    require_once dirname(__DIR__) . '/demo-lib/toolkit.php';
+    $pdo = tk_db();
+    try { tk_chat_mail_tick(); } catch (Throwable $e) {}
+    $chat = function () use (&$in, $pdo) { $st = $pdo->prepare('SELECT * FROM tk_chats WHERE id = ?'); $st->execute([(int) ($in['id'] ?? 0)]); $c = $st->fetch(); if (!$c) json_out(['error' => 'Chat not found.'], 404); return $c; };
+    $one = function (int $id) use ($pdo) { $st = $pdo->prepare('SELECT * FROM tk_chats WHERE id = ?'); $st->execute([$id]); $c = $st->fetch(); return ['chat' => tk_chat_row($c), 'msgs' => tk_chat_msgs($id, 0, 500)]; };
+    switch ($a) {
+    case 'tk_chat_list':   // newest first; unread = chats with messages you haven't read
+        $rows = array_map('tk_chat_row', $pdo->query('SELECT * FROM tk_chats ORDER BY last DESC LIMIT 200')->fetchAll());
+        $unread = (int) $pdo->query("SELECT COUNT(*) FROM tk_chats WHERE unread_owner > 0")->fetchColumn();
+        json_out(['ok' => true, 'chats' => $rows, 'unread' => $unread]);
+    case 'tk_chat_get':
+        $c = $chat(); $pdo->prepare('UPDATE tk_chats SET unread_owner = 0 WHERE id = ?')->execute([(int) $c['id']]);
+        json_out(['ok' => true] + $one((int) $c['id']));
+    case 'tk_chat_reply':
+        $c = $chat(); $t = trim(mb_substr((string) ($in['text'] ?? ''), 0, 4000));
+        if ($t === '') json_out(['error' => 'Type a reply first.'], 400);
+        tk_chat_add((int) $c['id'], 'o', $t);
+        $pdo->prepare("UPDATE tk_chats SET unread_owner = 0, status = 'open' WHERE id = ?")->execute([(int) $c['id']]);
+        json_out(['ok' => true] + $one((int) $c['id']));
+    case 'tk_chat_status':
+        $c = $chat(); $s = ($in['status'] ?? '') === 'done' ? 'done' : 'open';
+        $pdo->prepare('UPDATE tk_chats SET status = ?, unread_owner = 0 WHERE id = ?')->execute([$s, (int) $c['id']]);
+        json_out(['ok' => true] + $one((int) $c['id']));
+    }
+    json_out(['error' => 'Unknown action'], 400);
+}
+
 /* ---------- clients, monthly plans, invoices, care, leads (demo-lib/clients.php) ---------- */
 if (strpos($a, 'cl_') === 0) {
     require_once dirname(__DIR__) . '/demo-lib/clients.php';

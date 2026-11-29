@@ -7,6 +7,9 @@ if (!defined('SMR_DEMO')) { http_response_code(404); exit; }
 require_once __DIR__ . '/bootstrap.php';
 
 const TK_COOKIE = 'smr_tk';
+/* SMR Link (the free link pages): ONE setting for the public address. Pages are shown and shared as <base>/@<handle>.
+   smrstudios.co.uk forwards to this site keeping the path and ?s=. Change it here (e.g. to a short domain) and everything follows. */
+const TK_LINK_BASE = 'https://smrstudios.co.uk';
 const TK_DAYS = 90;
 const TK_RESERVED = ['admin','smr','smrdigital','smrgraphics','smrstudios','toolkit','api','login','signup','help','support','www','mail','demo','hub','player','plates','digital','graphics','marketing','about','terms','privacy','settings','account'];
 
@@ -18,6 +21,11 @@ function tk_db(): PDO {
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_resets (id TEXT PRIMARY KEY, uid INTEGER NOT NULL, expires INTEGER)");
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_biz (uid INTEGER PRIMARY KEY, handle TEXT UNIQUE, data TEXT NOT NULL DEFAULT '{}', logo INTEGER DEFAULT 0, live INTEGER DEFAULT 0, views INTEGER DEFAULT 0, updated INTEGER)");
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_events (id INTEGER PRIMARY KEY, at INTEGER, uid INTEGER DEFAULT 0, ev TEXT, val TEXT DEFAULT '')");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS tk_chats (id INTEGER PRIMARY KEY, uid INTEGER DEFAULT 0, vid TEXT DEFAULT '', name TEXT DEFAULT '', contact TEXT DEFAULT '', status TEXT DEFAULT 'open', created INTEGER, last INTEGER, unread_owner INTEGER DEFAULT 0, unread_user INTEGER DEFAULT 0, src_page TEXT DEFAULT '', lead_id INTEGER DEFAULT 0, last_push INTEGER DEFAULT 0, mailed_at INTEGER DEFAULT 0)");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS tk_chats_uid ON tk_chats(uid)");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS tk_chats_vid ON tk_chats(vid)");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS tk_chat_msgs (id INTEGER PRIMARY KEY, chat_id INTEGER NOT NULL, at INTEGER, who TEXT NOT NULL, text TEXT NOT NULL)");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS tk_chat_msgs_c ON tk_chat_msgs(chat_id, id)");
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_stats (uid INTEGER NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL, k TEXT NOT NULL DEFAULT '', src TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (uid, day, kind, k, src))");
         $ok = true;
     }
@@ -143,14 +151,97 @@ function tk_page_buttons(array $d): array {
 }
 
 /* A new sign-up goes into SMR Admin → Leads (status new, follow up tomorrow) with a push. */
-function tk_lead(string $name, string $business, string $email, string $phone, string $what, string $notes): void {
+function tk_lead(string $name, string $business, string $email, string $phone, string $what, string $notes, string $source = 'SMR Toolkit', bool $push = true, string $next = 'Say hello: they joined the toolkit'): int {
+    $id = 0;
     try {
         require_once __DIR__ . '/clients.php';
         $pdo = cl_db();
         $pdo->prepare('INSERT INTO leads (name, business, phone, email, what, source, status, next_at, next_what, notes, via, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
-            ->execute([$name, $business, $phone, $email, $what, 'SMR Toolkit', 'new', strtotime('tomorrow 10:00'), 'Say hello: they joined the toolkit', $notes, 'toolkit', now(), now()]);
+            ->execute([$name, $business, $phone, $email, $what, $source, 'new', strtotime('tomorrow 10:00'), $next, $notes, 'toolkit', now(), now()]);
+        $id = (int) $pdo->lastInsertId();
     } catch (Throwable $e) {}
-    try { require_once __DIR__ . '/push.php'; push_all('SMR Toolkit: ' . $what, trim($business . ($name !== '' ? ' · ' . $name : '')), '/demo-admin/#leads', 'tk-' . md5($email . $what)); } catch (Throwable $e) {}
+    if ($push) { try { require_once __DIR__ . '/push.php'; push_all('SMR Toolkit: ' . $what, trim($business . ($name !== '' ? ' · ' . $name : '')), '/demo-admin/#leads', 'tk-' . md5($email . $what)); } catch (Throwable $e) {} }
+    return $id;
+}
+
+/* ---------- live chat (toolkit "Ask us a question" ↔ SMR Admin → Chats) ---------- */
+const TK_VID = 'smr_tkv';
+const TK_CHAT_EMAIL = 'hello@smrstudios.co.uk';
+function tk_vid(bool $make): string {
+    $v = (string) ($_COOKIE[TK_VID] ?? '');
+    if (preg_match('/^[A-Za-z0-9_-]{20,40}$/', $v)) return $v;
+    if (!$make) return '';
+    $v = rand_token(18); set_cookie(TK_VID, $v, now() + 2 * 365 * 86400, '/', 'Lax'); $_COOKIE[TK_VID] = $v;
+    return $v;
+}
+/* The chat for this person: their account's chat when logged in (a chat they started before logging in on this device is joined to it), else this device's. */
+function tk_chat_find(?array $me, bool $make = false): ?array {
+    $pdo = tk_db(); $vid = tk_vid($make);
+    if ($me) {
+        $st = $pdo->prepare('SELECT * FROM tk_chats WHERE uid = ? ORDER BY last DESC LIMIT 1'); $st->execute([(int) $me['id']]); $c = $st->fetch();
+        if (!$c && $vid !== '') {
+            $st = $pdo->prepare('SELECT * FROM tk_chats WHERE vid = ? AND uid = 0 ORDER BY last DESC LIMIT 1'); $st->execute([$vid]); $c = $st->fetch();
+            if ($c) { $pdo->prepare('UPDATE tk_chats SET uid = ? WHERE id = ?')->execute([(int) $me['id'], (int) $c['id']]); $c['uid'] = (int) $me['id']; }
+        }
+        return $c ?: null;
+    }
+    if ($vid === '') return null;
+    $st = $pdo->prepare('SELECT * FROM tk_chats WHERE vid = ? AND uid = 0 ORDER BY last DESC LIMIT 1'); $st->execute([$vid]);
+    return $st->fetch() ?: null;
+}
+function tk_chat_msgs(int $chat, int $since = 0, int $limit = 200): array {
+    $st = tk_db()->prepare('SELECT id, at, who, text FROM tk_chat_msgs WHERE chat_id = ? AND id > ? ORDER BY id LIMIT ' . $limit);
+    $st->execute([$chat, $since]);
+    return array_map(function ($m) { return ['id' => (int) $m['id'], 'at' => (int) $m['at'], 'who' => $m['who'], 'text' => $m['text']]; }, $st->fetchAll());
+}
+function tk_chat_add(int $chat, string $who, string $text): int {
+    $pdo = tk_db();
+    $pdo->prepare('INSERT INTO tk_chat_msgs (chat_id, at, who, text) VALUES (?,?,?,?)')->execute([$chat, now(), $who, $text]);
+    $id = (int) $pdo->lastInsertId();
+    if ($who === 'u') $pdo->prepare("UPDATE tk_chats SET last = ?, unread_owner = unread_owner + 1, status = 'open' WHERE id = ?")->execute([now(), $chat]);
+    elseif ($who === 'o') $pdo->prepare("UPDATE tk_chats SET last = ?, unread_user = unread_user + 1 WHERE id = ?")->execute([now(), $chat]);
+    else $pdo->prepare('UPDATE tk_chats SET unread_user = unread_user + 1 WHERE id = ?')->execute([$chat]);
+    return $id;
+}
+/* Where to email someone about a reply: their account email, else an email they left in the chat. */
+function tk_chat_email(array $c): string {
+    if ((int) $c['uid']) { $st = tk_db()->prepare('SELECT email FROM tk_users WHERE id = ?'); $st->execute([(int) $c['uid']]); $e = (string) $st->fetchColumn(); if ($e !== '') return $e; }
+    return filter_var(trim((string) $c['contact']), FILTER_VALIDATE_EMAIL) ? strtolower(trim((string) $c['contact'])) : '';
+}
+/* One email when SMR has replied and it hasn't been read for 10 minutes (from the SMR mailbox; skipped when mail isn't set up). Runs at most every 2 minutes. */
+function tk_chat_mail_tick(): void {
+    if (too_many('tk-chatmail-tick', 1, 120)) return;
+    note_fail('tk-chatmail-tick');
+    $pdo = tk_db();
+    $rows = $pdo->query("SELECT c.*, (SELECT MAX(at) FROM tk_chat_msgs m WHERE m.chat_id = c.id AND m.who = 'o') AS oat FROM tk_chats c WHERE c.unread_user > 0")->fetchAll();
+    $cfg = null;
+    foreach ($rows as $c) {
+        $oat = (int) $c['oat'];
+        if (!$oat || $oat > now() - 600 || (int) $c['mailed_at'] >= $oat) continue;
+        $to = tk_chat_email($c);
+        if ($to === '') { $pdo->prepare('UPDATE tk_chats SET mailed_at = ? WHERE id = ?')->execute([now(), (int) $c['id']]); continue; }
+        if ($cfg === null) { require_once __DIR__ . '/mail.php'; $cfg = mail_cfg() ?: false; }
+        if (!$cfg) return;
+        $st = $pdo->prepare("SELECT text FROM tk_chat_msgs WHERE chat_id = ? AND who = 'o' ORDER BY id DESC LIMIT 1"); $st->execute([(int) $c['id']]);
+        $last = (string) $st->fetchColumn();
+        $name = trim(explode(' ', (string) $c['name'])[0]);
+        $body = 'Hi' . ($name !== '' ? ' ' . $name : '') . ",\n\nSMR replied to your message:\n\n\"" . mb_substr($last, 0, 800) . "\"\n\nRead it and reply here (open it on the same phone or computer you used before):\nhttps://smrstudios.co.uk/toolkit/#chat\n\nOr email us at " . TK_CHAT_EMAIL . ".\n\nSMR Digital";
+        try { [$msg] = mail_build($cfg, [$to], [], 'SMR replied to your message', $body); smtp_send($cfg, [$to], $msg); } catch (Throwable $e) {}
+        $pdo->prepare('UPDATE tk_chats SET mailed_at = ? WHERE id = ?')->execute([now(), (int) $c['id']]);
+    }
+}
+function tk_chat_row(array $c): array {
+    $pdo = tk_db(); $u = null; $b = null;
+    if ((int) $c['uid']) {
+        $st = $pdo->prepare('SELECT id, email, name FROM tk_users WHERE id = ?'); $st->execute([(int) $c['uid']]); $u = $st->fetch() ?: null;
+        $st = $pdo->prepare('SELECT handle, live, data FROM tk_biz WHERE uid = ?'); $st->execute([(int) $c['uid']]); $b = $st->fetch() ?: null;
+    }
+    $st = $pdo->prepare('SELECT who, text, at FROM tk_chat_msgs WHERE chat_id = ? ORDER BY id DESC LIMIT 1'); $st->execute([(int) $c['id']]); $m = $st->fetch() ?: [];
+    $d = $b ? (json_decode($b['data'], true) ?: []) : [];
+    return ['id' => (int) $c['id'], 'name' => $c['name'] !== '' ? $c['name'] : ($u['name'] ?? 'Visitor'), 'contact' => $c['contact'], 'status' => $c['status'], 'created' => (int) $c['created'], 'last' => (int) $c['last'],
+        'unread' => (int) $c['unread_owner'], 'seen' => (int) $c['unread_user'] === 0, 'page' => $c['src_page'], 'lead' => (int) $c['lead_id'],
+        'account' => $u ? ['email' => $u['email'], 'biz' => (string) ($d['biz'] ?? ''), 'type' => (string) ($d['type'] ?? ''), 'phone' => (string) (($d['wa'] ?? '') ?: ($d['phone'] ?? '')), 'handle' => (string) ($b['handle'] ?? ''), 'live' => (int) ($b['live'] ?? 0)] : null,
+        'snippet' => $m ? (($m['who'] === 'o' ? 'You: ' : ($m['who'] === 'auto' ? 'Auto: ' : '')) . mb_substr($m['text'], 0, 120)) : ''];
 }
 
 /* ---------- website check ---------- */
