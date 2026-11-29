@@ -60,4 +60,26 @@ L.after.push(r => { if (!GROUPS.includes(r.v) || r.id) return; const w = $('#mai
   setTimeout(() => $$('.t3links', w).forEach(box => { $$('a', box).forEach(a => { if (have.has(a.getAttribute('href'))) a.remove(); }); if (!box.querySelector('a')) box.remove(); }), 0); });
 /* the Tools page keeps the Coming soon list f2.js adds elsewhere out of the way */
 L.after.push(r => { if (r.v !== 'alltools') return; $$('#main .soongrp:not(.ls-soongrp)').forEach(x => x.remove()); });
+
+/* ---------- Phase 2: section pages. One header, then the page's tools in one list, then the listings ---------- */
+const SEC = new Set(['help', 'funding', 'directory', 'events', 'activities', 'volunteering', 'training', 'venues', 'discounts', 'staff', 'youth', 'careers', 'courses', 'freekit', 'prayer', 'calendar', 'numbers', 'sponsor', 'policies', 'pastfunders', 'appeals', 'seasonal', 'weekly', 'studio', 'needs', 'probono', 'partners', 'impact', 'writer', 'planner', 'campaigns', 'howto', 'donate', 'brand', 'linkpage', 'forms', 'freepost', 'review', 'brief', 'oms', 'funded', 'systems', 'why', 'templates', 'setup', 'reminders', 'saved', 'inbox', 'jobs', 'workspace', 'volinbox', 'qr', 'shortlinks']);
+L.lsSEC = SEC;
+const TOOLSEL = ':scope > .secTools, :scope > .t3links, :scope > .wzl, :scope > .tgrid';
+L.after.push(r => { const on = SEC.has(r.v) && !r.id; document.body.classList.toggle('ls-sec', on); if (!on) return;
+  const w = $('#main > .wrap'); if (!w || w.classList.contains('ls-sec')) return; w.classList.add('ls-page', 'ls-sec');
+  /* header order: title, lede, pass-it-on line, then the small "last checked" note */
+  const hd = $(':scope > .sec-h > div', w) || $(':scope > .sec-h', w); const links = hd ? $$(':scope > a.fklink', hd) : [];
+  if (hd) $$(':scope > .notice', hd).forEach(n => hd.append(n));
+  /* the page's own tools sit together, straight under the header (links that were inside the header join them; the languages offer goes last) */
+  const tools = $$(TOOLSEL, w); if (tools.length || links.length) { const g = document.createElement('section'); g.className = 'ls-tg'; g.setAttribute('aria-label', 'Tools for this page');
+    (tools[0] || $(':scope > .sec-h', w)?.nextElementSibling || w.lastChild).before(g); tools.forEach(t => g.append(t));
+    const lk = links.filter(a => !a.classList.contains('langtip')), lang = links.filter(a => a.classList.contains('langtip'));
+    if (lk.length) { const box = document.createElement('div'); box.className = 't3links'; lk.forEach(a => box.append(a)); g.append(box); }
+    if (lang.length) { const box = document.createElement('div'); box.className = 't3links ls-lang'; lang.forEach(a => box.append(a)); g.append(box); }
+    /* the same link twice in the list: keep the first */
+    const seen = new Set(); $$('a.fklink', g).forEach(a => { const h = a.getAttribute('href'); if (seen.has(h)) a.remove(); else seen.add(h); });
+    $$('.t3links', g).forEach(b => { if (!b.querySelector('a')) b.remove(); }); }
+  /* listings: one column on phones, 8 at a time with Show more */
+  $$(':scope > .grid', w).forEach(gr => { if (!gr.querySelector(':scope > .card')) return; gr.classList.add('vlist', 'ls-vlist'); const sa = gr.nextElementSibling?.matches('[data-showmore]') ? gr.nextElementSibling.nextElementSibling : null; if (sa?.matches('[data-seeall]')) sa.remove(); });
+});
 });
