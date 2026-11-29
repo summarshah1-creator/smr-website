@@ -25391,6 +25391,73 @@
    ]
   },
   {
+   "slug": "augb-luton",
+   "name": "Association of Ukrainians in Great Britain (Luton branch)",
+   "aliases": [
+    "AUGB Luton",
+    "Association of Ukrainians in Great Britain",
+    "Luton Ukrainian community"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/augb-luton/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "note": "Owner-supplied logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Luton Council refugee support page, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "augb-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "augb-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1221,
+     "h": 1514
+    },
+    {
+     "file": "augb-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1221,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "augb-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1221,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "augb-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "augb-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "baps-luton",
    "name": "BAPS Shri Swaminarayan Mandir Luton",
    "aliases": [
