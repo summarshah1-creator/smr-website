@@ -274,6 +274,7 @@
 - Stopsley Baptist Church (sbc mark + SMR lockup)
 - Storm Gym
 - Strathmore Avenue Methodist Church (SMR-made lockup)
+- STREETS (International Sports Management Consultancy Ltd)
 - SUEZ
 - Sundon Park Baptist Church (SMR lockup with the church emblem)
 - Sunnah Archery Club

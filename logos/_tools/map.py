@@ -216,7 +216,7 @@ M['luton-council'][3].append(('new/luton-wordmark.png','wordmark'))
 M['lscm']=('mosques','Luton Sunni Council of Mosques',['LSCM'],[('new/lscm.png','logo'),('new/lscm-lockup.png','lockup')])
 M['lcm']=('mosques','Luton Council of Mosques',['LCM'],[('new/lcm.png','logo'),('new/lcm-strip.png','logo-alt')])
 # ---------- added 15 Nov, batch 2 ----------
-M['higher-ground']=('community','Higher Ground',[],[('new/higher-ground.png','logo'),('new/higher-ground-alt.png','logo-alt')])
+M['higher-ground']=('community','Higher Ground',['Higher Ground Luton'],[('hand/higher-ground-logo.svg','logo'),('new/higher-ground.png','badge')])  # owner 29 Nov: wordmark is the main logo, round badge kept
 M['aegis']=('businesses','Aegis Support Services',['Aegis'],[('new/aegis.png','logo'),('new/aegis-training.png','training')])
 M['community-interest-luton']=('charities','Community Interest Luton',['CIL'],[('hand/community-interest-luton-logo.svg','logo'),('hand/community-interest-luton-logo-white.svg','logo-white'),('hand/community-interest-luton-logo-black.svg','logo-black'),('hand/community-interest-luton-logo-on-dark.svg','logo-on-dark')])  # owner approved redraw 28 Nov 2026 (source: hand/community-interest-luton-source.jpg)
 M['one-eid']=('campaigns','1 Eid',['One Eid'],[('new/one-eid.png','logo')])
@@ -568,3 +568,6 @@ M['limbury-baptist']=('community','Limbury Baptist Church (emblem redrawn as vec
 M['stopsley-baptist']=('community','Stopsley Baptist Church (sbc mark + SMR lockup)',['Stopsley Baptist Church','Stopsley Baptist','SBC Luton'],[('hand/stopsley-baptist-logo.svg','logo'),('hand/stopsley-baptist-logo-white.svg','logo-white'),('hand/stopsley-baptist-logo-black.svg','logo-black'),('hand/stopsley-baptist-icon.svg','icon')])
 M['bramingham-park-church']=('community','Bramingham Park Church',['Bramingham Park Church','Bramingham Park Baptist Church'],[('hand/bramingham-park-church-logo.svg','logo'),('hand/bramingham-park-church-logo-white.svg','logo-white'),('hand/bramingham-park-church-logo-black.svg','logo-black'),('hand/bramingham-park-church-icon.svg','icon')])
 M['stanton-road-baptist']=('community','Stanton Road Baptist Church (SMR-made text logo)',['Stanton Road Baptist Church','Stanton Road Baptist'],[('hand/stanton-road-baptist-logo.svg','logo'),('hand/stanton-road-baptist-logo-white.svg','logo-white'),('hand/stanton-road-baptist-logo-black.svg','logo-black'),('hand/stanton-road-baptist-icon.svg','icon')])
+
+# ---------- owner 29 Nov 2026 ----------
+M['streets']=('community','STREETS (International Sports Management Consultancy Ltd)',['Streets','Streets Pro','STREETS'],[('hand/streets-logo.svg','logo'),('hand/streets-logo-short.svg','logo-short'),('hand/streets-icon.svg','icon')])

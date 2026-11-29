@@ -25048,64 +25048,87 @@
   {
    "slug": "higher-ground",
    "name": "Higher Ground",
-   "aliases": [],
+   "aliases": [
+    "Higher Ground Luton"
+   ],
    "category": "community",
    "category_name": "Council, public & youth",
    "path": "community/higher-ground/",
    "styles": [
     "logo",
-    "logo-alt"
+    "badge"
    ],
-   "original_vector": true,
-   "quality": "redrawn",
+   "original_vector": false,
+   "quality": "hd",
    "details": {
     "address": "63 Inkerman Street, Luton",
-    "postcode": "LU1 1JD"
+    "postcode": "LU1 1JD",
+    "website": "https://higherground.org.uk",
+    "note": "Community initiative founded by Luton residents. Main logo = the HIGHER / GROUND wordmark with navy and orange steps, traced from the owner's screenshot (29 Nov 2026); the earlier round navy badge is kept as 'badge'. On dark the navy steps are lifted to #5f7fc4 so they show.",
+    "source": "higherground.org.uk, checked 29 Nov 2026"
    },
    "signed_off": false,
    "files": [
     {
-     "file": "higher-ground-logo.svg",
-     "variant": "logo",
-     "style": "logo",
-     "vector": true,
-     "redrawn": true
+     "file": "higher-ground-badge-black.png",
+     "variant": "badge-black",
+     "style": "badge",
+     "w": 1600,
+     "h": 1600,
+     "made": true
     },
     {
-     "file": "higher-ground-logo.png",
-     "variant": "logo",
-     "style": "logo",
+     "file": "higher-ground-badge-black.svg",
+     "variant": "badge-black",
+     "style": "badge",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "higher-ground-badge-brand-colour.png",
+     "variant": "badge-brand-colour",
+     "style": "badge",
+     "w": 1600,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "higher-ground-badge-white.png",
+     "variant": "badge-white",
+     "style": "badge",
+     "w": 1600,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "higher-ground-badge-white.svg",
+     "variant": "badge-white",
+     "style": "badge",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "higher-ground-badge.png",
+     "variant": "badge",
+     "style": "badge",
      "w": 1600,
      "h": 1600
     },
     {
-     "file": "higher-ground-logo-alt.svg",
-     "variant": "logo-alt",
-     "style": "logo-alt",
+     "file": "higher-ground-badge.svg",
+     "variant": "badge",
+     "style": "badge",
      "vector": true,
-     "redrawn": true
-    },
-    {
-     "file": "higher-ground-logo-alt.png",
-     "variant": "logo-alt",
-     "style": "logo-alt",
-     "w": 1568,
-     "h": 871
+     "traced": true
     },
     {
      "file": "higher-ground-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
      "w": 1600,
-     "h": 1600,
-     "made": true
-    },
-    {
-     "file": "higher-ground-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1600,
-     "h": 1600,
+     "h": 884,
      "made": true
     },
     {
@@ -25113,6 +25136,31 @@
      "variant": "logo-black",
      "style": "logo",
      "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "higher-ground-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1600,
+     "h": 884,
+     "made": true
+    },
+    {
+     "file": "higher-ground-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "higher-ground-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 884,
      "made": true
     },
     {
@@ -25120,53 +25168,22 @@
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
+     "traced": true,
      "made": true
     },
     {
-     "file": "higher-ground-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
+     "file": "higher-ground-logo.png",
+     "variant": "logo",
      "style": "logo",
      "w": 1600,
-     "h": 1600,
-     "made": true
+     "h": 884
     },
     {
-     "file": "higher-ground-logo-alt-black.png",
-     "variant": "logo-alt-black",
-     "style": "logo-alt",
-     "w": 1568,
-     "h": 871,
-     "made": true
-    },
-    {
-     "file": "higher-ground-logo-alt-white.png",
-     "variant": "logo-alt-white",
-     "style": "logo-alt",
-     "w": 1568,
-     "h": 871,
-     "made": true
-    },
-    {
-     "file": "higher-ground-logo-alt-black.svg",
-     "variant": "logo-alt-black",
-     "style": "logo-alt",
+     "file": "higher-ground-logo.svg",
+     "variant": "logo",
+     "style": "logo",
      "vector": true,
-     "made": true
-    },
-    {
-     "file": "higher-ground-logo-alt-white.svg",
-     "variant": "logo-alt-white",
-     "style": "logo-alt",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "higher-ground-logo-alt-on-dark.png",
-     "variant": "logo-alt-on-dark",
-     "style": "logo-alt",
-     "w": 1568,
-     "h": 871,
-     "made": true
+     "traced": true
     }
    ]
   },
@@ -41762,6 +41779,211 @@
      "w": 1024,
      "h": 1024,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "streets",
+   "name": "STREETS (International Sports Management Consultancy Ltd)",
+   "aliases": [
+    "Streets",
+    "Streets Pro",
+    "STREETS",
+    "International Sports Management Consultancy"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/streets/",
+   "styles": [
+    "logo",
+    "logo-short",
+    "icon"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "23-27 King Street, Luton",
+    "postcode": "LU1 2DW",
+    "website": "https://streets-pro.com",
+    "email": "admin@streets-pro.com",
+    "phone": "07427 599338",
+    "instagram": "https://www.instagram.com/streetsprogram",
+    "x": "https://x.com/streetsprogram",
+    "company_no": "13878031",
+    "note": "Not-for-profit company limited by guarantee (trading as STREETS). Sport and physical activity to improve health, learning and life chances in Luton. Logo traced from the owner's file (29 Nov 2026); logo-short and icon cut from it.",
+    "source": "streets-pro.com and Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "streets-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 1024,
+     "h": 1024,
+     "made": true
+    },
+    {
+     "file": "streets-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 1024,
+     "h": 1024,
+     "made": true
+    },
+    {
+     "file": "streets-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1024,
+     "h": 1024
+    },
+    {
+     "file": "streets-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "traced": true
+    },
+    {
+     "file": "streets-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-black.png",
+     "variant": "logo-short-black",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-black.svg",
+     "variant": "logo-short-black",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-on-dark.png",
+     "variant": "logo-short-on-dark",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-on-dark.svg",
+     "variant": "logo-short-on-dark",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-white.png",
+     "variant": "logo-short-white",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short-white.svg",
+     "variant": "logo-short-white",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo-short.png",
+     "variant": "logo-short",
+     "style": "logo-short",
+     "w": 1600,
+     "h": 543
+    },
+    {
+     "file": "streets-logo-short.svg",
+     "variant": "logo-short",
+     "style": "logo-short",
+     "vector": true,
+     "traced": true
+    },
+    {
+     "file": "streets-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 543,
+     "made": true
+    },
+    {
+     "file": "streets-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "traced": true,
+     "made": true
+    },
+    {
+     "file": "streets-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 543
+    },
+    {
+     "file": "streets-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "traced": true
     }
    ]
   }

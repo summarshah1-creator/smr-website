@@ -881,7 +881,10 @@
  },
  "higher-ground": {
   "address": "63 Inkerman Street, Luton",
-  "postcode": "LU1 1JD"
+  "postcode": "LU1 1JD",
+  "website": "https://higherground.org.uk",
+  "note": "Community initiative founded by Luton residents. Main logo = the HIGHER / GROUND wordmark with navy and orange steps, traced from the owner's screenshot (29 Nov 2026); the earlier round navy badge is kept as 'badge'. On dark the navy steps are lifted to #5f7fc4 so they show.",
+  "source": "higherground.org.uk, checked 29 Nov 2026"
  },
  "diverse-fm": {
   "note": "Luton community radio, 102.8 FM"
@@ -1724,5 +1727,17 @@
  },
  "stanton-road-baptist": {
   "source": "SMR-made text logo, not the church's own (owner 25 Nov 2026)"
+ },
+ "streets": {
+  "address": "23-27 King Street, Luton",
+  "postcode": "LU1 2DW",
+  "website": "https://streets-pro.com",
+  "email": "admin@streets-pro.com",
+  "phone": "07427 599338",
+  "instagram": "https://www.instagram.com/streetsprogram",
+  "x": "https://x.com/streetsprogram",
+  "company_no": "13878031",
+  "note": "Not-for-profit company limited by guarantee (trading as STREETS). Sport and physical activity to improve health, learning and life chances in Luton. Logo traced from the owner's file (29 Nov 2026); logo-short and icon cut from it.",
+  "source": "streets-pro.com and Companies House, checked 29 Nov 2026"
  }
 }
