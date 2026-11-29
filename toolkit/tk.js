@@ -77,8 +77,8 @@ TK.slug = function (s) { return String(s || '').toLowerCase().normalize('NFKD').
 TK.debounce = function (f, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { f.apply(s, a); }, ms); }; };
 TK.ls = function (k, v) { try { if (arguments.length > 1) { localStorage.setItem('tk_' + k, JSON.stringify(v)); return v; } var r = localStorage.getItem('tk_' + k); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
 /* link pages are shared on the brand address (smrstudios.co.uk sends visitors on to this site, keeping the path and ?s=) */
-TK.LINK_BASE = 'https://smrstudios.co.uk';   // replaced by the server's TK_LINK_BASE (sent as linkBase)
-TK.PAGE_HOST = 'smrstudios.co.uk';
+TK.LINK_BASE = 'https://smrgraphics.co.uk';   // replaced by the server's TK_LINK_BASE (sent as linkBase)
+TK.PAGE_HOST = 'smrgraphics.co.uk';
 TK.EMAIL = 'hello@smrstudios.co.uk';
 TK.pageURL = function (h) { return TK.LINK_BASE + '/@' + (h || TK.S.handle || ''); };
 TK.pageURLShort = function (h) { return TK.LINK_BASE.replace(/^https?:\/\//, '') + '/@' + (h || TK.S.handle || ''); };

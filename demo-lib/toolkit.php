@@ -9,7 +9,7 @@ require_once __DIR__ . '/bootstrap.php';
 const TK_COOKIE = 'smr_tk';
 /* SMR Link (the free link pages): ONE setting for the public address. Pages are shown and shared as <base>/@<handle>.
    smrstudios.co.uk forwards to this site keeping the path and ?s=. Change it here (e.g. to a short domain) and everything follows. */
-const TK_LINK_BASE = 'https://smrstudios.co.uk';
+const TK_LINK_BASE = 'https://smrgraphics.co.uk';
 const TK_DAYS = 90;
 const TK_RESERVED = ['admin','smr','smrdigital','smrgraphics','smrstudios','toolkit','api','login','signup','help','support','www','mail','demo','hub','player','plates','digital','graphics','marketing','about','terms','privacy','settings','account'];
 
@@ -240,7 +240,7 @@ function tk_chat_mail_tick(): void {
         $st = $pdo->prepare("SELECT text FROM tk_chat_msgs WHERE chat_id = ? AND who = 'o' ORDER BY id DESC LIMIT 1"); $st->execute([(int) $c['id']]);
         $last = (string) $st->fetchColumn();
         $name = trim(explode(' ', (string) $c['name'])[0]);
-        $body = 'Hi' . ($name !== '' ? ' ' . $name : '') . ",\n\nSMR replied to your message:\n\n\"" . mb_substr($last, 0, 800) . "\"\n\nRead it and reply here (open it on the same phone or computer you used before):\nhttps://smrstudios.co.uk/toolkit/#chat\n\nOr email us at " . TK_CHAT_EMAIL . ".\n\nSMR Digital";
+        $body = 'Hi' . ($name !== '' ? ' ' . $name : '') . ",\n\nSMR replied to your message:\n\n\"" . mb_substr($last, 0, 800) . "\"\n\nRead it and reply here (open it on the same phone or computer you used before):\nhttps://smrgraphics.co.uk/toolkit/#chat\n\nOr email us at " . TK_CHAT_EMAIL . ".\n\nSMR Digital";
         try { [$msg] = mail_build($cfg, [$to], [], 'SMR replied to your message', $body); smtp_send($cfg, [$to], $msg); } catch (Throwable $e) {}
         $pdo->prepare('UPDATE tk_chats SET mailed_at = ? WHERE id = ?')->execute([now(), (int) $c['id']]);
     }
