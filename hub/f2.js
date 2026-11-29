@@ -1771,25 +1771,27 @@ PASS.careers = 'Pass these on to anyone looking for work, a course or a change o
    mostly-white logos sit on a dark tile, mostly-black ones on a plain white tile; no logo = a tint of the
    section colour. Colours worked out once per logo in the browser and kept on the device.
    ===================================================================== */
-const LCOL = store.get('logocol2', {}) || {};
+const LCOL = store.get('logocol6', {}) || {};
 const logoColour = img => new Promise(res => { let key = img.currentSrc || img.src; if (!key) return res(null);
   if (key.includes('/lgd/')) { key = key.replace('/lgd/', '/lg/'); const im2 = new Image(); im2.src = key; img = im2; } /* colours always come from the normal (light-background) logo */
   if (LCOL[key]) return res(LCOL[key]);
   const go = () => { try { const n = 40, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data;
     let w = 0, k = 0, tot = 0; const bins = {}; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 120) continue; tot++; const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       if (mn > 225) { w++; continue; } if (mx < 45) { k++; continue; } if (mx - mn < 28) { mx > 140 ? w += .5 : k += .5; continue; } const q = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5); const o = bins[q] || (bins[q] = [0, 0, 0, 0]); o[0] += r; o[1] += g; o[2] += b; o[3]++; }
-    if (!tot) return res(null); const best = Object.values(bins).sort((a, b) => b[3] - a[3])[0], col = best && best[3] > tot * .08 ? '#' + [0, 1, 2].map(j => Math.round(best[j] / best[3]).toString(16).padStart(2, '0')).join('') : null;
+    if (!tot) return res(null); const satOf = o => { const r = o[0] / o[3], g = o[1] / o[3], b = o[2] / o[3]; return Math.max(r, g, b) - Math.min(r, g, b); }, big = (l => l.length ? l : Object.values(bins).filter(o => o[3] > tot * .04))(Object.values(bins).filter(o => o[3] > tot * .08)), best = big.length ? ((big.filter(o => satOf(o) > 40).length ? big.filter(o => satOf(o) > 40) : big).sort((a, b) => b[3] - a[3])[0]) : null, col = best ? '#' + [0, 1, 2].map(j => Math.round(best[j] / best[3]).toString(16).padStart(2, '0')).join('') : null;
     /* pale outline test (owner 29 Nov): if most of the logo's outer edge is white/near-white it would vanish on a pale card */
     let ed = 0, pl = 0; const A = (x, y) => x < 0 || y < 0 || x >= n || y >= n ? 0 : d[(y * n + x) * 4 + 3];
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4; if (d[i + 3] < 120) continue; if (A(x + 1, y) >= 120 && A(x - 1, y) >= 120 && A(x, y + 1) >= 120 && A(x, y - 1) >= 120) continue;
       ed++; const r = d[i], g = d[i + 1], b = d[i + 2]; if ((.2126 * r + .7152 * g + .0722 * b) / 255 > .85 && Math.max(r, g, b) - Math.min(r, g, b) < 40) pl++; }
     const pale = ed > 0 && pl / ed > .6;
-    const kind = pale ? 'white' : col ? 'col' : 'black', v = { kind, col: kind === 'col' ? col : null }; LCOL[key] = v; store.set('logocol2', LCOL); res(v); } catch (e) { res(null); } };
+    const kind = col ? 'col' : pale ? 'white' : 'black', v = { kind, col, pale }; LCOL[key] = v; store.set('logocol6', LCOL); res(v); } catch (e) { res(null); } };
   img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
+/* hand-picked card tinges where the automatic pick isn't the logo's best contrast colour (owner 29 Nov) */
+const TINT_PICK = { 'chiltern-academy': '#4f9e4b' };
 const CARDSEL = '#main .card, #main .dcard, #main .ocard, #main .dlcard, #main .orgcard, #main .lcard, #main .vcard, #main .fcard, #main .dealcard, #main .orghead';
 const tintCards = () => { $$(CARDSEL).forEach(cd => { if (cd.dataset.lt) return; cd.dataset.lt = 1; cd.classList.add('ltint'); const img = cd.querySelector('img:not(.ti):not([aria-hidden="true"])');
   if (!img) { if (!cd.style.getPropertyValue('--lc')) cd.style.setProperty('--lc', getComputedStyle(cd).getPropertyValue('--sec').trim() || 'var(--blue)'); return; }
-  logoColour(img).then(v => { if (!v) return; const box = img.closest('.logo, .dlogo, .olg, .mono, figure, span, div') || img.parentElement; box.classList.add('lgbox', 'lg-' + v.kind); if (v.col) cd.style.setProperty('--lc', v.col); else cd.classList.add('ln-' + v.kind); }); }); };
+  logoColour(img).then(v => { if (!v) return; const box = img.closest('.logo, .dlogo, .olg, .mono, figure, span, div') || img.parentElement; box.classList.add('lgbox', 'lg-' + v.kind); const sl = ((img.getAttribute('src') || '').match(/lgd?\/([a-z0-9-]+)\.webp/) || [])[1], tc = TINT_PICK[sl] || v.col; if (tc) cd.style.setProperty('--lc', tc); else cd.classList.add('ln-' + v.kind); if (v.pale) cd.classList.add('ln-pale'); }); }); };
 L.after.push(() => { requestAnimationFrame(tintCards); setTimeout(tintCards, 600); });
 /* loaded images drop the loading shimmer (it showed as a grey box behind transparent logos); org page logo gets the same white/black check */
 const imgOk = e => { const t = e.target; if (t && t.tagName === 'IMG') t.dataset.ok = 1; };

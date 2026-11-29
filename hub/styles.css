@@ -994,8 +994,6 @@ table .pkb,.t .pkb{min-height:38px;padding:6px 10px}
 :root[data-theme="dark"] .lgbox img{filter:none!important}
 :root[data-theme="dark"] img.pg-logo{background:#fff!important;border-radius:14px!important;padding:10px!important;filter:none!important}
 :root[data-theme="dark"] img[src*="lg/"]:not(.lgbox img):not(.pg-logo),:root[data-theme="dark"] img[src*="lgs/"]:not(.lgbox img){background:#fff!important;box-shadow:0 0 0 6px #fff!important;border-radius:1px;filter:none!important}
-/* Light mode (owner 29 Nov): a logo that is mostly white / very pale would vanish on a pale card, so that whole card turns a deep contrasting colour instead (logo untouched) */
-:root:not([data-theme="dark"]) .ltint.ln-white{background:#2c2b3b!important;border-color:#2c2b3b!important;color:#fff}
-:root:not([data-theme="dark"]) .ltint.ln-white h3,:root:not([data-theme="dark"]) .ltint.ln-white .meta,:root:not([data-theme="dark"]) .ltint.ln-white .meta span,:root:not([data-theme="dark"]) .ltint.ln-white p,:root:not([data-theme="dark"]) .ltint.ln-white .svline{color:#fff!important}
-:root:not([data-theme="dark"]) .ltint.ln-white .tag{background:rgba(255,255,255,.14);color:#fff}
-:root:not([data-theme="dark"]) img.pg-logo.lg-white{background:#2c2b3b;border-radius:14px;padding:10px}
+/* Light mode (owner 29 Nov): a logo with a white/pale outer edge gets a stronger tinge of its own main colour so its white parts stand out (still a light card, text unchanged) */
+:root:not([data-theme="dark"]) .ltint.ln-pale{background:color-mix(in srgb,var(--lc,#5b6b8a) 20%,var(--sheet,#fff))!important;border-color:color-mix(in srgb,var(--lc,#5b6b8a) 35%,var(--line,#e5e4ee))!important}
+:root:not([data-theme="dark"]) .ltint.ln-pale.ln-white{--lc:#7d8597}
