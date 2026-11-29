@@ -82,4 +82,37 @@ L.after.push(r => { const on = SEC.has(r.v) && !r.id; document.body.classList.to
   /* listings: one column on phones, 8 at a time with Show more */
   $$(':scope > .grid', w).forEach(gr => { if (!gr.querySelector(':scope > .card')) return; gr.classList.add('vlist', 'ls-vlist'); const sa = gr.nextElementSibling?.matches('[data-showmore]') ? gr.nextElementSibling.nextElementSibling : null; if (sa?.matches('[data-seeall]')) sa.remove(); });
 });
+/* ---------- Phase 3: tool flows and the account page. Centred header, forms and results stay left ---------- */
+const FLOW = new Set(['tool', 'evplan', 'evpromo', 'riskbuild', 'dbshelp', 'giftaid', 'appealkit', 'bidcheck', 'volrole', 'toc', 'dpcheck', 'captions', 'proofread', 'minutes', 'pdfsign', 'logoservice', 'getmatched', 'formedit', 'formfill', 'formres', 'appeal', 'camp', 'volunteer', 'needscall', 'issue', 'soon', 'soonAll', 'faithconfirm', 'myvols', 'hours', 'account', 'lets', 'about', 'privacy', 'terms', 'cookies', 'legal', 'security', 'serviceterms', 'dataterms', 'children', 'fundsources', 'stalefunds', 'segments', 'promos', 'brandassets', 'analytics']);
+L.lsFLOW = FLOW;
+L.after.push(r => { const on = FLOW.has(r.v) && !(SEC.has(r.v) && !r.id); document.body.classList.toggle('ls-flowb', on); if (!on) return;
+  const w = $('#main > .wrap'); if (!w || w.classList.contains('ls-flow')) return; w.classList.add('ls-page', 'ls-flow'); if (r.v === 'account') w.classList.add('ls-acct');
+  /* the 1-2-3 steps line wraps and centres instead of scrolling sideways */
+  $$(':scope > .fsteps', w).forEach(o => o.classList.add('ls-steps'));
+  /* page-level headings get the same centred header as Home */
+  $$(':scope > h2', w).forEach(h => h.classList.add('ls-sh'));
+  /* dashboard: Recommended tiles become rows */
+  $$(':scope > .board', w).forEach(b => { const tiles = $$(':scope > a.tile', b); if (!tiles.length || tiles.length !== b.children.length) return;
+    b.outerHTML = lsList(tiles.map(a => { const h = (a.getAttribute('href') || '#').slice(1); return lsRow(h, h, $('b', a)?.textContent || '', $('div > span', a)?.textContent || ''); })); });
+  /* dashboard: New for you cards stack instead of a sideways row */
+  $$(':scope > .board.notes', w).forEach(b => b.classList.add('ls-stack'));
+});
+/* ---------- Section colour tints (owner 29 Nov). The one place to change which page belongs to which section.
+   Section pages get a light wash of --sec (lists.css); tool flows and forms only a thin line; home, Tools, account and legal pages stay neutral. ---------- */
+const SECMAP = {
+  help: 'help find needs needscall prayer venues probono discounts staff youth policies freekit',
+  funding: 'fundsup funding pastfunders sponsor numbers partners appeals appeal bidcheck giftaid appealkit funded fundsources stalefunds getmatched impact toc donate',
+  directory: 'directory org faithconfirm',
+  events: 'events activities calendar evplan evpromo riskbuild',
+  volunteering: 'volunteering volrole volunteer volinbox myvols hours dbshelp',
+  learning: 'training careers courses',
+  marketing: 'tools planner captions proofread qr shortlinks linkpage forms formedit formfill formres brand writer campaigns howto templates seasonal minutes pdfsign review dpcheck freepost',
+  design: 'studio brief oms systems logoservice camp why setup'
+};
+const SEC_OF = {}; Object.entries(SECMAP).forEach(([k, l]) => l.split(' ').forEach(v => SEC_OF[v] = k));
+L.lsSECMAP = SECMAP;
+L.after.push(r => { let v = r.v; if (v === 'tool' && r.id) v = ((T.TL || {})[r.id] || {}).route || ({ polprog: 'policies', stats: 'numbers', clash: 'calendar' })[r.id] || '';
+  const k = SEC_OF[v] || ''; const flow = FLOW.has(r.v) && !(SEC.has(r.v) && !r.id) || /^formedit|^formfill/.test(r.v);
+  const b = document.body; if (k) b.dataset.sec = k; else delete b.dataset.sec;
+  b.classList.toggle('ls-tint', !!k && !flow); b.classList.toggle('ls-line', !!k && flow); });
 });

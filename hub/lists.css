@@ -114,3 +114,86 @@
 .ls-sec .minnudge a{display:inline-flex;align-items:center;min-height:44px}
 .ls-sec [data-scd]{min-height:44px;min-width:44px}
 .ls-sec [data-lpmv]{min-width:44px;min-height:44px}
+
+/* ---------- Phase 3: tool flows + account (forms, results, checklists and long text stay left) ---------- */
+.ls-flow>.back{margin-bottom:6px}
+.ls-flow .ls-steps{flex-wrap:wrap;justify-content:safe center;overflow:visible;max-width:44em;margin-left:auto;margin-right:auto}
+.ls-flow .ls-steps li{flex:0 1 auto;white-space:normal}
+.ls-flow>.row,.ls-flow>.btnrow{justify-content:safe center}
+.ls-flow .row:not(:only-child),.ls-flow .card .row,.ls-flow .toolsec .row,.ls-flow form .row{justify-content:flex-start}
+.ls-flow>.row:only-child{justify-content:safe center}
+.ls-flow>.note{text-align:center;max-width:40em;margin-left:auto;margin-right:auto}
+.ls-flow>.empty2,.ls-flow .empty2{text-align:center}
+.ls-flow>h2.ls-sh{text-align:center;margin-top:30px!important;padding-top:16px;border-top:2px solid var(--ink);font-size:1.25rem}
+.ls-flow>h2.ls-sh+.note,.ls-flow>h2.ls-sh+p.note{text-align:center}
+.ls-flow>.ls-list{margin-top:10px}
+.ls-flow>.ls-list+.note{text-align:center}
+.ls-flow .board.notes.ls-stack{display:grid!important;grid-auto-flow:row!important;grid-template-columns:1fr!important;grid-auto-columns:auto!important;overflow:visible!important;gap:10px}
+@media(min-width:760px){.ls-flow .board.notes.ls-stack{grid-template-columns:repeat(2,1fr)!important}}
+/* account quick links (Inbox, Forms, Your one link, reminders…) read as rows */
+.ls-acct .qgrid,.ls-acct .accx{display:block!important;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);overflow:hidden}
+.ls-acct .qgrid .qcat,.ls-acct .accx .qcat{border:0;border-radius:0;box-shadow:none;background:none;min-height:56px;padding:12px 16px;border-top:1px solid var(--line)}
+.ls-acct .qgrid .qcat:first-child,.ls-acct .accx .qcat:first-child{border-top:0}
+.ls-acct .qgrid a.qcat::after,.ls-acct .accx a.qcat::after{content:'';width:8px;height:8px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:4px;flex:none}
+.ls-acct .qgrid a.qcat span,.ls-acct .accx a.qcat span{flex:1}
+.ls-acct .qgrid a.qcat:focus-visible,.ls-acct .accx a.qcat:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+/* site footer: intro and the "built by" line centred (owner rule, 29 Nov) */
+footer .fintro{text-align:center;display:flex;flex-direction:column;align-items:center}
+footer .fintro p{max-width:34em;margin-left:auto;margin-right:auto}
+footer .built{text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+footer .flisten{text-align:center}
+/* phones: the current-page crumb repeats the heading just under it, so the back bar keeps only Back + Share */
+@media(max-width:700px){.ls-page>.back>span:not([class]){display:none}.ls-page>.back>span:not([class])+.pgs,.ls-page>.back>span:not([class])~[data-sharehere]{margin-left:0}}
+
+/* ---------- Section colour tints (owner 29 Nov). body[data-sec] is set in lists.js (SECMAP); hues from the app's INK palette ---------- */
+body[data-sec=help]{--sec:#D23F5C}
+body[data-sec=funding]{--sec:#2E7CD6}
+body[data-sec=directory]{--sec:#7448D8}
+body[data-sec=events]{--sec:#DD6428}
+body[data-sec=volunteering]{--sec:#16865F}
+body[data-sec=learning]{--sec:#13858D}
+body[data-sec=marketing]{--sec:#B23DB0}
+body[data-sec=design]{--sec:#C08A0E}
+body.ls-tint{--secw:6%;--secw2:2.5%;background:linear-gradient(to bottom,color-mix(in oklab,var(--sec) var(--secw),var(--board)) 0,color-mix(in oklab,var(--sec) var(--secw),var(--board)) 260px,color-mix(in oklab,var(--sec) var(--secw2),var(--board)) 900px,color-mix(in oklab,var(--sec) var(--secw2),var(--board)) 100%) no-repeat,var(--board)}
+:root[data-theme=dark] body.ls-tint{--secw:9%;--secw2:4%}
+/* the thin line for tool flows and forms */
+body.ls-line #main{box-shadow:inset 0 3px 0 var(--sec)}
+@media (forced-colors:active){body.ls-tint{background:Canvas}body.ls-line #main{box-shadow:none}}
+
+/* ---------- Dark mode for the tool pages (their own styles were written light-only: white cards with light text in dark) ---------- */
+:root[data-theme=dark] :is(.gd,.bgsum>div,.bgl,.bgl-c,.nxc,.t5form,.t5chip span,.t5busy,.t5card,.t5seg button,.t5min,.qrcols input,.t5soon,.lgopt,.lgform,.lgsteps>div,.cfbar,.cfsearch,.ccard,.cfax>div,.cfcs a,.cfmoney>div,.t3chips button,.t3t.ra tr,.t3t input[type=text],.t3t input[type=date],.t3t textarea,.t3t select,.t3card,.t3toc .c2,.t3cal button,.t3day,.t3pk,.pdfs-drop,.pdfs-sigs>div,.pdfs-how>div,.pdfs-zoom,.pdfs-type textarea){background:var(--sheet);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] :is(.bgsum .bgraise,.t5err,.t3warn,.t3rate.md,.cfwarn,.ctag.o,.ctag.y){background:color-mix(in oklab,var(--warn) 16%,var(--sheet));color:var(--ink);border-color:color-mix(in oklab,var(--warn) 40%,var(--sheet))}
+:root[data-theme=dark] .gdk{color:var(--ok)}
+:root[data-theme=dark] .lgtag.law{color:var(--red)}
+:root[data-theme=dark] :is(.t5empty,.t5empty *){color:var(--mut)}
+:root[data-theme=dark] .t5empty .si{color:var(--blue)}
+:root[data-theme=dark] .pdfs-priv{background:color-mix(in oklab,var(--ok) 16%,var(--sheet));color:var(--ink)}
+:root[data-theme=dark] .ctag,:root[data-theme=dark] .t5soon b{background:var(--soft);color:var(--ink)}
+:root[data-theme=dark] .cmore summary{color:var(--blue)}
+.lgsteps span{color:#1E1D2A!important}
+/* the "check and approve your proof" note sits on the blue studio banner: keep it readable */
+.feature .notice{background:rgba(255,255,255,.14)!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
+.feature .notice a{color:#fff}
+.ftabs{background:var(--board)}
+body.ls-tint .ftabs{background:color-mix(in oklab,var(--sec) var(--secw2),var(--board))}
+.ftabs button{color:var(--mut)}
+.ftabs button.on{color:var(--blue)}
+/* older styles fall back to light colours through two names the app never defines: point them at the theme */
+:root{--bg:var(--board);--mute:var(--mut)}
+:root[data-theme=dark] .endsoon{background:color-mix(in oklab,var(--warn) 14%,var(--sheet));border-color:color-mix(in oklab,var(--warn) 35%,var(--sheet))}
+:root[data-theme=dark] .hot{color:var(--red)!important}
+:root[data-theme=dark] :is(.feature,.promo,.seg2 button.on){background:var(--blue-strong)}
+:root[data-theme=dark] .t5sb{background:var(--soft);color:var(--ink)}
+:root[data-theme=dark] :is(.t3tl li b,.t3pk b[style]){color:color-mix(in oklab,var(--pc,#4F52E0) 40%,#fff)!important}
+.bgl-x{color:var(--mut)!important}
+:root[data-theme=dark] .endsoon small{color:var(--red)!important}
+/* seasonal pack headers and example designs: deepen light pack colours (Easter, summer) so white text reads */
+.t3pkh,.t3pv{background-color:oklch(from var(--pc) min(l,.56) c h)!important}
+:root:not([data-theme=dark]) .t3tl li b{color:color-mix(in oklab,var(--pc,#4F52E0) 68%,#000)}
+.bgl-x{width:44px!important;height:44px!important}
+.legalnav{display:flex;flex-wrap:wrap;justify-content:safe center;gap:4px 14px}
+.legalnav b{width:100%;text-align:center}
+.legalnav a{display:inline-flex;align-items:center;min-height:44px}
+.ls-flow h3>a{display:inline-flex;align-items:center;min-height:44px}
+.bgl-c{min-height:44px!important}
+.ls-page :is(.gdwrap,.nxflow)>h2{text-align:center}

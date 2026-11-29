@@ -434,7 +434,7 @@
     "app.js",
     "f2.js"
    ],
-   "sha256": "dcc674bbdf671656bb8001423c736610c246b43aec5a4562e764d4edbbf26f21",
+   "sha256": "2aa1f7e5d19d13eca4ef6a760475711678f2e13650c4c35d6a0693ce4a4dedba",
    "tested": "2026-11-29",
    "result": "pass",
    "notes": "29 Nov: 18/18 checks at 360/390/1440 (tab switch, aria-pressed, Back keeps tab, arrow keys, search + empty state, 44px targets, 130% text at 360/390 no sideways scroll, focus visible, no JS errors); crawl 109 routes x 390/1280: no errors, no overflow; every tool from SECTIONS is in one of the 5 tabs; link diff: only the Tools page shows one section at a time (others one tap away)."
@@ -454,10 +454,36 @@
     "tools5.js",
     "ux.js"
    ],
-   "sha256": "ecd040022d9a8861bc8d67d450550251248b3879aa6caced62d1b4c82cf30b0d",
+   "sha256": "ac9a9e18fc881960cf3b6c4c8f8ada8be8591285764dd43e64161c49390a3b12",
    "tested": "2026-11-29",
    "result": "pass",
    "notes": "29 Nov: 53 section pages at 360/390 with 130% text: no sideways scroll, no JS errors; 44px tap areas on every page (inline links in sentences excepted); directory 8 rows + Show more + search; Funder match Start opens from the tools list; category picker opens; events header links moved into the tools list; visible focus on keyboard; dark theme checked; crawl 109 routes x 390/1280 no errors/overflow; link diff: every link target kept."
+  },
+  {
+   "id": "lists-flows",
+   "name": "Redesign phase 3: tool flows and account page (centred header, steps wrap, forms/results left, account rows, footer centred, dark-mode fixes for tool styles)",
+   "route": "#tool-*, tool pages (#evplan, #giftaid, #captions…), #account, legal pages",
+   "files": [
+    "lists.js",
+    "lists.css"
+   ],
+   "notes": "38 routes at 360/390 with 130% text: no sideways scroll, no JS errors, 44px taps; 15/15 interaction checks; contrast check light + dark on 26 routes; crawl 109 routes at 390/1280, no lost links.",
+   "sha256": "bb9bf876a5d7c36bb2e2487eace8b9703a23cdbee703359026118e627b65b058",
+   "tested": "2026-11-29",
+   "result": "pass"
+  },
+  {
+   "id": "lists-tints",
+   "name": "Section colour tints: light wash on section/group pages, thin line on tool flows, neutral home/Tools/account/legal; dark version",
+   "route": "section pages, group pages, tool flows",
+   "files": [
+    "lists.js",
+    "lists.css"
+   ],
+   "notes": "Map in lists.js SECMAP; checked light/dark 390/1440; cards stay white; contrast passes.",
+   "sha256": "bb9bf876a5d7c36bb2e2487eace8b9703a23cdbee703359026118e627b65b058",
+   "tested": "2026-11-29",
+   "result": "pass"
   }
  ]
 }
