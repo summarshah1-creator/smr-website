@@ -1,6 +1,6 @@
 """My Sirat build v2: latest Inspire FM engine (inspire2) minus radio and Inspire branding,
 plus the NGS Pathfinder and Skills & Training Finder. Run: python3 build/build_app.py"""
-import shutil, os, re
+import shutil, os, re, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = ROOT + '/sources/inspire-engine'; OUT = ROOT + '/app'; MT = ROOT + '/sources/mysirat-skin'; NGS = ROOT + '/sources/ngs'
 if os.path.exists(OUT): shutil.rmtree(OUT)
@@ -187,6 +187,53 @@ if not _n: print('!! life.js PICKS not found')
 open(f'{OUT}/life.js', 'w', encoding='utf-8').write(_lf)
 for _f in ('help.js', 'ngs/help.js'):
     sub(_f, [(""", or <a href="#contact">message us</a> and we'll help you find the right place.""", '.')])
+# ---------- Quran text: never typed by hand. Arabic (Uthmani) and English (Saheeh International) come from sources/quran/quran_en.json ----------
+_Q = {(c['id'], v['id']): v for c in json.load(open(os.path.join(os.path.dirname(OUT), 'sources/quran/quran_en.json'), encoding='utf-8')) for v in c['verses']}
+def _qn(s):
+    s = re.sub(r'[ً-ٰٟۖ-ۭـ]', '', s)
+    for a, b in (('ٱ', 'ا'), ('أ', 'ا'), ('إ', 'ا'), ('آ', 'ا'), ('ى', 'ي'), ('ة', 'ه'), ('ؤ', 'و'), ('ئ', 'ي'), ('ء', '')): s = s.replace(a, b)
+    s = re.sub(r'[^ء-ي]', '', s)
+    return s.replace('ا', '').replace('ي', '').replace('و', '')  # Uthmani spelling writes many long vowels small: compare on the other letters
+def _qpart(typed, key):
+    """the verified words of ayah `key` that the typed (partial) ayah covers"""
+    w = _Q[key]['text'].split(); n = _qn(typed)
+    for i in range(len(w)):
+        for j in range(i + 1, len(w) + 1):
+            if _qn(' '.join(w[i:j])) == n: return ' '.join(w[i:j])
+    print('!! Quran words not matched', key, typed[:30]); return typed
+_js = lambda s: s.replace('\\', '\\\\').replace("'", "\\'")
+# Ayah a day: Arabic and English for every ayah
+_p = f'{OUT}/ayah.js'; _t = open(_p, encoding='utf-8').read()
+_m = re.search(r'const S = \[.*?\n\];', _t, re.S); _blk = _m.group(0)
+_keys = [(s, a) for s, n in ((1, 7), (112, 4), (113, 5), (114, 6), (108, 3), (103, 3), (110, 3), (106, 4), (109, 6)) for a in range(1, n + 1)]
+_it = iter(_keys)
+def _ay(m):
+    k = next(_it); v = _Q[k]
+    if _qn(m.group(1)) != _qn(v['text']): print('!! ayah.js order mismatch at', k)
+    return f"['{_js(v['text'])}', '{m.group(2)}', '{_js(v['translation'])}']"
+_blk2, _n = re.subn(r"\['([^']*[؀-ۿ][^']*)', '((?:[^'\\]|\\.)*)', '((?:[^'\\]|\\.)*)'\]", _ay, _blk)
+if _n != len(_keys): print('!! ayah.js: replaced', _n, 'of', len(_keys))
+_t = _t.replace(_blk, _blk2)
+_t = _t.replace("Arabic to be checked by Inspire FM's scholars before launch.", "Arabic: Uthmani text (The Noble Qur'an Encyclopedia). English: Saheeh International.")
+_t = _t.replace("Arabic text to be checked by Inspire FM's scholars before launch.", "Arabic: Uthmani text from The Noble Qur'an Encyclopedia. English: Saheeh International.")
+open(_p, 'w', encoding='utf-8').write(_t)
+# Learn to pray: al-Fatihah
+_p = f'{OUT}/salah.js'; _t = open(_p, encoding='utf-8').read()
+_t, _n = re.subn(r"const FAT = \[.*?\]\.map", lambda m: 'const FAT = [' + ', '.join(f"'{_js(_Q[(1, a)]['text'])}'" for a in range(1, 8)) + '].map', _t, count=1)
+if not _n: print('!! salah.js FAT not found')
+open(_p, 'w', encoding='utf-8').write(_t)
+# short Quranic duas: the verified words of the ayah they quote
+for _f, _pairs in (('data.js', ((3, 173), (17, 24), (2, 201), (21, 87))), ('life.js', ((3, 38), (28, 24)))):
+    _p = f'{OUT}/{_f}'; _t = open(_p, encoding='utf-8').read()
+    for _k in _pairs:
+        _full = _qn(_Q[_k]['text'])
+        def _fix(m, _k=_k, _full=_full):
+            s = m.group(1)
+            return "'" + _js(_qpart(s, _k)) + "'" if len(_qn(s)) > 10 and _qn(s) in _full else m.group(0)
+        _t2 = re.sub(r"'([^'\n]*[؀-ۿ][^'\n]*)'", _fix, _t)
+        if _t2 == _t: print('!! no Quranic dua found for', _k, 'in', _f)
+        _t = _t2
+    open(_p, 'w', encoding='utf-8').write(_t)
 # ---------- My Sirat look: black and grey base, every other colour a pastel of its own hue ----------
 import colorsys
 SAT_K, SAT_MAX, PASTEL = .78, .62, .2
