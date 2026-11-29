@@ -2839,13 +2839,16 @@
   },
   {
    "slug": "turkish-ca",
-   "name": "Luton Turkish Cultural Association (LTCA)",
+   "name": "Luton Turkish Community Association (LTCA)",
    "aliases": [
-    "LTCA"
+    "LTCA",
+    "Luton Turkish Cultural Association",
+    "Luton Türk Eğitim ve Kültür Merkezi",
+    "Turkish Community Association"
    ],
-   "category": "mosques",
-   "category_name": "Mosques & Islamic centres",
-   "path": "mosques/turkish-ca/",
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/turkish-ca/",
    "styles": [
     "logo",
     "lockup",
@@ -2860,7 +2863,8 @@
     "lat": 51.8767,
     "lng": -0.4211,
     "jummah": "12:30",
-    "source": "Inspire FM app"
+    "source": "Inspire FM app",
+    "note": "Turkish cultural and community centre (also holds Friday prayers). The white inside the ring is part of the logo; no brand-colour or white one-colour versions (owner 29 Nov 2026)."
    },
    "signed_off": false,
    "files": [
@@ -2894,14 +2898,6 @@
      "made": true
     },
     {
-     "file": "turkish-ca-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1000,
-     "h": 1000,
-     "made": true
-    },
-    {
      "file": "turkish-ca-logo-black.svg",
      "variant": "logo-black",
      "style": "logo",
@@ -2909,31 +2905,8 @@
      "made": true
     },
     {
-     "file": "turkish-ca-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1000,
-     "h": 1000,
-     "made": true
-    },
-    {
      "file": "turkish-ca-lockup-black.png",
      "variant": "lockup-black",
-     "style": "lockup",
-     "w": 1800,
-     "h": 539,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-white.png",
-     "variant": "lockup-white",
      "style": "lockup",
      "w": 1800,
      "h": 539,
@@ -2947,31 +2920,8 @@
      "made": true
     },
     {
-     "file": "turkish-ca-lockup-white.svg",
-     "variant": "lockup-white",
-     "style": "lockup",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-brand-colour.png",
-     "variant": "lockup-brand-colour",
-     "style": "lockup",
-     "w": 1800,
-     "h": 539,
-     "made": true
-    },
-    {
      "file": "turkish-ca-lockup-stacked-black.png",
      "variant": "lockup-stacked-black",
-     "style": "lockup-stacked",
-     "w": 1800,
-     "h": 1466,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-stacked-white.png",
-     "variant": "lockup-stacked-white",
      "style": "lockup-stacked",
      "w": 1800,
      "h": 1466,
@@ -2982,21 +2932,6 @@
      "variant": "lockup-stacked-black",
      "style": "lockup-stacked",
      "vector": true,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-stacked-white.svg",
-     "variant": "lockup-stacked-white",
-     "style": "lockup-stacked",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-stacked-brand-colour.png",
-     "variant": "lockup-stacked-brand-colour",
-     "style": "lockup-stacked",
-     "w": 1800,
-     "h": 1466,
      "made": true
     }
    ]
@@ -9676,7 +9611,7 @@
    "details": {
     "address": "Putteridge Road, Luton",
     "postcode": "LU2 8HJ",
-    "note": "Owner upload 25 Nov 2026; background removed and cleaned.",
+    "note": "Redrawn HD by SMR Digital 29 Nov 2026: banner background removed, text in the school purple for light backgrounds, yellow on-dark version.",
     "source": "owner 25 Nov 2026"
    },
    "signed_off": false,
@@ -9685,30 +9620,28 @@
      "file": "putteridge-primary-logo.svg",
      "variant": "logo",
      "style": "logo",
-     "vector": true,
-     "redrawn": true
+     "vector": true
     },
     {
      "file": "putteridge-primary-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1290,
-     "h": 1600
+     "w": 1472,
+     "h": 2000
     },
     {
-     "file": "putteridge-primary-logo-black.png",
-     "variant": "logo-black",
+     "file": "putteridge-primary-logo-on-dark.svg",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1290,
-     "h": 1600,
+     "vector": true,
      "made": true
     },
     {
-     "file": "putteridge-primary-logo-white.png",
-     "variant": "logo-white",
+     "file": "putteridge-primary-logo-on-dark.png",
+     "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1290,
-     "h": 1600,
+     "w": 1472,
+     "h": 2000,
      "made": true
     },
     {
@@ -9719,10 +9652,26 @@
      "made": true
     },
     {
+     "file": "putteridge-primary-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1472,
+     "h": 2000,
+     "made": true
+    },
+    {
      "file": "putteridge-primary-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
+     "made": true
+    },
+    {
+     "file": "putteridge-primary-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1472,
+     "h": 2000,
      "made": true
     }
    ]

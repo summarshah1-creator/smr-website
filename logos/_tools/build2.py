@@ -103,6 +103,7 @@ def ondark(im):
     if m.sum() < .04 * al.sum(): return None
     out = np.asarray(im).copy(); out[m, :3] = 255; return Image.fromarray(out)
 
+NO_BRAND = {'turkish-ca'}  # owner 29 Nov 2026: the logo is always the red ring with white inside, no one-colour brand version
 def brand_colour(im):
     a = np.asarray(im).astype(float); lum, sat = lum_sat(a); al = a[..., 3] > 100
     m = al & (sat > .35) & (lum > .12) & (lum < .85)
@@ -299,7 +300,7 @@ for s, (cat, name, al, src) in sorted(M.items(), key=lambda x: (list(CAT).index(
         has_dark_version = any(k.startswith(var) and any(w in k for w in ('white', 'dark', 'light', 'inverse')) for k in styles if k != var)
         od = None if (has_dark_version or keep_light or st.get('hand')) else ondark(im)
         if od is not None: save(od, f'{s}-{var}-on-dark.png', var + '-on-dark', True, var)
-        bc = None if (keep_light or st.get('hand')) else brand_colour(im)
+        bc = None if (keep_light or st.get('hand') or s in NO_BRAND) else brand_colour(im)
         if bc is not None:
             alt = solid(knock(ink_mask(im, False), im), bc)
             # only keep the one-colour version if it differs from the original enough to be useful

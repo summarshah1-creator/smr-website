@@ -39,7 +39,7 @@ M = {
 'saints-area':    ('mosques','Saints Area Masjid',[],[('winter/saints-area.svg','logo')]),
 'shah-jalal':     ('mosques','Shah Jalal Islamic Foundation',[],[('winter/shah-jalal.png','logo')]),
 'suffa-tul-islam':('mosques','Suffa Tul Islam Luton',[],[('winter/suffa-tul-islam.png','logo')]),
-'turkish-ca':     ('mosques','Luton Turkish Cultural Association (LTCA)',['LTCA'],[('winter/turkish-ca.png','logo')]),
+'turkish-ca':     ('charities','Luton Turkish Community Association (LTCA)',['LTCA','Luton Turkish Cultural Association'],[('winter/turkish-ca.png','logo')]),
 'venue-central':  ('mosques','Venue Central',[],[('winter/venue-central.svg','logo')]),
 'yusuf-hall':     ('mosques','Yusuf Hall, Sundon Park',[],[('winter/yusuf-hall.png','logo')]),
 'zakariya':       ('mosques','Zakariya Masjid',[],[('winter/zakariya.svg','logo')]),
@@ -494,7 +494,7 @@ M['lime-academy-hartwell']=('schools','Lime Academy Hartwell',['Hartwell', 'Lime
 M['maidenhall-primary']=('schools','Maidenhall Primary School',['Maidenhall', 'Maidenhall Primary'],[('hand/maidenhall-primary-logo.png', 'logo'), ('hand/maidenhall-primary-logo-white.png', 'logo-white')])
 M['parklea-primary']=('schools','Parklea Primary School',['Parklea', 'Parklea Primary'],[('hand/parklea-primary-logo.png', 'logo')])
 M['pirton-hill-primary']=('schools','Pirton Hill Primary School',['Pirton Hill', 'Pirton Hill Primary'],[('hand/pirton-hill-primary-logo.png', 'logo')])
-M['putteridge-primary']=('schools','Putteridge Primary School',['Putteridge Primary'],[('hand/putteridge-primary-logo.png', 'logo')])
+M['putteridge-primary']=('schools','Putteridge Primary School',['Putteridge Primary'],[('hand/putteridge-primary-logo.svg', 'logo'),('hand/putteridge-primary-logo-on-dark.svg','logo-on-dark')])  # HD redraw 29 Nov 2026, banner removed
 M['ramridge-primary']=('schools','Ramridge Primary School',['Ramridge Primary', 'Ramridge'],[('hand/ramridge-primary-logo.png', 'logo'), ('hand/ramridge-primary-logo-on-dark.png', 'logo-on-dark')])
 M['river-bank-primary']=('schools','River Bank Primary School',['River Bank', 'River Bank Primary'],[('hand/river-bank-primary-logo.png', 'logo')])
 M['sacred-heart-primary']=('schools','Sacred Heart Primary School',['Sacred Heart Primary'],[('hand/sacred-heart-primary-logo.png', 'logo')])
