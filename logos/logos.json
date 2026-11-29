@@ -11928,12 +11928,12 @@
     "logo",
     "logo-on-dark"
    ],
-   "original_vector": true,
-   "quality": "redrawn",
+   "original_vector": false,
+   "quality": "hd",
    "details": {
     "address": "Luton",
-    "note": "This is the Whipperley Academy Trust's logo, used for Whipperley Infant Academy. Black background removed; on-light version with darker gold text made by SMR (the original gold text needs a dark background).",
-    "source": "owner 25 Nov 2026"
+    "note": "Whipperley Academy Trust's own logo (owner's clean file, 29 Nov 2026), used for Whipperley Infant Academy. Green #82d548, gold #d1a616. Black and white one-colour versions and traced SVGs made by SMR.",
+    "source": "owner 29 Nov 2026"
    },
    "signed_off": false,
    "files": [
@@ -11942,35 +11942,35 @@
      "variant": "logo",
      "style": "logo",
      "vector": true,
-     "redrawn": true
+     "traced": true
     },
     {
      "file": "whipperley-academy-trust-logo.png",
      "variant": "logo",
      "style": "logo",
      "w": 1600,
-     "h": 1039
+     "h": 1054
     },
     {
      "file": "whipperley-academy-trust-logo-on-dark.svg",
      "variant": "logo-on-dark",
      "style": "logo-on-dark",
      "vector": true,
-     "redrawn": true
+     "traced": true
     },
     {
      "file": "whipperley-academy-trust-logo-on-dark.png",
      "variant": "logo-on-dark",
      "style": "logo-on-dark",
      "w": 1600,
-     "h": 1039
+     "h": 1054
     },
     {
      "file": "whipperley-academy-trust-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
      "w": 1600,
-     "h": 1039,
+     "h": 1054,
      "made": true
     },
     {
@@ -11978,7 +11978,7 @@
      "variant": "logo-white",
      "style": "logo",
      "w": 1600,
-     "h": 1039,
+     "h": 1054,
      "made": true
     },
     {
@@ -11986,14 +11986,16 @@
      "variant": "logo-black",
      "style": "logo",
      "vector": true,
-     "made": true
+     "made": true,
+     "traced": true
     },
     {
      "file": "whipperley-academy-trust-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
-     "made": true
+     "made": true,
+     "traced": true
     }
    ]
   },
