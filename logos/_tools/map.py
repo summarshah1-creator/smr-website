@@ -607,3 +607,17 @@ M['history-knights']=('community','History Knights Initiative',['History Knights
 M['creative-beginnings']=('community','Creative Beginnings',['Creative Beginnings CIC'],[('hand/creative-beginnings-logo.svg', 'logo')])
 M['desi-arts']=('community','Desi Arts Development Group',['Desi Arts Development Group CIC', 'Desi Arts'],[('hand/desi-arts-logo.svg', 'logo'), ('hand/desi-arts-logo-on-dark.svg', 'logo-on-dark')])
 M['dance-minds-collective']=('community','DanceMinds Collective',['DanceMinds Collective CIC', 'Dance Minds Collective'],[('hand/dance-minds-collective-logo.svg', 'logo')])
+
+# ---------- owner 29 Nov 2026 (batch 3): remade logos + LTFC official crest ----------
+M['link-community-centre']=('community','Link Community Centre',['Link Community Centre CIC', 'Link Centre Luton'],[('hand/link-community-centre-logo.svg', 'logo')])
+M['lews-little-soft-play']=('community',"Lew's Little Soft Play Café and Community Hub",["Lew's Little", "Lew's Little Soft Play Cafe", "Lew's Little Soft Play Café and Community Hub CIC"],[('hand/lews-little-soft-play-logo.svg', 'logo'), ('hand/lews-little-soft-play-logo-on-dark.svg', 'logo-on-dark')])
+M['st-josephs-parish-centre']=('community',"St Joe's Parish Centre",["St Joseph's Parish Centre", "St Joseph's Parish Centre 2026 CIC", "St Joe's Luton"],[('hand/st-josephs-parish-centre-logo.svg', 'logo'), ('hand/st-josephs-parish-centre-logo-on-dark.svg', 'logo-on-dark')])
+M['albani-islamic-society']=('mosques','Albani Islamic Society',['Albani Islamic Society of the UK CIC', 'Albani'],[('hand/albani-islamic-society-logo.svg', 'logo')])
+M['crescent-light-cic']=('mosques','Crescent Light CIC',['Crescent Light'],[('hand/crescent-light-cic-logo.svg', 'logo'), ('hand/crescent-light-cic-logo-on-dark.svg', 'logo-on-dark')])
+M['cycd']=('community','CYCD (Centre for Youth & Community Development)',['Centre for Youth and Community Development', 'Centre for Youth & Community Development', 'CYCD Luton'],[('hand/cycd-logo.svg', 'logo')])
+M['thrive-community-hub']=('community','Thrive Community Hub CIC',['Thrive Community Hub', 'Thrive Hub Luton'],[('hand/thrive-community-hub-logo.svg', 'logo')])
+M['moving-image-luton']=('community','Moving Image Luton',['Moving Image Luton CIC', 'Moving Image'],[('hand/moving-image-luton-logo.svg', 'logo'), ('hand/moving-image-luton-logo-on-dark.svg', 'logo-on-dark')])
+M['orange-picture-club']=('community','The Orange Picture Club',['The Orange Picture Club CIC', 'Orange Picture Club'],[('hand/orange-picture-club-logo.svg', 'logo'), ('hand/orange-picture-club-logo-on-dark.svg', 'logo-on-dark')])
+M['cultural-history-cic']=('community','The Cultural History CIC',['Cultural History CIC', 'Luton Cultural Histories'],[('hand/cultural-history-cic-logo.svg', 'logo')])
+M['spring-bleau-dementia-cafe']=('charities','Spring Bleau Dementia Café',['Spring Bleau Dementia Cafe CIC', 'Spring Bleau', 'Spring Bleaú'],[('hand/spring-bleau-dementia-cafe-logo.svg', 'logo'), ('hand/spring-bleau-dementia-cafe-logo-on-dark.svg', 'logo-on-dark')])
+M['ltfc-trust']=('charities','Luton Town FC Community Trust',['LTFC Community Trust', 'Luton Town Community Trust', 'Hatters Community Trust'],[('hand/ltfc-trust-logo.svg', 'logo'), ('hand/ltfc-trust-logo-stacked.svg', 'logo-stacked')])

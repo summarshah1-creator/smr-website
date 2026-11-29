@@ -559,6 +559,120 @@
    ]
   },
   {
+   "slug": "albani-islamic-society",
+   "name": "Albani Islamic Society",
+   "aliases": [
+    "Albani Islamic Society of the UK CIC",
+    "Albani"
+   ],
+   "category": "mosques",
+   "category_name": "Mosques & Islamic centres",
+   "path": "mosques/albani-islamic-society/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU2 0RB",
+    "company_no": "15775083",
+    "note": "CIC: Islamic cultural education and religious activities. Logo traced by SMR Digital 29 Nov 2026 (ISLAMIC SOCIETY re-set).",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "albani-islamic-society-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "albani-islamic-society-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1609,
+     "h": 1928
+    },
+    {
+     "file": "albani-islamic-society-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1609,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1609,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1609,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1136,
+     "h": 968,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "albani-islamic-society-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1136,
+     "h": 968,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "as-sunnah",
    "name": "As-Sunnah Mosque",
    "aliases": [],
@@ -882,6 +996,102 @@
      "w": 996,
      "h": 879,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "crescent-light-cic",
+   "name": "Crescent Light CIC",
+   "aliases": [
+    "Crescent Light"
+   ],
+   "category": "mosques",
+   "category_name": "Mosques & Islamic centres",
+   "path": "mosques/crescent-light-cic/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU3 1AT",
+    "company_no": "17287196",
+    "note": "CIC (cultural and other education), set up June 2026. Logo redrawn by SMR Digital 29 Nov 2026 (gold gradients, text in a close serif). Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "crescent-light-cic-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "crescent-light-cic-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1926,
+     "h": 551
+    },
+    {
+     "file": "crescent-light-cic-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "crescent-light-cic-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1926,
+     "h": 551,
+     "made": true
+    },
+    {
+     "file": "crescent-light-cic-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "crescent-light-cic-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1926,
+     "h": 551,
+     "made": true
+    },
+    {
+     "file": "crescent-light-cic-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "crescent-light-cic-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1030,
+     "h": 1134,
+     "made": true
+    },
+    {
+     "file": "crescent-light-cic-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "crescent-light-cic-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1926,
+     "h": 551
     }
    ]
   },
@@ -18137,7 +18347,7 @@
     "email": "community@lutontown.co.uk",
     "website": "https://www.lutontowncommunity.co.uk",
     "charity_no": "1123078",
-    "note": "Logo re-set by SMR Digital 29 Nov 2026; crest traced from a small file (fine emblems soft: the official file would be sharper).",
+    "note": "Lockups rebuilt by SMR Digital 29 Nov 2026 with the official Luton Town FC crest from the owner (shield and hat kept as a 6x image inside the SVG; ring text, EST and 1885 vector).",
     "source": "Charity Commission register, checked 29 Nov 2026"
    },
    "signed_off": true,
@@ -18212,7 +18422,7 @@
      "variant": "icon",
      "style": "icon",
      "w": 1134,
-     "h": 1118,
+     "h": 1131,
      "made": true
     },
     {
@@ -18227,7 +18437,7 @@
      "variant": "icon-on-dark",
      "style": "icon",
      "w": 1134,
-     "h": 1118,
+     "h": 1131,
      "made": true
     },
     {
@@ -18240,7 +18450,7 @@
      "file": "ltfc-trust-logo-stacked.png",
      "variant": "logo-stacked",
      "style": "logo-stacked",
-     "w": 1291,
+     "w": 1274,
      "h": 1892
     },
     {
@@ -18254,7 +18464,7 @@
      "file": "ltfc-trust-logo-stacked-on-dark.png",
      "variant": "logo-stacked-on-dark",
      "style": "logo-stacked",
-     "w": 1291,
+     "w": 1274,
      "h": 1892,
      "made": true
     },
@@ -18269,7 +18479,7 @@
      "file": "ltfc-trust-logo-stacked-black.png",
      "variant": "logo-stacked-black",
      "style": "logo-stacked",
-     "w": 1291,
+     "w": 1274,
      "h": 1892,
      "made": true
     },
@@ -18284,7 +18494,7 @@
      "file": "ltfc-trust-logo-stacked-white.png",
      "variant": "logo-stacked-white",
      "style": "logo-stacked",
-     "w": 1291,
+     "w": 1274,
      "h": 1892,
      "made": true
     }
@@ -20535,6 +20745,91 @@
      "w": 1599,
      "h": 1430,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "spring-bleau-dementia-cafe",
+   "name": "Spring Bleau Dementia Café",
+   "aliases": [
+    "Spring Bleau Dementia Cafe CIC",
+    "Spring Bleau",
+    "Spring Bleaú"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/spring-bleau-dementia-cafe/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Beech Hill Methodist Church, 385a Dunstable Road, Luton",
+    "phone": "07352 975323",
+    "email": "springbleau@gmail.com",
+    "instagram": "https://www.instagram.com/springbleau/",
+    "company_no": "16654124",
+    "note": "Community dementia café for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
+    "source": "Companies House, checked 29 Nov 2026; the café's Instagram; Bedfordshire Archives (church address)"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "spring-bleau-dementia-cafe-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "spring-bleau-dementia-cafe-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1862,
+     "h": 1928
+    },
+    {
+     "file": "spring-bleau-dementia-cafe-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "spring-bleau-dementia-cafe-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1862,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "spring-bleau-dementia-cafe-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "spring-bleau-dementia-cafe-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1862,
+     "h": 1928,
+     "made": true
+    },
+    {
+     "file": "spring-bleau-dementia-cafe-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "spring-bleau-dementia-cafe-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1862,
+     "h": 1928
     }
    ]
   },
@@ -25096,6 +25391,119 @@
    ]
   },
   {
+   "slug": "cycd",
+   "name": "CYCD (Centre for Youth & Community Development)",
+   "aliases": [
+    "Centre for Youth and Community Development",
+    "Centre for Youth & Community Development",
+    "CYCD Luton"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/cycd/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "note": "Luton youth and community centre (reviews say 30+ years of local training and events). No charity or company number, address or current activity could be confirmed on 29 Nov 2026. Logo traced by SMR Digital 29 Nov 2026 (text re-set).",
+    "source": "Cademy reviews; Grassroots Luton (2013 event), checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "cycd-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "cycd-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1928,
+     "h": 758
+    },
+    {
+     "file": "cycd-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cycd-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1928,
+     "h": 758,
+     "made": true
+    },
+    {
+     "file": "cycd-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cycd-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1928,
+     "h": 758,
+     "made": true
+    },
+    {
+     "file": "cycd-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cycd-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1928,
+     "h": 758,
+     "made": true
+    },
+    {
+     "file": "cycd-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cycd-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1095,
+     "h": 900,
+     "made": true
+    },
+    {
+     "file": "cycd-icon-on-dark.svg",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cycd-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1095,
+     "h": 900,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "dance-minds-collective",
    "name": "DanceMinds Collective",
    "aliases": [
@@ -27503,6 +27911,89 @@
    ]
   },
   {
+   "slug": "lews-little-soft-play",
+   "name": "Lew's Little Soft Play Café and Community Hub",
+   "aliases": [
+    "Lew's Little",
+    "Lew's Little Soft Play Cafe",
+    "Lew's Little Soft Play Café and Community Hub CIC"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/lews-little-soft-play/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "215 Icknield Way, Luton",
+    "postcode": "LU3 2JR",
+    "company_no": "15635731",
+    "note": "CIC: soft play café and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "lews-little-soft-play-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "lews-little-soft-play-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1928,
+     "h": 1445
+    },
+    {
+     "file": "lews-little-soft-play-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "lews-little-soft-play-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1928,
+     "h": 1445,
+     "made": true
+    },
+    {
+     "file": "lews-little-soft-play-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "lews-little-soft-play-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1928,
+     "h": 1445,
+     "made": true
+    },
+    {
+     "file": "lews-little-soft-play-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "lews-little-soft-play-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1928,
+     "h": 1445
+    }
+   ]
+  },
+  {
    "slug": "lewsey-pentecostal",
    "name": "Lewsey Pentecostal Church",
    "aliases": [
@@ -27716,6 +28207,91 @@
      "variant": "icon-white",
      "style": "icon",
      "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "link-community-centre",
+   "name": "Link Community Centre",
+   "aliases": [
+    "Link Community Centre CIC",
+    "Link Centre Luton"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/link-community-centre/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Unit 2, Second Floor, Hat Works, 47 Guildford Street, Luton",
+    "postcode": "LU1 2NQ",
+    "company_no": "11097662",
+    "tagline": "Living IN the Kingdom",
+    "note": "CIC supporting Eastern European (especially Romanian) families in Luton: welfare help, language and cultural awareness sessions, parenting programmes. Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026; Endole"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "link-community-centre-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "link-community-centre-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1927,
+     "h": 1881
+    },
+    {
+     "file": "link-community-centre-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "link-community-centre-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1927,
+     "h": 1881,
+     "made": true
+    },
+    {
+     "file": "link-community-centre-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "link-community-centre-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1927,
+     "h": 1881,
+     "made": true
+    },
+    {
+     "file": "link-community-centre-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "link-community-centre-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1927,
+     "h": 1881,
      "made": true
     }
    ]
@@ -30830,6 +31406,88 @@
    ]
   },
   {
+   "slug": "moving-image-luton",
+   "name": "Moving Image Luton",
+   "aliases": [
+    "Moving Image Luton CIC",
+    "Moving Image"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/moving-image-luton/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 1LQ",
+    "company_no": "15411011",
+    "tagline": "A film hub dedicated to shaping futures",
+    "note": "CIC film hub. Logo redrawn by SMR Digital 29 Nov 2026 (Anton text); logo = navy text, logo-on-dark = the original white version. Current activity not confirmed.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "moving-image-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "moving-image-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1928,
+     "h": 520
+    },
+    {
+     "file": "moving-image-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "moving-image-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1928,
+     "h": 520,
+     "made": true
+    },
+    {
+     "file": "moving-image-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "moving-image-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1928,
+     "h": 520,
+     "made": true
+    },
+    {
+     "file": "moving-image-luton-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "moving-image-luton-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1928,
+     "h": 520
+    }
+   ]
+  },
+  {
    "slug": "muslim-undertaker",
    "name": "Muslim Undertaker",
    "aliases": [],
@@ -32617,6 +33275,89 @@
      "w": 1284,
      "h": 1824,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "st-josephs-parish-centre",
+   "name": "St Joe's Parish Centre",
+   "aliases": [
+    "St Joseph's Parish Centre",
+    "St Joseph's Parish Centre 2026 CIC",
+    "St Joe's Luton"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/st-josephs-parish-centre/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU3 2NS",
+    "company_no": "17030119",
+    "tagline": "Parish Centre · Luton · Re-established 2026",
+    "note": "CIC re-opening St Joseph's parish club and venue (music, sport, family events, parish gatherings); the Diocese of Northampton handed management back to the parish community in 2026. Logo re-set by SMR Digital 29 Nov 2026; logo = dark green text, logo-on-dark = the original cream version.",
+    "source": "Companies House, checked 29 Nov 2026; GoFundMe appeal"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "st-josephs-parish-centre-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "st-josephs-parish-centre-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1928,
+     "h": 751
+    },
+    {
+     "file": "st-josephs-parish-centre-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "st-josephs-parish-centre-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1928,
+     "h": 751,
+     "made": true
+    },
+    {
+     "file": "st-josephs-parish-centre-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "st-josephs-parish-centre-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1928,
+     "h": 751,
+     "made": true
+    },
+    {
+     "file": "st-josephs-parish-centre-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "st-josephs-parish-centre-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1928,
+     "h": 751
     }
    ]
   },
@@ -35149,6 +35890,92 @@
    ]
   },
   {
+   "slug": "cultural-history-cic",
+   "name": "The Cultural History CIC",
+   "aliases": [
+    "Cultural History CIC",
+    "Luton Cultural Histories"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/cultural-history-cic/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU3 4EZ",
+    "company_no": "11427423",
+    "email": "steve.goodman@culturalhistories.org",
+    "website": "https://www.culturalhistories.org",
+    "tagline": "Promoting Heritage for People and Places",
+    "note": "CIC recording Luton's local history (1919 Peace Riots, hat industry, Denbigh High School) with a free Learning Resources Hub for Luton schools. Logo redrawn by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026; culturalhistories.org"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "cultural-history-cic-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "cultural-history-cic-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1220,
+     "h": 1919
+    },
+    {
+     "file": "cultural-history-cic-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cultural-history-cic-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1220,
+     "h": 1919,
+     "made": true
+    },
+    {
+     "file": "cultural-history-cic-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cultural-history-cic-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1220,
+     "h": 1919,
+     "made": true
+    },
+    {
+     "file": "cultural-history-cic-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cultural-history-cic-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1220,
+     "h": 1919,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "culture-trust",
    "name": "The Culture Trust Luton",
    "aliases": [
@@ -35504,6 +36331,87 @@
      "style": "icon",
      "vector": true,
      "made": true
+    }
+   ]
+  },
+  {
+   "slug": "orange-picture-club",
+   "name": "The Orange Picture Club",
+   "aliases": [
+    "The Orange Picture Club CIC",
+    "Orange Picture Club"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/orange-picture-club/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "postcode": "LU1 1LN",
+    "company_no": "16228584",
+    "note": "CIC community cinema: film screenings at Luton Library Theatre. Logo redrawn by SMR Digital 29 Nov 2026; logo = dark text, logo-on-dark = the original white-text version.",
+    "source": "Companies House, checked 29 Nov 2026; TryBooking event pages"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "orange-picture-club-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "orange-picture-club-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1925,
+     "h": 763
+    },
+    {
+     "file": "orange-picture-club-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "orange-picture-club-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1925,
+     "h": 763,
+     "made": true
+    },
+    {
+     "file": "orange-picture-club-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "orange-picture-club-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1925,
+     "h": 763,
+     "made": true
+    },
+    {
+     "file": "orange-picture-club-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "orange-picture-club-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1925,
+     "h": 763
     }
    ]
   },
@@ -35870,6 +36778,87 @@
      "style": "logo",
      "w": 1688,
      "h": 2000,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "thrive-community-hub",
+   "name": "Thrive Community Hub CIC",
+   "aliases": [
+    "Thrive Community Hub",
+    "Thrive Hub Luton"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/thrive-community-hub/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "note": "Logo supplied by the owner. Could not be matched to a Luton registration on 29 Nov 2026 (Thrive Community Hub CIC 13947736 is registered in Swadlincote and dormant; Thrive Creative Hub CIC 16935246 is a different Luton company). Logo traced by SMR Digital 29 Nov 2026.",
+    "source": "Companies House, checked 29 Nov 2026"
+   },
+   "signed_off": true,
+   "files": [
+    {
+     "file": "thrive-community-hub-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "thrive-community-hub-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1871,
+     "h": 1927
+    },
+    {
+     "file": "thrive-community-hub-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "thrive-community-hub-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1871,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "thrive-community-hub-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "thrive-community-hub-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1871,
+     "h": 1927,
+     "made": true
+    },
+    {
+     "file": "thrive-community-hub-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "thrive-community-hub-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1871,
+     "h": 1927,
      "made": true
     }
    ]

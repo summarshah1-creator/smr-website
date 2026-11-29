@@ -577,7 +577,7 @@
   "email": "community@lutontown.co.uk",
   "website": "https://www.lutontowncommunity.co.uk",
   "charity_no": "1123078",
-  "note": "Logo re-set by SMR Digital 29 Nov 2026; crest traced from a small file (fine emblems soft: the official file would be sharper).",
+  "note": "Lockups rebuilt by SMR Digital 29 Nov 2026 with the official Luton Town FC crest from the owner (shield and hat kept as a 6x image inside the SVG; ring text, EST and 1885 vector).",
   "source": "Charity Commission register, checked 29 Nov 2026"
  },
  "luton-council": {
@@ -1974,5 +1974,78 @@
   "tagline": "Empowering dance educators, nurturing positivity",
   "note": "CIC supporting dance educators (training and professional support). Logo re-set by SMR Digital 29 Nov 2026. Current activity not confirmed.",
   "source": "Companies House, checked 29 Nov 2026"
+ },
+ "link-community-centre": {
+  "address": "Unit 2, Second Floor, Hat Works, 47 Guildford Street, Luton",
+  "postcode": "LU1 2NQ",
+  "company_no": "11097662",
+  "tagline": "Living IN the Kingdom",
+  "note": "CIC supporting Eastern European (especially Romanian) families in Luton: welfare help, language and cultural awareness sessions, parenting programmes. Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026; Endole"
+ },
+ "lews-little-soft-play": {
+  "address": "215 Icknield Way, Luton",
+  "postcode": "LU3 2JR",
+  "company_no": "15635731",
+  "note": "CIC: soft play café and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "st-josephs-parish-centre": {
+  "postcode": "LU3 2NS",
+  "company_no": "17030119",
+  "tagline": "Parish Centre · Luton · Re-established 2026",
+  "note": "CIC re-opening St Joseph's parish club and venue (music, sport, family events, parish gatherings); the Diocese of Northampton handed management back to the parish community in 2026. Logo re-set by SMR Digital 29 Nov 2026; logo = dark green text, logo-on-dark = the original cream version.",
+  "source": "Companies House, checked 29 Nov 2026; GoFundMe appeal"
+ },
+ "albani-islamic-society": {
+  "postcode": "LU2 0RB",
+  "company_no": "15775083",
+  "note": "CIC: Islamic cultural education and religious activities. Logo traced by SMR Digital 29 Nov 2026 (ISLAMIC SOCIETY re-set).",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "crescent-light-cic": {
+  "postcode": "LU3 1AT",
+  "company_no": "17287196",
+  "note": "CIC (cultural and other education), set up June 2026. Logo redrawn by SMR Digital 29 Nov 2026 (gold gradients, text in a close serif). Current activity not confirmed.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "cycd": {
+  "note": "Luton youth and community centre (reviews say 30+ years of local training and events). No charity or company number, address or current activity could be confirmed on 29 Nov 2026. Logo traced by SMR Digital 29 Nov 2026 (text re-set).",
+  "source": "Cademy reviews; Grassroots Luton (2013 event), checked 29 Nov 2026"
+ },
+ "thrive-community-hub": {
+  "note": "Logo supplied by the owner. Could not be matched to a Luton registration on 29 Nov 2026 (Thrive Community Hub CIC 13947736 is registered in Swadlincote and dormant; Thrive Creative Hub CIC 16935246 is a different Luton company). Logo traced by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "moving-image-luton": {
+  "postcode": "LU1 1LQ",
+  "company_no": "15411011",
+  "tagline": "A film hub dedicated to shaping futures",
+  "note": "CIC film hub. Logo redrawn by SMR Digital 29 Nov 2026 (Anton text); logo = navy text, logo-on-dark = the original white version. Current activity not confirmed.",
+  "source": "Companies House, checked 29 Nov 2026"
+ },
+ "orange-picture-club": {
+  "postcode": "LU1 1LN",
+  "company_no": "16228584",
+  "note": "CIC community cinema: film screenings at Luton Library Theatre. Logo redrawn by SMR Digital 29 Nov 2026; logo = dark text, logo-on-dark = the original white-text version.",
+  "source": "Companies House, checked 29 Nov 2026; TryBooking event pages"
+ },
+ "cultural-history-cic": {
+  "postcode": "LU3 4EZ",
+  "company_no": "11427423",
+  "email": "steve.goodman@culturalhistories.org",
+  "website": "https://www.culturalhistories.org",
+  "tagline": "Promoting Heritage for People and Places",
+  "note": "CIC recording Luton's local history (1919 Peace Riots, hat industry, Denbigh High School) with a free Learning Resources Hub for Luton schools. Logo redrawn by SMR Digital 29 Nov 2026.",
+  "source": "Companies House, checked 29 Nov 2026; culturalhistories.org"
+ },
+ "spring-bleau-dementia-cafe": {
+  "address": "Beech Hill Methodist Church, 385a Dunstable Road, Luton",
+  "phone": "07352 975323",
+  "email": "springbleau@gmail.com",
+  "instagram": "https://www.instagram.com/springbleau/",
+  "company_no": "16654124",
+  "note": "Community dementia café for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
+  "source": "Companies House, checked 29 Nov 2026; the café's Instagram; Bedfordshire Archives (church address)"
  }
 }
