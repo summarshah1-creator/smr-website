@@ -193,7 +193,7 @@ case 'domain':   // RDAP lookups: free / taken / unknown for a name across UK + 
     note_fail('tk-dom:' . $ipk);
     $n = strtolower(preg_replace('/[^a-z0-9-]/i', '', preg_replace('/\.[a-z.]+$/i', '', (string) ($_GET['n'] ?? ''))));
     $n = trim($n, '-');
-    if (strlen($n) < 2 || strlen($n) > 50) json_out(['error' => 'Type a name, e.g. kayalounge'], 400);
+    if (strlen($n) < 2 || strlen($n) > 50) json_out(['error' => 'Type a name, e.g. goldencrustbakery'], 400);
     $ends = ['co.uk' => 'https://rdap.nominet.uk/uk/domain/', 'uk' => 'https://rdap.nominet.uk/uk/domain/', 'com' => 'https://rdap.verisign.com/com/v1/domain/', 'org.uk' => 'https://rdap.nominet.uk/uk/domain/', 'co' => 'https://rdap.org/domain/', 'shop' => 'https://rdap.org/domain/'];
     $mh = curl_multi_init(); $hs = [];
     foreach ($ends as $e => $base) {

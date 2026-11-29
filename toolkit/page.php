@@ -1,5 +1,5 @@
 <?php
-/* SMR Link (public link page): shared as TK_LINK_BASE/@<handle>, e.g. smrstudios.co.uk/@kayalounge (forwarded to this site) (root .htaccess → toolkit/page.php?h=). Free with the SMR Toolkit. */
+/* SMR Link (public link page): shared as TK_LINK_BASE/@<handle>, e.g. smrgraphics.co.uk/@goldencrust (forwarded to this site) (root .htaccess → toolkit/page.php?h=). Free with the SMR Toolkit. */
 define('SMR_DEMO', 1);
 require dirname(__DIR__) . '/demo-lib/bootstrap.php';
 require dirname(__DIR__) . '/demo-lib/toolkit.php';
