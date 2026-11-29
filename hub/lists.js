@@ -116,3 +116,7 @@ L.after.push(r => { let v = r.v; if (v === 'tool' && r.id) v = ((T.TL || {})[r.i
   const b = document.body; if (k) b.dataset.sec = k; else delete b.dataset.sec;
   b.classList.toggle('ls-tint', !!k && !flow); b.classList.toggle('ls-line', !!k && flow); });
 });
+/* listing pages (owner 29 Nov): the "Source:" line moves out of the header card to the brief note at the very bottom */
+(window.LCH_EXT = window.LCH_EXT || []).push(L => L.after.push(() => { const s = document.querySelector('#main .ctsrc'); if (!s || s.dataset.mv) return; s.dataset.mv = 1;
+  const w = document.querySelector('#main > .wrap') || document.querySelector('#main'); const f = w.querySelector('.hsrc, .notice.lbrief');
+  s.classList.add('ctsrc-b'); f ? f.before(s) : w.append(s); }));

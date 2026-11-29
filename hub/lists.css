@@ -205,3 +205,18 @@ body.ls-tint .ftabs{background:color-mix(in oklab,var(--sec) var(--secw2),var(--
   body.ls-sec #main .grid.ls-vlist>a.card.link>.row{grid-row:1/-1}
   body.ls-sec #main .grid.ls-vlist>a.card.link>*{min-width:0}
 }
+/* brief "checked" note at the very bottom of listing pages (owner 29 Nov) */
+#main .notice.lbrief{background:none;border:0;padding:0;margin:22px 0 4px;font-size:.8rem;color:var(--mute);text-align:center}
+#main .notice.lbrief .linkbtn{font-size:.8rem}
+/* one brief source note at the very bottom, not two (owner 29 Nov) */
+#main:has(.hsrc) .notice.lbrief{display:none}
+#main .hsrc{background:none!important;border:0!important;box-shadow:none!important;padding:8px 0 0!important;margin:22px 0 4px!important;display:block!important;text-align:center;font-size:.78rem!important;line-height:1.5;color:var(--mute)}
+#main .hsrc>svg{display:none}
+#main .hsrc b{font-weight:600;font-size:.78rem}
+#main .hsrc b,#main .hsrc .hsrc-l{display:inline}
+#main .hsrc .hsrc-l::before{content:" · "}
+#main .hsrc p{margin:2px 0 0;font-size:.78rem!important}
+#main .hsrc a,#main .hsrc .linkbtn{font-size:.78rem!important}
+#main .ctsrc.ctsrc-b{margin:22px 0 0;text-align:center;font-size:.78rem;color:var(--mute)}
+#main .ctsrc.ctsrc-b+.hsrc{margin-top:2px!important;padding-top:0!important}
+.addbar .abp{font-weight:800;font-size:1.15em;line-height:1;margin-right:2px}
