@@ -273,7 +273,7 @@ window.addEventListener('pagehide', function () { TK.markY(); });
 
 /* ---------- landing ---------- */
 function landing() {
-  var sample = { biz: 'Kaya Lounge', about: 'Shisha, desserts & football on the big screen', wa: '07000000000', menu: 'https://x', maps: 'https://x', review: 'https://x', instagram: 'kaya', hours: 'Every day 5pm – 1am', buttons: ['wa', 'menu', 'maps', 'review', 'instagram'] };
+  var sample = { biz: 'Golden Crust Bakery', about: 'Fresh bread, cakes and coffee, baked every morning', wa: '07000000000', menu: 'https://x', maps: 'https://x', review: 'https://x', instagram: 'goldencrust', hours: 'Mon – Sat 7am – 5pm', buttons: ['wa', 'menu', 'maps', 'review', 'instagram'] };
   var go = function (id, lbl, ic) { return '<a class="start" href="#signup?t=' + id + '"><span class="ic">' + icon(ic) + '</span><b>' + lbl + '</b>' + TK.ARW + '</a>'; };
   var s = TK.render(
     '<section class="tk-hero"><div class="wrap c">'
@@ -283,7 +283,7 @@ function landing() {
     + '<div class="starts">' + go('qr', 'Make a QR code', 'qr') + go('page', 'Build my business link', 'page') + go('margin', 'Check my prices', 'pound') + '</div>'
     + '<p class="fine" style="margin-top:12px">Free account. No outside ads. <a href="#check">Not sure where to start? Take the 2-minute check-up</a></p>'
     + '<div class="show"><div class="cut panel"><div class="show-in"><div class="mph"><div class="s">' + TK.lpHTML(sample, '') + '</div></div><div class="qrcard" id="lqr"><b>Scan to see the menu</b></div></div></div>'
-    + '<span class="cap"><b>Example: Kaya Lounge</b><span>Their business link page, and a QR for the counter. Yours looks like this with your details.</span></span></div>'
+    + '<span class="cap"><b>Example: a local bakery</b><span>Its business link page, and a QR for the counter. Yours looks like this with your details.</span></span></div>'
     + '</div></section>'
     + '<section class="sec"><div class="wrap c"><h2>All the tools</h2><p class="lede">Make a free account to use them. Your details and saved work stay in your account.</p>' + groupsHTML(false) + '</div></section>'
     + '<section class="why"><div class="col c"><h2>Why is it free?</h2><p>We\'re SMR Digital, a studio in Luton. We make these tools free because some businesses will want us for the bigger jobs: a website, an ordering app, print or marketing. That\'s the only thing you\'ll ever see suggested here. No outside ads, and we never sell your details.</p></div></section>'
@@ -330,7 +330,7 @@ function signup(q) {
     + (quiz ? '<div class="msg info" style="margin-top:18px">Your check-up score (' + quiz.score + '/100) will be saved to your account.</div>' : '')
     + '<form id="f" novalidate>'
     + '<div class="fld"><label for="n">Your name</label><input id="n" autocomplete="name" required maxlength="60"></div>'
-    + '<div class="fld"><label for="b">Business name</label><input id="b" autocomplete="organization" required maxlength="80" placeholder="e.g. Kaya Lounge"><span class="help">Not started yet? Put a working name. You can change it later.</span></div>'
+    + '<div class="fld"><label for="b">Business name</label><input id="b" autocomplete="organization" required maxlength="80" placeholder="e.g. Golden Crust Bakery"><span class="help">Not started yet? Put a working name. You can change it later.</span></div>'
     + '<div class="fld"><label for="ty">What kind of business?</label><select id="ty"><option value="">Pick one</option>' + TYPES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></div>'
     + '<div class="fld"><label for="e">Email</label><input id="e" type="email" autocomplete="email" required maxlength="120" inputmode="email"></div>'
     + pwField('p', 'Password <span class="opt">(8 or more characters)</span>', 'new-password')
