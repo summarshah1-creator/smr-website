@@ -14648,39 +14648,34 @@
    "styles": [
     "logo"
    ],
-   "original_vector": true,
-   "quality": "redrawn",
-   "details": {},
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "note": "Logo updated 29 Nov 2026 from the owner-supplied HD file."
+   },
    "signed_off": false,
    "files": [
-    {
-     "file": "beds-rcc-logo.svg",
-     "variant": "logo",
-     "style": "logo",
-     "vector": true,
-     "redrawn": true
-    },
     {
      "file": "beds-rcc-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1592,
-     "h": 678
+     "w": 1800,
+     "h": 761
     },
     {
      "file": "beds-rcc-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
-     "w": 1592,
-     "h": 678,
+     "w": 1800,
+     "h": 761,
      "made": true
     },
     {
      "file": "beds-rcc-logo-white.png",
      "variant": "logo-white",
      "style": "logo",
-     "w": 1592,
-     "h": 678,
+     "w": 1800,
+     "h": 761,
      "made": true
     },
     {
@@ -14695,14 +14690,6 @@
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
-     "made": true
-    },
-    {
-     "file": "beds-rcc-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1592,
-     "h": 678,
      "made": true
     }
    ]
@@ -15473,6 +15460,116 @@
      "variant": "icon-white",
      "style": "icon",
      "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "dunstable-foodbank",
+   "name": "Dunstable Foodbank",
+   "aliases": [
+    "Dunstable Food Bank"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/dunstable-foodbank/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "Christ Church Dunstable, West Street, Dunstable",
+    "postcode": "LU6 1SX",
+    "phone": "01582 661621",
+    "website": "https://dunstable.foodbank.org.uk",
+    "charity_no": "1198625",
+    "source": "Charity Commission, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "dunstable-foodbank-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1797,
+     "h": 572
+    },
+    {
+     "file": "dunstable-foodbank-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 474,
+     "h": 411,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1797,
+     "h": 572,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1797,
+     "h": 572,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 474,
+     "h": 411,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 474,
+     "h": 411,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dunstable-foodbank-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 474,
+     "h": 411,
      "made": true
     }
    ]
@@ -17495,6 +17592,77 @@
      "style": "logo",
      "w": 1596,
      "h": 1006,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "hospice-at-home-volunteers",
+   "name": "Hospice at Home Volunteers",
+   "aliases": [
+    "Hospice at Home Volunteers Dunstable",
+    "Hospice at Home Dunstable"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/hospice-at-home-volunteers/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Globe House, 84-88 High Street South, Dunstable",
+    "postcode": "LU6 3HD",
+    "phone": "07709 131514",
+    "email": "hello@hospiceathomevolunteers.co.uk",
+    "website": "http://www.hospiceathomevolunteers.co.uk",
+    "charity_no": "294259",
+    "source": "Charity Commission + Turn2us Advice Finder, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "hospice-at-home-volunteers-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "hospice-at-home-volunteers-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 663
+    },
+    {
+     "file": "hospice-at-home-volunteers-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 663,
+     "made": true
+    },
+    {
+     "file": "hospice-at-home-volunteers-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 663,
+     "made": true
+    },
+    {
+     "file": "hospice-at-home-volunteers-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "hospice-at-home-volunteers-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
      "made": true
     }
    ]
@@ -22211,6 +22379,77 @@
      "style": "logo",
      "w": 1599,
      "h": 1430,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "sorted-counselling",
+   "name": "SORTED Counselling Services",
+   "aliases": [
+    "Sorted Counselling",
+    "SORTED"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/sorted-counselling/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Chiltern House, 81 High Street North, Dunstable",
+    "postcode": "LU6 1JJ",
+    "phone": "01582 674442",
+    "website": "https://sortedbedfordshire.org.uk",
+    "charity_no": "1141928",
+    "source": "Charity Commission + Central Bedfordshire SEND directory, checked 29 Nov 2026",
+    "note": "Traced crisp by SMR Digital on its purple tile."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "sorted-counselling-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "sorted-counselling-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 740
+    },
+    {
+     "file": "sorted-counselling-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 740,
+     "made": true
+    },
+    {
+     "file": "sorted-counselling-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 740,
+     "made": true
+    },
+    {
+     "file": "sorted-counselling-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sorted-counselling-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
      "made": true
     }
    ]
@@ -27132,6 +27371,66 @@
      "style": "logo",
      "w": 1892,
      "h": 1115
+    }
+   ]
+  },
+  {
+   "slug": "dunstable-men-in-sheds",
+   "name": "Dunstable Men in Sheds",
+   "aliases": [
+    "Dunstable Mens Shed"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/dunstable-men-in-sheds/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "website": "https://www.dunstablemeninsheds.org.uk",
+    "charity_no": "1178575",
+    "source": "Charity Commission, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "dunstable-men-in-sheds-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1056,
+     "h": 788
+    },
+    {
+     "file": "dunstable-men-in-sheds-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1056,
+     "h": 788,
+     "made": true
+    },
+    {
+     "file": "dunstable-men-in-sheds-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1056,
+     "h": 788,
+     "made": true
+    },
+    {
+     "file": "dunstable-men-in-sheds-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "dunstable-men-in-sheds-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
     }
    ]
   },

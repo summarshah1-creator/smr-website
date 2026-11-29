@@ -2248,5 +2248,39 @@
   "email": "Admin@queensbury.anthemtrust.uk",
   "website": "http://www.queensburyacademy.com",
   "source": "Ofsted + Central Bedfordshire schools directory, checked 29 Nov 2026"
+ },
+ "hospice-at-home-volunteers": {
+  "address": "Globe House, 84-88 High Street South, Dunstable",
+  "postcode": "LU6 3HD",
+  "phone": "07709 131514",
+  "email": "hello@hospiceathomevolunteers.co.uk",
+  "website": "http://www.hospiceathomevolunteers.co.uk",
+  "charity_no": "294259",
+  "source": "Charity Commission + Turn2us Advice Finder, checked 29 Nov 2026"
+ },
+ "sorted-counselling": {
+  "address": "Chiltern House, 81 High Street North, Dunstable",
+  "postcode": "LU6 1JJ",
+  "phone": "01582 674442",
+  "website": "https://sortedbedfordshire.org.uk",
+  "charity_no": "1141928",
+  "source": "Charity Commission + Central Bedfordshire SEND directory, checked 29 Nov 2026",
+  "note": "Traced crisp by SMR Digital on its purple tile."
+ },
+ "dunstable-foodbank": {
+  "address": "Christ Church Dunstable, West Street, Dunstable",
+  "postcode": "LU6 1SX",
+  "phone": "01582 661621",
+  "website": "https://dunstable.foodbank.org.uk",
+  "charity_no": "1198625",
+  "source": "Charity Commission, checked 29 Nov 2026"
+ },
+ "dunstable-men-in-sheds": {
+  "website": "https://www.dunstablemeninsheds.org.uk",
+  "charity_no": "1178575",
+  "source": "Charity Commission, checked 29 Nov 2026"
+ },
+ "beds-rcc": {
+  "note": "Logo updated 29 Nov 2026 from the owner-supplied HD file."
  }
 }
