@@ -80,6 +80,8 @@ window.TKMock = { call: function (a, body, get) {
     case 'names': return new Promise(function (r) { setTimeout(function () { r({ items: ideas(body), preview: true }); }, 500); });
     case 'brief': return Promise.resolve({ ok: true });
     case 'domain': { var n = String(get.n || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (n.length < 2) return err('Type a name, e.g. kayalounge'); return Promise.resolve({ n: n, preview: true, list: ['co.uk', 'uk', 'com', 'org.uk', 'co', 'shop'].map(function (e2) { return { d: n + '.' + e2, s: 'unknown' }; }) }); }
+    case 'store': { if (!u) return err('Please log in again.', { login: true }); return Promise.resolve({ store: g('store_' + u.email, {}) }); }
+    case 'store_put': { if (!u) return err('Please log in again.', { login: true }); var all2 = g('store_' + u.email, {}), cur = all2[body.k]; if (cur && cur.rev !== (+body.rev || 0)) return err('A newer copy was saved somewhere else.', { conflict: true, cur: cur }); var nx = { v: body.v, rev: cur ? cur.rev + 1 : 1, at: Math.floor(Date.now() / 1000) }; all2[body.k] = nx; p('store_' + u.email, all2); return Promise.resolve({ ok: true, rev: nx.rev, at: nx.at }); }
     case 'stats': return Promise.resolve({ preview: true });
     case 'webcheck': return new Promise(function (r) { setTimeout(function () { r({ preview: true }); }, 400); });
     case 'ev': return Promise.resolve({ ok: true });

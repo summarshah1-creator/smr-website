@@ -37,6 +37,7 @@ function tk_db(): PDO {
         add_col($pdo, 'tk_biz', 'down_at', 'INTEGER DEFAULT 0');
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_reports (id INTEGER PRIMARY KEY, uid INTEGER DEFAULT 0, handle TEXT DEFAULT '', reason TEXT DEFAULT '', note TEXT DEFAULT '', at INTEGER, iph TEXT DEFAULT '', status TEXT DEFAULT 'open', done_at INTEGER DEFAULT 0, action TEXT DEFAULT '')");
         $pdo->exec("CREATE TABLE IF NOT EXISTS tk_kv (k TEXT PRIMARY KEY, v TEXT)");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS tk_store (uid INTEGER NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 1, updated INTEGER, PRIMARY KEY (uid, k))");
         $pdo->exec("CREATE INDEX IF NOT EXISTS tk_events_at ON tk_events(at)");
         $ok = true;
     }
@@ -334,7 +335,10 @@ function tk_webcheck(string $url): array {
     $h = tk_get('http://' . $host . '/', 2048, false);
     $out['httpRedirect'] = isset($h['hdr']['location']) && stripos($h['hdr']['location'], 'https://') === 0;
     $out['sslExpires'] = $httpsWorks ? tk_ssl_expiry(parse_url((string) $out['final'], PHP_URL_HOST) ?: $host) : 0;
-    $out['ttfb'] = round((float) ($r['ttfb'] ?? 0), 2); $out['total'] = round((float) ($r['total'] ?? 0), 2); $out['size'] = (int) ($r['size'] ?? 0);
+    $out['ttfb'] = round((float) ($r['ttfb'] ?? 0), 3); $out['total'] = round((float) ($r['total'] ?? 0), 3); $out['size'] = (int) ($r['size'] ?? 0);
+    $out['hops'] = count((array) ($r['chain'] ?? []));
+    $out['blocked'] = !$out['ok'] && preg_match('/sgcaptcha|captcha|cf-chl|challenge-platform|Attention Required/i', (string) ($r['body'] ?? '')) ? 1 : 0;
+    $out['reached'] = $out['code'] > 0;
     $html = (string) ($r['body'] ?? '');
     $out['viewport'] = (bool) preg_match('/<meta[^>]+name=["\']?viewport/i', $html);
     $out['title'] = preg_match('/<title[^>]*>(.*?)<\/title>/is', $html, $m) ? mb_substr(trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8')), 0, 120) : '';
@@ -461,7 +465,7 @@ function tk_delete_user(int $uid): void {
     $pdo = tk_db();
     foreach (['webp', 'png', 'jpg'] as $e) @unlink(tk_dir() . '/' . $uid . '.' . $e);
     foreach (['DELETE FROM tk_sess WHERE uid = ?', 'DELETE FROM tk_resets WHERE uid = ?', 'DELETE FROM tk_biz WHERE uid = ?', 'DELETE FROM tk_users WHERE id = ?', 'UPDATE tk_events SET uid = 0 WHERE uid = ?',
-        'DELETE FROM tk_chat_msgs WHERE chat_id IN (SELECT id FROM tk_chats WHERE uid = ?)', 'DELETE FROM tk_chats WHERE uid = ?', 'DELETE FROM tk_stats WHERE uid = ?', "UPDATE tk_reports SET status = 'closed' WHERE uid = ? AND status = 'open'"] as $q) $pdo->prepare($q)->execute([$uid]);
+        'DELETE FROM tk_chat_msgs WHERE chat_id IN (SELECT id FROM tk_chats WHERE uid = ?)', 'DELETE FROM tk_chats WHERE uid = ?', 'DELETE FROM tk_stats WHERE uid = ?', 'DELETE FROM tk_store WHERE uid = ?', "UPDATE tk_reports SET status = 'closed' WHERE uid = ? AND status = 'open'"] as $q) $pdo->prepare($q)->execute([$uid]);
 }
 /* A password reset link (1 hour). Emailed from the SMR mailbox when it's set up; the link is returned either way. */
 function tk_reset_link(array $u, bool $mail): array {
@@ -481,3 +485,24 @@ function tk_reset_link(array $u, bool $mail): array {
     }
     return ['link' => $link, 'sent' => $sent];
 }
+
+/* ---------- saved work in the account (owner 29 Nov): menu, QR designs, ideas, brief draft, WhatsApp/review drafts ----------
+   One JSON value per key with a revision number, so two tabs or two devices can't silently overwrite a newer copy. */
+const TK_STORE_KEYS = ['menu', 'qr', 'ideas', 'brief', 'margin', 'sig', 'quiz'];
+function tk_store_all(int $uid): array {
+    $st = tk_db()->prepare('SELECT k, v, rev, updated FROM tk_store WHERE uid = ?'); $st->execute([$uid]);
+    $out = [];
+    foreach ($st->fetchAll() as $r) $out[$r['k']] = ['v' => json_decode((string) $r['v'], true), 'rev' => (int) $r['rev'], 'at' => (int) $r['updated']];
+    return $out;
+}
+/* returns ['ok'=>true,'rev'=>n] or ['ok'=>false,'conflict'=>true,'cur'=>[v,rev,at]] */
+function tk_store_put(int $uid, string $k, $v, int $base): array {
+    $pdo = tk_db();
+    $st = $pdo->prepare('SELECT v, rev, updated FROM tk_store WHERE uid = ? AND k = ?'); $st->execute([$uid, $k]); $cur = $st->fetch();
+    if ($cur && (int) $cur['rev'] !== $base) return ['ok' => false, 'conflict' => true, 'cur' => ['v' => json_decode((string) $cur['v'], true), 'rev' => (int) $cur['rev'], 'at' => (int) $cur['updated']]];
+    $rev = $cur ? (int) $cur['rev'] + 1 : 1;
+    $pdo->prepare('INSERT INTO tk_store (uid, k, v, rev, updated) VALUES (?,?,?,?,?) ON CONFLICT(uid, k) DO UPDATE SET v = excluded.v, rev = excluded.rev, updated = excluded.updated')
+        ->execute([$uid, $k, json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $rev, now()]);
+    return ['ok' => true, 'rev' => $rev, 'at' => now()];
+}
+

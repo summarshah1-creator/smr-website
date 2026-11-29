@@ -163,13 +163,18 @@ case 'names':   // business name + slogan ideas (AI). Leads into the logo brief,
         ? "Suggest 10 business names for a UK small business.\nWhat it does: $what\nWords they like (optional): $words\nFeel: $vibe\n\nRules: short, easy to say and spell, memorable, no made-up gibberish, no existing big brand names, mix of styles. British English. For each give a one-line reason (max 12 words)."
         : "Write 8 short slogans (taglines) for a UK small business.\nBusiness name: $name\nWhat it does: $what\nFeel: $vibe\n\nRules: max 7 words each, plain and confident, British English, no clichés like 'unleash' or 'elevate', no emojis. For each give a one-line reason (max 12 words).";
     try {
-        $raw = ai_call([['type' => 'text', 'text' => $ask . "\n\nAnswer with JSON only: {\"items\":[{\"t\":\"...\",\"why\":\"...\"}]}"]], 900, 'You help small businesses in Luton and across the UK. You are practical and concise.');
+        $raw = ai_call([['type' => 'text', 'text' => $ask . "\n\nAnswer with JSON only: {\"items\":[{\"t\":\"...\",\"why\":\"...\"}]}"]], 2000, 'You help small businesses in Luton and across the UK. You are practical and concise.');
     } catch (Throwable $e) { json_out(['error' => 'The ideas tool is resting right now. Try again later, or message us and we\'ll help.'], 503); }
     $items = [];
-    if (preg_match('/\{.*\}/s', $raw, $m) && ($j = json_decode($m[0], true))) foreach (array_slice((array) ($j['items'] ?? []), 0, 12) as $it) {
+    $list = [];
+    if (preg_match('/\{.*\}/s', $raw, $m) && ($j = json_decode($m[0], true))) $list = (array) ($j['items'] ?? []);
+    if (!$list && preg_match_all('/\{\s*"t"\s*:\s*"((?:[^"\\\\]|\\\\.)*)"\s*(?:,\s*"why"\s*:\s*"((?:[^"\\\\]|\\\\.)*)")?/s', $raw, $mm, PREG_SET_ORDER))   // cut-off answer: keep the complete items
+        foreach ($mm as $x) $list[] = ['t' => json_decode('"' . $x[1] . '"'), 'why' => isset($x[2]) ? json_decode('"' . $x[2] . '"') : ''];
+    foreach (array_slice($list, 0, 12) as $it) {
         $t = mb_substr(trim((string) ($it['t'] ?? '')), 0, 60); if ($t !== '') $items[] = ['t' => $t, 'why' => mb_substr(trim((string) ($it['why'] ?? '')), 0, 120)];
     }
-    tk_ev((int) $me['id'], $mode, $what);
+    if (!$items) json_out(['error' => 'No ideas came back that time. Try again in a moment.', 'empty' => true], 502);
+    tk_ev((int) $me['id'], $mode);
     json_out(['items' => $items]);
 
 case 'brief':   // logo / design brief → SMR Admin lead (the page also opens WhatsApp with it)
@@ -204,8 +209,24 @@ case 'domain':   // RDAP lookups: free / taken / unknown for a name across UK + 
         curl_multi_remove_handle($mh, $c); curl_close($c);
     }
     curl_multi_close($mh);
-    tk_ev($me ? (int) $me['id'] : 0, 'domain', $n);
+    tk_ev($me ? (int) $me['id'] : 0, 'domain');
     json_out(['n' => $n, 'list' => $out]);
+
+case 'store':   // everything this account has saved (menu, QR designs, ideas, brief draft)
+    if (!$me) json_out(['error' => 'Please log in again.', 'login' => true], 401);
+    json_out(['store' => (object) tk_store_all((int) $me['id'])]);
+
+case 'store_put':   // {k, v, rev}: rev = the revision this copy was based on (0 = new)
+    $me = need_me($me);
+    if (too_many('tk-store:' . $me['id'], 600, 3600)) json_out(['error' => 'Saving too often. Try again in a minute.'], 429);
+    note_fail('tk-store:' . $me['id']);
+    $k = (string) ($in['k'] ?? '');
+    if (!in_array($k, TK_STORE_KEYS, true)) json_out(['error' => 'Unknown item.'], 400);
+    $enc = json_encode($in['v'] ?? null, JSON_UNESCAPED_UNICODE);
+    if ($enc === false || strlen($enc) > 120000) json_out(['error' => 'That\'s too much to save in one go.'], 400);
+    $r = tk_store_put((int) $me['id'], $k, $in['v'] ?? null, (int) ($in['rev'] ?? 0));
+    if (!$r['ok']) json_out(['error' => 'A newer copy was saved somewhere else.', 'conflict' => true, 'cur' => $r['cur']], 409);
+    json_out($r);
 
 case 'stats':   // your own link page numbers, last 30 days (read only)
     if (!$me) json_out(['error' => 'Please log in again.', 'login' => true], 401);
@@ -218,10 +239,11 @@ case 'webcheck':   // one look at a website: works, https, SSL + domain expiry, 
     if (!preg_match('#^https?://#i', $raw)) $raw = 'https://' . $raw;
     $host = strtolower((string) parse_url($raw, PHP_URL_HOST));
     if (!preg_match('/^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/', $host)) json_out(['error' => 'That doesn\'t look like a website address.'], 400);
-    if (too_many('tk-wcu:' . md5($host), 1, 60)) json_out(['error' => 'That site was just checked. Give it a minute.'], 429);
+    if (too_many('tk-wcu:' . md5($host), 3, 60)) json_out(['error' => 'That site has been checked a few times in the last minute. Try again in a minute.'], 429);
     note_fail('tk-wc:' . $ipk); note_fail('tk-wcu:' . md5($host));
     $r = tk_webcheck($raw);
-    tk_ev($me ? (int) $me['id'] : 0, 'webcheck', $host);
+    $r['asked'] = $raw; $r['path'] = (string) (parse_url($raw, PHP_URL_PATH) ?? ''); $r['at'] = now();
+    tk_ev($me ? (int) $me['id'] : 0, 'webcheck');
     json_out($r);
 
 case 'ev':   // light usage counts (tool opens, downloads, quiz)

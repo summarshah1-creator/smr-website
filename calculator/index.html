@@ -444,8 +444,9 @@ footer p{margin:0 0 8px}
   if('IntersectionObserver' in window){var vis={res:false,inp:false};var io=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target===resEl?'res':'inp']=e.isIntersecting});$('dock').classList.toggle('show',vis.inp&&!vis.res)},{threshold:0});io.observe(resEl);io.observe(inEl);}
   var embedded=false; try{embedded=window.self!==window.top}catch(e){embedded=true}
   if(embedded||/[?&]embed=1/.test(location.search)){document.body.classList.add('embed');
-    var post=function(){try{var w=document.querySelector('.wrap');parent.postMessage({smrCalcHeight:Math.ceil(w.getBoundingClientRect().bottom+window.scrollY)},'*')}catch(e){}};
-    if('ResizeObserver' in window) new ResizeObserver(post).observe(document.body); window.addEventListener('load',post); setInterval(post,1500);}
+    var lastH=0,pt=0,press=0;document.addEventListener('pointerdown',function(){press=Date.now()},true);
+    var post=function(){clearTimeout(pt);pt=setTimeout(function(){try{var w=document.querySelector('.wrap'),h=Math.ceil(w.getBoundingClientRect().bottom+window.scrollY);if(Math.abs(h-lastH)<8)return;lastH=h;parent.postMessage({smrCalcHeight:h,busy:Date.now()-press<800},'*')}catch(e){}},120)};
+    if('ResizeObserver' in window) new ResizeObserver(post).observe(document.body); window.addEventListener('load',post); setInterval(post,2000);}
   renderApps(); otInit(); segInit('mode','mode'); segInit('inPeriod','inP'); segInit('outPeriod','outP'); renderInputs(); calc();
 })();
 </script>

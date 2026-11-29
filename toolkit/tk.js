@@ -113,6 +113,66 @@ TK.save = function (patch, extra) {
   return TK.api('save', Object.assign({ biz: b }, extra || {})).then(function (j) { TK.setMe(j); return j; });
 };
 
+/* ---------- saved work: account first, this device as back-up (owner 29 Nov) ----------
+   TK.ST[k] = {v, rev, at}. TK.put(k, v) saves after a short pause; every change is also kept on this device until the account copy is confirmed.
+   A copy changed elsewhere (another tab or the shop tablet) is never overwritten without asking. */
+TK.ST = {};
+var LEGACY = { margin: 'margin', ideas: 'short', sig: 'sig' };
+TK.storeLoad = function () {
+  if (!TK.S.user) { TK.ST = {}; return Promise.resolve(); }
+  return TK.api('store').then(function (j) {
+    TK.ST = j.store || {}; TK.S.storeOK = true;
+    Object.keys(LEGACY).forEach(function (k) {   // first time on this account: bring over what was kept on this device
+      var loc = TK.ls(LEGACY[k]); if (loc && !TK.ST[k]) TK.put(k, loc, true);
+    });
+    var pend = TK.ls('pend') || {};
+    Object.keys(pend).forEach(function (k) { if (pend[k] && (!TK.ST[k] || TK.ST[k].rev === pend[k].rev)) TK.put(k, pend[k].v, true); });
+  }).catch(function () { TK.S.storeOK = false; });
+};
+TK.get = function (k, d) { var x = TK.ST[k]; if (x && x.v != null) return x.v; var pend = (TK.ls('pend') || {})[k]; return pend ? pend.v : d; };
+var putT = {}, putState = {}, inflight = {}, queued = {};
+function pend(k, v) { var p = TK.ls('pend') || {}; if (v === undefined) delete p[k]; else p[k] = { v: v, rev: (TK.ST[k] || {}).rev || 0 }; TK.ls('pend', p); }
+TK.saveState = function (k, st, msg) {
+  putState[k] = st;
+  $$('[data-svk="' + k + '"]').forEach(function (e) {
+    e.className = 'svst ' + st;
+    e.innerHTML = st === 'busy' ? 'Saving…' : st === 'ok' ? icon('check') + ' Saved to your account' : st === 'dirty' ? 'Unsaved changes' : st === 'bad' ? esc(msg || 'Couldn\'t save. It\'s kept on this device.') + ' <button type="button" data-retry="' + k + '">Try again</button>'
+      : st === 'conflict' ? 'Changed on another device. <button type="button" data-newer="' + k + '">Use the newer copy</button> <button type="button" data-mine="' + k + '">Keep mine</button>' : '';
+    var sv = e.querySelector('svg'); if (sv) sv.style.cssText = 'width:15px;height:15px';
+  });
+};
+TK.svBadge = function (k) { return '<span class="svst" data-svk="' + k + '" role="status" aria-live="polite"></span>'; };
+TK.put = function (k, v, now) {
+  pend(k, v); TK.saveState(k, 'dirty');
+  clearTimeout(putT[k]);
+  var go = function () {
+    if (inflight[k]) { queued[k] = v; return; }   // one save at a time per item, so our own saves never clash
+    inflight[k] = 1; TK.saveState(k, 'busy');
+    var sent = JSON.stringify(v);
+    var done = function () { inflight[k] = 0; if (queued[k] !== undefined) { var nx = queued[k]; delete queued[k]; v = nx; go(); } };
+    TK.api('store_put', { k: k, v: v, rev: (TK.ST[k] || {}).rev || 0 }).then(function (j) {
+      TK.ST[k] = { v: v, rev: j.rev, at: j.at };
+      var p = (TK.ls('pend') || {})[k]; if (p && JSON.stringify(p.v) === sent) pend(k);
+      if (queued[k] === undefined) TK.saveState(k, 'ok');
+      done();
+    }).catch(function (e) {
+      inflight[k] = 0; delete queued[k];
+      if (e && e.conflict) { TK._conf = TK._conf || {}; TK._conf[k] = { mine: v, cur: e.cur }; TK.saveState(k, 'conflict'); return; }
+      TK.saveState(k, 'bad', e && e.login ? 'You\'ve been logged out. Log in again to save; it\'s kept on this device.' : null);
+    });
+  };
+  if (now) go(); else putT[k] = setTimeout(go, 700);
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-retry],[data-newer],[data-mine]'); if (!b) return;
+  var k = b.getAttribute('data-retry') || b.getAttribute('data-newer') || b.getAttribute('data-mine'), c = (TK._conf || {})[k];
+  if (b.hasAttribute('data-retry')) { var p = (TK.ls('pend') || {})[k]; if (p) TK.put(k, p.v, true); return; }
+  if (!c) return;
+  TK.ST[k] = c.cur;
+  if (b.hasAttribute('data-newer')) { pend(k); TK.saveState(k, 'ok'); TK.markY(); route(); TK.toast('Loaded the newer copy'); }
+  else TK.put(k, c.mine, true);
+});
+
 /* ---------- header account button ---------- */
 function drawAcct() {
   var a = $('#acct'), u = TK.S.user;
@@ -179,7 +239,9 @@ TK.render = function (html, cls) {
   if (html.indexOf('class="tkback"') >= 0) html += '<div class="wrap c endback"><a class="btn line" href="#">' + icon('back') + 'Back to all tools</a></div>';
   app.innerHTML = '<div class="scr ' + (cls || '') + '">' + html + '</div>' + footer();
   bindFooter();
-  window.scrollTo(0, 0);
+  var st = history.state, y = st && typeof st.y === 'number' && st.h === location.hash ? st.y : -1;
+  window.scrollTo({ top: Math.max(y, 0), left: 0, behavior: 'instant' });
+  if (y < 0) { var hd = $('.scr h1', app); if (hd) { hd.setAttribute('tabindex', '-1'); try { hd.focus({ preventScroll: true }); } catch (e) {} } }
   try { document.documentElement.style.setProperty('--hdrh', $('.tk-hdr').offsetHeight + 'px'); } catch (e) {}
   return $('.scr', app);
 };
@@ -203,30 +265,28 @@ function footer() {
     + '<p class="small">No ads. We never sell your details.</p></div></footer>';
 }
 function bindFooter() {}
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+TK.markY = function () { try { history.replaceState(Object.assign({}, history.state || {}, { y: Math.round(window.scrollY), h: location.hash }), ''); } catch (e) {} };
+document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey) TK.markY(); }, true);
+TK.go = function (h) { TK.markY(); location.hash = h; };
+window.addEventListener('pagehide', function () { TK.markY(); });
 
 /* ---------- landing ---------- */
 function landing() {
   var sample = { biz: 'Kaya Lounge', about: 'Shisha, desserts & football on the big screen', wa: '07000000000', menu: 'https://x', maps: 'https://x', review: 'https://x', instagram: 'kaya', hours: 'Every day 5pm – 1am', buttons: ['wa', 'menu', 'maps', 'review', 'instagram'] };
-  var groups = groupsHTML(false);
+  var go = function (id, lbl, ic) { return '<a class="start" href="#signup?t=' + id + '"><span class="ic">' + icon(ic) + '</span><b>' + lbl + '</b>' + TK.ARW + '</a>'; };
   var s = TK.render(
     '<section class="tk-hero"><div class="wrap c">'
-    + '<span class="eyebrow">Free for every business</span>'
-    + '<h1>Everything your business needs. In one place.</h1>'
-    + '<p class="lede">Your own SMR Link page, WhatsApp link, QR codes, more Google reviews, price and profit sums, name ideas and more. Set up your business once and every tool fills itself in.</p>'
-    + '<p class="catch t-s">Less stress, more money.</p>'
-    + '<div class="btns"><a class="btn ink" href="#signup">Make your free account</a><a class="btn line" href="#check">Take the 2-minute check-up</a></div>'
-    + '<div class="tick"><span>Free</span><span>No ads, ever</span><span>Made in Luton</span></div>'
+    + '<span class="eyebrow">Free tools from SMR Digital</span>'
+    + '<h1>Your business links, QR codes and prices. Set them up once.</h1>'
+    + '<p class="lede">Add your business details once. Every tool fills itself in, and your work is saved for next time.</p>'
+    + '<div class="starts">' + go('qr', 'Make a QR code', 'qr') + go('page', 'Build my business link', 'page') + go('margin', 'Check my prices', 'pound') + '</div>'
+    + '<p class="fine" style="margin-top:12px">Free account. No outside ads. <a href="#check">Not sure where to start? Take the 2-minute check-up</a></p>'
     + '<div class="show"><div class="cut panel"><div class="show-in"><div class="mph"><div class="s">' + TK.lpHTML(sample, '') + '</div></div><div class="qrcard" id="lqr"><b>Scan to see the menu</b></div></div></div>'
-    + '<span class="cap"><b>Your link page and QR code</b><span>One link for your bio, one QR for your counter.</span></span></div>'
+    + '<span class="cap"><b>Example: Kaya Lounge</b><span>Their business link page, and a QR for the counter. Yours looks like this with your details.</span></span></div>'
     + '</div></section>'
-    + '<section class="sec"><div class="wrap c"><h2>What\'s inside</h2><p class="lede">Tools that businesses usually pay for, or have to find in ten different places.</p>' + groups + '</div></section>'
-    + '<section class="sec"><div class="wrap c"><h2>How it works</h2><div class="how">'
-    + '<div><span class="n">1</span><b>Make an account</b><p>Your name, business and email. Thirty seconds.</p></div>'
-    + '<div><span class="n">2</span><b>Add your business once</b><p>Logo, WhatsApp, address, hours and links.</p></div>'
-    + '<div><span class="n">3</span><b>Every tool fills itself in</b><p>Make your page, QR codes and links in a few taps.</p></div>'
-    + '</div></div></section>'
-    + '<section class="why"><div class="col c"><h2>Why is it free?</h2><p>We\'re SMR Digital, a studio in Luton. We make these tools free because some businesses will want us for the bigger jobs: a website, an ordering app, print or marketing. That\'s the only thing you\'ll ever see advertised here. No outside ads, and we never sell your details.</p></div></section>'
-    + '<section class="end"><div class="wrap c"><h2>Ready when you are.</h2><p class="lede">Free, takes a minute, and you can delete your account any time.</p><div class="btns"><a class="btn ink" href="#signup">Make your free account</a><a class="btn line" href="#check">Take the check-up first</a></div></div></section>'
+    + '<section class="sec"><div class="wrap c"><h2>All the tools</h2><p class="lede">Make a free account to use them. Your details and saved work stay in your account.</p>' + groupsHTML(false) + '</div></section>'
+    + '<section class="why"><div class="col c"><h2>Why is it free?</h2><p>We\'re SMR Digital, a studio in Luton. We make these tools free because some businesses will want us for the bigger jobs: a website, an ordering app, print or marketing. That\'s the only thing you\'ll ever see suggested here. No outside ads, and we never sell your details.</p></div></section>'
   );
   if (window.TKQR) { var c = window.TKQR.canvas('https://smrgraphics.co.uk/toolkit', { size: 360, body: 'round', eye: 'round', ball: 'round', fg: '#111111' }); $('#lqr', s).insertBefore(c, $('#lqr b', s)); }
 }
@@ -240,7 +300,7 @@ function groupsHTML(signedIn) {
     ts.forEach(function (id) {
       var t = TK.tools[id], href = signedIn || t.open ? '#tool=' + id : '#signup?t=' + id, pill = '';
       if (signedIn && id === 'page') pill = TK.S.live ? '<span class="pill on">Live</span>' : '';
-      h += '<a class="tile ' + (t.tint || '') + '" href="' + href + '"><span class="ic">' + icon(t.icon) + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span><em class="op">Open' + TK.ARW + '</em>' + pill + '</a>';
+      h += '<a class="tile ' + (t.tint || '') + '" href="' + href + '" data-tool="' + id + '"><span class="ic">' + icon(t.icon) + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span><em class="op">' + esc(t.cta || 'Open') + TK.ARW + '</em>' + pill + '</a>';
     });
     h += '</div></div>';
   });
@@ -265,7 +325,8 @@ function signup(q) {
     TK.render('<div class="auth"><span class="eyebrow">Back soon</span><h1>New accounts are paused</h1><p class="lede">We\'re making a few improvements, so new sign-ups are switched off for a little while. Please come back soon.</p><div class="btns"><a class="btn line" href="#check">Take the free check-up</a><button class="btn line" type="button" data-chat="">Ask us a question</button></div><p class="alt">Already have an account? <a href="#login">Log in</a></p></div>');
     return;
   }
-  var t = TK.render('<div class="auth"><span class="eyebrow">Free, no card needed</span><h1>Make your free account</h1><p class="lede">Add your business once and every tool fills itself in.</p>'
+  var why = q && q.t && TK.tools[q.t] && TK.tools[q.t].why ? TK.tools[q.t].why : 'Add your business once and every tool fills itself in.';
+  var t = TK.render('<div class="auth"><span class="eyebrow">Free, no card needed</span><h1>Make your free account</h1><p class="lede">' + esc(why) + '</p>'
     + (quiz ? '<div class="msg info" style="margin-top:18px">Your check-up score (' + quiz.score + '/100) will be saved to your account.</div>' : '')
     + '<form id="f" novalidate>'
     + '<div class="fld"><label for="n">Your name</label><input id="n" autocomplete="name" required maxlength="60"></div>'
@@ -277,7 +338,7 @@ function signup(q) {
     + '<label class="chk"><input type="checkbox" id="tips"> <span>Send me the odd tip and offer by email. No spam. <span class="opt">(optional)</span></span></label>'
     + '<div class="msg bad" id="m" role="alert"></div>'
     + '<button class="btn ink full" type="submit">Make my account</button>'
-    + '</form><p class="alt">Already have one? <a href="#login">Log in</a></p></div>');
+    + '</form><p class="alt">Already have one? <a href="#login' + (q && q.t ? '?t=' + esc(q.t) : '') + '">Log in</a></p></div>');
   var f = $('#f', t);
   f.onsubmit = function (e) {
     e.preventDefault();
@@ -293,7 +354,7 @@ function signup(q) {
       TK.setMe(j); TK.ls('quiz', null);
       if (quiz) TK.ls('lastquiz', quiz);
       TK.toast('Welcome to SMR Toolkit');
-      location.hash = q && q.t ? '#tool=' + q.t : '#tool=profile?first=1';
+      TK.storeLoad().then(function () { if (quiz) TK.put('quiz', quiz, true); location.hash = q && q.t ? '#tool=' + q.t + (q.r ? '?' + q.r : '') : '#tool=profile?first=1'; });
     }).catch(function (er) { busy(btn, false); m.innerHTML = esc(TK.err(er)) + (er && er.exists ? ' <a href="#login">Log in</a>' : ''); });
   };
 }
@@ -310,7 +371,7 @@ function login(q) {
     e.preventDefault();
     var m = $('#m', t), btn = $('button[type=submit]', f); m.textContent = '';
     busy(btn, true, 'Logging in…');
-    TK.api('login', { email: $('#e', f).value.trim(), pass: $('#p', f).value }).then(function (j) { TK.setMe(j); location.hash = q && q.t ? '#tool=' + q.t : '#'; })
+    TK.api('login', { email: $('#e', f).value.trim(), pass: $('#p', f).value }).then(function (j) { TK.setMe(j); return TK.storeLoad(); }).then(function () { location.hash = q && q.t ? '#tool=' + q.t + (q.r ? '?' + q.r : '') : '#'; })
       .catch(function (er) { busy(btn, false); m.textContent = TK.err(er); });
   };
 }
@@ -339,31 +400,45 @@ function reset(tok) {
   f.onsubmit = function (e) {
     e.preventDefault(); var m = $('#m', t), btn = $('button[type=submit]', f);
     busy(btn, true);
-    TK.api('reset', { token: tok, pass: $('#p', f).value }).then(function (j) { TK.setMe(j); TK.toast('Password changed'); location.hash = '#'; })
+    TK.api('reset', { token: tok, pass: $('#p', f).value }).then(function (j) { TK.setMe(j); return TK.storeLoad(); }).then(function () { TK.toast('Password changed'); location.hash = '#'; })
       .catch(function (er) { busy(btn, false); m.textContent = TK.err(er); });
   };
 }
 
 /* ---------- dashboard ---------- */
 function dash() {
-  var S = TK.S, p = TK.progress(), first = (S.user.name || '').split(' ')[0];
-  var lq = TK.ls('lastquiz');
-  var t = TK.render('<div class="wrap c dash"><span class="eyebrow">' + esc(S.biz.biz || 'Your toolkit') + '</span><h1>Hi ' + esc(first) + '.</h1><p class="lede">Pick a tool. Everything uses your business details, so you only type them once.</p>'
-    + (S.announce ? '<div class="msg info" style="width:min(560px,100%);margin:20px auto 0">' + esc(S.announce) + '</div>' : '')
+  var S = TK.S, p = TK.progress(), first = (S.user.name || '').split(' ')[0], b = S.biz;
+  var lq = TK.get('quiz') || TK.ls('lastquiz');
+  var W = [];   // "Your work": only things that really exist
+  var row = function (ic, title, sub, btns) { return '<div class="wk"><span class="ic">' + icon(ic) + '</span><div class="t"><b>' + title + '</b><span>' + sub + '</span></div><div class="a">' + btns + '</div></div>'; };
+  var btn = function (href, t, cls) { return '<a class="btn ' + (cls || 'line') + ' sm" href="' + href + '">' + t + '</a>'; };
+  W.push(row('page', 'My business page', S.handle ? (S.live ? '<em class="on">Live</em> ' : '<em>Draft, not public</em> ') + esc(TK.pageURLShort()) + (S.live ? '<span id="lpst"></span>' : '') : 'Not set up yet',
+    S.live ? '<button class="btn line sm" type="button" id="cp">' + icon('copy') + 'Copy link</button>' + btn('#tool=page', 'Edit') : btn('#tool=page', S.handle ? 'Preview &amp; publish' : 'Set it up', 'grad')));
+  var mg = TK.get('margin'), items = mg && mg.items ? mg.items.filter(function (x) { return x.n && x.p; }) : [];
+  if (items.length) { var li = items[items.length - 1]; W.push(row('menu', 'My menu', items.length + ' item' + (items.length === 1 ? '' : 's') + ' · latest: ' + esc(li.n) + ' £' + esc(li.p), btn('#tool=margin?m=menu', 'Edit prices'))); }
+  if (b.wa) W.push(row('wa', 'My WhatsApp link', esc(b.waMsg ? '“' + (b.waMsg.length > 46 ? b.waMsg.slice(0, 44) + '…' : b.waMsg) + '”' : 'No message typed for them'), '<button class="btn line sm" type="button" id="cpw">' + icon('copy') + 'Copy link</button>' + btn('#tool=wa', 'Edit')));
+  var qs = (TK.get('qr') || {}).saved || [];
+  if (qs.length) W.push(row('qr', 'My QR codes', qs.slice(0, 3).map(function (x) { return esc(x.name); }).join(' · ') + (qs.length > 3 ? ' and ' + (qs.length - 3) + ' more' : ''), btn('#tool=qr?saved=1', 'Open')));
+  var ideas = TK.get('ideas') || [];
+  if (ideas.length) W.push(row('idea', 'My saved ideas', ideas.slice(0, 3).map(function (x) { return esc(x.t); }).join(' · '), btn('#tool=names', 'View')));
+  var bd = TK.get('brief');
+  if (bd && bd.draft && !bd.sent) W.push(row('pen', 'My designer brief', 'Draft' + (bd.draft.nm ? ' for ' + esc(bd.draft.nm) : '') + ', not sent yet', btn('#tool=brief', 'Carry on')));
+  if (lq) W.push(row('chart', 'My check-up', 'Score ' + lq.score + '/100', btn('#check?r=1', 'See results')));
+  var t = TK.render('<div class="wrap c dash"><span class="eyebrow">' + esc(b.biz || 'Your toolkit') + '</span><h1>Hi ' + esc(first) + '.</h1>'
+    + (S.announce ? '<div class="msg info" style="width:min(560px,100%);margin:16px auto 0">' + esc(S.announce) + '</div>' : '')
     + TK.downNote()
-    + (p.pct < 100 ? '<div class="setup"><b>Your business details: ' + p.pct + '% done</b><p>Still to add: ' + esc(p.miss.slice(0, 3).join(', ')) + (p.miss.length > 3 ? ' and ' + (p.miss.length - 3) + ' more' : '') + '.</p><div class="bar"><i style="width:' + p.pct + '%"></i></div><a class="btn ink sm" href="#tool=profile">Finish my details</a></div>'
-      : '<div class="setup"><b>Your business details are all done</b><p>Every tool fills itself in from them.</p><a class="btn line sm" href="#tool=profile" style="margin-top:12px">Edit my details</a></div>')
-    + '<div class="mypage"><span class="dot' + (S.live ? ' on' : '') + '"></span><div class="t"><b>' + (S.live ? 'Your SMR Link is live' : 'Your SMR Link isn\'t live yet') + '</b><span>' + esc(TK.pageURLShort()) + (S.live ? ' · ' + S.views + ' view' + (S.views === 1 ? '' : 's') : '') + '</span></div>'
-    + (S.live ? '<button class="btn line sm" id="cp">Copy</button>' : '<a class="btn grad sm" href="#tool=page">Set it up</a>') + '</div>'
-    + groupsHTML(true)
-    + '<div class="tgroups"><div class="tgroup"><h3>Your check-up</h3><p>' + (lq ? 'Last score: ' + lq.score + '/100.' : 'See what\'s stopping customers finding you.') + '</p><div class="tiles"><a class="tile m" href="#check"><span class="ic">' + icon('chart') + '</span><b>' + (lq ? 'Take it again' : 'Business check-up') + '</b><span>12 quick questions, a score and your biggest win.</span><em class="op">Open' + TK.ARW + '</em></a></div></div></div>'
+    + '<div class="mywork"><h2>Your work</h2>' + W.join('') + '</div>'
+    + (p.pct < 100 ? '<a class="setup1" href="#tool=profile"><b>Business details ' + p.pct + '% done</b><span>Add ' + esc(p.miss.slice(0, 2).join(' and ').toLowerCase()) + ' so the tools fill themselves in</span><i class="bar"><i style="width:' + p.pct + '%"></i></i></a>' : '<p class="fine" style="margin-top:14px"><a href="#tool=profile">Edit my business details</a></p>')
+    + '<h2 class="alltools">All tools</h2>' + groupsHTML(true)
+    + '<div class="tgroups"><div class="tgroup"><h3>Business check-up</h3><p>' + (lq ? 'Last score: ' + lq.score + '/100.' : 'See what\'s stopping customers finding you.') + '</p><div class="tiles"><a class="tile m" href="#check" data-tool="check"><span class="ic">' + icon('chart') + '</span><b>' + (lq ? 'Take it again' : 'Business check-up') + '</b><span>12 quick questions, a score and your biggest win.</span><em class="op">Start the check-up' + TK.ARW + '</em></a></div></div></div>'
     + '<div style="width:min(620px,100%);margin:clamp(40px,6vw,64px) auto 0">' + TK.pro('', 'Rather we did some of it?', 'We\'re a Luton studio and happy to help with websites, apps, print or marketing.', 'Ask us a question', 'Hi SMR! I\'m using the SMR Toolkit and I\'d like a hand with something.') + '</div>'
     + '</div>');
   var cp = $('#cp', t); if (cp) cp.onclick = function () { TK.copy(TK.pageURL(), 'Link copied'); };
+  var cpw = $('#cpw', t); if (cpw) cpw.onclick = function () { TK.copy('https://wa.me/' + TK.waNum(b.wa) + (b.waMsg ? '?text=' + encodeURIComponent(b.waMsg) : ''), 'WhatsApp link copied'); };
   if (S.live && TK.stats) TK.stats().then(function (st) {
-    var sp = $('.mypage .t span', t); if (!sp || st.preview) return;
-    var top = Object.keys(st.taps || {})[0];
-    sp.textContent = TK.pageURLShort() + ' · ' + st.week + ' visit' + (st.week === 1 ? '' : 's') + ' this week' + (top ? ' · most tapped: ' + (TK.LP_LABEL[top] || 'an extra link') : '');
+    var sp = $('#lpst', t); if (!sp || st.preview) return;
+    var taps = Object.keys(st.taps || {}).reduce(function (a, k) { return a + (+st.taps[k] || 0); }, 0);
+    sp.textContent = ' · ' + st.week + ' visit' + (st.week === 1 ? '' : 's') + ' this week' + (typeof st.taps === 'object' ? ' · ' + taps + ' button tap' + (taps === 1 ? '' : 's') + ' in 30 days' : '');
   }).catch(function () {});
 }
 
@@ -380,7 +455,7 @@ function account() {
     + '</div>');
   $('#s1', t).onclick = function () { var b = this, m = $('#m1', t); busy(b, true); TK.api('account', { name: $('#n', t).value, tips: $('#tips', t).checked }).then(function (j) { busy(b, false); TK.setMe(j); m.className = 'msg ok'; m.textContent = 'Saved.'; }).catch(function (e) { busy(b, false); m.className = 'msg bad'; m.textContent = TK.err(e); }); };
   $('#s2', t).onclick = function () { var b = this, m = $('#m2', t); busy(b, true); TK.api('account', { pass: $('#p0', t).value, newpass: $('#p1', t).value }).then(function (j) { busy(b, false); TK.setMe(j); m.className = 'msg ok'; m.textContent = 'Password changed.'; $('#p0', t).value = $('#p1', t).value = ''; }).catch(function (e) { busy(b, false); m.className = 'msg bad'; m.textContent = TK.err(e); }); };
-  $('#out', t).onclick = function () { TK.api('logout', {}).then(function () { TK.setMe({ user: null }); location.hash = '#'; TK.toast('Logged out'); }); };
+  $('#out', t).onclick = function () { TK.api('logout', {}).then(function () { TK.setMe({ user: null }); TK.ST = {}; location.hash = '#'; TK.toast('Logged out'); }); };
   $('#del', t).onclick = function () { var b = this, m = $('#m3', t); busy(b, true); TK.api('delete', { pass: $('#p2', t).value }).then(function () { TK.setMe({ user: null }); TK.ls('lastquiz', null); location.hash = '#'; TK.toast('Your account has been deleted'); }).catch(function (e) { busy(b, false); m.className = 'msg bad'; m.textContent = TK.err(e); }); };
 }
 
@@ -408,7 +483,7 @@ function privacy() {
   TK.render(TK.toolHead('Plain English', 'Privacy', 'What we keep, why, and how to delete it.')
     + '<div class="prose">'
     + '<h2>Who we are</h2><p>SMR Toolkit is run by SMR Digital (SMR Studios), Luton. Questions: ask us in the chat, or email ' + TK.EMAIL + '.</p>'
-    + '<h2>What we keep</h2><ul><li>Your name, email and password (the password is scrambled so nobody, including us, can read it).</li><li>The business details and logo you add.</li><li>Simple counts of which tools get used.</li><li>Messages you send us in the chat, with the name and any email or number you leave, so we can reply.</li><li>For your SMR Link page: daily totals of visits and button taps, and roughly where visitors came from (for example Instagram or a QR code). We don\'t keep anything about who the visitors are, and we don\'t set cookies for them.</li></ul>'
+    + '<h2>What we keep</h2><ul><li>Your name, email and password (the password is scrambled so nobody, including us, can read it).</li><li>The business details and logo you add, and the work you save in the tools (your menu and prices, saved QR codes, kept name ideas, an unsent designer brief and your check-up result), so it\'s there on any device you log in on. Wi-Fi passwords you put in a QR code stay on your own device and are never sent to us.</li><li>Simple counts of which tools get used.</li><li>Messages you send us in the chat, with the name and any email or number you leave, so we can reply.</li><li>For your SMR Link page: daily totals of visits and button taps, and roughly where visitors came from (for example Instagram or a QR code). We don\'t keep anything about who the visitors are, and we don\'t set cookies for them.</li></ul>'
     + '<p>The Wi-Fi password in the QR tool is never sent to us. It stays on your phone.</p>'
     + '<h2>Why</h2><ul><li>To run your toolkit and your link page.</li><li>To get in touch about your account, or once to say hello and ask if you need a hand.</li><li>To send tips and offers, only if you ticked the box. Untick it any time in Account.</li></ul>'
     + '<h2>What\'s public</h2><p>Only your link page, and only once you switch it on. Everything else is private to you.</p>'
@@ -427,6 +502,7 @@ TK.hoursText = function (g) {
   return out.join('\n');
 };
 function profile(q) {
+  var back = TK._f && TK.prev === TK._f ? TK._f : '';   // came here from a tool to add something: go straight back to it after saving
   var b = TK.S.biz, g, touched = !!b.hrsj;
   try { g = JSON.parse(b.hrsj || 'null'); } catch (e) {} if (!g || g.length !== 7) g = hrsDefault();
   var f = function (id, label, val, o) {
@@ -506,7 +582,7 @@ function profile(q) {
     busy(btn, true, 'Saving…');
     TK.save(patch).then(function () {
       busy(btn, false); TK.toast('Saved');
-      if (q && q.first) location.hash = '#tool=page?first=1'; else location.hash = '#';
+      if (q && q.first) location.hash = '#tool=page?first=1'; else if (back) { if (TK.prev === back) history.back(); else location.hash = back; } else location.hash = '#';
     }).catch(function (e) { busy(btn, false); m.textContent = TK.err(e); });
   };
 }
@@ -583,9 +659,10 @@ function parse() {
 function route() {
   var r = parse(), h = r.h, S = TK.S;
   if (!S.ready) return;
+  TK.prev = TK.cur; TK.cur = location.hash; TK._f = TK.from; TK.from = '';
   var dl = document.getElementById('dlg'); if (dl && dl.open) { try { dl.close(); } catch (e) { dl.removeAttribute('open'); } }
   if (h.indexOf('reset=') === 0) return reset(h.slice(6));
-  if (h === 'check') return window.TKQuiz ? window.TKQuiz.start() : landing();
+  if (h === 'check') return window.TKQuiz ? window.TKQuiz.start(r.q) : landing();
   if (h === 'privacy') return privacy();
   if (h === 'terms') return terms();
   if (h === 'chat') { if (S.user) dash(); else landing(); return; }   // chat.js opens the chat on #chat
@@ -596,6 +673,7 @@ function route() {
   if (h.indexOf('tool=') === 0) {
     var id = h.slice(5), t = TK.tools[id];
     if (id === 'profile') return S.user ? profile(r.q) : login({ t: 'profile' });
+    TK.from = location.hash;
     if (!t) return S.user ? dash() : landing();
     if (!S.user && !t.open) return signup({ t: id });
     TK.ev('tool', id);
@@ -612,6 +690,6 @@ document.addEventListener('DOMContentLoaded', function () {
   app.innerHTML = '<div class="skel"></div>';
   TK.api('me').catch(function (e) { if (e && e.nojson || e instanceof TypeError) { TK.S.mock = true; return TK.api('me'); } throw e; })
     .catch(function () { TK.S.mock = true; return TK.api('me'); })
-    .then(function (j) { TK.S.ready = true; TK.setMe(j); route(); });
+    .then(function (j) { TK.setMe(j); return TK.storeLoad(); }).then(function () { TK.S.ready = true; drawAcct(); route(); });
 });
 })();
