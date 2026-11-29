@@ -4682,6 +4682,76 @@
    ]
   },
   {
+   "slug": "all-saints-academy-dunstable",
+   "name": "All Saints Academy Dunstable",
+   "aliases": [
+    "All Saints Academy"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/all-saints-academy-dunstable/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Houghton Road, Dunstable",
+    "postcode": "LU5 5AB",
+    "phone": "01582 619700",
+    "email": "office@asadunstable.org",
+    "website": "http://www.allsaintsacademydunstable.org",
+    "source": "Central Bedfordshire schools directory + Get Information About Schools, checked 29 Nov 2026",
+    "note": "Traced by SMR Digital; DUNSTABLE re-set in Cinzel."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "all-saints-academy-dunstable-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "all-saints-academy-dunstable-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 1366
+    },
+    {
+     "file": "all-saints-academy-dunstable-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 1366,
+     "made": true
+    },
+    {
+     "file": "all-saints-academy-dunstable-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 1366,
+     "made": true
+    },
+    {
+     "file": "all-saints-academy-dunstable-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "all-saints-academy-dunstable-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "avenue-centre",
    "name": "Avenue Centre for Education",
    "aliases": [
@@ -5463,6 +5533,135 @@
      "style": "lockup-stacked",
      "w": 1800,
      "h": 1262,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "central-bedfordshire-college",
+   "name": "Central Bedfordshire College",
+   "aliases": [
+    "Central Bedfordshire College & University Centre",
+    "CBC"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/central-bedfordshire-college/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Kingsway, Dunstable",
+    "postcode": "LU5 4HG",
+    "source": "Get Information About Schools, checked 29 Nov 2026",
+    "note": "Traced crisp by SMR Digital from the owner-supplied logo."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "central-bedfordshire-college-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "central-bedfordshire-college-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 513
+    },
+    {
+     "file": "central-bedfordshire-college-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "central-bedfordshire-college-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1514,
+     "h": 513
+    },
+    {
+     "file": "central-bedfordshire-college-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 480,
+     "h": 494,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 513,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 513,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 480,
+     "h": 494,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 480,
+     "h": 494,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "central-bedfordshire-college-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 480,
+     "h": 494,
      "made": true
     }
    ]
@@ -7501,6 +7700,137 @@
    ]
   },
   {
+   "slug": "harlington-upper-school",
+   "name": "Harlington Upper School",
+   "aliases": [
+    "Harlington"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/harlington-upper-school/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Goswell End Road, Harlington",
+    "postcode": "LU5 6NX",
+    "phone": "01525 755100",
+    "email": "admin@harlington.org",
+    "website": "https://www.harlington.org",
+    "source": "Ofsted + Teaching Vacancies, checked 29 Nov 2026",
+    "note": "Shield traced and wordmark re-set in Inter by SMR Digital (original was tiny)."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "harlington-upper-school-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "harlington-upper-school-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1492,
+     "h": 1514
+    },
+    {
+     "file": "harlington-upper-school-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "harlington-upper-school-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1492,
+     "h": 1514
+    },
+    {
+     "file": "harlington-upper-school-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1038,
+     "h": 1025,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1492,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1492,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 1038,
+     "h": 1025,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 1038,
+     "h": 1025,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "harlington-upper-school-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 1038,
+     "h": 1025,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "hart-hill-nursery",
    "name": "Hart Hill Nursery School",
    "aliases": [
@@ -7737,6 +8067,72 @@
    ]
   },
   {
+   "slug": "houstone-school",
+   "name": "Houstone School",
+   "aliases": [
+    "Houstone"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/houstone-school/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Parkside Drive, Houghton Regis",
+    "postcode": "LU5 5PX",
+    "source": "Houghton Regis Town Council education page, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "houstone-school-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "houstone-school-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 1600
+    },
+    {
+     "file": "houstone-school-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "houstone-school-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "houstone-school-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "houstone-school-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "icknield",
    "name": "Icknield High School",
    "aliases": [
@@ -7925,6 +8321,67 @@
     },
     {
      "file": "icknield-primary-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "katherine-warington-school",
+   "name": "Katherine Warington School",
+   "aliases": [
+    "KWS"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/katherine-warington-school/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "Lower Luton Road, Harpenden",
+    "postcode": "AL5 5FH",
+    "phone": "01582 314777",
+    "source": "Get Information About Schools, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "katherine-warington-school-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1800,
+     "h": 1800
+    },
+    {
+     "file": "katherine-warington-school-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1800,
+     "h": 1800,
+     "made": true
+    },
+    {
+     "file": "katherine-warington-school-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1800,
+     "h": 1800,
+     "made": true
+    },
+    {
+     "file": "katherine-warington-school-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "katherine-warington-school-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
@@ -8682,6 +9139,135 @@
      "style": "logo-white",
      "w": 1600,
      "h": 614
+    }
+   ]
+  },
+  {
+   "slug": "manshead-cofe-academy",
+   "name": "Manshead CofE Academy",
+   "aliases": [
+    "Manshead CE Academy",
+    "Manshead School",
+    "Manshead Church of England Academy"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/manshead-cofe-academy/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Dunstable Road, Caddington",
+    "postcode": "LU1 4BB",
+    "phone": "01582 679400",
+    "website": "http://www.mansheadschool.co.uk",
+    "source": "Ofsted, checked 29 Nov 2026",
+    "note": "Crest traced; name re-set in Inter by SMR Digital (original lockup was low-res)."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "manshead-cofe-academy-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "manshead-cofe-academy-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 453
+    },
+    {
+     "file": "manshead-cofe-academy-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "manshead-cofe-academy-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1514,
+     "h": 453
+    },
+    {
+     "file": "manshead-cofe-academy-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true
+    },
+    {
+     "file": "manshead-cofe-academy-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1258,
+     "h": 1514
+    },
+    {
+     "file": "manshead-cofe-academy-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 453,
+     "made": true
+    },
+    {
+     "file": "manshead-cofe-academy-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 453,
+     "made": true
+    },
+    {
+     "file": "manshead-cofe-academy-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "manshead-cofe-academy-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "manshead-cofe-academy-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 1258,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "manshead-cofe-academy-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 1258,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "manshead-cofe-academy-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "manshead-cofe-academy-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
     }
    ]
   },
@@ -9744,6 +10330,136 @@
    ]
   },
   {
+   "slug": "queensbury-academy",
+   "name": "Queensbury Academy",
+   "aliases": [
+    "Queensbury Academy Dunstable"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/queensbury-academy/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Langdale Road, Dunstable",
+    "postcode": "LU6 3BU",
+    "phone": "01582 601241",
+    "email": "Admin@queensbury.anthemtrust.uk",
+    "website": "http://www.queensburyacademy.com",
+    "source": "Ofsted + Central Bedfordshire schools directory, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "queensbury-academy-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "queensbury-academy-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 447
+    },
+    {
+     "file": "queensbury-academy-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "queensbury-academy-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1514,
+     "h": 447
+    },
+    {
+     "file": "queensbury-academy-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 446,
+     "h": 447,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 447,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 447,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 446,
+     "h": 447,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 446,
+     "h": 447,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "queensbury-academy-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 446,
+     "h": 447,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "rabia",
    "name": "Rabia Education Trust",
    "aliases": [
@@ -10180,6 +10896,122 @@
    ]
   },
   {
+   "slug": "roundwood-park-school",
+   "name": "Roundwood Park School",
+   "aliases": [
+    "Roundwood Park"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/roundwood-park-school/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "Roundwood Park, Harpenden",
+    "postcode": "AL5 3AE",
+    "website": "https://www.roundwoodpark.co.uk",
+    "source": "Roundwood Park website, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "roundwood-park-school-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 952,
+     "h": 204
+    },
+    {
+     "file": "roundwood-park-school-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 952,
+     "h": 204
+    },
+    {
+     "file": "roundwood-park-school-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 229,
+     "h": 204,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 952,
+     "h": 204,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 952,
+     "h": 204,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 229,
+     "h": 204,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 229,
+     "h": 204,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "roundwood-park-school-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 229,
+     "h": 204,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "sacred-heart-primary",
    "name": "Sacred Heart Primary School",
    "aliases": [
@@ -10242,6 +11074,127 @@
      "file": "sacred-heart-primary-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "sir-john-lawes-school",
+   "name": "Sir John Lawes School",
+   "aliases": [
+    "SJL"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/sir-john-lawes-school/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Manland Way, Harpenden",
+    "postcode": "AL5 4QP",
+    "phone": "01582 760043",
+    "website": "https://www.sjl.herts.sch.uk",
+    "source": "DfE data via Schools Guru, checked 29 Nov 2026",
+    "note": "Lockup rebuilt by SMR Digital: crest + name and tagline re-set in Inter Light."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "sir-john-lawes-school-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "sir-john-lawes-school-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 481
+    },
+    {
+     "file": "sir-john-lawes-school-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "sir-john-lawes-school-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1514,
+     "h": 481
+    },
+    {
+     "file": "sir-john-lawes-school-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 960,
+     "h": 1635
+    },
+    {
+     "file": "sir-john-lawes-school-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 481,
+     "made": true
+    },
+    {
+     "file": "sir-john-lawes-school-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 481,
+     "made": true
+    },
+    {
+     "file": "sir-john-lawes-school-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sir-john-lawes-school-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sir-john-lawes-school-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 960,
+     "h": 1635,
+     "made": true
+    },
+    {
+     "file": "sir-john-lawes-school-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 960,
+     "h": 1635,
+     "made": true
+    },
+    {
+     "file": "sir-john-lawes-school-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sir-john-lawes-school-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
      "vector": true,
      "made": true
     }
@@ -10432,6 +11385,124 @@
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "st-georges-school-harpenden",
+   "name": "St George's School, Harpenden",
+   "aliases": [
+    "St George's School Harpenden"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/st-georges-school-harpenden/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "Sun Lane, Harpenden",
+    "postcode": "AL5 4TD",
+    "phone": "01582 765477",
+    "email": "admin@stgeorges.herts.sch.uk",
+    "website": "https://www.stgeorges.herts.sch.uk",
+    "source": "Hertfordshire County Council schools directory, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "st-georges-school-harpenden-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1488,
+     "h": 298
+    },
+    {
+     "file": "st-georges-school-harpenden-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1488,
+     "h": 298
+    },
+    {
+     "file": "st-georges-school-harpenden-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 233,
+     "h": 298,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1488,
+     "h": 298,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1488,
+     "h": 298,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 233,
+     "h": 298,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 233,
+     "h": 298,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "st-georges-school-harpenden-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 233,
+     "h": 298,
      "made": true
     }
    ]

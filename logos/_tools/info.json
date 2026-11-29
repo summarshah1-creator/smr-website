@@ -2175,5 +2175,78 @@
   "charity_no": "1113069",
   "note": "Welfare, social, cultural and volunteering support for the Irish community and others in Luton; runs the St Patrick's festival. Owner-supplied logo files.",
   "source": "Charity Commission register + Luton Irish Forum website, checked 29 Nov 2026"
+ },
+ "central-bedfordshire-college": {
+  "address": "Kingsway, Dunstable",
+  "postcode": "LU5 4HG",
+  "source": "Get Information About Schools, checked 29 Nov 2026",
+  "note": "Traced crisp by SMR Digital from the owner-supplied logo."
+ },
+ "manshead-cofe-academy": {
+  "address": "Dunstable Road, Caddington",
+  "postcode": "LU1 4BB",
+  "phone": "01582 679400",
+  "website": "http://www.mansheadschool.co.uk",
+  "source": "Ofsted, checked 29 Nov 2026",
+  "note": "Crest traced; name re-set in Inter by SMR Digital (original lockup was low-res)."
+ },
+ "katherine-warington-school": {
+  "address": "Lower Luton Road, Harpenden",
+  "postcode": "AL5 5FH",
+  "phone": "01582 314777",
+  "source": "Get Information About Schools, checked 29 Nov 2026"
+ },
+ "sir-john-lawes-school": {
+  "address": "Manland Way, Harpenden",
+  "postcode": "AL5 4QP",
+  "phone": "01582 760043",
+  "website": "https://www.sjl.herts.sch.uk",
+  "source": "DfE data via Schools Guru, checked 29 Nov 2026",
+  "note": "Lockup rebuilt by SMR Digital: crest + name and tagline re-set in Inter Light."
+ },
+ "st-georges-school-harpenden": {
+  "address": "Sun Lane, Harpenden",
+  "postcode": "AL5 4TD",
+  "phone": "01582 765477",
+  "email": "admin@stgeorges.herts.sch.uk",
+  "website": "https://www.stgeorges.herts.sch.uk",
+  "source": "Hertfordshire County Council schools directory, checked 29 Nov 2026"
+ },
+ "roundwood-park-school": {
+  "address": "Roundwood Park, Harpenden",
+  "postcode": "AL5 3AE",
+  "website": "https://www.roundwoodpark.co.uk",
+  "source": "Roundwood Park website, checked 29 Nov 2026"
+ },
+ "harlington-upper-school": {
+  "address": "Goswell End Road, Harlington",
+  "postcode": "LU5 6NX",
+  "phone": "01525 755100",
+  "email": "admin@harlington.org",
+  "website": "https://www.harlington.org",
+  "source": "Ofsted + Teaching Vacancies, checked 29 Nov 2026",
+  "note": "Shield traced and wordmark re-set in Inter by SMR Digital (original was tiny)."
+ },
+ "houstone-school": {
+  "address": "Parkside Drive, Houghton Regis",
+  "postcode": "LU5 5PX",
+  "source": "Houghton Regis Town Council education page, checked 29 Nov 2026"
+ },
+ "all-saints-academy-dunstable": {
+  "address": "Houghton Road, Dunstable",
+  "postcode": "LU5 5AB",
+  "phone": "01582 619700",
+  "email": "office@asadunstable.org",
+  "website": "http://www.allsaintsacademydunstable.org",
+  "source": "Central Bedfordshire schools directory + Get Information About Schools, checked 29 Nov 2026",
+  "note": "Traced by SMR Digital; DUNSTABLE re-set in Cinzel."
+ },
+ "queensbury-academy": {
+  "address": "Langdale Road, Dunstable",
+  "postcode": "LU6 3BU",
+  "phone": "01582 601241",
+  "email": "Admin@queensbury.anthemtrust.uk",
+  "website": "http://www.queensburyacademy.com",
+  "source": "Ofsted + Central Bedfordshire schools directory, checked 29 Nov 2026"
  }
 }
