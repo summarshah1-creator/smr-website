@@ -1,0 +1,43 @@
+/* Luton Community Hub: lists.css (whole-app redesign, 29 Nov). Rows, section switch, page headers.
+   Classes are .ls-*; .ls-page marks a redesigned page. The home keeps its own home.css. */
+.ls-page svg.ti{filter:none}
+.ls-page .si{width:18px;height:18px}
+.ls-list{list-style:none;margin:0 0 8px;padding:0;background:var(--sheet);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ls-list>li+li{border-top:1px solid var(--line)}
+.ls-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px 10px 14px;background:none;border:0;font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer;position:relative}
+.ls-row svg.ti{width:36px;height:36px;flex:none}
+.ls-row:hover{background:var(--soft)}
+.ls-row:active{background:var(--tint)}
+.ls-row:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:14px}
+.ls-tt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.ls-tt b{font-family:var(--hd);font-weight:750;font-size:1rem;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+.ls-tt>span{font-size:.875rem;line-height:1.4;color:var(--mut)}
+.ls-chev{width:18px;height:18px;flex:none;color:var(--mut)}
+.ls-badge,.ls-row .t5sb{align-self:flex-start;margin-top:4px;font-size:.75rem;font-weight:700;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:0 6px}
+.ls-soon svg.ti{filter:grayscale(1);opacity:.75}
+.ls-h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-family:var(--bd);font-weight:700;margin:22px 0 8px}
+.ls-note{margin:4px 0 12px;color:var(--mut);font-size:.925rem}
+.ls-empty{padding:18px;text-align:center;border:1px dashed var(--line);border-radius:16px;background:var(--sheet)}
+.ls-empty p{margin:0 0 10px}
+
+/* Tools page */
+.ls-tools .lede{margin-bottom:12px}
+.ls-search{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);margin:0 0 12px;cursor:text}
+.ls-search svg{width:20px;height:20px;flex:none}
+.ls-search input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:1rem;color:var(--ink);min-height:48px;outline:none}
+.ls-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.ls-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 14px;background:color-mix(in srgb,var(--board) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px}
+@media (min-width:1060px){.ls-tabs{top:70px}}
+.ls-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:12px;background:none;font:inherit;font-size:.78rem;font-weight:700;line-height:1.15;color:var(--mut);cursor:pointer;text-align:center}
+.ls-tab svg.ti{width:24px;height:24px;filter:grayscale(1) opacity(.7)}
+.ls-tab[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,40,.08),0 2px 8px rgba(20,20,40,.06)}
+.ls-tab[aria-pressed=true] svg.ti{filter:none}
+.ls-tab.dim[aria-pressed=true]{background:none;box-shadow:none;color:var(--mut)}
+.ls-tab:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+@media (min-width:600px){.ls-tab{flex-direction:row;gap:8px;font-size:.9rem;min-height:48px}}
+@media (min-width:860px){.ls-tools #lsPanel>.ls-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ls-tools #lsPanel>.ls-list>li+li{border-top:0}.ls-tools #lsPanel>.ls-list>li{border-bottom:1px solid var(--line)}.ls-tools #lsPanel>.ls-list>li:nth-child(odd){border-right:1px solid var(--line)}}
+
+/* group pages */
+.ls-group .ls-list{margin-top:12px}
+.ls-group .t3links:empty{display:none}
+@media (prefers-reduced-motion:reduce){.ls-page *{transition:none!important}}
