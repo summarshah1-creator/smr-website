@@ -988,3 +988,6 @@ table .pkb,.t .pkb{min-height:38px;padding:6px 10px}
 .ctrows .cti{width:22px;height:22px;flex:none;color:var(--sec,var(--blue))}
 .ctrows span{display:grid;min-width:0}.ctrows b{font-size:.9rem}.ctrows small{color:var(--mut);font-size:.86rem;overflow-wrap:anywhere}
 .ctsrc{margin:4px 0 10px}
+
+/* logos with a proper on-dark version (lgd/) never get the invert fallback */
+:root[data-theme="dark"] img[data-lgd]{filter:none!important}

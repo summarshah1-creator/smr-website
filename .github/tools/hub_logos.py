@@ -234,8 +234,38 @@ def build(slug, l, lib, force):
     sp.save(os.path.join(HUB, 'lgs', slug + '.webp'), quality=72)
     return im, bool(svg)
 
+DARK_FOR = {'logo': ('logo-on-dark', 'two-tone-on-dark'), 'lockup': ('lockup-on-dark',), 'icon': ('icon-on-dark',)}
+
+def main_var(l):
+    fs = l['files']
+    for var in ('logo', 'lockup', 'icon'):
+        if any(f.get('variant') == var for f in fs): return var
+    return None
+
+def build_dark(slug, l, lib, force):
+    """hub/lgd/<slug>.webp from the library's on-dark version of the same logo (dark mode swaps to it). True if one exists."""
+    out = os.path.join(HUB, 'lgd', slug + '.webp')
+    if os.path.exists(out) and not force: return True
+    var = main_var(l); fs = l['files']; base = os.path.join(lib, l['path'])
+    for dv in DARK_FOR.get(var, ()):
+        svg = next((f['file'] for f in fs if f.get('variant') == dv and f['file'].endswith('.svg')), None)
+        png = next((f['file'] for f in fs if f.get('variant') == dv and f['file'].endswith(('.png', '.webp'))), None)
+        if not (svg or png): continue
+        if png:
+            im = Image.open(os.path.join(base, png)).convert('RGBA')
+        else:
+            tmp = tempfile.mktemp(suffix='.png')
+            subprocess.run(['rsvg-convert', '-w', '1200', os.path.join(base, svg), '-o', tmp], check=True)
+            im = Image.open(tmp).convert('RGBA'); os.remove(tmp)
+        bb = im.getbbox(); im = im.crop(bb) if bb else im
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        im.thumbnail((260, 260), Image.LANCZOS); im.save(out, quality=82)
+        return True
+    if os.path.exists(out): os.remove(out)
+    return False
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--lib'); ap.add_argument('--dry', action='store_true'); ap.add_argument('--force', action='store_true'); ap.add_argument('--rebuild', default='', help='comma-separated slugs to rebuild even if already wired')
+    ap = argparse.ArgumentParser(); ap.add_argument('--lib'); ap.add_argument('--dry', action='store_true'); ap.add_argument('--force', action='store_true'); ap.add_argument('--dark-only', action='store_true', help='only (re)build lgd/ dark-mode logos and window.LOGOD'); ap.add_argument('--rebuild', default='', help='comma-separated slugs to rebuild even if already wired')
     a = ap.parse_args(); lib = a.lib; tmpd = None
     if not lib:
         tmpd = tempfile.mkdtemp()
@@ -259,7 +289,7 @@ def main():
     lvp = os.path.join(HUB, 'logo-versions.js'); lvs = open(lvp).read()
     LOGOV = json.loads(lvs[lvs.index('{'):lvs.rindex('}') + 1])
     report = {}
-    for path, var in (('data.js', 'window.HUB'), ('faith-data.js', 'window.PW')):
+    for path, var in ([] if a.dark_only else (('data.js', 'window.HUB'), ('faith-data.js', 'window.PW'))):
         fp = os.path.join(HUB, path); src, i, data = load_js(fp, var)
         items = data['DIR'] if var == 'window.HUB' else data
         before = sum(1 for o in items if o.get('lg')); new, still = [], []
@@ -280,7 +310,10 @@ def main():
         if not a.dry: save_js(fp, src, i, var, data)
         report[path] = dict(total=len(items), before=before, after=before + len(new), new=new, still=still)
     if not a.dry:
-        open(lvp, 'w').write('window.LOGOV=' + json.dumps(LOGOV) + ';')
+        rbd = set(filter(None, a.rebuild.split(',')))
+        LOGOD = sorted(sl for sl in LOGOV if sl in BY and build_dark(sl, BY[sl], lib, a.force or sl in rbd))
+        print(f'\n== dark-mode logos (lgd/): {len(LOGOD)} of {len(LOGOV)}')
+        open(lvp, 'w').write('window.LOGOV=' + json.dumps(LOGOV) + ';window.LOGOD=' + json.dumps(LOGOD) + ';')
     for p, r in report.items():
         print(f"\n== {p}: {r['total']} listings, with a logo {r['before']} -> {r['after']}")
         for n, s, h in r['new']: print(f'  + {n}  ->  {s}  ({h})')
