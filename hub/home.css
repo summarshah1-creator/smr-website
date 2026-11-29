@@ -171,3 +171,27 @@ body.is-home .hdr .btn.dp .ti rect{fill:var(--tint)}body.is-home .hdr .btn.dp .t
 
 @media (prefers-reduced-motion:reduce){.hh *{transition:none!important;scroll-behavior:auto!important}}
 @media print{.hh-search,.hh-magnav{display:none}}
+
+/* ---------- centred layout (owner 29 Nov: headings and intros centred; lists, forms and checklists stay left so they scan) ---------- */
+.hh-top .wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+.hh-h1{margin-left:auto;margin-right:auto}
+.hh-search{margin:0 auto}
+.hh-sh{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.hh-sh .hh-meta{justify-content:center;text-align:center}
+.hh-shl{min-height:44px}
+.hh h3{text-align:center}
+.hh-bulhead{grid-template-columns:1fr;justify-items:center;text-align:center;gap:6px}
+.hh-bulhead .tag{grid-row:3}
+.hh-magnav{justify-content:center;gap:16px}
+.hh-bul{align-items:center;text-align:center}
+.hh-bul .hh-mag,.hh-bul .hh-magnav{align-self:stretch}
+.hh-mag .lppage{align-items:center;text-align:center}
+.hh-newtxt{text-align:center}
+.hh-newtxt>p{margin-left:auto;margin-right:auto}
+.hh-newtxt .hh-meta{justify-content:center}
+.hh-btns{justify-content:center}
+.hh-soon ul{justify-content:center}
+.hh-about .hh-sh+.hh-abgrid{text-align:left}
+.hh-sh .hh-meta,.hh-newtxt .hh-meta{display:block;max-width:34em;margin-left:auto;margin-right:auto}
+.hh-sh .hh-meta .si,.hh-newtxt .hh-meta .si{display:inline-block;vertical-align:-3px;margin:0 4px 0 0}
+@media (min-width:860px){.hh-task{align-items:center;text-align:center}.hh-task .hh-tt{align-items:center}}
