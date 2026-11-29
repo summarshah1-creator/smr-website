@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-11-15",
  "categories": {
   "mosques": "Mosques & Islamic centres",
   "schools": "Schools & colleges",
@@ -2838,105 +2838,6 @@
    ]
   },
   {
-   "slug": "turkish-ca",
-   "name": "Luton Turkish Community Association (LTCA)",
-   "aliases": [
-    "LTCA",
-    "Luton Turkish Cultural Association",
-    "Luton Türk Eğitim ve Kültür Merkezi",
-    "Turkish Community Association"
-   ],
-   "category": "charities",
-   "category_name": "Charities",
-   "path": "charities/turkish-ca/",
-   "styles": [
-    "logo",
-    "lockup",
-    "lockup-stacked"
-   ],
-   "original_vector": false,
-   "quality": "hd",
-   "details": {
-    "address": "58 Dumfries Street, Luton",
-    "postcode": "LU1 5BS",
-    "phone": "01582 483488",
-    "lat": 51.8767,
-    "lng": -0.4211,
-    "jummah": "12:30",
-    "source": "Inspire FM app",
-    "note": "Turkish cultural and community centre (also holds Friday prayers). The white inside the ring is part of the logo; no brand-colour or white one-colour versions (owner 29 Nov 2026)."
-   },
-   "signed_off": false,
-   "files": [
-    {
-     "file": "turkish-ca-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 1000,
-     "h": 1000
-    },
-    {
-     "file": "turkish-ca-lockup.png",
-     "variant": "lockup",
-     "style": "lockup",
-     "w": 1800,
-     "h": 539
-    },
-    {
-     "file": "turkish-ca-lockup-stacked.png",
-     "variant": "lockup-stacked",
-     "style": "lockup-stacked",
-     "w": 1800,
-     "h": 1466
-    },
-    {
-     "file": "turkish-ca-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 1000,
-     "h": 1000,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-logo-black.svg",
-     "variant": "logo-black",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-black.png",
-     "variant": "lockup-black",
-     "style": "lockup",
-     "w": 1800,
-     "h": 539,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-black.svg",
-     "variant": "lockup-black",
-     "style": "lockup",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-stacked-black.png",
-     "variant": "lockup-stacked-black",
-     "style": "lockup-stacked",
-     "w": 1800,
-     "h": 1466,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-stacked-black.svg",
-     "variant": "lockup-stacked-black",
-     "style": "lockup-stacked",
-     "vector": true,
-     "made": true
-    }
-   ]
-  },
-  {
    "slug": "ukim-luton",
    "name": "Madina Masjid (UKIM Luton)",
    "aliases": [
@@ -2955,7 +2856,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "126–130 Oak Road, Luton",
+    "address": "126\u2013130 Oak Road, Luton",
     "postcode": "LU4 8AD",
     "note": "UKIM logo is national; the lockups add the local name"
    },
@@ -3351,7 +3252,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "12–16 Portland Road, Luton",
+    "address": "12\u201316 Portland Road, Luton",
     "postcode": "LU4 8AX"
    },
    "signed_off": false,
@@ -9860,7 +9761,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "12–16 Portland Road, Luton",
+    "address": "12\u201316 Portland Road, Luton",
     "postcode": "LU4 8AX",
     "note": "Covers Rabia Girls' School, Rabia Boys' School and Madrasa Islamia Primary"
    },
@@ -13403,6 +13304,117 @@
    ]
   },
   {
+   "slug": "autism-bedfordshire",
+   "name": "Autism Bedfordshire",
+   "aliases": [
+    "Autism Beds"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/autism-bedfordshire/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "1 Hammond Road, Bedford",
+    "postcode": "MK41 0UD",
+    "phone": "01234 350704",
+    "email": "enquiries@autismbeds.org",
+    "website": "https://www.autismbedfordshire.net",
+    "note": "Information, advice, emotional and practical support for autistic people and their families across Bedfordshire and Luton.",
+    "source": "Care Choices Bedfordshire & Luton directory 2022, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "autism-bedfordshire-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1168,
+     "h": 384
+    },
+    {
+     "file": "autism-bedfordshire-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 384,
+     "h": 384,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1168,
+     "h": 384,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1168,
+     "h": 384,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 384,
+     "h": 384,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 384,
+     "h": 384,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "autism-bedfordshire-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 384,
+     "h": 384,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "bedford-hospital-charity",
    "name": "Bedford Hospital Charity & Friends",
    "aliases": [],
@@ -13813,6 +13825,72 @@
    ]
   },
   {
+   "slug": "carers-in-bedfordshire",
+   "name": "Carers in Bedfordshire",
+   "aliases": [
+    "Carers in Beds"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/carers-in-bedfordshire/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "charity_no": "1135507",
+    "note": "Independent charity for unpaid carers of all ages; some services cover Luton. Logo traced by SMR Digital.",
+    "source": "Charity Commission register + NHS service directory, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "carers-in-bedfordshire-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "carers-in-bedfordshire-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 569
+    },
+    {
+     "file": "carers-in-bedfordshire-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 569,
+     "made": true
+    },
+    {
+     "file": "carers-in-bedfordshire-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 569,
+     "made": true
+    },
+    {
+     "file": "carers-in-bedfordshire-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "carers-in-bedfordshire-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "citizens-advice",
    "name": "Citizens Advice Luton",
    "aliases": [
@@ -14213,35 +14291,51 @@
   {
    "slug": "discover-islam",
    "name": "Discover Islam",
-   "aliases": [],
+   "aliases": [
+    "Discover Islam Luton"
+   ],
    "category": "charities",
    "category_name": "Charities",
    "path": "charities/discover-islam/",
    "styles": [
     "logo",
+    "logo-on-dark",
     "icon"
    ],
    "original_vector": true,
-   "quality": "redrawn",
+   "quality": "vector",
    "details": {
     "address": "37C Upper George Street, Luton",
-    "postcode": "LU1 2RD"
+    "postcode": "LU1 2RD",
+    "note": "Logo remade by SMR Digital 29 Nov 2026: mark traced crisp, words re-set in Inter ExtraBold."
    },
    "signed_off": false,
    "files": [
     {
+     "file": "discover-islam-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
      "file": "discover-islam-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 904,
-     "h": 307
+     "w": 1552,
+     "h": 528
     },
     {
-     "file": "discover-islam-icon.svg",
-     "variant": "icon",
-     "style": "icon",
-     "vector": true,
-     "redrawn": true
+     "file": "discover-islam-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "discover-islam-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1552,
+     "h": 528
     },
     {
      "file": "discover-islam-icon.png",
@@ -14254,16 +14348,16 @@
      "file": "discover-islam-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
-     "w": 904,
-     "h": 307,
+     "w": 1552,
+     "h": 528,
      "made": true
     },
     {
      "file": "discover-islam-logo-white.png",
      "variant": "logo-white",
      "style": "logo",
-     "w": 904,
-     "h": 307,
+     "w": 1552,
+     "h": 528,
      "made": true
     },
     {
@@ -14278,14 +14372,6 @@
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
-     "made": true
-    },
-    {
-     "file": "discover-islam-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 904,
-     "h": 307,
      "made": true
     },
     {
@@ -14316,14 +14402,6 @@
      "variant": "icon-white",
      "style": "icon",
      "vector": true,
-     "made": true
-    },
-    {
-     "file": "discover-islam-icon-brand-colour.png",
-     "variant": "icon-brand-colour",
-     "style": "icon",
-     "w": 1595,
-     "h": 1570,
      "made": true
     }
    ]
@@ -17182,7 +17260,7 @@
   },
   {
    "slug": "lantern",
-   "name": "Lantern · Muslim Women's Voices",
+   "name": "Lantern \u00b7 Muslim Women's Voices",
    "aliases": [
     "Lantern"
    ],
@@ -17801,6 +17879,142 @@
     }
    ],
    "notes": "Redrawn 24 Nov 2026 (owner approved)."
+  },
+  {
+   "slug": "luton-irish-forum",
+   "name": "Luton Irish Forum",
+   "aliases": [
+    "LIF",
+    "Irish in Luton"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-irish-forum/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "address": "Kathleen Connolly House, 102 Hitchin Road, Luton",
+    "postcode": "LU2 0ES",
+    "phone": "01582 720447",
+    "email": "info@lutonirishforum.org",
+    "website": "https://www.lutonirishforum.org",
+    "charity_no": "1113069",
+    "note": "Welfare, social, cultural and volunteering support for the Irish community and others in Luton; runs the St Patrick's festival. Owner-supplied logo files.",
+    "source": "Charity Commission register + Luton Irish Forum website, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-irish-forum-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "luton-irish-forum-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 370
+    },
+    {
+     "file": "luton-irish-forum-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1000,
+     "h": 232
+    },
+    {
+     "file": "luton-irish-forum-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 294,
+     "h": 370,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 370,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 370,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 294,
+     "h": 370,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 294,
+     "h": 370,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 294,
+     "h": 370,
+     "made": true
+    },
+    {
+     "file": "luton-irish-forum-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 294,
+     "h": 370,
+     "made": true
+    }
+   ]
   },
   {
    "slug": "luton-law-centre",
@@ -18445,6 +18659,105 @@
      "style": "logo-stacked",
      "w": 1274,
      "h": 1892,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "turkish-ca",
+   "name": "Luton Turkish Community Association (LTCA)",
+   "aliases": [
+    "LTCA",
+    "Luton Turkish Cultural Association",
+    "Luton T\u00fcrk E\u011fitim ve K\u00fclt\u00fcr Merkezi",
+    "Turkish Community Association"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/turkish-ca/",
+   "styles": [
+    "logo",
+    "lockup",
+    "lockup-stacked"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "58 Dumfries Street, Luton",
+    "postcode": "LU1 5BS",
+    "phone": "01582 483488",
+    "lat": 51.8767,
+    "lng": -0.4211,
+    "jummah": "12:30",
+    "source": "Inspire FM app",
+    "note": "Turkish cultural and community centre (also holds Friday prayers). The white inside the ring is part of the logo; no brand-colour or white one-colour versions (owner 29 Nov 2026)."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "turkish-ca-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1000,
+     "h": 1000
+    },
+    {
+     "file": "turkish-ca-lockup.png",
+     "variant": "lockup",
+     "style": "lockup",
+     "w": 1800,
+     "h": 539
+    },
+    {
+     "file": "turkish-ca-lockup-stacked.png",
+     "variant": "lockup-stacked",
+     "style": "lockup-stacked",
+     "w": 1800,
+     "h": 1466
+    },
+    {
+     "file": "turkish-ca-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1000,
+     "h": 1000,
+     "made": true
+    },
+    {
+     "file": "turkish-ca-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "turkish-ca-lockup-black.png",
+     "variant": "lockup-black",
+     "style": "lockup",
+     "w": 1800,
+     "h": 539,
+     "made": true
+    },
+    {
+     "file": "turkish-ca-lockup-black.svg",
+     "variant": "lockup-black",
+     "style": "lockup",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "turkish-ca-lockup-stacked-black.png",
+     "variant": "lockup-stacked-black",
+     "style": "lockup-stacked",
+     "w": 1800,
+     "h": 1466,
+     "made": true
+    },
+    {
+     "file": "turkish-ca-lockup-stacked-black.svg",
+     "variant": "lockup-stacked-black",
+     "style": "lockup-stacked",
+     "vector": true,
      "made": true
     }
    ]
@@ -19993,6 +20306,139 @@
    "notes": "Redrawn 24 Nov 2026 (owner approved)."
   },
   {
+   "slug": "pbic",
+   "name": "PBIC",
+   "aliases": [
+    "Polish British Integration Centre",
+    "PBIC Ltd"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/pbic/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "90-92 Bromham Road, Bedford",
+    "postcode": "MK40 2QH",
+    "phone": "01234 328100",
+    "email": "info@pbic.org.uk",
+    "website": "https://www.pbic.org.uk",
+    "charity_no": "1152448",
+    "note": "Formerly Polish British Integration Centre: multilingual advice, careers advice, ESOL and employability courses; Saturday drop-in in Luton at the Luton Irish Forum. Logo redrawn by SMR Digital (leaves) with PBIC re-set in Montserrat Bold.",
+    "source": "Charity Commission register via opencharities.uk + Turn2us Advice Finder, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "pbic-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "pbic-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1457,
+     "h": 1267
+    },
+    {
+     "file": "pbic-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "pbic-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1457,
+     "h": 1267
+    },
+    {
+     "file": "pbic-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 943,
+     "h": 718,
+     "made": true
+    },
+    {
+     "file": "pbic-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1457,
+     "h": 1267,
+     "made": true
+    },
+    {
+     "file": "pbic-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1457,
+     "h": 1267,
+     "made": true
+    },
+    {
+     "file": "pbic-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "pbic-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "pbic-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 943,
+     "h": 718,
+     "made": true
+    },
+    {
+     "file": "pbic-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 943,
+     "h": 718,
+     "made": true
+    },
+    {
+     "file": "pbic-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "pbic-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "pbic-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 943,
+     "h": 718,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "penny-appeal",
    "name": "Penny Appeal",
    "aliases": [],
@@ -20066,55 +20512,80 @@
   {
    "slug": "penrose-roots",
    "name": "Penrose Roots",
-   "aliases": [],
+   "aliases": [
+    "SIG Penrose Roots",
+    "Roots to Recovery",
+    "Penrose Roots to Recovery"
+   ],
    "category": "charities",
    "category_name": "Charities",
    "path": "charities/penrose-roots/",
    "styles": [
     "logo",
+    "logo-on-dark",
     "icon"
    ],
    "original_vector": true,
-   "quality": "redrawn",
-   "details": {},
+   "quality": "vector",
+   "details": {
+    "address": "Roots to Recovery garden, New Bedford Road (Bide-a-While), Luton",
+    "postcode": "LU3 1LL",
+    "phone": "07805 739238",
+    "email": "samantha.smith@penrose.org.uk",
+    "website": "https://socialinterestgroup.org.uk/our-services/roots-to-recovery/",
+    "note": "SIG Penrose Roots: community-based recovery service with a one-acre therapeutic garden, social groups and bike maintenance. Logo traced by SMR Digital (gradient blades).",
+    "source": "Social Interest Group website, Eventbrite, Farm Garden profile, checked 29 Nov 2026"
+   },
    "signed_off": false,
    "files": [
     {
      "file": "penrose-roots-logo.svg",
      "variant": "logo",
      "style": "logo",
-     "vector": true,
-     "redrawn": true
+     "vector": true
     },
     {
      "file": "penrose-roots-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1600,
-     "h": 601
+     "w": 1514,
+     "h": 570
+    },
+    {
+     "file": "penrose-roots-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "penrose-roots-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1514,
+     "h": 570
     },
     {
      "file": "penrose-roots-icon.png",
      "variant": "icon",
      "style": "icon",
-     "w": 506,
-     "h": 601,
+     "w": 476,
+     "h": 570,
      "made": true
     },
     {
      "file": "penrose-roots-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
-     "w": 1600,
-     "h": 601,
+     "w": 1514,
+     "h": 570,
      "made": true
     },
     {
      "file": "penrose-roots-logo-white.png",
      "variant": "logo-white",
      "style": "logo",
-     "w": 1600,
-     "h": 601,
+     "w": 1514,
+     "h": 570,
      "made": true
     },
     {
@@ -20132,35 +20603,19 @@
      "made": true
     },
     {
-     "file": "penrose-roots-logo-on-dark.png",
-     "variant": "logo-on-dark",
-     "style": "logo",
-     "w": 1600,
-     "h": 601,
-     "made": true
-    },
-    {
-     "file": "penrose-roots-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1600,
-     "h": 601,
-     "made": true
-    },
-    {
      "file": "penrose-roots-icon-black.png",
      "variant": "icon-black",
      "style": "icon",
-     "w": 506,
-     "h": 601,
+     "w": 476,
+     "h": 570,
      "made": true
     },
     {
      "file": "penrose-roots-icon-white.png",
      "variant": "icon-white",
      "style": "icon",
-     "w": 506,
-     "h": 601,
+     "w": 476,
+     "h": 570,
      "made": true
     },
     {
@@ -20178,19 +20633,11 @@
      "made": true
     },
     {
-     "file": "penrose-roots-icon-on-dark.png",
-     "variant": "icon-on-dark",
-     "style": "icon",
-     "w": 506,
-     "h": 601,
-     "made": true
-    },
-    {
      "file": "penrose-roots-icon-brand-colour.png",
      "variant": "icon-brand-colour",
      "style": "icon",
-     "w": 506,
-     "h": 601,
+     "w": 476,
+     "h": 570,
      "made": true
     }
    ]
@@ -20699,11 +21146,11 @@
   },
   {
    "slug": "spring-bleau-dementia-cafe",
-   "name": "Spring Bleau Dementia Café",
+   "name": "Spring Bleau Dementia Caf\u00e9",
    "aliases": [
     "Spring Bleau Dementia Cafe CIC",
     "Spring Bleau",
-    "Spring Bleaú"
+    "Spring Blea\u00fa"
    ],
    "category": "charities",
    "category_name": "Charities",
@@ -20719,8 +21166,8 @@
     "email": "springbleau@gmail.com",
     "instagram": "https://www.instagram.com/springbleau/",
     "company_no": "16654124",
-    "note": "Community dementia café for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
-    "source": "Companies House, checked 29 Nov 2026; the café's Instagram; Bedfordshire Archives (church address)"
+    "note": "Community dementia caf\u00e9 for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
+    "source": "Companies House, checked 29 Nov 2026; the caf\u00e9's Instagram; Bedfordshire Archives (church address)"
    },
    "signed_off": true,
    "files": [
@@ -26461,7 +26908,7 @@
   },
   {
    "slug": "girlguiding",
-   "name": "Girlguiding (Bedfordshire · Luton South)",
+   "name": "Girlguiding (Bedfordshire \u00b7 Luton South)",
    "aliases": [
     "Girlguiding Luton"
    ],
@@ -27941,11 +28388,11 @@
   },
   {
    "slug": "lews-little-soft-play",
-   "name": "Lew's Little Soft Play Café and Community Hub",
+   "name": "Lew's Little Soft Play Caf\u00e9 and Community Hub",
    "aliases": [
     "Lew's Little",
     "Lew's Little Soft Play Cafe",
-    "Lew's Little Soft Play Café and Community Hub CIC"
+    "Lew's Little Soft Play Caf\u00e9 and Community Hub CIC"
    ],
    "category": "community",
    "category_name": "Council, public & youth",
@@ -27959,7 +28406,7 @@
     "address": "215 Icknield Way, Luton",
     "postcode": "LU3 2JR",
     "company_no": "15635731",
-    "note": "CIC: soft play café and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
+    "note": "CIC: soft play caf\u00e9 and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
     "source": "Companies House, checked 29 Nov 2026"
    },
    "signed_off": true,
@@ -28683,6 +29130,86 @@
    ]
   },
   {
+   "slug": "luton-and-beyond",
+   "name": "Luton & Beyond",
+   "aliases": [
+    "Luton & Beyond CIC",
+    "Luton and Beyond"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/luton-and-beyond/",
+   "styles": [
+    "logo",
+    "logo-on-dark"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "note": "CIC celebrating African heritage, working towards an African Cultural Centre in Luton. Logo re-set by SMR Digital in Playfair Display Bold with a Libre Caslon ampersand.",
+    "source": "Luton & Beyond CIC Eventbrite profile, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-and-beyond-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-and-beyond-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1484,
+     "h": 482
+    },
+    {
+     "file": "luton-and-beyond-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "luton-and-beyond-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1484,
+     "h": 482
+    },
+    {
+     "file": "luton-and-beyond-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1484,
+     "h": 482,
+     "made": true
+    },
+    {
+     "file": "luton-and-beyond-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1484,
+     "h": 482,
+     "made": true
+    },
+    {
+     "file": "luton-and-beyond-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-and-beyond-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "l-and-d-hospital",
    "name": "Luton & Dunstable University Hospital",
    "aliases": [
@@ -29130,7 +29657,7 @@
    "aliases": [
     "Luton Chinese Christian Church",
     "LCCC",
-    "盧敦華人基督教會"
+    "\u76e7\u6566\u83ef\u4eba\u57fa\u7763\u6559\u6703"
    ],
    "category": "community",
    "category_name": "Council, public & youth",
@@ -30431,138 +30958,6 @@
      "style": "icon",
      "w": 1335,
      "h": 1579,
-     "made": true
-    }
-   ]
-  },
-  {
-   "slug": "luton-irish-forum",
-   "name": "Luton Irish Forum",
-   "aliases": [],
-   "category": "community",
-   "category_name": "Council, public & youth",
-   "path": "community/luton-irish-forum/",
-   "styles": [
-    "logo",
-    "icon"
-   ],
-   "original_vector": true,
-   "quality": "redrawn",
-   "details": {},
-   "signed_off": false,
-   "files": [
-    {
-     "file": "luton-irish-forum-logo.svg",
-     "variant": "logo",
-     "style": "logo",
-     "vector": true,
-     "redrawn": true
-    },
-    {
-     "file": "luton-irish-forum-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 1597,
-     "h": 374
-    },
-    {
-     "file": "luton-irish-forum-icon.png",
-     "variant": "icon",
-     "style": "icon",
-     "w": 296,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 1597,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1597,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-logo-black.svg",
-     "variant": "logo-black",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-logo-on-dark.png",
-     "variant": "logo-on-dark",
-     "style": "logo",
-     "w": 1597,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1597,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-icon-black.png",
-     "variant": "icon-black",
-     "style": "icon",
-     "w": 296,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-icon-white.png",
-     "variant": "icon-white",
-     "style": "icon",
-     "w": 296,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-icon-black.svg",
-     "variant": "icon-black",
-     "style": "icon",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-icon-white.svg",
-     "variant": "icon-white",
-     "style": "icon",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-icon-on-dark.png",
-     "variant": "icon-on-dark",
-     "style": "icon",
-     "w": 296,
-     "h": 374,
-     "made": true
-    },
-    {
-     "file": "luton-irish-forum-icon-brand-colour.png",
-     "variant": "icon-brand-colour",
-     "style": "icon",
-     "w": 296,
-     "h": 374,
      "made": true
     }
    ]
@@ -31962,7 +32357,7 @@
    "original_vector": true,
    "quality": "redrawn",
    "details": {
-    "address": "The Hat Factory Arts Centre, 65–67 Bute Street, Luton",
+    "address": "The Hat Factory Arts Centre, 65\u201367 Bute Street, Luton",
     "postcode": "LU1 2EY",
     "website": "https://ngyt.co.uk"
    },
@@ -32990,6 +33385,94 @@
    ]
   },
   {
+   "slug": "luton-scouts",
+   "name": "Scouts in Luton",
+   "aliases": [
+    "Luton Scouts",
+    "Falkes District Scouts",
+    "Icknield District Scouts",
+    "The Scouts"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/luton-scouts/",
+   "styles": [
+    "logo",
+    "logo-on-dark"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "Ross Park, Applecroft Road, Luton",
+    "postcode": "LU2 8BD",
+    "phone": "01582 750367",
+    "email": "dc@falkesscouts.org.uk",
+    "website": "https://www.falkesscouts.org.uk/",
+    "charity_no": "300470",
+    "note": "Scouting in Luton runs through Falkes (Luton) District and Icknield (Luton) District (icknieldscouts.org.uk, charity 1049542). Logo = national Scouts logo, traced by SMR Digital.",
+    "source": "Charity Commission register via opencharities.uk + bedfordshire.scoutsonline.co.uk, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-scouts-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-scouts-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 430
+    },
+    {
+     "file": "luton-scouts-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "luton-scouts-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1514,
+     "h": 430
+    },
+    {
+     "file": "luton-scouts-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 430,
+     "made": true
+    },
+    {
+     "file": "luton-scouts-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 430,
+     "made": true
+    },
+    {
+     "file": "luton-scouts-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-scouts-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "sea-cadets",
    "name": "Sea Cadets (Luton Unit 226, TS Keyes)",
    "aliases": [
@@ -33356,7 +33839,7 @@
    "aliases": [
     "St Andrew's, Luton",
     "St Andrew's Church Luton",
-    "St Andrew’s Church Luton",
+    "St Andrew\u2019s Church Luton",
     "St Andrews Luton"
    ],
    "category": "community",
@@ -33760,7 +34243,7 @@
    "details": {
     "postcode": "LU3 2NS",
     "company_no": "17030119",
-    "tagline": "Parish Centre · Luton · Re-established 2026",
+    "tagline": "Parish Centre \u00b7 Luton \u00b7 Re-established 2026",
     "note": "CIC re-opening St Joseph's parish club and venue (music, sport, family events, parish gatherings); the Diocese of Northampton handed management back to the parish community in 2026. Logo re-set by SMR Digital 29 Nov 2026; logo = dark green text, logo-on-dark = the original cream version.",
     "source": "Companies House, checked 29 Nov 2026; GoFundMe appeal"
    },
@@ -36122,6 +36605,140 @@
    ]
   },
   {
+   "slug": "sundon-park-mens-shed",
+   "name": "Sundon Park Men's Shed",
+   "aliases": [
+    "Sundon Park Mens Shed"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/sundon-park-mens-shed/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "note": "Community workshop space in Sundon Park, officially opened by Sarah Owen MP; Luton Council Better Luton Environment Fund grant (Sept 2026) for a community garden club. Logo traced by SMR Digital.",
+    "source": "Luton Council news 3 Sept 2026 + The Irish in the UK TV ep 468, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "sundon-park-mens-shed-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "sundon-park-mens-shed-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1352,
+     "h": 1514
+    },
+    {
+     "file": "sundon-park-mens-shed-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "sundon-park-mens-shed-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1352,
+     "h": 1514
+    },
+    {
+     "file": "sundon-park-mens-shed-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1352,
+     "h": 1116,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1352,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1352,
+     "h": 1514,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 1352,
+     "h": 1116,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 1352,
+     "h": 1116,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 1352,
+     "h": 1116,
+     "made": true
+    },
+    {
+     "file": "sundon-park-mens-shed-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 1352,
+     "h": 1116,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "sunnah-archery-club",
    "name": "Sunnah Archery Club",
    "aliases": [
@@ -37692,6 +38309,90 @@
    ]
   },
   {
+   "slug": "u3a-luton",
+   "name": "u3a Luton",
+   "aliases": [
+    "Luton u3a",
+    "University of the Third Age (Luton)",
+    "U3A Luton"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/u3a-luton/",
+   "styles": [
+    "logo",
+    "logo-on-dark"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "website": "https://luton.u3asite.uk/",
+    "email": "secretary@u3a-luton.org.uk",
+    "charity_no": "1064863",
+    "note": "Begun 1996, over 600 members and 69 interest groups; monthly meeting at Venue 360, Gypsy Lane. Logo traced by SMR Digital.",
+    "source": "u3a Luton website + Charity Commission register, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "u3a-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "u3a-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 684
+    },
+    {
+     "file": "u3a-luton-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "u3a-luton-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1514,
+     "h": 684
+    },
+    {
+     "file": "u3a-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 684,
+     "made": true
+    },
+    {
+     "file": "u3a-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 684,
+     "made": true
+    },
+    {
+     "file": "u3a-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "u3a-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
    "slug": "ua-mma",
    "name": "UA MMA (Ultimate Athlete MMA)",
    "aliases": [
@@ -37899,6 +38600,72 @@
     },
     {
      "file": "ultimate-athlete-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "ulcac",
+   "name": "United Luton Caribbean & African Committee",
+   "aliases": [
+    "ULCAC",
+    "United Luton Caribbean and African Committee"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/ulcac/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "note": "Next generation of leaders from Luton's Black African and Caribbean communities; hosts the annual Windrush civic flag raising with ACCDF and works with the council on the 2021 race equality motion. Logo traced by SMR Digital.",
+    "source": "Luton Council news 2024-2026 + Grassroots Luton, checked 29 Nov 2026"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "ulcac-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "ulcac-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1514,
+     "h": 1237
+    },
+    {
+     "file": "ulcac-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1514,
+     "h": 1237,
+     "made": true
+    },
+    {
+     "file": "ulcac-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1514,
+     "h": 1237,
+     "made": true
+    },
+    {
+     "file": "ulcac-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ulcac-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
      "vector": true,
@@ -39278,7 +40045,7 @@
    "original_vector": true,
    "quality": "vector",
    "details": {
-    "address": "Bennett’s Recreation Ground, Dunstable",
+    "address": "Bennett\u2019s Recreation Ground, Dunstable",
     "postcode": "LU6 1PJ",
     "website": "https://www.dunstable.gov.uk"
    },
@@ -41210,7 +41977,7 @@
    "original_vector": true,
    "quality": "vector",
    "details": {
-    "last_event_at": "Luton Library Theatre, St George’s Square LU1 2NG"
+    "last_event_at": "Luton Library Theatre, St George\u2019s Square LU1 2NG"
    },
    "signed_off": false,
    "files": [

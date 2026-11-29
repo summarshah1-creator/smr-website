@@ -480,7 +480,8 @@
  },
  "discover-islam": {
   "address": "37C Upper George Street, Luton",
-  "postcode": "LU1 2RD"
+  "postcode": "LU1 2RD",
+  "note": "Logo remade by SMR Digital 29 Nov 2026: mark traced crisp, words re-set in Inter ExtraBold."
  },
  "noah": {
   "address": "141 Park Street, Luton (Welfare Centre)",
@@ -689,7 +690,7 @@
   "website": "https://www.agentbrains.co.uk"
  },
  "bennetts-splash": {
-  "address": "Bennett’s Recreation Ground, Dunstable",
+  "address": "Bennett\u2019s Recreation Ground, Dunstable",
   "postcode": "LU6 1PJ",
   "website": "https://www.dunstable.gov.uk"
  },
@@ -714,7 +715,7 @@
   "last_event_at": "Market Hill, town centre"
  },
  "rayners": {
-  "last_event_at": "Luton Library Theatre, St George’s Square LU1 2NG"
+  "last_event_at": "Luton Library Theatre, St George\u2019s Square LU1 2NG"
  },
  "luventertainment": {
   "last_event_at": "Hat Factory Arts Centre, Bute Street LU1 2EY"
@@ -876,12 +877,12 @@
   "postcode": "LU1 3NJ"
  },
  "rabia": {
-  "address": "12–16 Portland Road, Luton",
+  "address": "12\u201316 Portland Road, Luton",
   "postcode": "LU4 8AX",
   "note": "Covers Rabia Girls' School, Rabia Boys' School and Madrasa Islamia Primary"
  },
  "ukim-luton": {
-  "address": "126–130 Oak Road, Luton",
+  "address": "126\u2013130 Oak Road, Luton",
   "postcode": "LU4 8AD",
   "note": "UKIM logo is national; the lockups add the local name"
  },
@@ -899,12 +900,12 @@
   "note": "Luton community radio, 102.8 FM"
  },
  "ngyt": {
-  "address": "The Hat Factory Arts Centre, 65–67 Bute Street, Luton",
+  "address": "The Hat Factory Arts Centre, 65\u201367 Bute Street, Luton",
   "postcode": "LU1 2EY",
   "website": "https://ngyt.co.uk"
  },
  "al-madani": {
-  "address": "12–16 Portland Road, Luton",
+  "address": "12\u201316 Portland Road, Luton",
   "postcode": "LU4 8AX"
  },
  "eechc": {
@@ -1987,13 +1988,13 @@
   "address": "215 Icknield Way, Luton",
   "postcode": "LU3 2JR",
   "company_no": "15635731",
-  "note": "CIC: soft play café and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
+  "note": "CIC: soft play caf\u00e9 and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
   "source": "Companies House, checked 29 Nov 2026"
  },
  "st-josephs-parish-centre": {
   "postcode": "LU3 2NS",
   "company_no": "17030119",
-  "tagline": "Parish Centre · Luton · Re-established 2026",
+  "tagline": "Parish Centre \u00b7 Luton \u00b7 Re-established 2026",
   "note": "CIC re-opening St Joseph's parish club and venue (music, sport, family events, parish gatherings); the Diocese of Northampton handed management back to the parish community in 2026. Logo re-set by SMR Digital 29 Nov 2026; logo = dark green text, logo-on-dark = the original cream version.",
   "source": "Companies House, checked 29 Nov 2026; GoFundMe appeal"
  },
@@ -2045,8 +2046,8 @@
   "email": "springbleau@gmail.com",
   "instagram": "https://www.instagram.com/springbleau/",
   "company_no": "16654124",
-  "note": "Community dementia café for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
-  "source": "Companies House, checked 29 Nov 2026; the café's Instagram; Bedfordshire Archives (church address)"
+  "note": "Community dementia caf\u00e9 for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
+  "source": "Companies House, checked 29 Nov 2026; the caf\u00e9's Instagram; Bedfordshire Archives (church address)"
  },
  "marsh-farm-outreach": {
   "address": "Marsh House Community Centre, Bramingham Road, Luton",
@@ -2102,5 +2103,77 @@
   "company_no": "13366476",
   "note": "CIC (since 2021) around living with hearing loss; registered office is an accountant's address. Logo redrawn by SMR Digital 29 Nov 2026 (round disc, text traced). Current activity not confirmed.",
   "source": "Companies House, checked 29 Nov 2026"
+ },
+ "luton-scouts": {
+  "address": "Ross Park, Applecroft Road, Luton",
+  "postcode": "LU2 8BD",
+  "phone": "01582 750367",
+  "email": "dc@falkesscouts.org.uk",
+  "website": "https://www.falkesscouts.org.uk/",
+  "charity_no": "300470",
+  "note": "Scouting in Luton runs through Falkes (Luton) District and Icknield (Luton) District (icknieldscouts.org.uk, charity 1049542). Logo = national Scouts logo, traced by SMR Digital.",
+  "source": "Charity Commission register via opencharities.uk + bedfordshire.scoutsonline.co.uk, checked 29 Nov 2026"
+ },
+ "u3a-luton": {
+  "website": "https://luton.u3asite.uk/",
+  "email": "secretary@u3a-luton.org.uk",
+  "charity_no": "1064863",
+  "note": "Begun 1996, over 600 members and 69 interest groups; monthly meeting at Venue 360, Gypsy Lane. Logo traced by SMR Digital.",
+  "source": "u3a Luton website + Charity Commission register, checked 29 Nov 2026"
+ },
+ "penrose-roots": {
+  "address": "Roots to Recovery garden, New Bedford Road (Bide-a-While), Luton",
+  "postcode": "LU3 1LL",
+  "phone": "07805 739238",
+  "email": "samantha.smith@penrose.org.uk",
+  "website": "https://socialinterestgroup.org.uk/our-services/roots-to-recovery/",
+  "note": "SIG Penrose Roots: community-based recovery service with a one-acre therapeutic garden, social groups and bike maintenance. Logo traced by SMR Digital (gradient blades).",
+  "source": "Social Interest Group website, Eventbrite, Farm Garden profile, checked 29 Nov 2026"
+ },
+ "sundon-park-mens-shed": {
+  "note": "Community workshop space in Sundon Park, officially opened by Sarah Owen MP; Luton Council Better Luton Environment Fund grant (Sept 2026) for a community garden club. Logo traced by SMR Digital.",
+  "source": "Luton Council news 3 Sept 2026 + The Irish in the UK TV ep 468, checked 29 Nov 2026"
+ },
+ "autism-bedfordshire": {
+  "address": "1 Hammond Road, Bedford",
+  "postcode": "MK41 0UD",
+  "phone": "01234 350704",
+  "email": "enquiries@autismbeds.org",
+  "website": "https://www.autismbedfordshire.net",
+  "note": "Information, advice, emotional and practical support for autistic people and their families across Bedfordshire and Luton.",
+  "source": "Care Choices Bedfordshire & Luton directory 2022, checked 29 Nov 2026"
+ },
+ "carers-in-bedfordshire": {
+  "charity_no": "1135507",
+  "note": "Independent charity for unpaid carers of all ages; some services cover Luton. Logo traced by SMR Digital.",
+  "source": "Charity Commission register + NHS service directory, checked 29 Nov 2026"
+ },
+ "pbic": {
+  "address": "90-92 Bromham Road, Bedford",
+  "postcode": "MK40 2QH",
+  "phone": "01234 328100",
+  "email": "info@pbic.org.uk",
+  "website": "https://www.pbic.org.uk",
+  "charity_no": "1152448",
+  "note": "Formerly Polish British Integration Centre: multilingual advice, careers advice, ESOL and employability courses; Saturday drop-in in Luton at the Luton Irish Forum. Logo redrawn by SMR Digital (leaves) with PBIC re-set in Montserrat Bold.",
+  "source": "Charity Commission register via opencharities.uk + Turn2us Advice Finder, checked 29 Nov 2026"
+ },
+ "luton-and-beyond": {
+  "note": "CIC celebrating African heritage, working towards an African Cultural Centre in Luton. Logo re-set by SMR Digital in Playfair Display Bold with a Libre Caslon ampersand.",
+  "source": "Luton & Beyond CIC Eventbrite profile, checked 29 Nov 2026"
+ },
+ "ulcac": {
+  "note": "Next generation of leaders from Luton's Black African and Caribbean communities; hosts the annual Windrush civic flag raising with ACCDF and works with the council on the 2021 race equality motion. Logo traced by SMR Digital.",
+  "source": "Luton Council news 2024-2026 + Grassroots Luton, checked 29 Nov 2026"
+ },
+ "luton-irish-forum": {
+  "address": "Kathleen Connolly House, 102 Hitchin Road, Luton",
+  "postcode": "LU2 0ES",
+  "phone": "01582 720447",
+  "email": "info@lutonirishforum.org",
+  "website": "https://www.lutonirishforum.org",
+  "charity_no": "1113069",
+  "note": "Welfare, social, cultural and volunteering support for the Irish community and others in Luton; runs the St Patrick's festival. Owner-supplied logo files.",
+  "source": "Charity Commission register + Luton Irish Forum website, checked 29 Nov 2026"
  }
 }

@@ -79,7 +79,7 @@ M = {
 'sunnah-charity': ('charities','Sunnah (charity that never ends)',['Sunnah'],[('let/sunnah-charity.png','logo')]),
 'blcf':           ('charities','Bedfordshire & Luton Community Foundation',['BLCF'],[('courtney/blcf.webp','logo')]),
 'comic-relief':   ('charities','Comic Relief',[],[('courtney/comic-relief.webp','logo')]),
-'discover-islam': ('charities','Discover Islam',[],[('courtney/discover-islam.webp','logo'),('let/discover-islam.png','icon')]),
+'discover-islam': ('charities','Discover Islam',['Discover Islam Luton'],[('hand/discover-islam-logo.svg','logo'),('hand/discover-islam-logo-on-dark.svg','logo-on-dark'),('hand/discover-islam-icon.png','icon')]),
 'faces':          ('charities','FACES (Faiths Against Child Sexual Exploitation)',['FACES'],[('courtney/faces.webp','logo')]),
 'groundwork':     ('charities','Groundwork',[],[('courtney/groundwork.webp','logo')]),
 'grow-your-potential':('charities','Grow Your Potential',['GYP'],[('courtney/gyp.svg','logo')]),
@@ -631,3 +631,15 @@ M['fatherhood-community-solutions']=('community','Fatherhood Community Solutions
 M['royal-elderly-care-wellbeing']=('community','Royal Elderly Care & Wellbeing',['Royal Elderly Care & Wellbeing CIC', 'Elderly Care and Wellbeing CIC', 'Elderly Care and Wellbeing'],[('hand/royal-elderly-care-wellbeing-logo.svg', 'logo'), ('hand/royal-elderly-care-wellbeing-logo-on-dark.svg', 'logo-on-dark')])
 M['romanian-contact-point-uk']=('community','Romanian Contact Point UK',['Romanian Contact Point UK CIC', 'Punctul de Contact al Romanilor din UK'],[('hand/romanian-contact-point-uk-logo.png', 'logo')])
 M['living-with-hearing-loss']=('community','Living with Hearing Loss',['Living with Hearing Loss CIC'],[('hand/living-with-hearing-loss-logo.svg', 'logo')])
+
+# batch 29 Nov evening (owner-supplied logos, remade by SMR Digital)
+M['luton-scouts']=('community','Scouts in Luton',['Luton Scouts', 'Falkes District Scouts', 'Icknield District Scouts', 'The Scouts'],[('hand/luton-scouts-logo.svg', 'logo'), ('hand/luton-scouts-logo-on-dark.svg', 'logo-on-dark')])
+M['u3a-luton']=('community','u3a Luton',['Luton u3a', 'University of the Third Age (Luton)', 'U3A Luton'],[('hand/u3a-luton-logo.svg', 'logo'), ('hand/u3a-luton-logo-on-dark.svg', 'logo-on-dark')])
+M['penrose-roots']=('charities','Penrose Roots',['SIG Penrose Roots', 'Roots to Recovery', 'Penrose Roots to Recovery'],[('hand/penrose-roots-logo.svg', 'logo'), ('hand/penrose-roots-logo-on-dark.svg', 'logo-on-dark')])
+M['sundon-park-mens-shed']=('community',"Sundon Park Men's Shed",["Sundon Park Mens Shed"],[('hand/sundon-park-mens-shed-logo.svg', 'logo'), ('hand/sundon-park-mens-shed-logo-on-dark.svg', 'logo-on-dark')])
+M['autism-bedfordshire']=('charities','Autism Bedfordshire',['Autism Beds'],[('hand/autism-bedfordshire-logo.png', 'logo')])
+M['carers-in-bedfordshire']=('charities','Carers in Bedfordshire',['Carers in Beds'],[('hand/carers-in-bedfordshire-logo.svg', 'logo')])
+M['pbic']=('charities','PBIC',['Polish British Integration Centre', 'PBIC Ltd'],[('hand/pbic-logo.svg', 'logo'), ('hand/pbic-logo-on-dark.svg', 'logo-on-dark')])
+M['luton-and-beyond']=('community','Luton & Beyond',['Luton & Beyond CIC', 'Luton and Beyond'],[('hand/luton-and-beyond-logo.svg', 'logo'), ('hand/luton-and-beyond-logo-on-dark.svg', 'logo-on-dark')])
+M['ulcac']=('community','United Luton Caribbean & African Committee',['ULCAC', 'United Luton Caribbean and African Committee'],[('hand/ulcac-logo.svg', 'logo')])
+M['luton-irish-forum']=('charities','Luton Irish Forum',['LIF', 'Irish in Luton'],[('hand/luton-irish-forum-logo.png', 'logo'), ('hand/luton-irish-forum-logo-on-dark.png', 'logo-on-dark')])
