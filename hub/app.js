@@ -160,8 +160,11 @@ ${SECTIONS.map(([t, k, a]) => `<div class="dhead">${t}</div>${SDESC[k] ? `<p cla
 <div class="dgrid"><a href="#about" data-dclose>${tic('why', 'ti sm')}<span>About the hub</span></a><a href="#admin" data-dclose id="admDraw" hidden>${tic('admin', 'ti sm')}<span>Approval queue <b class="badge adm-n">0</b></span></a><a href="#dealreview" data-dclose id="admDeals" hidden>${tic('dealreview', 'ti sm')}<span>Review deals</span></a></div></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div><div class="toast" id="toast"></div>`);
 }
-function modal(html) { $('#mbox').innerHTML = html; $('#modal').classList.add('open'); document.body.style.overflow = 'hidden'; }
-function closeModal() { $('#modal').classList.remove('open'); document.body.style.overflow = ''; }
+let modalRet = null;
+function modal(html) { const m = $('#modal'), b = $('#mbox'); if (!m.classList.contains('open')) modalRet = document.activeElement; b.innerHTML = html; m.classList.add('open'); document.body.style.overflow = 'hidden';
+  const h = b.querySelector('.mhead h3, h2, h3'); if (h) { h.id = h.id || 'mboxh'; m.setAttribute('aria-labelledby', h.id); } else m.removeAttribute('aria-labelledby');
+  b.tabIndex = -1; requestAnimationFrame(() => { if (!b.contains(document.activeElement)) b.focus({ preventScroll: true }); }); }
+function closeModal() { const m = $('#modal'), was = m.classList.contains('open'); m.classList.remove('open'); document.body.style.overflow = ''; if (was && modalRet && document.contains(modalRet)) modalRet.focus({ preventScroll: true }); modalRet = null; }
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1800); }
 const back = (to, label, here) => `<div class="back"><a href="#${to}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(label)}</a>${here ? `<span>${esc(here)}</span>` : ''}</div>`;
 const addBar = (kind, what) => `<div class="addbar">${tic('add', 'ti')}<b>Know something that should be here?</b><div class="row"><button class="btn sm p" data-add="${kind}" data-mode="recommend">Recommend ${what}</button><button class="btn sm s" data-add="${kind}" data-mode="own">List your own</button><button class="btn sm o" data-add="${kind}" data-mode="suggest">Suggest something new</button></div></div>`;
@@ -1397,6 +1400,8 @@ document.addEventListener('change', e => {
   if ((t.id === 'wsPhoto' || t.id === 'wsLogo') && t.files[0]) { const r = new FileReader(); r.onload = () => { if (t.id === 'wsPhoto') wsKit.photo = r.result; else (wsKit.logos = wsKit.logos || []).push(r.result); store.set('kit', wsKit); render(); }; r.readAsDataURL(t.files[0]); }
   if (t.closest && t.closest('#dnForm')) { const f = t.closest('#dnForm'); donate = { ...formData(f), giftaid: f.giftaid.checked, zakat: f.zakat.checked }; dnDraw(); }
 });
+document.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const box = $('#modal.open #mbox') || $('#bs .bs-box'); if (!box) return; const f = $$('a[href],button:not([disabled]),input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])', box).filter(x => x.offsetParent || x === document.activeElement); if (!f.length) return;
+  const a = f[0], z = f[f.length - 1]; if (e.shiftKey && (document.activeElement === a || document.activeElement === box)) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } else if (!box.contains(document.activeElement)) { e.preventDefault(); a.focus(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); $('#drawer').classList.remove('open'); document.body.style.overflow = ''; } });
 function searchAll(q) {
   if (!q) return;

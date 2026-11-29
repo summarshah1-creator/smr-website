@@ -1226,7 +1226,13 @@ L.after.push(r => { const m = document.getElementById('main'); if (!m || !MOB())
     g.insertAdjacentHTML('afterend', `<button class="btn s showmore" data-showmore>Show more (${kids.length - 8})</button><button class="btn s seeall" data-seeall>See all ${kids.length} as a list</button>`); }); });
 /* phones show these grids as swipe rows: every item stays in the row (.mhid only hides on wider screens); "See all as a list" stacks them */
 document.addEventListener('click', e => { const sa = e.target.closest('[data-seeall]'); if (sa) { const g = sa.previousElementSibling?.previousElementSibling; if (g) { const on = g.classList.toggle('vlist'); sa.textContent = on ? 'Show as a swipe row' : `See all ${g.children.length} as a list`; } return; } const b = e.target.closest('[data-showmore]'); if (b) { const g = b.previousElementSibling, hid = [...g.children].filter(k => k.classList.contains('mhid')); hid.slice(0, 8).forEach(k => k.classList.remove('mhid')); const left = hid.length - 8; if (left > 0) b.textContent = `Show more (${left})`; else { b.nextElementSibling?.matches('[data-seeall]') && b.nextElementSibling.remove(); b.remove(); } }
-  const h = e.target.closest('footer .cols > div:not(.fintro) > h4'); if (h && MOB()) h.parentElement.classList.toggle('open'); });
+  const h = e.target.closest('footer .cols > div:not(.fintro) > h4 > .fgh'); if (h && MOB()) { const g = h.closest('div'), on = g.classList.toggle('open'); h.setAttribute('aria-expanded', on); } });
+/* footer groups: a real toggle button on phones, a plain heading on wider screens (29 Nov) */
+const footGroups = () => { const mob = MOB(); $$('footer .cols > div:not(.fintro)').forEach((g, i) => { const h = g.querySelector(':scope > h4'), ul = g.querySelector(':scope > ul'); if (!h || !ul) return;
+  if (!h.dataset.t) { h.dataset.t = h.textContent.trim() === 'Contact' ? 'Contact, privacy and terms' : h.textContent.trim(); ul.id = ul.id || 'fg' + i; }
+  const want = mob ? 'btn' : 'txt'; if (h.dataset.m === want) return; h.dataset.m = want;
+  h.innerHTML = mob ? `<button type="button" class="fgh" aria-expanded="${g.classList.contains('open')}" aria-controls="${ul.id}">${esc(h.dataset.t)}</button>` : esc(h.dataset.t); }); };
+L.after.push(footGroups); matchMedia('(max-width: 700px)').addEventListener?.('change', footGroups);
 
 /* =====================================================================
    APP SHELL v2: native-feeling phone app, sidebar on desktop.
@@ -1307,12 +1313,12 @@ swipeDown(() => document.querySelector('#modal.open .box'), () => closeModal());
 /* ---------- large title that collapses into the top bar ---------- */
 let tio = null;
 L.after.push(() => { const hdr = document.querySelector('.hdr .wrap'); if (hdr && !hdr.querySelector('.htitle')) hdr.querySelector('.brand')?.insertAdjacentHTML('afterend', '<span class="htitle" aria-hidden="true"></span>');
-  const h1 = document.querySelector('#main h1'), ht = document.querySelector('.htitle'); document.body.classList.remove('tcol'); if (!h1 || !ht) return; ht.textContent = h1.textContent.trim(); h1.classList.add('ltitle');
+  const h1 = document.querySelector('#main h1:not([data-keepbrand])'), ht = document.querySelector('.htitle'); document.body.classList.remove('tcol'); if (!h1 || !ht) return; ht.textContent = h1.textContent.trim(); h1.classList.add('ltitle');
   tio?.disconnect(); tio = new IntersectionObserver(([en]) => document.body.classList.toggle('tcol', !en.isIntersecting && en.boundingClientRect.top < 0), { rootMargin: '-60px 0px 0px 0px' }); tio.observe(h1); });
 
 /* ---------- desktop sidebar ---------- */
 const sidebar = () => { if (document.getElementById('sidenav')) return; const r = location.hash.slice(1).split('-')[0] || 'home';
-  document.body.insertAdjacentHTML('afterbegin', `<aside class="sidenav" id="sidenav" aria-label="Main"><a class="sbrand" href="#home">${document.querySelector('.hdr .brand')?.innerHTML || 'Luton Community Hub'}</a><nav>${[['home', 'Home'], ['fundsup', 'Funding'], ['directory', 'Directory'], ['alltools', 'Tools'], ['account', 'Account']].map(([k, t]) => `<a href="#${k}" data-snav="${k}">${tic(k, 'ti sm')}<span>${t}</span></a>`).join('')}</nav><p class="sgh">Sections</p><nav class="ssub">${SECTIONS.slice(0, 4).map(g => `<a href="#${g[1]}" data-snav="${g[1]}">${tic(g[1], 'ti xs')}<span>${esc(g[4] || g[0])}</span></a>`).join('')}</nav><button class="srchbar sm" data-opensearch>${ic('search')}<span>Search</span><kbd>/</kbd></button></aside>`); };
+  document.body.insertAdjacentHTML('afterbegin', `<aside class="sidenav" id="sidenav" aria-label="Main"><a class="sbrand" href="#home">${document.querySelector('.hdr .brand')?.innerHTML || 'Luton Community Hub'}</a><nav>${[['home', 'Home'], ['fundsup', 'Funding'], ['directory', 'Directory'], ['alltools', 'Tools'], ['account', 'Account']].map(([k, t]) => `<a href="#${k}" data-snav="${k}">${tic(k, 'ti sm')}<span>${t}</span></a>`).join('')}</nav><p class="sgh">Sections</p><nav class="ssub">${SECTIONS.slice(0, 4).filter(g => g[1] !== 'fundsup').map(g => `<a href="#${g[1]}" data-snav="${g[1]}">${tic(g[1], 'ti xs')}<span>${esc(g[4] || g[0])}</span></a>`).join('')}</nav><button class="srchbar sm" data-opensearch>${ic('search')}<span>Search</span><kbd>/</kbd></button></aside>`); };
 const markNav = () => { const v = (location.hash.slice(1) || 'home').split('-')[0], map = { funding: 'fundsup', pastfunders: 'fundsup', sponsor: 'fundsup', numbers: 'fundsup', partners: 'fundsup', item: '', org: 'directory' };
   const k = map[v] ?? v; document.querySelectorAll('[data-snav], nav.tabs a').forEach(a => { const on = (a.dataset.snav || a.dataset.nav) === k; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); };
 L.after.push(() => { sidebar(); markNav(); });
@@ -1322,7 +1328,7 @@ L.after.push(() => { const m = document.getElementById('main'); if (!m || reduce
 document.addEventListener('submit', e => { if (e.target.id?.startsWith('tw_')) setTimeout(() => { const r = document.querySelector('#to_' + e.target.id.slice(3) + ' .toolres'); if (r) { r.classList.add('pop'); buzz(); } }, 980); });
 
 /* ---------- explorer mode: soft sign-up at the point of value ---------- */
-document.addEventListener('click', e => { if (!e.target.closest('[data-lpca]') || L.profile || sessionStorage.getItem('softjoin')) return; sessionStorage.setItem('softjoin', '1');
+document.addEventListener('click', e => { if (!e.target.closest('[data-lpca]') || L.profile || window.HUB_TEST || L.isOwner || sessionStorage.getItem('softjoin')) return; sessionStorage.setItem('softjoin', '1');
   setTimeout(() => sheet(`<div class="softjoin"><span class="sj-i">${si('star')}</span><h2>Want to see which funds they are?</h2><p>Create your organisation’s free space to see the full list, save it, and get a reminder before deadlines.</p><div class="row"><button class="btn p" data-join data-sheetx>Create a free account</button><button class="btn s" data-sheetx>Keep exploring</button></div><p class="note">Free for Luton organisations. No catch.</p></div>`), 1400); });
 
 SVG.search = SVG.search || 'M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15zM16 16l5 5'; SVG.bookmark = SVG.bookmark || 'M6 3h12v18l-6-4.5L6 21z';
@@ -1418,7 +1424,7 @@ const tourHTML = i => { const [r, t, d] = TOUR[i], last = i === TOUR.length - 1;
 document.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const i = +b.dataset.tour; const box = document.querySelector('#bs.tour .bs-in'); if (box) box.innerHTML = tourHTML(i); else L.sheet(tourHTML(i), 'tour'); });
 let tsx = 0; document.addEventListener('touchstart', e => { if (e.target.closest('#bs.tour')) tsx = e.touches[0].clientX; }, { passive: true });
 document.addEventListener('touchend', e => { if (!e.target.closest('#bs.tour')) return; const dx = e.changedTouches[0].clientX - tsx; if (Math.abs(dx) < 50) return; const n = document.querySelector(`#bs.tour [data-tour="${dx < 0 ? 'next' : 'prev'}"]`) || [...document.querySelectorAll('#bs.tour [data-tour]')].find(x => dx < 0 ? x.classList.contains('p') : x.classList.contains('s')); n?.click(); }, { passive: true });
-L.after.push(r => { const l = document.querySelector('#main .landing'); if (!l || l.querySelector('.lptry3')) return; const hero = l.querySelector('.lphero');
+L.after.push(r => { const l = document.querySelector('#main .landing'); if (!l || l.classList.contains('hh') || l.querySelector('.lptry3')) return; const hero = l.querySelector('.lphero');
   const btnRow = hero?.querySelector('.row, .ctas, .btns'); const tourBtn = `<button class="btn s" data-tour="0">${si('info')} Take the 30-second tour</button>`;
   if (btnRow) btnRow.insertAdjacentHTML('beforeend', tourBtn); else hero?.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="row">${tourBtn}</div>`);
   hero?.insertAdjacentHTML('afterend', `<section class="band lptry3"><div class="wrap"><h2>Try 3 tools now</h2><p class="note">No account needed. Your answers stay on this device.</p><div class="hscr">${TRY3.map(([id, t, d]) => `<a class="trycard" href="#tool-${id}">${tic(TL[id]?.icon || 'dot')}<b>${esc(t)}</b><small>${esc(d)}</small><span class="go">Try it ${si('check')}</span></a>`).join('')}</div></div></section>`);
@@ -1434,59 +1440,106 @@ const VOL_OK = [...PUBLIC, 'volunteering', 'role', 'hours', 'reminders'];
 const approvedAcct = () => !!(prof() && !prof().pending);
 const allowed = (v, id) => L.isOwner || window.HUB_TEST || approvedAcct() || PUBLIC.includes(v) || (v === 'tool' && TRY3IDS.includes(id)) || (volLinked() && VOL_OK.includes(v));
 const EX = (t, d, more = '') => `<div class="card excard"><span class="tag ex">Example</span><h3>${t}</h3><p>${d}</p>${more}</div>`;
-const landing = () => { const pend = prof()?.pending;
+const landing = () => { const pend = prof()?.pending, open = !!(window.HUB_TEST || approvedAcct() || L.isOwner);
   const J = (t, c = 'p') => pend ? '' : `<button class="btn ${c}" data-join>${t}</button>`;
-  const PHONE = ['funding', 'directory', 'volunteering', 'policies', 'staff', 'weekly', 'studio', 'numbers', 'events'];
-  const FEAT = [['funding', 'Find funding', 'Grants Luton groups can apply for, matched to you, with deadlines and checklists.', 'fund'], ['directory', 'Get listed', 'A place in the Luton directory and your own organisation page with a QR poster.', 'dir'], ['volunteering', 'Find volunteers', 'Post volunteering opportunities and find people to fill them.', 'vol'], ['policies', 'Free policies & templates', 'Find out which policies you need and start from a template.', 'pol'], ['staff', 'Charity, NHS & Emergency Worker Discounts', 'Offers for staff, volunteers and students in one place.', 'disc'], ['studio', 'Design & campaign support', 'Posters, social posts and campaign kits made for you at community rates.', 'des'], ['weekly', 'Luton This Week', 'A short weekly round-up for your organisation. Read it or listen in the car.', 'ltw'], ['numbers', 'Luton in numbers', 'Official local figures with sources, ready to copy into bids.', 'num'], ['sponsor', 'Win local sponsors', 'What to offer businesses, how to ask, and wording you can copy.', 'spon']];
-  return `<div class="landing lp">${pend ? `<div class="wrap"><div class="remnote" style="margin-top:16px">${si('clock')}<span><b>Your account is waiting for approval.</b> We check every organisation and person before giving access. You’ll get an email when it’s ready.</span></div></div>` : ''}
-  <section class="lphero"><div class="wrap lphero-in"><div class="lphero-txt"><p class="kicker lpeyebrow">Luton Community Hub · by SMR Digital</p><h1>Doing good in Luton? <span class="hl">This is your free toolkit.</span></h1><p class="lede lpfor">For <b>charities</b>, <b>schools</b>, <b>places of faith</b>, <b>community</b> and <b>youth</b> groups in Luton.</p><div class="lpchips" role="list">${[['funding','Find funding','fund'],['directory','Get listed','dir'],['volunteering','Find volunteers','vol'],['policies','Free resources & templates','pol'],['studio','Marketing support','des'],['training','Learning & training','']].map(([k,t,pv]) => pv ? `<button class="lpchip" role="listitem" data-lpprev="${pv}">${tic(k,'ti sm')}<b>${t.replace('&','&amp;')}</b></button>` : `<a class="lpchip" role="listitem" href="#lp-what">${tic(k,'ti sm')}<b>${t.replace('&','&amp;')}</b></a>`).join('')}</div><p class="lppromise">Save time and money, so you can do more good.</p><div class="row">${J('Sign up your organisation')}<a class="btn s" href="#lp-what">Have a look around</a></div><p class="note"><button class="linkbtn" data-eligible>Is my organisation eligible?</button>${pend ? '' : ' · <button class="linkbtn" data-join>Already invited? Log in</button>'}</p></div>
-  <div class="lpart" aria-hidden="true"><div class="lpphone"><div class="lpnotch"></div><div class="lpscr"><div class="lpbar"><b>Luton Community Hub</b><span>Good morning</span></div><div class="lpapps">${PHONE.map(k => `<span>${tic(k)}</span>`).join('')}</div><div class="lpmini"><i></i><i></i></div></div></div>
-  <div class="lpfloat f1">${tic('funding', 'ti sm')}<div><b>New fund match</b><span>Closes in 2 weeks</span></div></div>
-  <div class="lpfloat f2">${tic('volunteering', 'ti sm')}<div><b>Volunteer interested</b><span>Saturday mornings</span></div></div>
-  <div class="lpfloat f3">${tic('reminders', 'ti sm')}<div><b>Reminder</b><span>Bid deadline Friday</span></div></div>
-  <p class="lpcap">Example screens</p></div></div></section>
+  const acct = open ? '' : '<span class="hh-need">Free account</span>';
+  const row = (k, href, t, d) => `<li><a class="hh-row" href="#${href}">${tic(k, 'ti sm')}<span class="hh-tt"><b>${t}</b><span>${d}</span>${acct}</span>${si('chev', 'hh-chev')}</a></li>`;
+  const TASKS = [['help', 'h_who', 'Who can help with…?', 'Find Luton services for someone you support, ready to share.'], ['funding', 'f_match', 'Funder match', 'See who already funds groups like yours.'], ['volunteering', 'v_role', 'Build a volunteer role', 'A clear role description to post or share, in a few minutes.']];
+  const PV = [['fund', 'Funding finder', 'funding'], ['dir', 'Your directory listing', 'directory'], ['vol', 'Volunteering', 'volunteering'], ['pol', 'Policy library', 'policies'], ['disc', 'Staff discounts', 'staff'], ['des', 'Design & campaign support', 'studio'], ['num', 'Luton in numbers', 'numbers'], ['spon', 'Win local sponsors', 'sponsor']];
+  const FAQ = [['Is it really free?', 'Yes. The hub and its tools are free for Luton organisations. Design, print and tech from SMR Digital are optional and separate, at community rates. You never have to buy anything.'], ['Who can join?', 'Schools, academies and colleges; mosques and other places of faith; charities, CIOs and CICs; and community, youth and voluntary groups in or near Luton, including unregistered groups. Accounts are for people aged 18 or over.'], ['How do you verify?', 'We check each organisation using its charity number, school number or company number, or by calling its public phone number. People join through their organisation’s invite link or are approved by it.'], ['What happens to our data?', 'We only collect what the hub needs, never sell it, and never send marketing unless you ask for it. You can ask us to delete your details at any time. Read our <a href="#privacy">privacy notice</a>.']];
+  const more = (t, body, cls = '') => `<details class="hh-more ${cls}"><summary><span>${t}</span>${si('chev', 'hh-chev')}</summary><div class="hh-morein">${body}</div></details>`;
+  return `<div class="landing hh">${pend ? `<div class="wrap"><div class="remnote" style="margin-top:16px">${si('clock')}<span><b>Your account is waiting for approval.</b> We check every organisation and person before giving access. You’ll get an email when it’s ready.</span></div></div>` : ''}
+  <section class="hh-top"><div class="wrap">
+    <h1 class="hh-h1" data-keepbrand>Free help for Luton’s charities, schools, places of faith, and community and youth groups.</h1>
+    <button type="button" class="hh-search" data-opensearch aria-label="Search the hub">${ic('search')}<span>Search funding, help and places</span><kbd aria-hidden="true">/</kbd></button>
+  </div></section>
 
-  <section class="band"><div class="wrap"><h2>Who it’s for</h2><div class="lpwho">${[['training', 'Schools and academies'], ['prayer', 'Mosques and places of faith'], ['donate', 'Charities and CICs'], ['find', 'Community and youth groups']].map(([k, t]) => `<div class="lpwhot">${tic(k, 'ti lg')}<b>${t}</b></div>`).join('')}</div><p class="note">Accounts are for staff, trustees and volunteers aged 18 or over.</p></div></section>
+  <section class="hh-sec hh-start" aria-labelledby="hhStartH"><div class="wrap">
+    <div class="hh-sh"><h2 id="hhStartH">Start with a task</h2><p class="hh-meta">${si('check')}<span>No account needed. Your answers stay on this device.</span></p></div>
+    <ul class="hh-tasks" role="list">${TASKS.map(([k, id, t, d]) => `<li><a class="hh-task" href="#tool-${id}">${tic(k, 'ti')}<span class="hh-tt"><b>${t}</b><span>${d}</span></span><span class="hh-open">Open tool${si('chev')}</span></a></li>`).join('')}</ul>
+  </div></section>
 
-  <section class="band lpsoft" id="lp-what"><div class="wrap"><h2>What you can do</h2><p class="note">Tap any of these for a quick preview.</p><div class="lpfeat">${FEAT.map(([k, t, d, p]) => `<button class="lpf" data-lpprev="${p}">${tic(k, 'ti lg')}<b>${t}</b><span>${d}</span></button>`).join('')}</div></div></section>
+  <section class="hh-sec hh-routes" aria-labelledby="hhGoH"><div class="wrap">
+    <div class="hh-sh"><h2 id="hhGoH">Go straight to</h2><a class="hh-shl" href="#alltools">All tools${si('chev')}</a></div>
+    <div class="hh-groups">
+      <div class="hh-grp"><h3>Help for people in Luton</h3><ul class="hh-list" role="list">
+        ${row('help', 'help', 'Community support services', 'Food, money, housing and family help')}
+        ${row('directory', 'directory', 'Luton directory', 'Schools, places of faith, charities and centres')}
+        ${row('events', 'events', 'What’s on', 'Events in and around Luton')}
+        ${row('careers', 'careers', 'Careers and courses', 'Work, courses and next steps, for anyone')}
+      </ul></div>
+      <div class="hh-grp"><h3>Money and funding</h3><ul class="hh-list" role="list">
+        ${row('funding', 'funding', 'Funding finder', 'Find grants your organisation could apply for')}
+        ${row('sponsor', 'sponsor', 'Win local sponsors', 'What to offer businesses and how to ask')}
+        ${row('numbers', 'numbers', 'Luton in numbers', 'Official figures with sources, for bids')}
+      </ul></div>
+      <div class="hh-grp"><h3>Running your organisation</h3><ul class="hh-list" role="list">
+        <li><button type="button" class="hh-row" data-add="listing" data-mode="own" aria-haspopup="dialog">${tic('directory', 'ti sm')}<span class="hh-tt"><b>List your organisation</b><span>Add it to the directory. Opens a short form.</span></span>${si('chev', 'hh-chev')}</button></li>
+        ${row('volunteering', 'volunteering', 'Volunteering opportunities', 'Post a role or find people to help')}
+        ${row('policies', 'policies', 'Policies and templates', 'What you need, with templates')}
+        ${row('training', 'training', 'Learning and training', 'Free and low-cost courses for your team')}
+        ${row('freekit', 'freekit', 'Free kit and software', 'Free equipment and donated software')}
+      </ul></div>
+    </div>
+  </div></section>
 
-  <section class="band" id="lp-try"><div class="wrap"><h2>Try it now</h2><p class="note">No account needed to try. Make a free account when you want to see the full results or save them.</p><div class="lptry">
-  <div class="card lptc" id="lpFund"><div class="lpth">${tic('funding', 'ti sm')}<b>Funding finder</b></div>${lpFundStep(0)}</div>
-  <div class="card lptc" id="lpPol"><div class="lpth">${tic('policies', 'ti sm')}<b>Which policies do you need?</b></div>${lpPolStep()}</div>
-  <div class="card lptc"><div class="lpth">${tic('weekly', 'ti sm')}<b>Luton This Week</b><span class="tag ex">Example</span></div>${lpMag()}</div>
+  <section class="hh-sec hh-try" aria-labelledby="hhTryH"><div class="wrap">
+    <div class="hh-sh"><h2 id="hhTryH">Try it here</h2><p class="hh-meta">${si('check')}<span>Two quick questionnaires. Your answers stay on this device.</span></p></div>
+    <div class="hh-trygrid">
+      <div class="hh-q" id="lpFund"><div class="lpth hh-qh">${tic('funding', 'ti sm')}<div><b>Funding finder</b><span>Find grants your organisation could apply for</span></div></div>${lpFundStep(lpStep())}</div>
+      <div class="hh-q" id="lpPol"><div class="lpth hh-qh">${tic('policies', 'ti sm')}<div><b>Which policies do you need?</b><span>A first check, not legal advice</span></div></div>${lpPolStep()}</div>
+      <div class="hh-bul" aria-labelledby="hhLtwH"><div class="hh-bulhead"><p class="hh-bulk">Weekly, for your organisation</p><h2 id="hhLtwH">Luton This Week</h2><span class="tag ex">Example issue</span></div>${hhMag()}<a class="hh-bullink" href="#weekly">Set up your Luton This Week${si('chev')}</a><p class="note">Pick your topics. It appears on your Home screen.${acct ? ' Needs a free account.' : ''}</p></div>
+    </div>
+  </div></section>
+
+  <section class="hh-sec hh-new" aria-labelledby="hhNewH"><div class="wrap"><div class="hh-newin">
+    <div class="hh-newtxt"><h2 id="hhNewH">New to the hub?</h2>
+      <p>It’s free for organisations in or near Luton: schools, places of faith, charities and CICs, and community and youth groups. Accounts are for staff, trustees and volunteers aged 18 or over.</p>
+      <p class="hh-meta">${si('info')}<span>${window.HUB_TEST ? 'While we test the hub, everything is open and you don’t need an account.' : 'The tools in Start with a task and Try it here work without an account. Everything else needs a free account for your organisation.'}</span></p>
+      <div class="hh-btns">${J('Sign up your organisation')}<button type="button" class="btn s" data-tour="0" aria-haspopup="dialog">${si('info')}Take the 30-second tour</button><button type="button" class="btn s" data-eligible aria-haspopup="dialog">Check if your organisation can join</button></div>
+      ${pend ? '' : '<p class="note hh-login"><button type="button" class="linkbtn" data-join>Already invited? Log in</button></p>'}</div>
+    <div class="hh-pvbox"><h3>Preview with example content</h3><ul class="hh-pv" role="list">${PV.map(([k, t, i]) => `<li><button type="button" data-lpprev="${k}" aria-haspopup="dialog">${tic(i, 'ti xs')}<span>${t}</span><span class="hh-pvl">Preview</span></button></li>`).join('')}</ul></div>
   </div></div></section>
 
-  <section class="band lpsoft"><div class="wrap"><h2>How it works</h2><ol class="lpsteps">${[['shieldcheck', 'Sign up and verify', 'Tell us who you are. We check every organisation, usually within two working days.', 'admin'], ['checklist', 'Set up your organisation', 'Add your details, what you offer and your logo. You get your own organisation page.', 'setup'], ['apps', 'Use the tools', 'Funding, volunteers, templates, discounts and more, all in one place.', 'alltools']].map(([, t, d, k], i) => `<li><span class="lpn">${i + 1}</span>${tic(k, 'ti lg')}<b>${t}</b><span>${d}</span></li>`).join('')}</ol></div></section>
-
-  <section class="band"><div class="wrap lptwo"><div class="card lpcard"><h2>Free, honestly</h2><ul class="ticks"><li>The hub is free to use, with no catch.</li><li>You never have to buy anything to use it.</li><li>Free tools stay free.</li><li>SMR Digital also offers optional design, print and tech at community rates, if you ever want them.</li></ul></div>
-  <div class="card lpcard"><h2>Your own space</h2><p>Your organisation’s own space: save your progress, keep your funds, reminders, templates and listings in one place.</p><ul class="ticks"><li>Pick up questionnaires where you left off</li><li>Reminders before deadlines</li><li>Your organisation page with a QR poster</li><li>Free logins for your team</li></ul>${J('Sign up your organisation')}</div></div></section>
-
-  <section class="band lpsoft"><div class="wrap"><h2>Organisations on the hub</h2><div class="empty lpempty"><p>We’re just getting started. Be one of the first Luton organisations to join.</p></div></div></section>
-
-  <section class="band"><div class="wrap lpfaq"><h2>Questions</h2>${[['Is it really free?', 'Yes. The hub and its tools are free for Luton organisations. Design, print and tech from SMR Digital are optional and separate, at community rates. You never have to buy anything.'], ['Who can join?', 'Schools, academies and colleges; mosques and other places of faith; charities, CIOs and CICs; and community, youth and voluntary groups in or near Luton, including unregistered groups. Accounts are for people aged 18 or over.'], ['How do you verify?', 'We check each organisation using its charity number, school number or company number, or by calling its public phone number. People join through their organisation’s invite link or are approved by it.'], ['What happens to our data?', 'We only collect what the hub needs, never sell it, and never send marketing unless you ask for it. You can ask us to delete your details at any time. Read our <a href="#privacy">privacy notice</a>.']].map(([q, a]) => `<details class="lpq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
-
-  <section class="band"><div class="wrap"><div class="feature lpend"><h2>Ready when you are</h2><p>It takes a couple of minutes to sign up. Have a look around first if you like.</p><div class="row">${J('Sign up your organisation', 'y')}<button class="btn o" data-eligible>Is my organisation eligible?</button></div></div>
-  <div class="lpsoon">${[['cs_volc', 'Volunteer Centre'], ['cs_lgw', 'Luton Gives Week'], ['cs_surplus', 'Surplus Share'], ['cs_passon', 'Pass It On']].map(([k, t]) => `<span class="lpsoont">${tic(k, 'ti sm')}<b>${t}</b><small>Coming soon</small></span>`).join('')}</div></div></section></div>`; };
+  <section class="hh-sec hh-about" aria-labelledby="hhAbH"><div class="wrap">
+    <div class="hh-sh"><h2 id="hhAbH">About the hub</h2></div>
+    <div class="hh-abgrid">
+      ${more('How it works', `<ol class="hh-steps">${[['Sign up and verify', 'Tell us who you are. We check every organisation, usually within two working days.'], ['Set up your organisation', 'Add your details, what you offer and your logo. You get your own organisation page.'], ['Use the tools', 'Funding, volunteers, templates, discounts and more, all in one place.']].map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol><p class="note">We’re just getting started. Be one of the first Luton organisations to join.</p>`)}
+      ${more('Free, honestly', `<ul class="ticks"><li>The hub is free to use, with no catch.</li><li>You never have to buy anything to use it.</li><li>Free tools stay free.</li><li>SMR Digital also offers optional design, print and tech at community rates, if you ever want them.</li></ul>`)}
+      ${more('Your organisation’s own space', `<p>Save your progress, and keep your funds, reminders, templates and listings in one place.</p><ul class="ticks"><li>Pick up questionnaires where you left off</li><li>Reminders before deadlines</li><li>Your organisation page with a QR poster</li><li>Free logins for your team</li></ul>${J('Sign up your organisation')}`)}
+      ${more('Questions', FAQ.map(([q, a]) => `<details class="lpq"><summary>${q}</summary><p>${a}</p></details>`).join(''), 'hh-faq')}
+    </div>
+    <a class="hh-row hh-studio" href="#studio">${tic('studio', 'ti sm')}<span class="hh-tt"><b>Design & Print Studio</b><span>Optional and paid, separate from the free hub. Posters, banners, social posts and campaign kits made for you at community rates.</span></span>${si('chev', 'hh-chev')}</a>
+    <div class="hh-soon"><h3>Coming soon</h3><ul role="list">${[['cs_volc', 'Volunteer Centre'], ['cs_lgw', 'Luton Gives Week'], ['cs_surplus', 'Surplus Share'], ['cs_passon', 'Pass It On']].map(([k, t]) => `<li>${tic(k, 'ti xs')}<span>${t}</span></li>`).join('')}</ul></div>
+  </div></section></div>`; };
+/* Luton This Week bulletin on the home (same example pages as the preview) */
+const hhMag = () => { const P = [['Funding', 'Three funds closing this month, and one new one for youth projects.'], ['Volunteering', 'Two Luton groups looking for weekend helpers.'], ['Your team', 'New staff discounts added this week.']];
+  return `<div class="lpmag hh-mag" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Example Luton This Week pages. Swipe or use the buttons.">${P.map(([h, t], i) => `<article class="lppage" data-i="${i}" role="group" aria-roledescription="page" aria-label="Page ${i + 1} of ${P.length}"><small>${String(i + 1).padStart(2, '0')} · ${h}</small><p>${t}</p></article>`).join('')}</div><div class="lpmagnav hh-magnav"><button type="button" class="hh-mb" data-lpmag="-1" aria-label="Previous page">${si('chev')}</button><span class="hh-mpos" aria-live="polite">Page 1 of ${P.length}</span><button type="button" class="hh-mb" data-lpmag="1" aria-label="Next page">${si('chev')}</button></div>`; };
 
 /* ---- landing teasers ---- */
 const LP_OT = [['charity', 'Charity or CIC', 'donate', ['charity', 'cio', 'cic']], ['school', 'School or PTA', 'training', ['school', 'pta']], ['faith', 'Mosque or place of faith', 'prayer', ['faith']], ['group', 'Community or youth group', 'find', ['unincorporated']]];
 const LP_CA = [['youth-children', 'Children and young people'], ['food-poverty', 'Food and poverty'], ['community', 'Bringing people together'], ['environment', 'Green spaces and environment'], ['mental-health', 'Health and wellbeing'], ['schools-education', 'Learning and skills']];
-let lpAns = {};
+let lpAns = {}, lpPolOn = [];
+const lpStep = () => lpAns.ot && lpAns.ca ? 2 : lpAns.ot ? 1 : 0;
 function lpFundStep(s) {
   if (s === 0) return `<p class="lpq1">What kind of organisation are you?</p><div class="lptiles">${LP_OT.map(([k, t, i]) => `<button class="lptile" data-lpot="${k}">${tic(i, 'ti sm')}<span>${t}</span></button>`).join('')}</div><p class="note">Question 1 of 2</p>`;
   if (s === 1) return `<p class="lpq1">What’s your project about?</p><div class="lptiles">${LP_CA.map(([k, t]) => `<button class="lptile" data-lpca="${k}"><span>${t}</span></button>`).join('')}</div><p class="note">Question 2 of 2 · <button class="linkbtn" data-lpback>Back</button></p>`;
   const ot = LP_OT.find(x => x[0] === lpAns.ot)[3], fs = (window.FUNDS || []).filter(f => f.st !== 'closed' && (f.ot || []).some(o => ot.includes(o)) && (f.c || []).includes(lpAns.ca));
   const n = fs.length;
+  if (window.HUB_TEST || approvedAcct() || L.isOwner) return n ? `<p class="lpbig"><b>${n}</b> fund${n === 1 ? '' : 's'} could suit you</p><ul class="hh-funds" role="list">${fs.slice(0, 3).map(f => `<li><a href="#item-fund-${esc(f.id)}"><b>${esc(f.n)}</b><small>${esc(f.by || '')}</small></a></li>`).join('')}</ul><p class="note">From funds we’ve checked for Luton groups.</p><div class="row"><a class="btn p" href="#funding">See ${n > 3 ? 'all ' + n : 'them'} in the Funding finder</a><button class="btn o sm" data-lpre>Start again</button></div>`
+    : `<p class="lpbig">No open funds match that yet</p><p class="note">New funds are added all the time.</p><div class="row"><a class="btn p" href="#funding">Open the Funding finder</a><button class="btn o sm" data-lpre>Try different answers</button></div>`;
   return n ? `<p class="lpbig"><b>${n}</b> fund${n === 1 ? '' : 's'} could suit you</p><div class="lpblur" aria-hidden="true">${fs.slice(0, 3).map(f => `<span>${esc(f.n.replace(/[a-z]/g, '•'))}</span>`).join('')}</div><p class="note">From funds we’ve checked for Luton groups. Create a free account to see them, with amounts, deadlines and checklists.</p><div class="row">${pend() ? '' : '<button class="btn p" data-join>Create a free account to see them</button>'}<button class="btn o sm" data-lpre>Start again</button></div>`
     : `<p class="lpbig">No open funds match that yet</p><p class="note">New funds are added all the time. With a free account you’ll get a reminder when one fits.</p><div class="row">${pend() ? '' : '<button class="btn p" data-join>Create a free account</button>'}<button class="btn o sm" data-lpre>Try different answers</button></div>`;
 }
 const pend = () => !!prof()?.pending;
 const LP_POL = [['kids', 'We work with children or young people', 'Safeguarding policy'], ['vol', 'We have volunteers', 'Volunteer policy'], ['data', 'We keep people’s contact details', 'Data protection and privacy notice'], ['food', 'We serve or hand out food', 'Food hygiene and allergens'], ['staff', 'We employ staff', 'Equality, health and safety, and complaints']];
-function lpPolStep() { return `<p class="lpq1">Tick what applies to you</p><div class="lpchecks">${LP_POL.map(([k, t]) => `<label class="lpchk"><input type="checkbox" data-lppol="${k}"> <span>${t}</span></label>`).join('')}</div><div id="lpPolOut" aria-live="polite"><p class="note">Tick at least one to see what you’re likely to need.</p></div>`; }
-function lpPolOut() { const on = LP_POL.filter(([k]) => document.querySelector(`[data-lppol="${k}"]`)?.checked); const o = document.getElementById('lpPolOut'); if (!o) return;
-  o.innerHTML = on.length ? `<p class="lpq1">You’re likely to need:</p><ul class="ticks">${on.map(x => `<li>${x[2]}</li>`).join('')}</ul><p class="note">This is a first step, not legal advice. With a free account you get the full checklist and templates to start from.</p>${pend() ? '' : '<button class="btn p sm" data-join>Get the templates free</button>'}` : '<p class="note">Tick at least one to see what you’re likely to need.</p>'; }
+function lpPolStep() { return `<fieldset class="lpfs"><legend class="lpq1">Tick what applies to you</legend><div class="lpchecks">${LP_POL.map(([k, t]) => `<label class="lpchk"><input type="checkbox" data-lppol="${k}"${lpPolOn.includes(k) ? ' checked' : ''}> <span>${t}</span></label>`).join('')}</div></fieldset><div id="lpPolOut" aria-live="polite">${lpPolHTML()}</div>`; }
+function lpPolHTML() { const on = LP_POL.filter(([k]) => lpPolOn.includes(k)), openA = window.HUB_TEST || approvedAcct() || L.isOwner;
+  return on.length ? `<p class="lpq1">You’re likely to need:</p><ul class="ticks">${on.map(x => `<li>${x[2]}</li>`).join('')}</ul><p class="note">This is a first step, not legal advice. ${openA ? 'The full checklist has templates to start from.' : 'With a free account you get the full checklist and templates to start from.'}</p>${openA ? '<a class="btn p sm" href="#policies">See the full checklist and templates</a>' : pend() ? '' : '<button class="btn p sm" data-join>Get the templates free</button>'}` : '<p class="note">Tick at least one to see what you’re likely to need.</p>'; }
+function lpPolOut() { lpPolOn = LP_POL.filter(([k]) => document.querySelector(`[data-lppol="${k}"]`)?.checked).map(x => x[0]); const o = document.getElementById('lpPolOut'); if (o) o.innerHTML = lpPolHTML(); }
 function lpMag() { const P = [['Funding', 'Three funds closing this month, and one new one for youth projects.'], ['Volunteering', 'Two Luton groups looking for weekend helpers.'], ['Your team', 'New staff discounts added this week.']];
   return `<div class="lpmag" tabindex="0" aria-label="Example Luton This Week pages. Swipe or use the buttons.">${P.map(([h, t], i) => `<div class="lppage" data-i="${i}"><small>Page ${i + 1} of ${P.length}</small><b>${h}</b><p>${t}</p></div>`).join('')}</div><div class="row lpmagnav"><button class="btn o sm" data-lpmag="-1" aria-label="Previous page">‹</button><button class="btn o sm" data-lpmag="1" aria-label="Next page">›</button><span class="note">Example content</span></div>`; }
+const LP_GO = { spon: ['sponsor', 'Win local sponsors'], fund: ['funding', 'the Funding finder'], dir: ['directory', 'the directory'], vol: ['volunteering', 'Volunteering Opportunities'], pol: ['policies', 'the policy library'], disc: ['staff', 'staff discounts'], des: ['studio', 'Design & Print'], ltw: ['weekly', 'Luton This Week'], num: ['numbers', 'Luton in numbers'] };
 const LP_PREV = {
   spon: ['Sponsorship', `<div class="lpmock"><div class="lpmrow"><b>What you can offer</b><span class="tag">Logo · Thank-you posts · Naming rights</span></div><div class="lpmrow"><b>Copy-ready wording</b><span class="tag">Email · WhatsApp · Script</span></div><span class="note">Step-by-step help to approach local businesses, plus a checklist for your sponsorship pack.</span></div>`],
   fund: ['Funding finder', `<div class="lpmock"><div class="lpmrow"><b>Small grants for community projects</b><span class="tag">Open</span></div><span class="note">Up to a set amount · Closes soon · Local</span><div class="lpmrow"><b>Youth activities fund</b><span class="tag">Open</span></div><span class="note">Matched to your organisation type</span></div>`, 'lpFund'],
@@ -1499,17 +1552,30 @@ const LP_PREV = {
   num: ['Luton in numbers', `<div class="lpmock"><div class="lpmrow"><b>Population, ages and languages</b><span class="tag">Census 2021</span></div><div class="lpmrow"><b>Deprivation by ward</b><span class="tag">IMD 2025</span></div><span class="note">Every figure shows its source, with a Copy for your bid button.</span></div>`]
 };
 document.addEventListener('click', e => { const t = e.target;
-  const pv = t.closest('[data-lpprev]'); if (pv) { const [h, b, tr] = LP_PREV[pv.dataset.lpprev]; return modal(`<div class="mhead"><h3>${h}</h3>${closeX}</div><span class="tag ex">Example</span>${b}<div class="row" style="margin-top:14px">${tr ? `<button class="btn s" data-lptry="${tr}">Try it</button>` : ''}${pend() ? '' : '<button class="btn p" data-join>Sign up your organisation</button>'}</div>`); }
+  const pv = t.closest('[data-lpprev]'); if (pv) { const k = pv.dataset.lpprev, [h, b, tr] = LP_PREV[k], to = LP_GO[k], openA = window.HUB_TEST || approvedAcct() || L.isOwner; return modal(`<div class="mhead"><h3>${h}</h3>${closeX}</div><span class="tag ex">Example</span>${b}<div class="row" style="margin-top:14px">${openA && to ? `<a class="btn p" href="#${to[0]}">Open ${to[1]}</a>` : ''}${tr ? `<button class="btn s" data-lptry="${tr}">Try it on this page</button>` : ''}${pend() ? '' : '<button class="btn p" data-join>Sign up your organisation</button>'}</div>`); }
   const tr = t.closest('[data-lptry]'); if (tr) { closeModal(); setTimeout(() => document.getElementById(tr.dataset.lptry)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }), 60); return; }
   const fb = document.getElementById('lpFund'); const put = s => { const h = fb.querySelector('.lpth').outerHTML; fb.innerHTML = h + lpFundStep(s); fb.querySelector('button')?.focus(); };
   if (t.closest('[data-lpot]')) { lpAns.ot = t.closest('[data-lpot]').dataset.lpot; return put(1); }
   if (t.closest('[data-lpca]')) { lpAns.ca = t.closest('[data-lpca]').dataset.lpca; return put(2); }
   if (t.closest('[data-lpback]')) return put(0);
   if (t.closest('[data-lpre]')) { lpAns = {}; return put(0); }
-  const mg = t.closest('[data-lpmag]'); if (mg) { const m = mg.closest('.lptc, .lpmock')?.querySelector('.lpmag'); if (m) m.scrollBy({ left: +mg.dataset.lpmag * m.clientWidth, behavior: 'smooth' }); }
+  const mg = t.closest('[data-lpmag]'); if (mg) { const m = mg.closest('.lptc, .lpmock, .hh-bul')?.querySelector('.lpmag'); if (m) m.scrollBy({ left: +mg.dataset.lpmag * m.clientWidth, behavior: reduced() ? 'auto' : 'smooth' }); }
 });
 document.addEventListener('change', e => { if (e.target.closest('[data-lppol]')) lpPolOut(); });
 
+/* ---- new home (29 Nov): body class, bulletin page count, focus in sheets, keep your place on Back ---- */
+L.after.push(r => { document.body.classList.toggle('is-home', !!document.querySelector('#main .landing.hh'));
+  const m = document.querySelector('#main .hh-mag'); if (m && !m.dataset.hh) { m.dataset.hh = 1; const pos = m.parentElement.querySelector('.hh-mpos'), n = m.children.length;
+    const upd = () => { const i = Math.round(m.scrollLeft / Math.max(1, m.clientWidth)); if (pos) pos.textContent = `Page ${i + 1} of ${n}`; m.parentElement.querySelectorAll('[data-lpmag]').forEach(b => b.disabled = (+b.dataset.lpmag < 0 && i === 0) || (+b.dataset.lpmag > 0 && i === n - 1)); };
+    m.addEventListener('scroll', () => { clearTimeout(m._t); m._t = setTimeout(upd, 80); }, { passive: true }); upd();
+    m.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); m.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * m.clientWidth, behavior: reduced() ? 'auto' : 'smooth' }); } }); } });
+/* tour: keep keyboard focus inside the sheet as it moves from card to card */
+document.addEventListener('click', e => { const b = e.target.closest('#bs.tour [data-tour], [data-tour]'); if (!b) return; setTimeout(() => { const box = document.querySelector('#bs.tour .bs-in'); if (box && !box.contains(document.activeElement)) (box.querySelector('.bsf .btn.p') || box.querySelector('button'))?.focus({ preventScroll: true }); }, 30); });
+/* home scroll position: Back to Home lands where you were */
+let hhGo = 0, hhT = 0;
+addEventListener('scroll', () => { if (!document.body.classList.contains('is-home')) return; clearTimeout(hhT); hhT = setTimeout(() => { if (document.body.classList.contains('is-home')) try { history.replaceState({ ...(history.state || {}), hhY: scrollY }, ''); } catch (e) { } }, 150); }, { passive: true });
+addEventListener('popstate', e => { hhGo = e.state?.hhY || 0; });
+L.after.push(() => { const y = hhGo; hhGo = 0; if (y && document.querySelector('#main .landing.hh')) requestAnimationFrame(() => scrollTo(0, y)); });
 const lockPop = () => modal(`<div class="mhead"><h3>Sign in to use this</h3>${closeX}</div><p>The hub is for staff, trustees and volunteers of Luton organisations. Sign up your organisation, or log in if you’ve been invited.</p><div class="row"><button class="btn p" data-join>Sign up your organisation</button><button class="btn s" data-join>Log in</button></div><p class="note"><button class="linkbtn" data-eligible>Is my organisation eligible?</button></p>`);
 document.addEventListener('click', e => { if (!e.target.closest('[data-eligible]')) return; e.preventDefault();
   modal(`<div class="mhead"><h3>Is my organisation eligible?</h3>${closeX}</div><p>The hub is free for organisations that work in or near Luton and serve the community:</p><ul class="ticks"><li>Schools, academies and colleges</li><li>Mosques, churches, gurdwaras, temples and other places of faith</li><li>Registered charities, CIOs and CICs</li><li>Community, youth and voluntary groups, including unregistered groups</li></ul><p>Accounts are for staff, trustees and volunteers aged 18 or over. We check every organisation before giving access. <button class="linkbtn" data-howverify>How we verify</button></p><p class="note">Businesses can’t join as organisations, but can offer discounts or skills through a member organisation.</p><div class="row"><button class="btn p" data-join>Sign up your organisation</button></div>`); });
@@ -1591,7 +1657,7 @@ document.addEventListener('submit', async e => { const f = e.target; if (f.id !=
   L.track?.('ltw_saved', { n: s.sec.length }); toast('Saved. It’s on your Home screen'); L.render(); scrollTo({ top: 0 }); }, true);
 /* the card on Home once it's set up */
 L.after.push(r => { if (r.v !== 'home' || !ltwSaved()) return; const m = $('#main'); if (!m || $('.ltw', m)) return;
-  const hero = $('.lphero', m), w = $(':scope > .wrap', m); const html = `<div class="wrap ltwhome">${L.ltwCard()}</div>`;
+  const hero = $('.lphero', m) || $('.hh-top', m), w = $(':scope > .wrap', m); const html = `<div class="wrap ltwhome">${L.ltwCard()}</div>`;
   hero ? hero.insertAdjacentHTML('afterend', html) : w ? w.insertAdjacentHTML('afterbegin', L.ltwCard()) : m.insertAdjacentHTML('afterbegin', html); });
 
 /* =====================================================================

@@ -1,0 +1,173 @@
+/* Luton Community Hub: home view (29 Nov redesign).
+   Everything is scoped to .hh (the visitor home) or body.is-home, except two small navigation fixes:
+   the header search button on small phones and the footer group toggles. */
+
+/* ---------- navigation fixes ---------- */
+@media (max-width:400px){.hdr #srchBtn{display:inline-flex!important}}
+.hdr #srchBtn{min-width:44px;min-height:44px}
+.hdr .brand{min-height:44px}
+footer .cols>div:not(.fintro)>h4::after{content:none!important}
+footer .fgh{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;font:inherit;color:var(--ink);cursor:pointer}
+footer .fgh::after{content:'+';font-size:1.3rem;font-weight:400;line-height:1;color:var(--mut)}
+footer .fgh[aria-expanded=true]::after{content:'–'}
+footer .fgh:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+/* the paid studio button is quieter on the home, so the community tasks lead */
+body.is-home .hdr .btn.dp{background:transparent;color:var(--blue);border-color:var(--line)}
+body.is-home .hdr .btn.dp .ti rect{fill:var(--tint)}body.is-home .hdr .btn.dp .ti path{stroke:var(--blue)}
+
+/* ---------- shared ---------- */
+.hh{--hhgap:clamp(24px,5vw,44px);padding-bottom:8px}
+.hh .wrap{max-width:1080px}
+.hh h2{font-size:1.15rem;letter-spacing:-.01em;margin:0}
+.hh h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-family:var(--bd);font-weight:700;margin:0 0 8px}
+.hh svg.ti{width:36px;height:36px;flex:none;filter:none}
+.hh svg.ti.xs{width:24px;height:24px}
+.hh .si{width:18px;height:18px;flex:none}
+.hh a:focus-visible,.hh button:focus-visible,.hh summary:focus-visible,.hh .lpmag:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hh-sec{margin-top:var(--hhgap)}
+.hh-sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-top:12px;margin-bottom:12px;border-top:2px solid var(--ink)}
+.hh-shl{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-weight:700;text-decoration:none}
+.hh-shl .si{width:16px;height:16px}
+.hh-meta{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:.875rem;color:var(--mut)}
+.hh-meta .si{width:16px;height:16px;margin-top:3px;color:var(--ok)}
+.hh-new .hh-meta .si{color:var(--blue)}
+.hh-tt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.hh-tt b{font-family:var(--hd);font-weight:750;font-size:1rem;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+.hh-tt>span{font-size:.875rem;line-height:1.4;color:var(--mut)}
+.hh-chev{color:var(--mut)}
+.hh-need{align-self:flex-start;margin-top:4px;font-size:.75rem;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* ---------- top: one sentence + search ---------- */
+.hh-top{padding-top:clamp(14px,3vw,36px)}
+.hh-h1{font-size:clamp(1.35rem,4.6vw,2.05rem);line-height:1.2;letter-spacing:-.02em;font-weight:750;margin:0 0 14px;max-width:24em;text-wrap:balance}
+.hh-search{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;min-height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--mut);font:inherit;font-size:1rem;text-align:left;cursor:text;box-shadow:var(--sh1)}
+.hh-search svg{width:20px;height:20px;flex:none;color:var(--ink)}
+.hh-search span{flex:1;line-height:1.3;padding:8px 0}
+.hh-search kbd{display:none;font:600 .8rem var(--bd);border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mut)}
+.hh-search:hover{border-color:var(--blue)}
+@media (hover:hover) and (pointer:fine){.hh-search kbd{display:inline-block}}
+
+/* ---------- start with a task ---------- */
+.hh-tasks{list-style:none;margin:0;padding:0;display:grid;background:var(--sheet);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hh-tasks>li+li{border-top:1px solid var(--line)}
+.hh-task{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;min-height:76px;text-decoration:none;color:inherit;position:relative}
+.hh-task svg.ti{width:44px;height:44px}
+.hh-task:hover{background:var(--soft)}
+.hh-task:active{background:var(--tint)}
+.hh-open{display:inline-flex;align-items:center;gap:2px;flex:none;font-size:.875rem;font-weight:700;color:var(--blue);white-space:nowrap}
+.hh-open .si{width:16px;height:16px}
+@media (max-width:480px){.hh-open{font-size:0;gap:0}.hh-open .si{width:20px;height:20px}}
+@media (min-width:860px){
+  .hh-tasks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hh-tasks>li+li{border-top:0;border-left:1px solid var(--line)}
+  .hh-task{flex-direction:column;align-items:flex-start;height:100%;padding:20px;gap:10px}
+  .hh-task .hh-open{margin-top:auto;font-size:.9rem}
+}
+
+/* ---------- go straight to ---------- */
+.hh-groups{display:grid;gap:20px}
+@media (min-width:600px){.hh-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+@media (min-width:860px){.hh-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hh-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.hh-list>li{border-bottom:1px solid var(--line)}
+.hh-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 4px;background:none;border:0;font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer}
+.hh-row:hover .hh-tt b{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.hh-row:active{background:var(--soft)}
+
+/* ---------- try it here ---------- */
+.hh-trygrid{display:grid;gap:16px;align-items:start}
+@media (min-width:600px){.hh-trygrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hh-bul{grid-column:1/-1}}
+@media (min-width:860px){.hh-trygrid{grid-template-columns:repeat(3,minmax(0,1fr))}.hh-bul{grid-column:auto}}
+.hh-q{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hh-qh{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.hh-qh>div{display:flex;flex-direction:column}
+.hh-qh b{font-family:var(--hd);font-size:1rem;line-height:1.3}
+.hh-qh span{font-size:.875rem;color:var(--mut);line-height:1.35}
+.hh-q .lpq1{font-weight:700;margin:4px 0 8px;font-size:.95rem}
+.hh-q .lptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hh-q .lptile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:72px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--board);font:inherit;font-size:.875rem;font-weight:700;line-height:1.3;text-align:left;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.hh-q .lptile svg.ti{width:28px;height:28px}
+.hh-q .lptile:hover{border-color:var(--blue)}
+.hh-q .lptile:active{background:var(--tint)}
+.hh-q .lptile:only-child,.hh-q [data-lpca]{min-height:52px;justify-content:center}
+.hh-q .note{margin:10px 0 0}
+.hh-q .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hh-q .row .btn{margin:0}
+.hh-q .lpbig{font-family:var(--hd);font-size:1.05rem;margin:4px 0 6px}
+.hh-q .lpbig b{font-size:1.5rem;color:var(--blue)}
+.hh-funds{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
+.hh-funds li{border-bottom:1px solid var(--line)}
+.hh-funds a{display:flex;flex-direction:column;padding:10px 0;min-height:44px;text-decoration:none;color:var(--ink)}
+.hh-funds a b{font-size:.95rem;line-height:1.3}.hh-funds a small{color:var(--mut)}
+.hh-funds a:hover b{text-decoration:underline}
+.hh-q .lpfs{border:0;margin:0;padding:0;min-width:0}
+.hh-q .lpfs legend{padding:0}
+.hh-q .lpchecks{display:grid;gap:0}
+.hh-q .lpchk{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer;line-height:1.35}
+.hh-q .lpchk input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--blue)}
+.hh-q #lpPolOut .ticks{margin:4px 0}
+
+/* Luton This Week: a small local bulletin */
+.hh-bul{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.hh-bulhead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 10px;padding-bottom:8px;border-bottom:3px double var(--ink);margin-bottom:10px}
+.hh-bulk{grid-column:1/-1;margin:0;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.hh-bul h2{font-family:var(--hd);font-size:1.45rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.hh-bulhead .tag{align-self:center}
+.hh-mag{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0}
+.hh-mag::-webkit-scrollbar{display:none}
+.hh-mag .lppage{flex:0 0 100%;scroll-snap-align:start;min-height:0;padding:4px 2px 10px;background:none;border:0;border-radius:0;display:flex;flex-direction:column;gap:6px}
+.hh-mag .lppage small{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.hh-mag .lppage p{margin:0;font-family:var(--hd);font-size:1.1rem;line-height:1.35;font-weight:650;color:var(--ink)}
+.hh-magnav{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.hh-mb{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--board);color:var(--ink);cursor:pointer}
+.hh-mb[data-lpmag="-1"] .si{transform:rotate(180deg)}
+.hh-mb:disabled{opacity:.4;cursor:default}
+.hh-mpos{font-size:.875rem;color:var(--mut)}
+.hh-bullink{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-top:6px;font-weight:700;text-decoration:none}
+.hh-bul .note{margin:0}
+
+/* ---------- new to the hub ---------- */
+.hh-newin{display:grid;gap:20px;padding:18px;border-radius:16px;background:var(--tint);border:1px solid color-mix(in srgb,var(--blue) 18%,transparent)}
+@media (min-width:860px){.hh-newin{grid-template-columns:1.2fr 1fr;gap:32px;padding:24px}}
+.hh-newtxt h2{margin-bottom:8px}
+.hh-newtxt>p{margin:0 0 10px;max-width:40em}
+.hh-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hh-btns .btn{margin:0;min-height:48px;font-size:.95rem;padding:8px 16px}
+.hh-btns .btn .si{width:18px;height:18px}
+.hh-btns .btn.s{background:var(--sheet)}
+.hh-login{margin:6px 0 0}
+.hh-pv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;border-top:1px solid color-mix(in srgb,var(--blue) 18%,var(--line))}
+.hh-pv li{border-bottom:1px solid color-mix(in srgb,var(--blue) 18%,var(--line))}
+.hh-pv button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 2px;background:none;border:0;font:inherit;font-size:.925rem;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.hh-pv button>span:nth-of-type(1){flex:1}
+.hh-pvl{font-size:.8rem;font-weight:700;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.hh-pv button:hover>span:nth-of-type(1){text-decoration:underline}
+@media (min-width:480px) and (max-width:859px){.hh-pv{grid-template-columns:1fr 1fr;column-gap:16px}}
+
+/* ---------- about ---------- */
+.hh-abgrid{display:grid;border-top:1px solid var(--line)}
+@media (min-width:860px){.hh-abgrid{grid-template-columns:1fr 1fr;column-gap:24px}}
+.hh-more{border-bottom:1px solid var(--line)}
+.hh-more>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;cursor:pointer;list-style:none;font-family:var(--hd);font-weight:750}
+.hh-more>summary::-webkit-details-marker{display:none}
+.hh-more>summary .hh-chev{transform:rotate(90deg);transition:transform .2s}
+.hh-more[open]>summary .hh-chev{transform:rotate(-90deg)}
+.hh-morein{padding:0 0 14px}
+.hh-morein>.btn{margin-top:8px}
+.hh-steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.hh-steps li{padding-left:4px}.hh-steps b{display:block}.hh-steps span{color:var(--mut);font-size:.925rem}
+.hh-faq .lpq{border-bottom:1px solid var(--line)}
+.hh-faq .lpq summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.hh-faq .lpq p{margin:0 0 12px;color:var(--mut)}
+.hh-studio{margin-top:20px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--sheet)}
+.hh-opt{display:inline-block;margin-left:6px;vertical-align:2px;font:700 .72rem var(--bd);color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.hh-soon{margin-top:20px}
+.hh-soon ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.hh-soon li{display:flex;align-items:center;gap:8px;min-height:36px;font-size:.9rem;color:var(--mut)}
+.hh-soon svg.ti{filter:grayscale(1);opacity:.7}
+
+/* the saved Luton This Week card sits under the search */
+.hh~.ltwhome,.landing.hh .ltwhome{margin-top:18px}
+
+@media (prefers-reduced-motion:reduce){.hh *{transition:none!important;scroll-behavior:auto!important}}
+@media print{.hh-search,.hh-magnav{display:none}}

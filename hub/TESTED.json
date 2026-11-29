@@ -336,10 +336,10 @@
     "guides.js",
     "legal.js"
    ],
-   "sha256": "82c86db6a8db7c86c9c284ae89a3d747fd21dcca715b0e89933170eda4ae1319",
-   "tested": "2026-11-25",
-   "result": "pass with notes",
-   "notes": "25 Nov: only data/logo files changed. Directory + org pages re-run at 390/1280, no JS errors or broken images; other routes unchanged since the 24 Nov 594-route crawl."
+   "sha256": "b6083b226402a0313092d181cfb95b157ec395fa5968cc4d2aaa4e98d86db2b8",
+   "tested": "2026-11-29",
+   "result": "pass",
+   "notes": "29 Nov: 136 routes (views, nav items, all tools) at 390 and 1280: no JS errors, no sideways scroll."
   },
   {
    "id": "directory-logos",
@@ -407,6 +407,21 @@
    "tested": "2026-11-25",
    "result": "pass",
    "notes": "390 + 1280: 118/118 activity cards and 24/25 events with logos (1 event has no organisation), detail banner, 0 broken images, lazy-loaded, no JS errors"
+  },
+  {
+   "id": "home-redesign",
+   "name": "Home redesign: sentence + search, Start with a task, Go straight to, Try it here (funding finder, policy check, Luton This Week bulletin), New to the hub, About, Design & Print row; dialog focus return/trap; Back restores home scroll; footer toggles; header search on small phones",
+   "route": "#home",
+   "files": [
+    "f2.js",
+    "app.js",
+    "home.css",
+    "app.html"
+   ],
+   "sha256": "46743542a0bbe24b901359c5fc6985745c911f296373652dc74df90c403cbe41",
+   "tested": "2026-11-29",
+   "result": "pass with notes",
+   "notes": "29 Nov: 25/25 Playwright checks at 360/390/1440 (fold content, tasks, Back scroll restore, both funding questions, policy results, bulletin buttons/keys/count, preview focus in/trap/return/scroll, tour, eligibility, listing form, search x3, 44px targets, footer aria-expanded, desktop keyboard order + visible focus, 130% text at 360/390, reduced motion, dark theme). Link diff vs before: footer/tabs/sidebar unchanged except the duplicate Sections > Funding; #lp-what (broken anchor) and the Luton This Week preview button gone (bulletin is inline). Still to check on a physical phone: iPhone safe areas with the bottom bar, keyboard in the search sheet, real swipe on the bulletin, VoiceOver on preview dialogs, Back-swipe."
   }
  ]
 }
