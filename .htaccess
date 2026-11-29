@@ -25,6 +25,10 @@ DirectoryIndex index.html
   RewriteRule ^(.*)$ https://smrgraphics.co.uk/hub/$1 [R=302,L]
   RewriteRule ^hub$ /hub/ [R=301,L]
   RewriteRule ^(community-?hub)/?$ /hub/ [R=302,L,NC]
+  # SMR Toolkit (free business tools, owner 29 Nov): /toolkit → /toolkit/, free link pages at /@<handle>
+  RewriteRule ^toolkit$ /toolkit/ [R=301,L]
+  RewriteRule ^(business-?tools|tools)/?$ /toolkit/ [R=302,L,NC]
+  RewriteRule ^@([A-Za-z0-9-]{3,30})/?$ toolkit/page.php?h=$1 [L,QSA]
   # Kaya Matchday Studio: /kayafootball → /kayafootball/
   RewriteRule ^kayafootball$ /kayafootball/ [R=301,L]
   # Flappy Kabootar game: /flappykabootar (and /flappy-kabootar) → /flappy/
