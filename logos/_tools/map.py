@@ -667,4 +667,4 @@ M['childrens-society']=('charities',"The Children's Society",["Children's Societ
 M['houghton-regis-tc']=('community','Houghton Regis Town Council',['HRTC','Houghton Regis Town Council youth groups'],[('hand/houghton-regis-tc-logo.png','logo')])
 M['augb-luton']=('community','Association of Ukrainians in Great Britain (Luton branch)',['AUGB Luton','Association of Ukrainians in Great Britain','Luton Ukrainian community'],[('hand/augb-luton-logo.svg','logo')])
 M['hockwell-ring'][3][:]=[('hand/hockwell-ring-logo.png','logo'), ('hand/hockwell-ring-logo-on-dark.png','logo-on-dark')]  # owner's new HRM logo, 30 Nov 2026
-M['ghosia-trust'][3][:]=[('hand/ghosia-trust-logo.png','logo'), ('hand/ghosia-trust-logo-on-dark.png','logo-on-dark')]  # owner's new logo, 30 Nov 2026 (web address removed)
+M['ghosia-trust'][3][:]=[('hand/ghosia-trust-logo.svg','logo'), ('hand/ghosia-trust-logo-on-dark.svg','logo-on-dark')]  # owner's new logo, 30 Nov 2026 (web address removed)

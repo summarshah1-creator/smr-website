@@ -1711,8 +1711,8 @@
     "logo",
     "logo-on-dark"
    ],
-   "original_vector": false,
-   "quality": "hd",
+   "original_vector": true,
+   "quality": "vector",
    "details": {
     "address": "23 Westbourne Rd, Luton",
     "postcode": "LU4 8JD",
@@ -1725,33 +1725,45 @@
    "signed_off": false,
    "files": [
     {
+     "file": "ghosia-trust-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
      "file": "ghosia-trust-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 1486,
-     "h": 978
+     "w": 1579,
+     "h": 1036
+    },
+    {
+     "file": "ghosia-trust-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
     },
     {
      "file": "ghosia-trust-logo-on-dark.png",
      "variant": "logo-on-dark",
      "style": "logo-on-dark",
-     "w": 1486,
-     "h": 978
+     "w": 1579,
+     "h": 1036
     },
     {
      "file": "ghosia-trust-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
-     "w": 1486,
-     "h": 978,
+     "w": 1579,
+     "h": 1036,
      "made": true
     },
     {
      "file": "ghosia-trust-logo-white.png",
      "variant": "logo-white",
      "style": "logo",
-     "w": 1486,
-     "h": 978,
+     "w": 1579,
+     "h": 1036,
      "made": true
     },
     {
