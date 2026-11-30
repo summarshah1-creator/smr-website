@@ -1,0 +1,191 @@
+<?php
+/* SMR Admin → Shop (iframe): print orders, what to place with which supplier, the supplier inbox and shop settings. Owner only. */
+define('SMR_DEMO', 1);
+require dirname(__DIR__) . '/demo-lib/shop.php';
+header('X-Content-Type-Options: nosniff'); header('X-Robots-Tag: noindex, nofollow'); header('X-Frame-Options: SAMEORIGIN'); header('Cache-Control: no-store');
+$tok = admin_token();
+if (!$tok) { header('Location: /demo-admin/'); exit; }
+?><!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow"><title>Shop orders</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#08080f;color:#f2f2fa;font:15px/1.45 Manrope,system-ui,-apple-system,sans-serif;padding:12px 2px 60px}
+a{color:#b9a8ff}button{font:inherit;cursor:pointer}h2{font:700 17px Sora,Manrope,sans-serif;margin:4px 0 10px}h3{font:700 14px Sora,Manrope,sans-serif;margin:16px 0 8px;color:#c9c9e0}
+.seg{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.seg button{flex:1 1 0;background:#12121e;color:#a3a3bd;border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:9px 6px;font-weight:700;font-size:13px}
+.seg button.on{background:linear-gradient(110deg,#5b5bff,#d63bff);color:#fff;border-color:transparent}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.chip{background:#12121e;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 10px}.chip b{display:block;font:800 20px Sora,Manrope,sans-serif}.chip span{font-size:11px;color:#a3a3bd}
+.chip.hot{border-color:#ff5a7a;background:rgba(255,90,122,.1)}
+.card{background:#12121e;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px;margin-bottom:10px}.card.tap{cursor:pointer}.card.tap:active{transform:scale(.99)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.mut{color:#a3a3bd;font-size:13px}.sm{font-size:12px}
+.b{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#262638;color:#d9d9ef;margin:2px 4px 2px 0}
+.b.red{background:#ff5a7a;color:#fff}.b.amb{background:#ffb648;color:#1a1300}.b.grn{background:#2fcf8a;color:#00170c}.b.blu{background:#5b8bff;color:#fff}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.btn{background:#1b1b2b;color:#f2f2fa;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:linear-gradient(110deg,#5b5bff,#d63bff);border:0}.btn.grn{background:#1f9d62;border:0}.btn.red{background:#5a1a26;border-color:#ff5a7a}
+.place{background:linear-gradient(135deg,rgba(91,91,255,.18),rgba(214,59,255,.14));border:1px solid rgba(185,168,255,.35);border-radius:12px;padding:10px 12px;margin:8px 0}
+.place b{font-size:15px}.spec{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#0c0c16;border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fld label{display:block;font-weight:700;font-size:12px;margin:8px 0 4px;color:#c9c9e0}
+input,select,textarea{width:100%;background:#0c0c16;color:#f2f2fa;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:9px 10px;font:inherit;font-size:14px}textarea{min-height:80px}
+.tl{border-left:2px solid #262638;margin-left:6px;padding-left:12px}.tl div{margin:0 0 8px;font-size:13px}.tl time{color:#7d7d99;font-size:11px;display:block}
+.money{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.money div{background:#0c0c16;border-radius:10px;padding:8px}.money b{display:block;font-size:16px}.money span{font-size:11px;color:#a3a3bd}
+.ok{color:#2fcf8a}.warn{color:#ffb648}.bad{color:#ff5a7a}.empty{color:#a3a3bd;text-align:center;padding:30px 10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9}.sheet.on{display:flex}
+.sheet .in{background:#14141f;border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2fcf8a;color:#00170c;font-weight:800;border-radius:99px;padding:9px 16px;display:none;z-index:10}.toast.bad{background:#ff5a7a;color:#fff}
+.lock{background:rgba(255,182,72,.12);border:1px solid #ffb648;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.ph{width:72px;height:72px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0}
+@media (max-width:420px){.chips{grid-template-columns:repeat(2,1fr)}.money{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div id="app"><div class="empty">Loading…</div></div>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+var CSRF=<?= json_encode($tok['csrf']) ?>;
+var $=function(s,e){return (e||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var gbp=function(p){p=+p||0;return (p<0?'−':'')+'£'+(Math.abs(p)/100).toLocaleString('en-GB',{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2})};
+var dt=function(t){return t?new Date(t*1000).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''};
+var dd=function(s){if(!s)return '';var d=new Date(s+'T12:00:00');return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+var S={view:'orders',f:'open',orders:[],sum:{},cfg:null,st:<?= json_encode(SHOP_LINE_ST) ?>,cur:null,mail:[]};
+function toast(t,bad){var e=$('#toast');e.textContent=t;e.className='toast'+(bad?' bad':'');e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},2600)}
+function api(a,d){return fetch('/shop/api.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF':CSRF},body:JSON.stringify(d||{})}).then(function(r){return r.json()}).then(function(j){if(j.error&&j.ok!==true){toast(j.error,1);throw new Error(j.error)}return j})}
+function sheet(h){$('#sheetIn').innerHTML=h;$('#sheet').classList.add('on')}
+function shut(){$('#sheet').classList.remove('on')}
+$('#sheet').addEventListener('click',function(e){if(e.target.id==='sheet')shut()});
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied')},function(){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('Copied')})}
+function wa(phone,text){var p=String(phone||'').replace(/\D/g,'');if(p.indexOf('0')===0)p='44'+p.slice(1);return 'https://wa.me/'+p+'?text='+encodeURIComponent(text)}
+function badge(){try{parent.postMessage({shopCount:(S.sum.to_place||0)+(S.sum.issues||0)+(S.sum.mail||0)},'*')}catch(e){}}
+
+function head(){
+  var s=S.sum,c=S.cfg||{};
+  var lock=c.payable&&c.payable.length?'<div class="lock"><b>Checkout is closed.</b> '+(c.payable.indexOf('markup')>=0?'Set your markup in Settings. ':'')+(c.payable.indexOf('stripe')>=0?'Add a Stripe key. ':'')+(c.payable.indexOf('off')>=0&&c.payable.indexOf('markup')<0?'Switch checkout on in Settings.':'')+'</div>':'';
+  return lock+'<div class="chips"><div class="chip'+(s.to_place?' hot':'')+'"><b>'+(s.to_place||0)+'</b><span>To place</span></div><div class="chip"><b>'+(s.waiting||0)+'</b><span>Waiting for customer</span></div><div class="chip'+(s.issues?' hot':'')+'"><b>'+(s.issues||0)+'</b><span>Problems</span></div><div class="chip'+(s.mail?' hot':'')+'"><b>'+(s.mail||0)+'</b><span>Supplier delays</span></div></div>'
+   +'<div class="seg" id="views"><button data-v="orders" class="'+(S.view==='orders'?'on':'')+'">Orders</button><button data-v="mail" class="'+(S.view==='mail'?'on':'')+'">Supplier inbox</button><button data-v="cfg" class="'+(S.view==='cfg'?'on':'')+'">Settings</button></div>';
+}
+function wireHead(){document.querySelectorAll('#views button').forEach(function(b){b.onclick=function(){S.view=b.dataset.v;S.cur=null;go()}})}
+function go(){if(S.cur)return detail(S.cur);if(S.view==='mail')return mail();if(S.view==='cfg')return cfg();return list()}
+
+/* ---------- orders list ---------- */
+function list(check){
+  return api('adm_list',{f:S.f,check:check?1:0}).then(function(j){S.orders=j.orders;S.sum=j.sum;S.cfg=j.cfg;S.st=j.line_st;badge();
+    var h=head()+'<div class="seg" id="flt">'+[['open','Paid · in progress'],['pending','Waiting for payment'],['done','Finished'],['all','All']].map(function(f){return '<button data-f="'+f[0]+'" class="'+(S.f===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>'
+      +'<div class="row" style="margin-bottom:8px"><span class="mut">'+j.orders.length+' order'+(j.orders.length===1?'':'s')+'</span><button class="btn" id="chk">Check card payments</button></div>';
+    h+=j.orders.length?j.orders.map(function(o){
+      var b=[];if(o.to_place)b.push('<span class="b red">'+o.to_place+' to place</span>');if(o.issues)b.push('<span class="b amb">problem</span>');
+      o.lines.forEach(function(l){if(['art','proof','design'].indexOf(l.status)>=0)b.push('<span class="b">'+esc(l.status_label)+'</span>')});
+      return '<div class="card tap" data-o="'+o.id+'"><div class="row"><b>'+esc(o.no)+' · '+esc(o.company||o.name)+'</b><b>'+gbp(o.total)+'</b></div><div class="row mut sm"><span>'+dt(o.paid_at||o.created)+' · '+o.lines.length+' item'+(o.lines.length>1?'s':'')+'</span><span>margin <span class="'+(o.margin>0?'ok':'bad')+'">'+gbp(o.margin)+'</span></span></div><div>'+b.join('')+'<span class="b">'+esc(o.status_label)+'</span></div></div>'}).join(''):'<div class="empty">No orders here yet.</div>';
+    $('#app').innerHTML=h;wireHead();
+    document.querySelectorAll('#flt button').forEach(function(b){b.onclick=function(){S.f=b.dataset.f;list()}});
+    $('#chk').onclick=function(){list(1).then(function(){toast('Checked')})};
+    document.querySelectorAll('[data-o]').forEach(function(c){c.onclick=function(){S.cur=+c.dataset.o;detail(S.cur)}});
+  });
+}
+
+/* ---------- one order ---------- */
+function detail(id,pre){
+  var p=pre?Promise.resolve(pre):api('adm_get',{id:id});
+  return p.then(function(j){var o=j.order;S.sum=j.sum;badge();S.o=o;
+    var d=o.deliver||{},addr=[d.name,d.line1,d.line2,d.town,d.postcode].filter(Boolean).map(esc).join(', ');
+    var h='<div class="row" style="margin-bottom:8px"><a href="#" id="back">‹ Orders</a><span class="b">'+esc(o.status_label)+'</span></div>'
+      +'<div class="card"><h2>'+esc(o.no)+' · '+esc(o.name)+(o.company?' · '+esc(o.company):'')+'</h2><div class="mut">'+esc(o.email)+' · '+esc(o.phone)+'</div><div class="mut">Deliver to: '+addr+(o.dnotes?' · <i>'+esc(o.dnotes)+'</i>':'')+'</div>'+(o.po?'<div class="mut">PO / ref: '+esc(o.po)+'</div>':'')
+      +'<div class="btns"><a class="btn grn" target="_blank" href="'+wa(o.phone,'Hi '+(o.name.split(' ')[0]||'')+', ')+'">WhatsApp</a><a class="btn" href="tel:'+esc(o.phone)+'">Call</a><a class="btn" href="mailto:'+esc(o.email)+'?subject='+encodeURIComponent('Your SMR print order '+o.no)+'">Email</a><a class="btn" target="_blank" href="'+esc(o.url)+'">Their order page</a>'+(o.invoice?'<a class="btn" target="_blank" href="'+esc(o.invoice)+'">Invoice</a>':'')+'</div></div>'
+      +'<div class="money"><div><b>'+gbp(o.total)+'</b><span>Paid'+(o.disc_code?' (code '+esc(o.disc_code)+')':'')+'</span></div><div><b>'+gbp(o.cost)+'</b><span>Supplier cost</span></div><div><b class="'+(o.margin>0?'ok':'bad')+'">'+gbp(o.margin)+'</b><span>Margin</span></div><div><b>'+gbp(o.refunded)+'</b><span>Refunded</span></div></div>';
+    if(o.status==='pending')h+='<div class="lock" style="margin-top:10px">Not paid yet. <button class="btn" id="pchk">Check Stripe</button></div>';
+    h+='<h3>Items</h3>'+o.lines.map(function(l){
+      var late=l.deadline&&l.deadline*1000<Date.now()&&l.status==='to_place';
+      var pr=l.proof||{},files=l.files||[];
+      return '<div class="card" id="ln'+l.id+'"><div class="row"><b>'+esc(l.name)+' × '+l.qty.toLocaleString('en-GB')+'</b><span class="b '+(l.status==='to_place'?'red':l.status==='dispatched'||l.status==='delivered'?'grn':l.status==='issue'?'amb':'')+'">'+esc(l.status_label)+'</span></div>'
+        +'<div class="place"><b>Place with '+esc(l.supplier_name)+'</b> · '+esc(l.days)+' working day'+(l.days===1?'':'s')+(l.deadline?' · <span class="'+(late?'bad':'')+'">order by '+dt(l.deadline)+'</span>':'')+'<br><span class="sm mut">Price ID '+esc(l.price_id)+' · cost '+gbp(l.cost)+' · sells '+gbp(l.sell)+' · arrives '+dd(l.new_arrive||l.arrive)+(l.new_arrive?' <span class="warn">(was '+dd(l.arrive)+')</span>':'')+'</span>'
+        +'<div class="spec">'+esc(l.spec.split('; ').join('\n'))+'\nQuantity: '+l.qty+'\nOur ref: '+esc(o.no)+'</div><div class="btns" style="margin-top:4px"><button class="btn" data-cp="'+l.id+'">Copy spec</button>'+(l.supplier_site?'<a class="btn" target="_blank" href="'+esc(l.supplier_site)+'">Open '+esc(l.supplier_name)+'</a>':'')+'</div></div>'
+        +(files.length?'<div class="sm">Artwork: '+files.map(function(f){return '<a target="_blank" href="/shop/api.php?a=file&o='+o.id+'&f='+encodeURIComponent(f.file)+'&dl=1">'+esc(f.name)+'</a> ('+Math.round(f.size/1024)+' KB)'}).join(', ')+'</div>':'<div class="sm mut">'+(l.art_mode==='design'?'Design service':'No artwork yet')+'</div>')
+        +(pr.status?'<div class="sm">Proof: '+(pr.status==='approved'?'<span class="ok">approved by '+esc(pr.by)+'</span> '+esc((pr.at||'').replace('T',' ').slice(0,16))+' · ref '+esc(((pr.files_sha256||[])[0]||pr.hash||'').slice(0,12)):'<span class="warn">'+esc(pr.status==='fix'?'they asked us to fix things':pr.status==='proofFirst'?'send them a proof first':pr.status)+'</span>')+((pr.fixes||[]).length?'<br>Fix: '+pr.fixes.map(esc).join('; '):'')+'</div>':'')
+        +(l.brief&&Object.keys(l.brief).length?'<div class="spec">'+Object.keys(l.brief).map(function(k){var v=l.brief[k];return esc(k)+': '+esc(Array.isArray(v)?v.join('; '):typeof v==='object'?JSON.stringify(v):v)}).join('\n')+'</div>':'')
+        +'<div class="grid"><div class="fld"><label>Status</label><select data-f="status">'+Object.keys(S.st).map(function(k){return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+esc(S.st[k])+'</option>'}).join('')+'</select></div>'
+        +'<div class="fld"><label>Supplier order number</label><input data-f="sup_no" value="'+esc(l.sup_no)+'" placeholder="From their confirmation"></div>'
+        +'<div class="fld"><label>Paid supplier (£)</label><input data-f="sup_paid" inputmode="decimal" value="'+(l.sup_paid?(l.sup_paid/100).toFixed(2):'')+'" placeholder="'+(l.cost/100).toFixed(2)+'"></div>'
+        +'<div class="fld"><label>Tracking</label><input data-f="tracking" value="'+esc(l.tracking)+'"></div></div>'
+        +'<div class="fld"><label>Notes</label><input data-f="notes" value="'+esc(l.notes)+'"></div>'
+        +'<div class="btns"><button class="btn pri" data-save="'+l.id+'">Save</button><button class="btn" data-delay="'+l.id+'">Delayed…</button><button class="btn" data-issue="'+l.id+'">Problem…</button><button class="btn" data-sent="'+l.id+'">Tell them it\'s on its way</button></div></div>'}).join('');
+    h+=(o.issue_list.length?'<h3>Problems</h3>'+o.issue_list.map(function(i){return '<div class="card"><div class="row"><b>'+esc(i.kind)+'</b><span class="b '+(i.status==='open'?'amb':'grn')+'">'+esc(i.status)+'</span></div><div class="sm mut">'+dt(i.at)+'</div><div>'+esc(i.note)+'</div><div>'+(i.photos||[]).map(function(f){var u='/shop/api.php?a=file&o='+o.id+'&f='+encodeURIComponent(f);return '<a target="_blank" href="'+u+'"><img class="ph" src="'+u+'" alt=""></a>'}).join('')+'</div>'+(i.outcome?'<div class="sm">Outcome: '+esc(i.outcome)+'</div>':'')+(i.status==='open'?'<div class="btns"><button class="btn" data-close="'+i.id+'">Close it…</button></div>':'')+'</div>'}).join(''):'');
+    h+='<h3>Messages ready to send</h3><div class="card">'+[['received','Order confirmation'],['proof','Proof ready'],['dispatched','On its way'],['delayed','Delay']].map(function(m){var x=o.msgs[m[0]];return '<div class="row" style="margin:4px 0"><span>'+m[1]+'</span><span><a class="btn" target="_blank" href="'+wa(o.phone,x[1])+'">WhatsApp</a> <button class="btn" data-mail="'+m[0]+'">Email</button> <button class="btn" data-cpm="'+m[0]+'">Copy</button></span></div>'}).join('')+'</div>';
+    if(o.mail.length)h+='<h3>Supplier emails</h3>'+o.mail.map(function(m){return '<div class="card"><div class="row"><b>'+esc(m.subject)+'</b><span class="b '+(m.kind==='delay'||m.kind==='problem'?'amb':'')+'">'+esc(m.kind)+'</span></div><div class="sm mut">'+dt(m.at)+' · '+esc(m.from_addr)+'</div><div class="sm">'+esc(m.snippet)+'</div></div>'}).join('');
+    h+='<h3>Money</h3><div class="card"><div class="btns" style="margin-top:0">'+(o.stripe_pi&&o.refunded<o.total?'<button class="btn red" id="refund">Refund…</button>':'')+(o.status==='paid'?'<button class="btn" id="done">Mark order finished</button>':'')+(o.status!=='cancelled'&&o.status!=='pending'?'':'')+'</div><div class="fld"><label>Private notes</label><textarea id="onotes">'+esc(o.notes)+'</textarea></div><div class="btns"><button class="btn" id="savenotes">Save notes</button></div></div>';
+    h+='<h3>Timeline</h3><div class="tl">'+o.events.map(function(e){return '<div>'+esc(e.what)+'<time>'+dt(+e.at)+' · '+esc(e.who)+'</time></div>'}).join('')+'</div>';
+    $('#app').innerHTML=h;
+    $('#back').onclick=function(e){e.preventDefault();S.cur=null;list()};
+    if($('#pchk'))$('#pchk').onclick=function(){api('adm_paid_check',{id:o.id}).then(function(j){detail(o.id,j)})};
+    document.querySelectorAll('[data-cp]').forEach(function(b){b.onclick=function(){var l=o.lines.filter(function(x){return x.id==b.dataset.cp})[0];copy(l.name+'\n'+l.spec.split('; ').join('\n')+'\nQuantity: '+l.qty+'\nOur ref: '+o.no)}});
+    document.querySelectorAll('[data-save]').forEach(function(b){b.onclick=function(){var c=$('#ln'+b.dataset.save),d={line:+b.dataset.save};c.querySelectorAll('[data-f]').forEach(function(i){d[i.dataset.f]=i.value});if(d.sup_paid==='')delete d.sup_paid;api('adm_line',d).then(function(j){toast('Saved');detail(o.id,j)})}});
+    document.querySelectorAll('[data-delay]').forEach(function(b){b.onclick=function(){var l=o.lines.filter(function(x){return x.id==b.dataset.delay})[0];
+      sheet('<h2>'+esc(l.name)+' is delayed</h2><div class="fld"><label>New arrival date</label><input type="date" id="dd" value="'+(l.new_arrive||l.arrive)+'"></div><div class="fld"><label>What happened (goes in the message, optional)</label><input id="dw" placeholder="e.g. the printer had a machine fault"></div><label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="de" checked style="width:auto"> Email them now</label><div class="btns"><button class="btn pri" id="dgo">Save</button><button class="btn" id="dx">Cancel</button></div>');
+      $('#dx').onclick=shut;$('#dgo').onclick=function(){api('adm_delay',{line:l.id,date:$('#dd').value,why:$('#dw').value,email:$('#de').checked?1:0}).then(function(j){
+        sheet('<h2>Saved</h2><p class="mut">'+(j.emailed?'Emailed. ':'')+'Send it on WhatsApp too:</p><div class="spec">'+esc(j.msg)+'</div><div class="btns"><a class="btn grn" target="_blank" href="'+esc(j.wa)+'">WhatsApp</a><button class="btn" id="dc">Done</button></div>');$('#dc').onclick=shut;detail(o.id,j)})}}});
+    document.querySelectorAll('[data-issue]').forEach(function(b){b.onclick=function(){var l=o.lines.filter(function(x){return x.id==b.dataset.issue})[0];
+      sheet('<h2>Problem with '+esc(l.name)+'</h2><div class="fld"><label>What happened</label><select id="ik"><option value="damaged">Arrived damaged</option><option value="wrong">Wrong item / spec</option><option value="quality">Print quality</option><option value="missing">Part missing</option><option value="late">Late</option><option value="reprint">Needs a reprint</option><option value="other">Something else</option></select></div><div class="fld"><label>Details</label><textarea id="in"></textarea></div><div class="fld"><label>Photos</label><input type="file" id="ip" accept="image/*" multiple></div><div class="btns"><button class="btn pri" id="igo">Log it</button><button class="btn" id="ix">Cancel</button></div>');
+      $('#ix').onclick=shut;$('#igo').onclick=function(){var fs=[].slice.call($('#ip').files||[],0,8);Promise.all(fs.map(shrink)).then(function(ph){return api('adm_issue',{id:o.id,line:l.id,kind:$('#ik').value,note:$('#in').value,photos:ph})}).then(function(j){
+        sheet('<h2>Logged</h2><p class="mut">Ready to send to '+esc(l.supplier_name)+' (attach the photos):</p><div class="spec">'+esc(j.supplier_msg)+'</div><div class="btns"><button class="btn pri" id="sc">Copy for the supplier</button><button class="btn" id="sd">Done</button></div>');$('#sc').onclick=function(){copy(j.supplier_msg)};$('#sd').onclick=shut;detail(o.id,j)})}}});
+    document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){sheet('<h2>Close this problem</h2><div class="fld"><label>Outcome</label><input id="co" placeholder="e.g. reprinted free by the supplier, delivered Fri"></div><div class="btns"><button class="btn pri" id="cgo">Close it</button><button class="btn" id="cx">Cancel</button></div>');$('#cx').onclick=shut;$('#cgo').onclick=function(){api('adm_issue',{id:o.id,issue:+b.dataset.close,status:'closed',outcome:$('#co').value}).then(function(j){shut();detail(o.id,j)})}}});
+    document.querySelectorAll('[data-sent]').forEach(function(b){b.onclick=function(){var l=o.lines.filter(function(x){return x.id==b.dataset.sent})[0];api('adm_line',{line:l.id,status:'dispatched'}).then(function(j){var x=j.order.msgs.dispatched;
+      sheet('<h2>Marked as dispatched</h2><div class="spec">'+esc(x[1])+'</div><div class="btns"><a class="btn grn" target="_blank" href="'+wa(o.phone,x[1])+'">WhatsApp</a><button class="btn" id="se">Email</button><button class="btn" id="sx">Done</button></div>');
+      $('#sx').onclick=shut;$('#se').onclick=function(){api('adm_notify',{id:o.id,kind:'dispatched',line:l.id}).then(function(){toast('Emailed');shut()})};detail(o.id,j)})}});
+    document.querySelectorAll('[data-mail]').forEach(function(b){b.onclick=function(){if(!confirm('Email this to '+o.email+'?'))return;api('adm_notify',{id:o.id,kind:b.dataset.mail}).then(function(j){toast('Emailed');detail(o.id,j)})}});
+    document.querySelectorAll('[data-cpm]').forEach(function(b){b.onclick=function(){copy(o.msgs[b.dataset.cpm][1])}});
+    if($('#refund'))$('#refund').onclick=function(){sheet('<h2>Refund by card</h2><p class="mut">Up to '+gbp(o.total-o.refunded)+'. The money goes back to their card through Stripe.</p><div class="fld"><label>Amount (£)</label><input id="ra" inputmode="decimal" value="'+((o.total-o.refunded)/100).toFixed(2)+'"></div><div class="fld"><label>Reason (for your records)</label><input id="rw"></div><div class="btns"><button class="btn red" id="rgo">Refund now</button><button class="btn" id="rx">Cancel</button></div>');$('#rx').onclick=shut;$('#rgo').onclick=function(){if(!confirm('Refund £'+$('#ra').value+' to their card? This can\'t be undone.'))return;api('adm_refund',{id:o.id,amount:$('#ra').value,why:$('#rw').value}).then(function(j){shut();toast('Refunded');detail(o.id,j)})}};
+    if($('#done'))$('#done').onclick=function(){api('adm_order',{id:o.id,status:'done'}).then(function(j){detail(o.id,j)})};
+    $('#savenotes').onclick=function(){api('adm_order',{id:o.id,notes:$('#onotes').value}).then(function(){toast('Saved')})};
+  });
+}
+function shrink(f){return new Promise(function(ok){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};i.onerror=function(){ok('')};i.src=r.result};r.readAsDataURL(f)})}
+
+/* ---------- supplier inbox ---------- */
+function mail(sync){
+  return api('adm_mail',{sync:sync?1:0}).then(function(j){S.sum=j.sum;badge();
+    var h=head()+(j.box&&j.box.set?'<div class="row" style="margin-bottom:8px"><span class="mut">'+esc(j.box.email)+(j.sync&&j.sync.new!=null?' · '+j.sync.new+' new':'')+'</span><button class="btn" id="sync">Check now</button></div>':'<div class="lock">Set up the mailbox you use for supplier orders in Settings. Use our order number (e.g. SMR-P1001) as the reference on every supplier order, so their emails match up.</div>');
+    h+=j.mail.length?j.mail.map(function(m){var hot=(m.kind==='delay'||m.kind==='problem')&&!+m.handled;
+      return '<div class="card" style="'+(+m.handled?'opacity:.55':'')+'"><div class="row"><b>'+esc(m.subject)+'</b><span class="b '+(hot?'red':m.kind==='dispatch'?'grn':'')+'">'+esc(m.kind)+'</span></div><div class="sm mut">'+dt(+m.at)+' · '+esc(m.supplier)+' · '+esc(m.from_addr)+'</div><div class="sm">'+esc(m.snippet)+'</div>'
+       +(m.order_no?'<div class="sm">Order <a href="#" data-go="'+m.order_id+'">'+esc(m.order_no)+'</a>'+(m.line_name?' · '+esc(m.line_name):'')+(m.tracking?' · '+esc(m.tracking):'')+'</div>':'<div class="sm warn">Not matched to an order</div>')
+       +'<div class="btns">'+(m.wa?'<a class="btn grn" target="_blank" href="'+esc(m.wa)+'">Tell the customer</a>':'')+(+m.handled?'':'<button class="btn" data-done="'+m.id+'">Done</button>')+'</div></div>'}).join(''):'<div class="empty">No supplier emails yet.</div>';
+    $('#app').innerHTML=h;wireHead();
+    if($('#sync'))$('#sync').onclick=function(){$('#sync').textContent='Checking…';mail(1)};
+    document.querySelectorAll('[data-go]').forEach(function(a){a.onclick=function(e){e.preventDefault();S.cur=+a.dataset.go;detail(S.cur)}});
+    document.querySelectorAll('[data-done]').forEach(function(b){b.onclick=function(){api('adm_mail_done',{mid:+b.dataset.done}).then(function(){mail()})}});
+  });
+}
+
+/* ---------- settings ---------- */
+function cfg(){
+  return api('adm_list',{f:'open'}).then(function(j){S.cfg=j.cfg;S.sum=j.sum;var c=j.cfg,m=c.markup||{};
+    var sup=c.suppliers,del=c.delivery;
+    var h=head()+'<div class="card"><h2>Markup</h2><p class="mut">Every price is the supplier cost (inc VAT) plus your markup, rounded up to whole pounds. Checkout can\'t open without it.</p>'
+      +'<div class="grid"><div class="fld"><label>Type</label><select id="mt"><option value="">Not set (cost-price preview)</option><option value="percent"'+(m.type==='percent'?' selected':'')+'>Percent on top</option><option value="times"'+(m.type==='times'?' selected':'')+'>Multiply cost by</option></select></div><div class="fld"><label>Value</label><input id="mv" inputmode="decimal" value="'+(m.value||'')+'" placeholder="e.g. 60 or 1.8"></div></div>'
+      +'<div class="mut sm" id="mex"></div><div class="btns"><button class="btn pri" id="msave">Save markup</button></div></div>'
+      +'<div class="card"><h2>Checkout</h2><label class="row"><span>Take payments on the shop</span><input type="checkbox" id="co" style="width:auto" '+(c.checkout?'checked':'')+'></label><p class="mut sm">'+(c.payable.length?'Still needed: '+c.payable.map(function(x){return {markup:'markup',off:'switch on',stripe:'Stripe key'}[x]}).join(', '):'<span class="ok">Open: customers can pay.</span>')+'</p>'
+      +'<div class="grid"><div class="fld"><label>Bring cut-offs forward (hours)</label><input id="bf" inputmode="decimal" value="'+c.buffer+'"></div><div class="fld"><label>Extra safety days on delivery dates</label><input id="xd" inputmode="numeric" value="'+c.extra_day+'"></div></div>'
+      +'<div class="fld"><label>Delivery</label><select id="dm"><option value="free"'+(c.delivery_mode==='free'?' selected':'')+'>Free delivery (supplier charge built into the price)</option><option value="separate"'+(c.delivery_mode==='separate'?' selected':'')+'>Show delivery separately</option></select></div>'
+      +'<label class="row" style="margin-top:8px"><span>Email customers (confirmations, delays)</span><input type="checkbox" id="ec" style="width:auto" '+(c.email_customers?'checked':'')+'></label><label class="row" style="margin-top:8px"><span>Phone notifications for orders</span><input type="checkbox" id="pu" style="width:auto" '+(c.push?'checked':'')+'></label>'
+      +'<div class="btns"><button class="btn pri" id="csave">Save</button></div></div>'
+      +'<div class="card"><h2>Card payments (Stripe)</h2><p class="mut sm">'+(c.stripe?'Connected '+esc(c.stripe_hint)+(c.stripe_test?' (test mode)':'')+(c.stripe_own?'':' · using the Jobs & payments key'):'Not connected.')+'</p><label class="row"><span>Use the same key as Jobs & payments</span><input type="checkbox" id="uj" style="width:auto" '+(c.use_jobs_stripe?'checked':'')+'></label><div class="fld"><label>Or paste a separate secret key</label><input id="sk" placeholder="sk_live_…" autocomplete="off"></div><div class="btns"><button class="btn pri" id="ssave">Save</button>'+(c.stripe_own?'<button class="btn" id="sclr">Remove the shop key</button>':'')+'</div></div>'
+      +'<div class="card"><h2>Supplier delivery charges</h2><p class="mut sm">What each supplier charges you (£ inc VAT). Free-over amounts: instantprint is ex VAT, Elegant Event Essentials inc VAT.</p>'+Object.keys(sup).map(function(k){var r=del[k]||{};return '<div class="grid" style="align-items:end"><div class="fld"><label>'+esc(sup[k].name)+' fee</label><input data-del="'+k+'" data-k="fee" inputmode="decimal" value="'+(r.fee||0)+'"></div><div class="fld"><label>Free over (£)</label><input data-del="'+k+'" data-k="'+(k==='EE'?'freeOverIncVat':'freeOverExVat')+'" inputmode="decimal" value="'+(r.freeOverExVat||r.freeOverIncVat||'')+'"></div></div>'}).join('')+'<div class="btns"><button class="btn pri" id="dsave">Save</button></div></div>'
+      +'<div class="card"><h2>Discount codes</h2>'+(Object.keys(c.discounts).length?Object.keys(c.discounts).map(function(k){var d=c.discounts[k];return '<div class="row" style="margin:6px 0"><span><b>'+esc(k)+'</b> · '+(d.type==='percent'?d.value+'%':'£'+d.value)+' off'+(d.min?' · min £'+d.min:'')+(d.until?' · until '+new Date(d.until*1000).toLocaleDateString('en-GB'):'')+' · used '+(d.uses||0)+(d.max?'/'+d.max:'')+(d.on?'':' · off')+'</span><button class="btn" data-dd="'+esc(k)+'">Delete</button></div>'}).join(''):'<p class="mut">No codes yet.</p>')
+      +'<div class="grid"><div class="fld"><label>Code</label><input id="dc" placeholder="WELCOME10"></div><div class="fld"><label>Type</label><select id="dt"><option value="percent">% off</option><option value="fixed">£ off</option></select></div><div class="fld"><label>Amount</label><input id="dv" inputmode="decimal"></div><div class="fld"><label>Minimum spend £ (optional)</label><input id="dmin" inputmode="decimal"></div><div class="fld"><label>Ends on (optional)</label><input id="du" type="date"></div><div class="fld"><label>Max uses (optional)</label><input id="dx2" inputmode="numeric"></div></div><div class="btns"><button class="btn pri" id="dadd">Add code</button></div></div>'
+      +'<div class="card"><h2>Free spelling & grammar check</h2><p class="mut sm">Runs on every upload (Claude Sonnet, your key in Proofs ⚙). This month: '+c.proof_checks+' pages, $'+c.proof_spent.toFixed(2)+'.</p><div class="fld"><label>Monthly limit ($)</label><input id="pc" inputmode="decimal" value="'+c.proof_cap+'"></div><div class="btns"><button class="btn pri" id="psave">Save</button></div></div>'
+      +'<div class="card"><h2>Supplier order mailbox</h2><p class="mut sm">The email address you use to order from suppliers. SMR Admin reads it and matches their emails (confirmations, delays, tracking) to orders. Put our order number (SMR-P…) in each supplier order\'s reference.</p><div class="fld"><label>Email address</label><input id="be" value="'+esc(c.box.email)+'"></div><div class="fld"><label>Mail server (IMAP)</label><input id="bh" value="'+esc(c.box.host||'')+'" placeholder="e.g. the SiteGround server name"></div><div class="fld"><label>Password '+(c.box.set?'(saved; leave empty to keep)':'')+'</label><input id="bp" type="password" autocomplete="new-password"></div><div class="btns"><button class="btn pri" id="bsave">Save</button>'+(c.box.set?'<button class="btn" id="btest">Test</button>':'')+'</div></div>';
+    $('#app').innerHTML=h;wireHead();
+    var ex=function(){var v=+$('#mv').value,t=$('#mt').value;$('#mex').textContent=t&&v?'Example: a £23.40 supplier cost sells for £'+Math.ceil(+(t==='percent'?23.4*(1+v/100):23.4*v).toFixed(6)):''};$('#mv').oninput=ex;$('#mt').onchange=ex;ex();
+    $('#msave').onclick=function(){var t=$('#mt').value;api('adm_cfg',{markup:t?{type:t,value:+$('#mv').value}:null}).then(function(){toast('Saved');cfg()})};
+    $('#csave').onclick=function(){api('adm_cfg',{checkout:$('#co').checked?1:0,buffer:$('#bf').value,extra_day:$('#xd').value,delivery_mode:$('#dm').value,email_customers:$('#ec').checked?1:0,push:$('#pu').checked?1:0}).then(function(){toast('Saved');cfg()})};
+    $('#ssave').onclick=function(){var d={use_jobs_stripe:$('#uj').checked?1:0};if($('#sk').value.trim())d.stripe=$('#sk').value.trim();api('adm_cfg',d).then(function(){toast('Saved');cfg()})};
+    if($('#sclr'))$('#sclr').onclick=function(){api('adm_cfg',{stripe:''}).then(function(){cfg()})};
+    $('#dsave').onclick=function(){var d={};document.querySelectorAll('[data-del]').forEach(function(i){d[i.dataset.del]=d[i.dataset.del]||{};d[i.dataset.del][i.dataset.k]=i.value});api('adm_cfg',{delivery:d}).then(function(){toast('Saved')})};
+    $('#dadd').onclick=function(){api('adm_cfg',{discount:{code:$('#dc').value,type:$('#dt').value,value:$('#dv').value,min:$('#dmin').value,until:$('#du').value,max:$('#dx2').value}}).then(function(){toast('Code added');cfg()})};
+    document.querySelectorAll('[data-dd]').forEach(function(b){b.onclick=function(){if(confirm('Delete '+b.dataset.dd+'?'))api('adm_cfg',{discount:{code:b.dataset.dd,delete:1}}).then(function(){cfg()})}});
+    $('#psave').onclick=function(){api('adm_cfg',{proof_cap:$('#pc').value}).then(function(){toast('Saved')})};
+    $('#bsave').onclick=function(){api('adm_cfg',{box:{email:$('#be').value,host:$('#bh').value,pass:$('#bp').value}}).then(function(){toast('Saved');cfg()})};
+    if($('#btest'))$('#btest').onclick=function(){api('adm_box_test',{}).then(function(j){toast('Connected: '+j.count+' emails in the inbox')})};
+  });
+}
+var h=location.hash.match(/^#o(\d+)$/);if(h)S.cur=+h[1];
+go();
+setInterval(function(){if(!document.hidden&&!S.cur&&S.view==='orders'&&!$('#sheet').classList.contains('on'))list()},60000);
+})();
+</script></body></html>

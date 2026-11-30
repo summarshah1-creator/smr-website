@@ -304,6 +304,7 @@ function jobs_tick(): array {
         }
     }
     try { require_once __DIR__ . '/clients.php'; $log = array_merge($log, clients_tick()); } catch (Throwable $e) { $log[] = 'clients: ' . $e->getMessage(); }
+    if (is_file(__DIR__ . '/shop.php')) { try { require_once __DIR__ . '/shop.php'; $log = array_merge($log, shop_tick()); } catch (Throwable $e) { $log[] = 'shop: ' . $e->getMessage(); } }
     return $log;
 }
 function pl_day0_j(int $t): int { return (int) strtotime(date('Y-m-d 00:00:00', $t)); }
