@@ -762,7 +762,7 @@ function shop_order_public(array $o): array {
     return ['no' => $o['no'], 'status' => $o['status'], 'first' => $o['first'], 'email' => $o['email'], 'total' => (int) $o['total'], 'delivery' => (int) $o['delivery'], 'discount' => (int) $o['discount'],
         'paid_at' => (int) $o['paid_at'], 'invoice' => $o['status'] !== 'pending' ? shop_invoice_url($o) : '',
         'lines' => array_map(function ($l) { $p = json_decode($l['proof'], true) ?: [];
-            return ['n' => (int) $l['n'], 'name' => $l['name'], 'qty' => (int) $l['qty'], 'spec' => $l['spec'], 'sell' => (int) $l['sell'], 'arrive' => $l['new_arrive'] ?: $l['arrive'], 'delayed' => $l['new_arrive'] !== '',
+            return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'name' => $l['name'], 'qty' => (int) $l['qty'], 'spec' => $l['spec'], 'sell' => (int) $l['sell'], 'arrive' => $l['new_arrive'] ?: $l['arrive'], 'delayed' => $l['new_arrive'] !== '',
                 'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? '', 'tracking' => $l['tracking'], 'art_mode' => $l['art_mode'],
                 'proof' => $p ? ['status' => $p['status'] ?? '', 'by' => $p['by'] ?? '', 'at' => $p['at'] ?? '', 'ref' => substr((string) (($p['files_sha256'][0] ?? '') ?: ($p['hash'] ?? '')), 0, 12)] : null]; }, shop_lines((int) $o['id']))];
 }
