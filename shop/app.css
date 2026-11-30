@@ -194,7 +194,15 @@ body.pf-open{overflow:hidden}
 .pf-img{position:relative;background:repeating-conic-gradient(#e9ebe9 0 25%,#f4f5f4 0 50%) 0 0/16px 16px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
 .pf-img img{width:100%;height:auto;display:block}
 .pf-shade{position:absolute;background:rgba(255,255,255,.62);pointer-events:none}
-.pf-trim{position:absolute;outline:2px solid #d9264a;pointer-events:none}
+.pf-img{overflow:hidden}
+.pf-trim{position:absolute;outline:2px solid #d9264a;pointer-events:none;box-shadow:0 0 0 4000px rgba(255,255,255,.62)}
+.pf-trim em{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);font:600 10.5px/1.2 Manrope,system-ui,sans-serif;font-style:normal;color:#b3183a;background:rgba(255,255,255,.86);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.pf-trim.round em{bottom:12%}
+.pf-fold{position:absolute;pointer-events:none;background:rgba(255,255,255,.16)}.pf-fold i{position:absolute;left:50%;top:0;bottom:0;margin-left:-1px;border-left:2px dashed #fff;box-shadow:0 0 0 1px rgba(29,95,174,.55)}
+.pf-fold.y i{left:0;right:0;top:50%;bottom:auto;margin:-1px 0 0;border-left:0;border-top:2px dashed #fff}
+.pf-leg .f:before{border-top:2px dashed #1d5fae}
+.pf-calm{font-size:13px;color:var(--ink2);margin:-2px 0 10px}
+.pf-redraw{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--gd);text-decoration:underline;cursor:pointer;text-align:left}
 .pf-safe{position:absolute;outline:1.5px dashed #0b8a5f;pointer-events:none}
 .pf-box{position:absolute;border:2.5px solid var(--warn);border-radius:4px;background:rgba(245,158,11,.12);pointer-events:none;min-width:14px;min-height:14px}
 .pf-box.bad{border-color:var(--bad);background:rgba(192,38,45,.12)}.pf-box.spell{border-color:#ca8a04;background:rgba(250,204,21,.35)}.pf-box.unclear{border-style:dashed;border-color:#6b717c;background:rgba(107,113,124,.1)}

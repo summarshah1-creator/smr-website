@@ -103,6 +103,8 @@ function shop_db(): PDO {
         arrive TEXT DEFAULT '', deadline INTEGER DEFAULT 0, new_arrive TEXT DEFAULT '', art_mode TEXT DEFAULT 'upload', files TEXT DEFAULT '[]', art_hash TEXT DEFAULT '', proof TEXT DEFAULT '{}',
         brief TEXT DEFAULT '{}', status TEXT DEFAULT 'to_place', sup_no TEXT DEFAULT '', sup_at INTEGER DEFAULT 0, sup_paid INTEGER DEFAULT 0, tracking TEXT DEFAULT '', notes TEXT DEFAULT '', updated INTEGER)");
     $pdo->exec("CREATE INDEX IF NOT EXISTS shop_lines_o ON shop_lines(order_id)");
+    // the print file made from the approved proof (exact size + bleed), uploaded to the supplier instead of the customer's original
+    if (!in_array('print_file', array_column($pdo->query('PRAGMA table_info(shop_lines)')->fetchAll(), 'name'), true)) $pdo->exec("ALTER TABLE shop_lines ADD COLUMN print_file TEXT DEFAULT '{}'");
     $pdo->exec("CREATE TABLE IF NOT EXISTS shop_events (id INTEGER PRIMARY KEY, order_id INTEGER, line_id INTEGER DEFAULT 0, at INTEGER, what TEXT, who TEXT DEFAULT 'system')");
     $pdo->exec("CREATE INDEX IF NOT EXISTS shop_events_o ON shop_events(order_id)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS shop_issues (id INTEGER PRIMARY KEY, order_id INTEGER, line_id INTEGER DEFAULT 0, at INTEGER, kind TEXT DEFAULT 'other', note TEXT DEFAULT '',
@@ -416,7 +418,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
         if (isset($e[6], $e[7]) && (int) $e[6] < (int) $e[7]) $sell = max($sell, shop_floor_price($lineCost, $c['markup']) * 100);
         $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $m = $meta[$i];
-        $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => $m['p']['name'], 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],
+        $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => shop_line_label((string) $m['p']['id'], $m['sel']), 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],
             'supplier' => $e[2], 'price_id' => (string) $e[3], 'days' => (int) $e[0], 'cutoff' => (float) $e[4], 'cost' => shop_p((float) $e[1]), 'sell' => $sell,
             'arrive' => $w['key'], 'deadline' => $w['deadline'], 'late' => $m['late'], 'delivery_cost' => shop_p((float) $R['per'][$i]),
             'bundled' => !empty($rules[$e[2]]['bundle']) && (float) $R['per'][$i] == 0.0 && shop_line_fee($e[2], (float) $e[1], $rules) > 0];
@@ -507,16 +509,36 @@ function shop_create(array $in, int $now = 0): array {
             'hash' => mb_substr((string) ($pr['hash'] ?? ''), 0, 80), 'fixes' => array_slice(array_map(function ($x) { return mb_substr(is_string($x) ? $x : json_encode($x), 0, 300); }, (array) ($pr['fixes'] ?? [])), 0, 20),
             'checks' => array_slice((array) ($pr['checks'] ?? []), 0, 10), 'statement' => mb_substr((string) ($pr['statement'] ?? ''), 0, 1200),
             'options' => is_array($pr['options'] ?? null) ? array_map(function ($v) { return mb_substr(is_scalar($v) ? (string) $v : '', 0, 120); }, array_slice($pr['options'], 0, 20, true)) : [],
-            'files_sha256' => $hashes, 'ip' => client_ip(), 'received' => $now] : [];
+            'files_sha256' => $hashes, 'ip' => client_ip(), 'received' => $now,
+            // approved with points still showing (e.g. a picture that may print soft): their choice, kept with the approval
+            'accepted' => array_slice(array_map(function ($x) { return mb_substr(is_string($x) ? $x : '', 0, 200); }, (array) ($pr['accepted'] ?? [])), 0, 20),
+            'fixed' => array_slice(array_map(function ($x) { return mb_substr(is_string($x) ? $x : '', 0, 200); }, (array) ($pr['fixed'] ?? [])), 0, 20),
+            'lowres' => is_array($pr['lowres'] ?? null) ? ['dpi' => (int) ($pr['lowres']['dpi'] ?? 0), 'accepted' => !empty($pr['lowres']['accepted'])] : null,
+            'print' => shop_print_plan($pr['print'] ?? null)] : [];
+        $print = [];
+        if (($proof['status'] ?? '') === 'approved' && !empty($l['print_upload']) && ($u = shop_upload_claim((string) $l['print_upload'], $oid, $dir)))
+            $print = $u + ['made' => 'from the approved proof', 'dpi' => max(0, min(1200, (int) ($l['print_dpi'] ?? 0))), 'proof_hash' => $proof['hash'] ?? ''];
         $brief = is_array($l['brief'] ?? null) ? array_map(function ($v) { return is_string($v) ? mb_substr($v, 0, 2000) : (is_array($v) ? array_slice($v, 0, 20) : $v); }, array_slice($l['brief'], 0, 30)) : [];
         $st = $mode === 'design' ? 'design' : ($mode === 'later' ? 'art' : (($proof['status'] ?? '') === 'approved' ? 'to_place' : 'proof'));
-        $pdo->prepare('INSERT INTO shop_lines (order_id, n, pid, name, sel, spec, qty, supplier, price_id, days, cutoff, cost, sell, arrive, deadline, art_mode, files, art_hash, proof, brief, status, updated)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$oid, $i + 1, $q['pid'], $q['name'], json_encode($q['sel']), $q['spec'], $q['qty'], $q['supplier'], $q['price_id'], $q['days'],
-            $q['cutoff'], $q['cost'], $q['sell'], $q['arrive'], $q['deadline'], $mode, json_encode($files), implode(',', $hashes), json_encode($proof), json_encode($brief), $st, $now]);
+        $pdo->prepare('INSERT INTO shop_lines (order_id, n, pid, name, sel, spec, qty, supplier, price_id, days, cutoff, cost, sell, arrive, deadline, art_mode, files, art_hash, proof, brief, status, updated, print_file)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$oid, $i + 1, $q['pid'], $q['name'], json_encode($q['sel']), $q['spec'], $q['qty'], $q['supplier'], $q['price_id'], $q['days'],
+            $q['cutoff'], $q['cost'], $q['sell'], $q['arrive'], $q['deadline'], $mode, json_encode($files), implode(',', $hashes), json_encode($proof), json_encode($brief), $st, $now, json_encode((object) $print)]);
     }
     $pdo->commit();
     shop_ev($oid, 'Order ' . $no . ' started: ' . shop_money($Q['total']) . ' (cost ' . shop_money($Q['cost'] + $Q['sup_delivery']) . ')');
     return ['order' => shop_order($oid), 'quote' => $Q];
+}
+/* The print plan saved with an approval (proof.js job.print): where the cut is and how the file was placed, so the
+   print file can be checked or made again. Numbers only; anything else is dropped. */
+function shop_print_plan($p): ?array {
+    if (!is_array($p) || !is_array($p['pages'] ?? null) || !is_array($p['mm'] ?? null) || count($p['mm']) !== 2) return null;
+    $n4 = function ($a) { $a = array_values(array_slice((array) $a, 0, 4)); return count($a) === 4 ? array_map(function ($v) { return round(max(-5, min(5, (float) $v)), 5); }, $a) : null; };
+    $pages = [];
+    foreach (array_slice($p['pages'], 0, 64) as $pg) { if (!is_array($pg) || !($a = $n4($pg['a'] ?? null)) || !($t = $n4($pg['t'] ?? null))) continue;
+        $pages[] = ['f' => max(0, (int) ($pg['f'] ?? 0)), 'p' => max(0, (int) ($pg['p'] ?? 0)), 'k' => preg_replace('/[^a-z]/', '', mb_substr((string) ($pg['k'] ?? ''), 0, 8)), 'r' => (int) !empty($pg['r']), 'a' => $a, 't' => $t]; }
+    if (!$pages) return null;
+    return ['v' => 1, 'mm' => [round((float) $p['mm'][0], 2), round((float) $p['mm'][1], 2)], 'bleed' => round(max(0, min(60, (float) ($p['bleed'] ?? 3))), 2),
+        'shape' => ($p['shape'] ?? '') === 'circle' ? 'circle' : 'rect', 'dpi' => max(50, min(600, (int) ($p['dpi'] ?? 300))), 'hash' => preg_replace('/[^a-f0-9]/', '', mb_substr((string) ($p['hash'] ?? ''), 0, 64)), 'pages' => $pages];
 }
 function shop_quote_public(array $Q): array {
     return ['lines' => array_map(function ($l) { return ['i' => $l['i'], 'name' => $l['name'], 'qty' => $l['qty'], 'sell' => $l['sell'], 'arrive' => $l['arrive'], 'deadline' => $l['deadline'], 'late' => $l['late']]; }, $Q['lines']),
@@ -955,7 +977,7 @@ function shop_line_row(array $l): array {
     return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'pid' => $l['pid'], 'name' => $l['name'], 'sel' => $sel, 'spec' => $l['spec'], 'qty' => (int) $l['qty'],
         'supplier' => $l['supplier'], 'supplier_name' => SHOP_SUPPLIERS[$l['supplier']]['name'] ?? $l['supplier'], 'supplier_site' => SHOP_SUPPLIERS[$l['supplier']]['site'] ?? '',
         'price_id' => $l['price_id'], 'days' => (int) $l['days'], 'cutoff' => (float) $l['cutoff'], 'cost' => (int) $l['cost'], 'sell' => (int) $l['sell'], 'arrive' => $l['arrive'], 'new_arrive' => $l['new_arrive'],
-        'deadline' => (int) $l['deadline'], 'sup_cut' => shop_line_sup_cut($l), 'next' => in_array($l['status'], ['art', 'proof', 'design'], true) && (int) $l['deadline'] <= now() ? (function ($w) { return ['deadline' => $w['deadline'], 'arrive' => $w['key'], 'sup_cut' => $w['sup_cut']]; })(shop_line_when($l)) : null, 'buffer' => shop_buffer((string) $l['supplier']), 'held' => in_array($l['status'], ['art', 'proof'], true) ? (int) shop_kv('aphold-' . $l['id'], '0') : 0, 'art_mode' => $l['art_mode'], 'files' => json_decode($l['files'], true) ?: [], 'proof' => json_decode($l['proof'], true) ?: [], 'brief' => json_decode($l['brief'], true) ?: [],
+        'deadline' => (int) $l['deadline'], 'sup_cut' => shop_line_sup_cut($l), 'next' => in_array($l['status'], ['art', 'proof', 'design'], true) && (int) $l['deadline'] <= now() ? (function ($w) { return ['deadline' => $w['deadline'], 'arrive' => $w['key'], 'sup_cut' => $w['sup_cut']]; })(shop_line_when($l)) : null, 'buffer' => shop_buffer((string) $l['supplier']), 'held' => in_array($l['status'], ['art', 'proof'], true) ? (int) shop_kv('aphold-' . $l['id'], '0') : 0, 'art_mode' => $l['art_mode'], 'files' => json_decode($l['files'], true) ?: [], 'print_file' => json_decode((string) ($l['print_file'] ?? '{}'), true) ?: null, 'proof' => json_decode($l['proof'], true) ?: [], 'brief' => json_decode($l['brief'], true) ?: [],
         'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? $l['status'], 'sup_no' => $l['sup_no'], 'sup_at' => (int) $l['sup_at'], 'sup_paid' => (int) $l['sup_paid'],
         'tracking' => $l['tracking'], 'notes' => $l['notes']];
 }
@@ -985,7 +1007,8 @@ function shop_order_public(array $o): array {
         'lines' => array_map(function ($l) use ($o) { $p = json_decode($l['proof'], true) ?: [];
             $why = shop_issue_open_why($o, $l);
             return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'pid' => $l['pid'] ?? '', 'sel' => json_decode($l['sel'] ?? '{}', true) ?: new stdClass(), 'can_report' => $why === '', 'report_why' => $why, 'name' => $l['name'], 'qty' => (int) $l['qty'], 'spec' => $l['spec'], 'sell' => (int) $l['sell'], 'arrive' => $l['new_arrive'] ?: $l['arrive'], 'delayed' => $l['new_arrive'] !== '',
-                'from_approval' => in_array($l['status'], ['art', 'proof', 'design'], true) ? (int) $l['days'] + (int) shop_cfg()['extra_day'] : 0, 'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? '', 'tracking' => $l['tracking'], 'art_mode' => $l['art_mode'],
+                'from_approval' => in_array($l['status'], ['art', 'proof', 'design'], true) ? (int) $l['days'] + (int) shop_cfg()['extra_day'] : 0,
+                'approve' => $o['status'] !== 'pending' ? (shop_approval_note($l)['text'] ?? '') : '', 'proof_url' => $o['status'] !== 'pending' ? shop_line_proof_url($l) : '', 'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? '', 'tracking' => $l['tracking'], 'art_mode' => $l['art_mode'],
                 'proof' => $p ? ['status' => $p['status'] ?? '', 'by' => $p['by'] ?? '', 'at' => $p['at'] ?? '', 'ref' => substr((string) (($p['files_sha256'][0] ?? '') ?: ($p['hash'] ?? '')), 0, 12)] : null]; }, shop_lines((int) $o['id']))];
 }
 function shop_summary(): array {

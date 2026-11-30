@@ -71,7 +71,20 @@
             return upload(f, function (p) { overlay('Uploading your artwork for ' + l.name + '… ' + Math.round((done + p * f.size) / total * 100) + '%'); })
               .then(function (id) { done += f.size; ids.push(id); return one(); });
           }
-          return one().then(function () { L[k].uploads = ids; return up(); });
+          // the print file: made here from the approved proof (exact size + bleed) and sent with the order, so the owner
+          // uploads exactly what the customer approved. If it can't be made on this device the order still goes through.
+          function print() {
+            var plan = l.proof && l.proof.status === 'approved' && l.proof.print;
+            if (!plan || !Proof.printFile) return Promise.resolve();
+            overlay('Making the print file for ' + l.name + '…');
+            return Proof.printFile(files, plan, function (n, t) { overlay('Making the print file for ' + l.name + '… ' + (t > 1 ? 'page ' + (n + 1) + ' of ' + t : '')); })
+              .then(function (pf) {
+                var f = new File([pf.blob], 'print-file-' + String(plan.hash || '').slice(0, 10) + '.pdf', { type: 'application/pdf' });
+                return upload(f, function (p) { overlay('Sending the print file for ' + l.name + '… ' + Math.round(p * 100) + '%'); }).then(function (id) { L[k].print_upload = id; L[k].print_dpi = pf.dpi; });
+              })
+              .catch(function (e) { console.warn('print file', e); });
+          }
+          return one().then(print).then(function () { L[k].uploads = ids; return up(); });
         });
       }
       overlay('Getting your order ready…');

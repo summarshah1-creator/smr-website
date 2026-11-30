@@ -22,20 +22,35 @@ function pdfjs() {
 
 /* ---------- product rules ---------- */
 // spec: { mm:[W,H], bleed, safe, pages (expected), large, template, label }
+// One standard for paper (owner, 30 Nov; CUTLINE-REPORT.md): 3 mm bleed, keep words and logos 5 mm inside the cut, and only
+// warn when they sit within 3 mm of it (every supplier's own risk zone). Products with figures of their own (banners, big
+// posters, barrier covers, round stickers, folds) take them from the templates index (tpl/index.json), so proof and templates agree.
+const PAPER = { bleed: 3, safe: 5, warn: 3 };
+const OWN_FIGURES = ['pvc-banners', 'roller-banners', 'crowd-barrier-covers', 'caf-barrier-banners'];
 function spec(pid, sel, mm, name, tpl) {
-  // a checked template (tpl/index.json, verified against the supplier's own file) sets trim, bleed and safe area
   if (tpl === undefined && typeof window !== 'undefined' && window.tplFor) tpl = window.tplFor(pid, sel);
-  const T = tpl && tpl.verified && tpl.trim_mm ? tpl : null;
+  const A = tpl && tpl.trim_mm ? tpl : null;          // any template for this size (checked or not)
+  const T = A && A.verified ? A : null;               // checked against the supplier's own file: sets the trim size
   if (T) mm = T.trim_mm.slice();
   const large = !!mm && Math.max(mm[0], mm[1]) > 600;
   const sides = /double/i.test(sel['Printed sides'] || sel.Type || '') ? 2 : 1;
   let pages = sides;
   if (pid === 'booklets') pages = parseInt(sel.Pages) || null;
   if ((pid === 'folded-leaflets' || pid === 'menus') && !/no fold/i.test(sel.Fold || 'x')) pages = 2;
-  let safe = pid === 'pvc-banners' ? 30 : pid === 'roller-banners' ? 25 : large ? 15 : 3;
-  let bleed = 3;
-  if (T) { if (T.bleed_mm != null) bleed = T.bleed_mm; if (T.safe_mm != null) safe = Math.max(T.safe_mm, pid === 'pvc-banners' || pid === 'roller-banners' ? safe : 0); }
-  return { mm, bleed, safe, pages, tpl: T ? { folds: T.folds || [], shape: T.shape, corner: T.corner_radius_mm || 0 } : null, large, template: pid === 'presentation-folders' || pid === 'ncr-pads', label: (sel.Size || sel['Flat size'] || '') + ' ' + name, sides };
+  let { bleed, safe, warn } = PAPER, own = false;
+  if (T && T.bleed_mm != null) bleed = +T.bleed_mm;                      // e.g. 1 mm on the 51 mm square sticker (supplier's file)
+  if (OWN_FIGURES.includes(pid) || large) {
+    own = true;
+    if (A && A.bleed_mm != null) bleed = +A.bleed_mm;
+    safe = A && A.safe_mm != null ? +A.safe_mm : pid === 'pvc-banners' ? 30 : pid === 'roller-banners' ? 10 : 15;
+    warn = safe;                                                         // hems, eyelets and frames: keep the whole margin clear
+  }
+  const shape = A && A.shape === 'circle' ? 'circle' : 'rect';
+  if (shape === 'circle' && A.safe_mm != null) safe = Math.max(+A.safe_mm, PAPER.safe);
+  const corner = (T && +T.corner_radius_mm) || 0;
+  return { mm, bleed, safe, warn, own, unchecked: own && !!A && !A.verified, shape, corner, pages,
+    tpl: T ? { folds: T.folds || [], shape, corner } : null, folds: (T && T.folds) || [], large, bind: /perfect|wire/.test(pid) ? pid : '',
+    template: pid === 'presentation-folders' || pid === 'ncr-pads', label: (sel.Size || sel['Flat size'] || '') + ' ' + name, sides };
 }
 
 /* ---------- small helpers ---------- */
@@ -82,6 +97,49 @@ async function pdfColours(raw) {
   }
   return out;
 }
+// Where a designer's PDF says the cut is: the TrimBox and BleedBox in each page dictionary (InDesign, Illustrator,
+// Affinity, Canva "PDF Print" all write them). pdf.js 3.11 doesn't expose them, so read them from the file itself:
+// plain page objects first, then compressed object streams (PDF 1.5+). Returns [{ media, trim, bleed }] in points.
+async function pdfBoxes(raw) {
+  const { s, buf } = raw, out = [];
+  const num = t => t.trim().split(/\s+/).map(Number);
+  const look = t => {
+    const re = /\/TrimBox\s*\[([^\]]+)\]/g; let m;
+    while ((m = re.exec(t)) && out.length < 200) {
+      // the page dictionary around it: from the nearest "/Type /Page" (or "<<") before, to the next "endobj" / ">>" run
+      const a = Math.max(0, m.index - 1500), win = t.slice(a, m.index + 1500), at = m.index - a;
+      const near = k => { const r = new RegExp('\\/' + k + '\\s*\\[([^\\]]+)\\]', 'g'); let q, best = null, bd = 1e9; while ((q = r.exec(win))) { const d = Math.abs(q.index - at); if (d < bd) { bd = d; best = q[1]; } } return best && bd < 900 ? num(best) : null; };
+      const trim = num(m[1]); if (trim.length !== 4 || trim.some(isNaN)) continue;
+      out.push({ trim, bleed: near('BleedBox'), media: near('MediaBox'), crop: near('CropBox') });
+    }
+  };
+  look(s.slice(0, 8e6));
+  if (!out.length) {   // compressed object streams
+    const re = /\/ObjStm[^>]{0,400}?>>\s*stream\r?\n|\/FlateDecode[^>]{0,400}?\/ObjStm[^>]{0,200}?>>\s*stream\r?\n/g; let m, n = 0;
+    while ((m = re.exec(s)) && n < 120 && out.length < 200) {
+      n++; const st = m.index + m[0].length, en = s.indexOf('endstream', st); if (en < 0 || en - st > 4e6) continue;
+      if (!/FlateDecode/.test(s.slice(Math.max(0, m.index - 300), m.index + m[0].length))) continue;
+      const o = await inflate(buf.subarray(st, en)); if (!o || o.length > 8e6) continue;
+      let t = ''; for (let i = 0; i < o.length; i += 65536) t += String.fromCharCode.apply(null, o.subarray(i, i + 65536));
+      if (/TrimBox/.test(t)) look(t);
+    }
+  }
+  return out;
+}
+// The boxes for one page, as shares of the rendered page picture (top-left origin), or null
+function boxesFor(all, view, rotate) {
+  if (!all || !all.length || rotate) return null;
+  const vw = view[2] - view[0], vh = view[3] - view[1];
+  const fits = b => b && Math.abs((b[2] - b[0]) - vw) < 1.5 && Math.abs((b[3] - b[1]) - vh) < 1.5;
+  const inside = t => t[0] >= view[0] - .5 && t[1] >= view[1] - .5 && t[2] <= view[2] + .5 && t[3] <= view[3] + .5 && t[2] - t[0] > 10 && t[3] - t[1] > 10;
+  let e = all.find(x => (fits(x.crop) || fits(x.media)) && inside(x.trim));
+  if (!e && new Set(all.map(x => x.trim.join(' '))).size === 1 && inside(all[0].trim)) e = all[0];
+  if (!e) return null;
+  const n = b => [(b[0] - view[0]) / vw, (view[3] - b[3]) / vh, (b[2] - b[0]) / vw, (b[3] - b[1]) / vh];
+  const t = n(e.trim);
+  if (t[2] > .999 && t[3] > .999) return null;   // trim box = whole page: says nothing
+  return { trim: t, bleed: e.bleed && inside(e.bleed) ? n(e.bleed) : null };
+}
 // A JPEG says how many colour channels it has in its frame header: 4 = CMYK, 3 = RGB, 1 = greyscale. PNGs are always RGB/grey.
 function imageColours(raw, file) {
   const b = raw.buf;
@@ -98,26 +156,62 @@ function imageColours(raw, file) {
 }
 
 /* ---------- geometry: where the cut and safe lines sit on a page picture ---------- */
-function frame(w, h, sp, pageMM) {
-  let [W, H] = sp.mm; const rotated = W !== H && (w > h) !== (W > H); if (rotated) [W, H] = [H, W];
-  const b = sp.bleed, bW = W + 2 * b, bH = H + 2 * b, r = w / h, rb = bW / bH, rt = W / H;
-  const tol = sp.large ? .025 : .015; let kind, crop = [0, 0, 1, 1];
-  let dB = Math.abs(r - rb) / rb, dT = Math.abs(r - rt) / rt;
-  if (pageMM) { // a PDF knows its real size, which tells bleed from no bleed far better than the shape alone
-    const [pw, ph] = pageMM;
-    const near = (a, b) => Math.abs(a - b) / b;
-    if (near(pw, bW) < .012 && near(ph, bH) < .012) dB = 0; else if (near(pw, W) < .012 && near(ph, H) < .012) dT = 0;
+/* kinds:  bleed = the file has bleed (any amount; read from the PDF's boxes or real size, or the picture's shape)
+           trim  = exactly the finished size with plain/white edges: cut at the edge, nothing lost
+           grow  = exactly the finished size with colour to the edges: we enlarge it very slightly so colour reaches the bleed
+           fit   = up to 5% the wrong shape: fitted to cover the bleed size, the overspill trimmed off
+           other = more than 5% the wrong shape: blocked
+   trim = the cut, area = what goes on the print file (cut + bleed), both as shares of the page picture (area can reach past
+   the picture: that part is filled from the picture's edge). One uniform scale everywhere: nothing is ever stretched. */
+function frame(w, h, sp, pg, inkAtEdge, src) {
+  let [W, H] = sp.mm; const r = w / h;
+  const rotated = W !== H && (r > 1) !== (W > H); if (rotated) [W, H] = [H, W];
+  const b = sp.bleed, bW = W + 2 * b, bH = H + 2 * b, rb = bW / bH, rt = W / H;
+  const tol = sp.large ? .025 : .015; let kind = null, T = null, via = '';
+  const centred = (mw, mh, p) => [(1 - mw * p / w) / 2, (1 - mh * p / h) / 2, mw * p / w, mh * p / h];
+  // 1. a PDF that says where its cut is (TrimBox): that IS the cut, whatever is round it (bleed, crop marks, slug)
+  if (pg && pg.boxes) { const t = pg.boxes.trim, tw = t[2] * pg.mmW, th = t[3] * pg.mmH; if (Math.abs(tw / th - rt) / rt < tol) { kind = 'bleed'; T = t.slice(); via = 'box'; } }
+  // 2. a PDF at its real size: the cut is centred and the rest is bleed (2 mm, 5 mm…) or crop marks. Absolute sizes, so
+  //    big items and square items are never mistaken for "has bleed" (a ±0.6 mm allowance, not a percentage)
+  if (!kind && pg) {
+    const x = (pg.mmW - W) / 2, y = (pg.mmH - H) / 2;
+    if (Math.abs(x - y) < 1 && x > -.6 && x <= 25 && y > -.6) { if (x < .6 && y < .6) kind = 'trim'; else { kind = 'bleed'; T = [x / pg.mmW, y / pg.mmH, W / pg.mmW, H / pg.mmH]; via = 'size'; } }
   }
-  if (Math.min(dB, dT) < tol) kind = dB <= dT ? 'bleed' : 'trim';
-  else { kind = 'other'; if (r > rb) { const cw = rb / r; crop = [(1 - cw) / 2, 0, cw, 1]; } else { const ch = r / rb; crop = [0, (1 - ch) / 2, 1, ch]; } }
-  const area = kind === 'trim' ? [0, 0, 1, 1] : crop; // picture area that maps onto the bleed size (or trim size when no bleed)
-  const mmW = kind === 'trim' ? W : bW, mmH = kind === 'trim' ? H : bH;
-  const fx = v => area[0] + area[2] * v / mmW, fy = v => area[1] + area[3] * v / mmH;
-  const off = kind === 'trim' ? 0 : b;
-  const trim = [fx(off), fy(off), fx(off + W) - fx(off), fy(off + H) - fy(off)];
-  const s = Math.min(sp.safe, W / 4, H / 4);
-  const safe = [fx(off + s), fy(off + s), fx(off + W - s) - fx(off + s), fy(off + H - s) - fy(off + s)];
-  return { kind, rotated, trim, safe, crop, W, H, pxPerMM: w * area[2] / mmW, pageMM };
+  // 3. by shape: pictures, and PDFs made at another scale. "No bleed" or our standard bleed, whichever shape is closer;
+  //    other amounts (2 mm, 5 mm…) only when the picture's pixel size proves it (made at a usual resolution, e.g. 300 dpi).
+  //    When the shape can't tell them apart (square items, very big items) the pixel size decides, otherwise "no bleed"
+  //    (the safe reading: the cut is never drawn inside the design by mistake)
+  const DPI = [25, 40, 50, 72, 75, 96, 100, 120, 150, 200, 240, 300, 350, 400, 450, 600, 720, 1200];
+  const [sw, sh] = src || [w, h];   // the picture's own pixel size (the proof copy may be smaller)
+  const dpiOK = x => !pg && DPI.some(d => Math.abs(sw / ((W + 2 * x) / 25.4) - d) / d < .004 && Math.abs(sh / ((H + 2 * x) / 25.4) - d) / d < .004);
+  const cands = [...new Set([0, b, 1, 1.5, 2, 2.5, 4, 5, 6, 8, 10])].filter(x => x === 0 || x === b || dpiOK(x)).map(x => [x, Math.abs(r - (W + 2 * x) / (H + 2 * x)) / r]).sort((p, q) => p[1] - q[1]);
+  const best = cands[0];
+  if (!kind && best[1] < tol) {
+    const tied = cands.filter(c => c[1] - best[1] < .0015);
+    const x = tied.length < 2 ? best[0] : (tied.find(c => dpiOK(c[0])) || tied.find(c => c[0] === 0) || best)[0];
+    if (x === 0) kind = 'trim'; else { kind = 'bleed'; T = centred(W, H, Math.min(w / (W + 2 * x), h / (H + 2 * x))); via = 'shape'; }
+  }
+  const dB = Math.abs(r - rb) / rb, dT = Math.abs(r - rt) / rt;
+  if (kind === 'trim' && inkAtEdge && inkAtEdge()) kind = 'grow';
+  if (!kind) kind = Math.min(dB, dT) <= .05 ? 'fit' : 'other';
+  let A;
+  if (kind === 'trim') { T = centred(W, H, Math.min(w / W, h / H)); }
+  else if (kind === 'grow' || kind === 'fit' || kind === 'other') { const p = Math.min(w / bW, h / bH); A = centred(bW, bH, p); T = centred(W, H, p); }
+  const kx = T[2] / W, ky = T[3] / H;                 // share of the picture per mm
+  if (!A) A = [T[0] - b * kx, T[1] - b * ky, T[2] + 2 * b * kx, T[3] + 2 * b * ky];
+  const inset = m => { m = Math.min(m, W / 4, H / 4); return [T[0] + m * kx, T[1] + m * ky, T[2] - 2 * m * kx, T[3] - 2 * m * ky]; };
+  const clip = [Math.max(0, A[0]), Math.max(0, A[1]), 0, 0]; clip[2] = Math.min(1, A[0] + A[2]) - clip[0]; clip[3] = Math.min(1, A[1] + A[3]) - clip[1];
+  return { kind, via, rotated, trim: T, area: A, crop: clip, safe: inset(sp.safe), warn: inset(sp.warn), W, H, bleed: b, pxPerMM: w * kx, pageMM: pg ? [pg.mmW, pg.mmH] : null,
+    realBleed: kind === 'bleed' ? Math.round(Math.min(T[0] / kx, T[1] / ky) * 10) / 10 : 0, cutSides: kind === 'fit' ? (A[2] < .999 ? 'sides' : 'top and bottom') : '' };
+}
+// does colour or a photo run right to the edge of the picture? (decides "grow" from "trim")
+function inkAtEdge(c) {
+  const A = 360, k = A / Math.max(c.width, c.height), w = Math.max(8, Math.round(c.width * k)), h = Math.max(8, Math.round(c.height * k));
+  const d = canvasOf(c, w, h).getContext('2d').getImageData(0, 0, w, h).data;
+  const inked = i => { const L = lumOf(d, i); return L < 232 || (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) > 22; };
+  const side = (x0, y0, x1, y1) => { let n = 0, t = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { t++; if (inked((y * w + x) * 4)) n++; } return t ? n / t : 0; };
+  const s = 2;
+  return Math.max(side(0, 0, w, s), side(0, h - s, w, h), side(0, 0, s, h), side(w - s, 0, w, h)) > .2;
 }
 
 /* ---------- pixel checks on a small copy of the page ---------- */
@@ -131,26 +225,43 @@ function pixelChecks(c, fr, sp, isPdfWithText) {
   const inked = i => { const L = lumOf(d, i); return L < 232 || (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) > 22; };
   const frac = (x0, y0, x1, y1) => { let n = 0, t = 0; x0 = Math.max(0, Math.round(x0 * w)); x1 = Math.min(w, Math.round(x1 * w)); y0 = Math.max(0, Math.round(y0 * h)); y1 = Math.min(h, Math.round(y1 * h)); for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) { t++; if (inked((y * w + x) * 4)) n++; } return t ? n / t : 0; };
   const [tx, ty, tw, th] = fr.trim;
-  // background stops at the cut line (white edge after trimming)
-  if (fr.kind === 'bleed') {
+  const round = sp.shape === 'circle';
+  // background stops at the cut line (white edge after trimming): only when the file really has bleed round it
+  if (fr.kind === 'bleed' && !round && fr.realBleed >= 1) {
     const bx = tx * .8, by = ty * .8;
     const edges = [['top', [tx, ty, tx + tw, ty + by], [tx, ty - by, tx + tw, ty - by * .15]], ['bottom', [tx, ty + th - by, tx + tw, ty + th], [tx, ty + th + by * .15, tx + tw, ty + th + by]],
       ['left', [tx, ty, tx + bx, ty + th], [tx - bx, ty, tx - bx * .15, ty + th]], ['right', [tx + tw - bx, ty, tx + tw, ty + th], [tx + tw + bx * .15, ty, tx + tw + bx, ty + th]]];
     for (const [nm, inside, outside] of edges) if (frac(...inside) > .55 && frac(...outside) < .15) out.white.push({ edge: nm, box: [outside[0], outside[1], outside[2] - outside[0], outside[3] - outside[1]] });
   }
-  // strong detail (text, logos) between the cut line and the safe line
+  // strong detail (text, logos) within sp.warn mm of the cut (3 mm on paper). Between that and the 5 mm guide: no warning
   if (!isPdfWithText) {
-    const cs = Math.max(5, Math.round(Math.min(fr.safe[0] - tx, fr.safe[1] - ty) * w * .9)) || 6;
+    const G = fr.warn;   // the warning line
+    const cs = Math.max(4, Math.round(Math.min((G[0] - tx) * w, (G[1] - ty) * h) * .9)) || 5;
     const strong = (x, y) => { const i = (y * w + x) * 4; return Math.abs(lumOf(d, i) - lumOf(d, i + 4)) + Math.abs(lumOf(d, i) - lumOf(d, i + w * 4)) > 110; };
     const dens = (x0, y0, ww = cs, hh = cs) => { let n = 0, t = 0; if (x0 < 0) { ww += x0; x0 = 0; } if (y0 < 0) { hh += y0; y0 = 0; } for (let y = y0; y < Math.min(h - 1, y0 + hh); y++) for (let x = x0; x < Math.min(w - 1, x0 + ww); x++) { t++; if (strong(x, y)) n++; } return t ? n / t : 0; };
     const X0 = Math.round(tx * w), Y0 = Math.round(ty * h), X1 = Math.round((tx + tw) * w), Y1 = Math.round((ty + th) * h);
-    const SX0 = Math.round(fr.safe[0] * w), SY0 = Math.round(fr.safe[1] * h), SX1 = Math.round((fr.safe[0] + fr.safe[2]) * w), SY1 = Math.round((fr.safe[1] + fr.safe[3]) * h);
-    const inner = []; for (let y = SY0; y < SY1 - cs; y += cs * 2) for (let x = SX0; x < SX1 - cs; x += cs * 2) inner.push(dens(x, y));
+    const SX0 = Math.round(G[0] * w), SY0 = Math.round(G[1] * h), SX1 = Math.round((G[0] + G[2]) * w), SY1 = Math.round((G[1] + G[3]) * h);
+    // a round sticker: the cut is a circle, so the corners of the square are cut off too
+    const cxp = (X0 + X1) / 2, cyp = (Y0 + Y1) / 2, R = (X1 - X0) / 2, Rw = (SX1 - SX0) / 2;
+    const rOf = (x, y) => Math.hypot((x + cs / 2 - cxp) / R, (y + cs / 2 - cyp) / ((Y1 - Y0) / 2)) * R;
+    const inner = []; for (let y = SY0; y < SY1 - cs; y += cs * 2) for (let x = SX0; x < SX1 - cs; x += cs * 2) if (!round || rOf(x, y) < Rw - cs) inner.push(dens(x, y));
     inner.sort((a, b) => a - b); const base = inner.length ? inner[Math.floor(inner.length * .6)] : 0;
     const lim = Math.max(.06, base * 2.5); const hits = [];
     for (let y = Y0; y < Y1 - 1; y += cs) for (let x = X0; x < X1 - 1; x += cs) {
-      const inBand = x < SX0 || x + cs > SX1 || y < SY0 || y + cs > SY1; if (!inBand) continue;
-      if (dens(x, y) <= lim) continue;
+      if (round) {
+        const rr = rOf(x, y); if (rr < Rw - cs * .5 || rr > R * 1.42) continue;
+        if (dens(x, y) <= lim) continue;
+        // carries on outwards (a photo or background running off)? then it's meant to be cut
+        const ux = (x + cs / 2 - cxp) / (rr || 1), uy = (y + cs / 2 - cyp) / (rr || 1), at = k => [Math.round(x + ux * cs * k), Math.round(y + uy * cs * k)];
+        const ok = ([px, py]) => px >= 0 && py >= 0 && px < w - cs && py < h - cs, [ox, oy] = at(1.6), [ix, iy] = at(-1.6);
+        if (ok([ox, oy]) ? dens(ox, oy) > lim * .45 : dens(ix, iy) > lim * .45) continue;
+        hits.push([x / w, y / h, cs / w, cs / h]); continue;
+      }
+      // only the part of the cell between the cut and the warning line counts (so words just inside the line never trip it)
+      const bl = SX0 - x, br = x + cs - SX1, bt = SY0 - y, bb = y + cs - SY1;
+      if (Math.max(bl, br, bt, bb) < cs * .35) continue;
+      const k2 = Math.max(bl, br, bt, bb), part = k2 === bl ? dens(x, y, bl, cs) : k2 === br ? dens(SX1, y, br, cs) : k2 === bt ? dens(x, y, cs, bt) : dens(x, SY1, cs, bb);
+      if (part <= lim) continue;
       // a shape that carries on over the cut line (a photo, a pattern, a background) is meant to run off the edge: only
       // detail that stops short of the cut (words, a logo) counts as "too close". Look at the strip between it and the cut.
       const dl = x - X0, dr = X1 - (x + cs), dt = y - Y0, db = Y1 - (y + cs), m = Math.min(dl, dr, dt, db), ext = cs;
@@ -180,8 +291,9 @@ async function readImage(file) {
   const c = canvasOf(img, Math.round(img.naturalWidth * k), Math.round(img.naturalHeight * k));
   return { canvas: c, srcW: img.naturalWidth, srcH: img.naturalHeight, img, url, file };
 }
-async function readPdf(file, onPage) {
+async function readPdf(file, onPage, raw) {
   const lib = await pdfjs(); const data = new Uint8Array(await file.arrayBuffer());
+  let allBoxes = []; try { if (raw) allBoxes = await pdfBoxes(raw); } catch (e) { }
   const doc = await lib.getDocument({ data, isEvalSupported: false }).promise; const pages = [];
   const n = Math.min(doc.numPages, 48);
   for (let i = 1; i <= n; i++) {
@@ -224,7 +336,7 @@ async function readPdf(file, onPage) {
         }
       }
     } catch (e) { }
-    pages.push({ canvas: c, srcW: c.width, srcH: c.height, pdf: { page: pg, v1, text, missing, imgs, thin, mmW: v1.width / 72 * 25.4, mmH: v1.height / 72 * 25.4 } });
+    pages.push({ canvas: c, srcW: c.width, srcH: c.height, pdf: { page: pg, v1, text, missing, imgs, thin, mmW: v1.width / 72 * 25.4, mmH: v1.height / 72 * 25.4, boxes: boxesFor(allBoxes, pg.view, pg.rotate) } });
   }
   return { pages, total: doc.numPages };
 }
@@ -258,15 +370,15 @@ async function analyse(files, sp, onProgress) {
   /* 1. open every file and draw each page at full proof quality */
   await stage('open', async () => {
     job.hash = await sha(files);
-    for (const f of files) {
+    for (const [fi, f] of files.entries()) {
       const isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
       const raw = await textOfBytes(f); raws.push({ raw, isPdf, f });
       if (STOCK.test(raw.s)) add('warn', 'stock', 40, 'A photo may still have a stock-photo watermark', `We found a stock-photo site’s name (${esc((raw.s.match(STOCK) || [''])[0])}) inside ${esc(f.name)}. A preview watermark prints exactly as it looks.`, 'Make sure every photo is the full, licensed version.', null, [], 'Use licensed, full-quality photos');
       if (isPdf) {
-        const r = await readPdf(f, (i, n) => onProgress && onProgress('open', 'run', n > 1 ? `Page ${i} of ${n}` : ''));
-        total += r.total; r.pages.forEach(p => job.pages.push(p));
+        const r = await readPdf(f, (i, n) => onProgress && onProgress('open', 'run', n > 1 ? `Page ${i} of ${n}` : ''), raw);
+        total += r.total; r.pages.forEach((p, pi) => { p.fi = fi; p.pi = pi; job.pages.push(p); });
         if (r.total > r.pages.length) add('note', 'many', 60, `Your PDF has ${r.total} pages`, `We’ve shown the first ${r.pages.length}.`, 'Check you’ve uploaded the right file.', null);
-      } else { job.pages.push(await readImage(f)); total++; }
+      } else { const p = await readImage(f); p.fi = fi; p.pi = 0; job.pages.push(p); total++; }
     }
     if (!job.pages.length) throw new Error('No pages');
     pass('open', job.pages.length === 1 ? 'Your file opened and was read in full' : `All ${job.pages.length} pages opened and were read in full`);
@@ -286,15 +398,21 @@ async function analyse(files, sp, onProgress) {
       add('warn', 'pages', 20, `Your file has ${pc} pages; we only print ${sp.pages === 1 ? 'one' : sp.pages}`, sp.pages === 1 ? 'This is printed on one side, so only page 1 will be printed.' : sp.sides === 2 && sp.pages === 2 ? 'This is printed on both sides, so only pages 1 and 2 will be printed (front and back).' : `Only the first ${sp.pages} pages will be printed.`, sp.pages <= 2 ? 'If the other pages matter, upload the right file or choose double-sided / more pages above.' : 'If you need more pages, change the page count above.');
     } else if (sp.pages) pass('size', sp.pages === 1 ? 'One page, as expected' : sp.sides === 2 && sp.pages === 2 ? 'Front and back, as expected' : `${sp.pages} pages, as expected`);
     if (sp.template) add('note', 'template', 70, 'This product is printed on a shaped template', 'We place your design on the template and check it fits the folds and cuts.', 'Nothing to do: if anything needs moving we’ll do it and show you first.');
+    // where the cut goes on every page; one placement for the whole job (a front that needs enlarging takes the back with it)
+    const pgOf = pdf => pdf ? { mmW: pdf.mmW, mmH: pdf.mmH, boxes: pdf.boxes } : null;
+    job.pages.forEach(p => { p.fr = sp.mm ? frame(p.canvas.width, p.canvas.height, sp, pgOf(p.pdf), () => inkAtEdge(p.canvas), [p.srcW, p.srcH]) : { kind: 'bleed', trim: [0, 0, 1, 1], area: [0, 0, 1, 1], safe: [.03, .03, .94, .94], warn: [.03, .03, .94, .94], crop: [0, 0, 1, 1], pxPerMM: 0 }; });
+    if (sp.mm && job.pages.some(p => p.fr.kind === 'grow')) job.pages.forEach(p => { if (p.fr.kind === 'trim') p.fr = frame(p.canvas.width, p.canvas.height, sp, pgOf(p.pdf), () => true, [p.srcW, p.srcH]); });
+    let grow = 0, fit = '', boxRead = 0, otherBleed = null;
     for (let i = 0; i < pc; i++) {
-      const p = job.pages[i], pdf = p.pdf;
-      const fr = p.fr = sp.mm ? frame(p.canvas.width, p.canvas.height, sp, pdf ? [pdf.mmW, pdf.mmH] : null) : { kind: 'bleed', trim: [0, 0, 1, 1], safe: [.03, .03, .94, .94], crop: [0, 0, 1, 1], pxPerMM: 0 };
+      const p = job.pages[i], pdf = p.pdf, fr = p.fr;
       p.printScale = 1;
       if (!sp.mm || sp.template) continue;
-      if (fr.kind === 'bleed') okSize++; else if (fr.kind === 'trim') noBleed++; else otherShape++;
-      if (pdf) { const pageTrimMM = fr.kind === 'trim' ? pdf.mmW : pdf.mmW * fr.trim[2]; p.printScale = fr.W / pageTrimMM; if (fr.kind !== 'other' && Math.abs(p.printScale - 1) > .04 && scaled == null) scaled = [Math.round(pdf.mmW), Math.round(pdf.mmH)]; }
+      if (fr.kind === 'bleed') okSize++; else if (fr.kind === 'trim') noBleed++; else if (fr.kind === 'grow') grow++; else if (fr.kind === 'fit') fit = fr.cutSides; else otherShape++;
+      if (fr.via === 'box') boxRead++;
+      if (fr.kind === 'bleed' && Math.abs(fr.realBleed - sp.bleed) >= .5 && otherBleed == null) otherBleed = fr.realBleed;
+      if (pdf) { p.printScale = fr.W / (pdf.mmW * fr.trim[2]); if (['bleed', 'trim'].includes(fr.kind) && Math.abs(p.printScale - 1) > .04 && scaled == null) scaled = [Math.round(pdf.mmW * fr.trim[2]), Math.round(pdf.mmH * fr.trim[3])]; }
       if (fr.kind === 'other') {
-        const box = []; const c = fr.crop; if (c[0] > 0) box.push([0, 0, c[0], 1], [c[0] + c[2], 0, 1 - c[0] - c[2], 1]); if (c[1] > 0) box.push([0, 0, 1, c[1]], [0, c[1] + c[3], 1, 1 - c[1] - c[3]]);
+        const box = []; const c = fr.area; if (c[0] > 0) box.push([0, 0, c[0], 1], [c[0] + c[2], 0, 1 - c[0] - c[2], 1]); if (c[1] > 0) box.push([0, 0, 1, c[1]], [0, c[1] + c[3], 1, 1 - c[1] - c[3]]);
         const yours = pdf ? `${Math.round(pdf.mmW)} × ${Math.round(pdf.mmH)} mm` : `${p.srcW} × ${p.srcH} pixels`;
         add('bad', 'shape', 1, 'Your design is the wrong shape', `Your file is ${yours}, but it needs to be ${sizeText(fr)}. Printed as it is, the shaded parts would be cut off.`, `Upload a file set up at ${fr.W + 2 * sp.bleed} × ${fr.H + 2 * sp.bleed} mm (${sizeText(fr)} plus ${sp.bleed} mm bleed on each edge), or ask us to resize it for you.`, i, box, 'Set the design up at the right size');
       }
@@ -304,9 +422,16 @@ async function analyse(files, sp, onProgress) {
       if (fr.kind === 'bleed' && px.white.length) add('warn', 'white', 12, 'The background stops at the cut line', `On the ${px.white.map(x => x.edge).join(' and ')} edge${px.white.length > 1 ? 's' : ''} your colour stops exactly where we cut, so a thin white line can show after trimming.`, `Stretch the background ${sp.bleed} mm past the cut line, or ask us to do it.`, i, px.white.map(x => x.box), 'Extend the background into the bleed');
     }
     if (sp.mm && !sp.template) {
-      if (okSize === pc) pass('size', `Right size: ${sp.mm[0]} × ${sp.mm[1]} mm with ${sp.bleed} mm bleed`);
-      if (noBleed && !otherShape) add('warn', 'bleed', 10, noBleed === pc ? 'Your design has no bleed' : `${noBleed} ${plural(noBleed, 'page has', 'pages have')} no bleed`, `It’s the right shape, but there’s no extra ${sp.bleed} mm round the edge. If colour or a photo runs to the edge, a thin white line can show after trimming.`, `Add ${sp.bleed} mm bleed on every edge, or ask us to extend the edges for you. If nothing runs to the edge, it’s fine as it is.`, null, [], `Add ${sp.bleed} mm bleed`);
+      const tb = sp.bleed;
+      if (okSize === pc) pass('size', `Right size: ${sp.mm[0]} × ${sp.mm[1]} mm${otherBleed == null ? ` with ${tb} mm bleed` : ''}`);
+      if (boxRead) pass('size', 'Cut line read from your PDF’s trim box (crop marks and anything outside it aren’t printed)');
+      else if (otherBleed != null) pass('size', `Your file has ${otherBleed} mm bleed: the cut line is drawn where it really is`);
+      if (noBleed === pc) pass('size', 'Plain edges, so no bleed is needed: nothing is lost when it’s cut');
+      if (grow && !otherShape) add('fixed', 'grow', 79, `We’ll enlarge it very slightly so colour reaches the edge; about ${tb} mm round the outside is trimmed`, `Your file is the finished size with no bleed. Printers need colour to run ${tb} mm past the cut, so we fit it like this. The proof shows exactly what’s trimmed.`, '');
+      if (fit && !otherShape) add('fixed', 'fit', 79, `Trimmed slightly at the ${fit} to fit`, `Your file is a little off the ${sp.mm[0]} × ${sp.mm[1]} mm shape, so we fit it to the size without stretching it. The shaded part is trimmed off.`, '');
       if (scaled) add('fixed', 'scaled', 81, `Scaled from ${scaled[0]} × ${scaled[1]} mm to ${sp.mm[0]} × ${sp.mm[1]} mm`, `It’s the right shape, so everything gets ${scaled[0] > sp.mm[0] && scaled[0] > sp.mm[1] ? 'smaller' : 'bigger'} in proportion. Check small text is still easy to read on the proof.`, '');
+      if (sp.unchecked) add('note', 'confirm', 66, 'We confirm the set-up for this product by hand', `This product has its own margins (hems, frames or fixings). One of our team checks your file against the maker’s set-up before it’s printed and tells you if anything needs moving.`, '');
+      if (sp.bind) add('note', 'spine', 67, sp.bind === 'perfect-bound-booklets' ? 'Inside pages lose a little at the spine' : 'Inside pages have holes along the binding edge', sp.bind === 'perfect-bound-booklets' ? 'A glued spine hides a strip of each inside page next to it. Keep words and logos well away from that edge.' : 'The wire binding punches holes along that edge. Keep words and logos well away from it.', 'Our team checks this by hand before it’s printed.');
     }
     if (!sp.mm) pass('size', 'This product has no standard print size, so our team checks your file against it by hand before anything is made');
   });
@@ -319,9 +444,7 @@ async function analyse(files, sp, onProgress) {
       const p = job.pages[i], pdf = p.pdf, fr = p.fr; if (!sp.mm || sp.template || (p.checks && p.checks.blank)) continue;
       let pdpi;
       if (!pdf) {
-        const usableW = p.srcW * (fr.kind === 'other' ? fr.crop[2] : 1), usableH = p.srcH * (fr.kind === 'other' ? fr.crop[3] : 1);
-        const mmW = fr.kind === 'trim' ? fr.W : fr.W + 2 * sp.bleed, mmH = fr.kind === 'trim' ? fr.H : fr.H + 2 * sp.bleed;
-        pdpi = p.dpi = Math.round(Math.min(usableW / (mmW / 25.4), usableH / (mmH / 25.4)));
+        pdpi = p.dpi = Math.round(p.srcW * fr.trim[2] / fr.W * 25.4);   // picture pixels per inch at the printed size
       } else {
         for (const im of pdf.imgs) im.dpi = Math.round(Math.min(im.pw / (im.wPt / 72 * p.printScale), im.ph / (im.hPt / 72 * p.printScale)));
         pdpi = pdf.imgs.length ? Math.min(...pdf.imgs.map(m => m.dpi)) : Infinity;
@@ -331,8 +454,9 @@ async function analyse(files, sp, onProgress) {
       lowest = Math.min(lowest, pdpi);
       const boxes = pdf ? pdf.imgs.filter(m => m.dpi < good).map(m => m.box) : [];
       const what = pdf ? 'A picture in your file' : 'Your image';
-      if (pdpi < poor) add('warn', 'dpi', 2, pdf ? 'A picture is too low quality to print sharply' : 'Your image is too low quality to print sharply', `${what} is ${pdpi} dpi at this size; we need ${want} for sharp print, so it will look blurry or blocky.`, pdf ? 'Swap in a larger original of that picture, or ask us to rebuild it.' : 'Upload a larger original (the file straight from the camera or designer), or ask us to rebuild it. You can still approve it as it is.', i, boxes, 'Use sharper, higher-resolution images');
-      else if (pdpi < good) add('warn', 'dpi', 25, pdf ? 'A picture may print slightly soft' : 'Your image may print slightly soft', `${what} is ${pdpi} dpi at this size; ${want} is ideal. It will print, but fine detail may look a little soft.`, 'If you have a larger original, upload that instead.', i, boxes);
+      // never blocks (owner, 30 Nov): say it may print soft and offer our redesign service; approving anyway is their choice and is recorded
+      const redraw = ' <button type="button" class="pf-redraw" data-redraw>Want us to redraw it? Ask about our redesign service</button>';
+      if (pdpi < good) add('warn', 'dpi', pdpi < poor ? 2 : 25, pdf ? 'A picture may print soft' : 'Your image may print soft', `${what} is about ${pdpi} dpi at this size (${want} dpi prints sharp), so it may look ${pdpi < poor ? 'blurry or blocky' : 'a little soft'} when printed. It will still print.`, `If you have a larger original, upload that instead.${redraw}`, i, boxes, 'Redraw low-resolution pictures sharply');
     }
     if (lowest !== Infinity && lowest >= good) pass('quality', `Pictures are sharp enough to print (${lowest >= want ? want + ' dpi or more' : 'about ' + lowest + ' dpi'})`);
     else if (lowest === Infinity && job.pages.some(p => p.pdf)) pass('quality', 'No photos to check: text and shapes print sharp at any size');
@@ -361,9 +485,14 @@ async function analyse(files, sp, onProgress) {
       const p = job.pages[i], pdf = p.pdf, fr = p.fr, px = p.checks; if (!sp.mm || sp.template || !px || px.blank || fr.kind === 'other') continue;
       const textBoxes = pdf ? pdf.text : [];
       let near = px.near;
-      if (pdf && textBoxes.length) { const [sx, sy, sw, sh] = fr.safe; near = merge(textBoxes.filter(t => t.box[0] < sx || t.box[1] < sy || t.box[0] + t.box[2] > sx + sw || t.box[1] + t.box[3] > sy + sh).map(t => t.box)); }
+      if (pdf && textBoxes.length) {
+        const [sx, sy, sw, sh] = fr.warn, [tx, ty, tw, th] = fr.trim, rx = sw / 2, ry = sh / 2, cx = sx + rx, cy = sy + ry;
+        const outCircle = b => [[b[0], b[1]], [b[0] + b[2], b[1]], [b[0], b[1] + b[3]], [b[0] + b[2], b[1] + b[3]]].some(([x, y]) => Math.hypot((x - cx) / rx, (y - cy) / ry) > 1);
+        const onPage = b => b[0] + b[2] > tx - .2 * tw && b[0] < tx + 1.2 * tw;   // ignore slug / crop-mark text far outside the cut
+        near = merge(textBoxes.filter(t => onPage(t.box) && (sp.shape === 'circle' ? outCircle(t.box) : t.box[0] < sx || t.box[1] < sy || t.box[0] + t.box[2] > sx + sw || t.box[1] + t.box[3] > sy + sh)).map(t => t.box));
+      }
       else if (pdf) near = [];
-      if (near.length) add('warn', 'near', 11, pdf ? 'Some text is very close to the edge' : 'Text or a logo looks close to the edge', `Anything outside the green dashed line could be trimmed off or look cramped.`, `Keep words and logos at least ${sp.safe} mm inside the cut, or ask us to move them in.`, i, near, 'Give the text more room from the edges');
+      if (near.length) add('warn', 'near', 11, pdf ? 'Some words are very close to the cut' : 'Words or a logo look very close to the cut', `${sp.own ? `This product needs ${sp.safe} mm clear round the edge` : `They’re within ${sp.warn} mm of the cut line`}, so they could be trimmed off or look cramped.`, `Keep words and logos inside the green line, or ask us to move them in.`, i, near, 'Give the text more room from the edges');
       if (pdf) {
         const tiny = textBoxes.filter(t => t.pt * p.printScale < 6 && t.str.trim().length > 1);
         if (tiny.length) add('warn', 'tiny', 32, 'Some text is very small', 'Text under 6 pt is hard to read and can break up in print.', 'Make it 7 pt or bigger.', i, merge(tiny.map(t => t.box)), 'Make small text easier to read');
@@ -386,6 +515,12 @@ async function analyse(files, sp, onProgress) {
     const cw = Math.round(p0.canvas.width * t[2]), ch = Math.round(p0.canvas.height * t[3]);
     const tc = document.createElement('canvas'); tc.width = cw; tc.height = ch; tc.getContext('2d').drawImage(p0.canvas, p0.canvas.width * t[0], p0.canvas.height * t[1], cw, ch, 0, 0, cw, ch);
     job.mock = tc.toDataURL('image/jpeg', .9); job.mockW = cw; job.mockH = ch;
+    // the print file plan: exactly what the customer approves, at the finished size plus bleed (printFile() makes it)
+    if (sp.mm && !sp.template && !otherShape) {
+      const r5 = v => Math.round(v * 1e5) / 1e5, n = Math.min(pc, sp.pages || pc);
+      job.print = { v: 1, mm: sp.mm.slice(), bleed: sp.bleed, shape: sp.shape, dpi: sp.large ? 150 : 300, hash: job.hash,
+        pages: job.pages.slice(0, n).map(p => ({ f: p.fi, p: p.pi, k: p.fr.kind, r: p.fr.rotated ? 1 : 0, a: p.fr.area.map(r5), t: p.fr.trim.map(r5) })) };
+    }
   });
   job.issues.sort((a, b) => a.rank - b.rank);
   job.lowestDpi = lowest === Infinity ? null : lowest;
@@ -434,7 +569,7 @@ async function dropFiles(key) { try { const db = await DB(); db.transaction('fil
 /* ---------- the checking screen ----------
    Shown while analyse() runs: the six stages tick through one after another as each one really finishes.
    When the proof opens straight afterwards it takes over the same window, so nothing flashes. */
-const STEP_OF = { stock: 'open', many: 'open', pages: 'size', template: 'size', shape: 'size', blank: 'size', white: 'size', bleed: 'size', scaled: 'size', rotate: 'size', colour: 'colour', dpi: 'quality', thin: 'quality', bright: 'colour', richblack: 'colour', near: 'edge', tiny: 'edge', flip: 'edge', fonts: 'edge' };
+const STEP_OF = { stock: 'open', many: 'open', pages: 'size', template: 'size', grow: 'size', fit: 'size', confirm: 'size', spine: 'size', shape: 'size', blank: 'size', white: 'size', bleed: 'size', scaled: 'size', rotate: 'size', colour: 'colour', dpi: 'quality', thin: 'quality', bright: 'colour', richblack: 'colour', near: 'edge', tiny: 'edge', flip: 'edge', fonts: 'edge' };
 let pending = null;   // a checking window waiting to be turned into the proof
 function wrapEl(label) {
   const el = document.createElement('div'); el.className = 'pf-wrap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
@@ -469,9 +604,23 @@ function marks(job, i, guides, list) {
   const p = job.pages[i], fr = p.fr; let h = '';
   const pct = b => `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%`;
   if (guides && fr && job.sp.mm && !job.sp.template) {
-    const t = fr.trim;
-    h += `<div class="pf-shade" style="${pct([0, 0, 1, t[1]])}"></div><div class="pf-shade" style="${pct([0, t[1] + t[3], 1, 1 - t[1] - t[3]])}"></div><div class="pf-shade" style="${pct([0, t[1], t[0], t[3]])}"></div><div class="pf-shade" style="${pct([t[0] + t[2], t[1], 1 - t[0] - t[2], t[3]])}"></div>`;
-    h += `<div class="pf-trim" style="${pct(t)}"></div><div class="pf-safe" style="${pct(fr.safe)}"></div>`;
+    const sp = job.sp, t = fr.trim;
+    // the cut's shape: a circle for round stickers, rounded corners where the template has them; everything outside it is shaded
+    const rad = sp.shape === 'circle' ? 'border-radius:50%;' : sp.corner ? `border-radius:${sp.corner / fr.W * 100}% / ${sp.corner / fr.H * 100}%;` : '';
+    const radS = sp.shape === 'circle' ? 'border-radius:50%;' : sp.corner > sp.safe ? `border-radius:${(sp.corner - sp.safe) / (fr.W - 2 * sp.safe) * 100}% / ${(sp.corner - sp.safe) / (fr.H - 2 * sp.safe) * 100}%;` : '';
+    h += `<div class="pf-trim${sp.shape === 'circle' ? ' round' : ''}" style="${pct(t)};${rad}"><em>Cut around here</em></div><div class="pf-safe" style="${pct(fr.safe)};${radS}"></div>`;
+    // folds (from the checked per-fold template): measured on the outside; the inside (page 2) is the sheet turned over
+    const folds = (sp.folds || []).filter(f => f && f.at_mm > 0);
+    if (folds.length) {
+      const [TW, TH] = sp.mm, inside = i % 2 === 1;
+      folds.forEach(f => {
+        let ax = f.axis === 'y' ? 'y' : 'x', at = f.at_mm;
+        if (inside && ax === 'x') at = TW - at;            // turned over left to right
+        if (fr.rotated) ax = ax === 'x' ? 'y' : 'x';
+        const k = ax === 'x' ? t[2] / fr.W : t[3] / fr.H, kp = 3 * k;   // 3 mm keep-clear each side of a fold
+        h += ax === 'x' ? `<div class="pf-fold" style="${pct([t[0] + at * k - kp, t[1], kp * 2, t[3]])}"><i></i></div>` : `<div class="pf-fold y" style="${pct([t[0], t[1] + at * k - kp, t[2], kp * 2])}"><i></i></div>`;
+      });
+    }
   }
   const used = [];
   list.forEach((x, k) => x.where.filter(w => w.page === i).forEach(w => w.boxes.forEach(b => {
@@ -522,7 +671,7 @@ function open(job, opt) {
       <div class="pf-body"><div class="pf-cols">
         <div class="pf-pages">
           <div class="pf-verdict ${verdict}" role="status"><i aria-hidden="true"></i><div><b>${head}</b><span>${sub}</span>${opt.team ? `<span class="pf-team">${esc(opt.team)}</span>` : ''}</div></div>
-          ${job.sp.mm && !job.sp.template ? `<div class="pf-leg"><label><input type="checkbox" id="pf-guides" ${st.guides ? 'checked' : ''}> Show cut lines</label>${st.guides ? '<span class="t">Cut line</span><span class="s">Keep text inside</span><span class="b">Trimmed off</span>' : ''}</div>` : ''}
+          ${job.sp.mm && !job.sp.template ? `<div class="pf-leg"><label><input type="checkbox" id="pf-guides" ${st.guides ? 'checked' : ''}> Show cut lines</label>${st.guides ? `<span class="t">Cut around here</span><span class="s">Keep words and logos inside</span><span class="b">Trimmed off (about ${job.sp.bleed} mm)</span>${(job.sp.folds || []).length ? '<span class="f">Fold</span>' : ''}` : ''}</div>${st.guides ? `<p class="pf-calm">Keep words and logos inside the green line. Colours and photos can run off the edge.</p>` : ''}` : ''}
           ${job.pages.map((p, i) => `<figure class="pf-pg" id="pf-p${i}"><div class="pf-img"><img src="${p.src}" alt="${job.pages.length > 1 ? 'Page ' + (i + 1) + ' of your' : 'Your'} design" width="${p.canvas.width}" height="${p.canvas.height}">${marks(job, i, st.guides, list)}</div>${job.pages.length > 1 ? `<figcaption>${job.sp.sides === 2 && job.pages.length === 2 ? (i ? 'Back' : 'Front') : 'Page ' + (i + 1)}</figcaption>` : ''}</figure>`).join('')}
         </div>
         <div class="pf-side">
@@ -569,10 +718,15 @@ function open(job, opt) {
     const nm = el.querySelector('#pf-name'); if (nm) nm.oninput = () => { st.name = nm.value; const ok = st.name.trim().split(/\s+/).length >= 2; const b = el.querySelector('#pf-approve'); b.disabled = !CHECKS.every((c, i) => st.ticks[i]) || !ok; if (ok !== nameOK) { keep(() => {})(); const n2 = el.querySelector('#pf-name'); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); } };
     el.querySelectorAll('.pf-go').forEach(a => a.onclick = e => { e.preventDefault(); const t = el.querySelector(a.getAttribute('href')); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const rd = el.querySelector('#pf-redesign'); if (rd) rd.onclick = () => { close(); opt.onRedesign && opt.onRedesign(ideas); };
+    el.querySelectorAll('[data-redraw]').forEach(b => b.onclick = () => { if (opt.onRedesign) { close(); opt.onRedesign(ideas.length ? ideas : ['Redraw low-resolution pictures sharply']); } else window.open('https://wa.me/447931814538?text=' + encodeURIComponent('Hi SMR, my picture for ' + (opt.title || 'my order') + ' may print soft. Could you redraw it? What would it cost?'), '_blank', 'noopener'); });
     el.querySelectorAll('#pf-replace, #pf-replace2').forEach(b => b.onclick = () => { close(); opt.onReplace && opt.onReplace(); });
     const result = status => {
       list.forEach(x => { job.decisions[x.id] = status === 'fix' ? 'fix' : 'keep'; });
-      return { status, at: new Date().toISOString(), by: st.name.trim(), hash: job.hash, options: opt.options || null, version: job.files.map(f => f.name).join(', '), checks: status === 'approved' ? CHECKS.slice() : [], statement: status === 'approved' ? STATEMENT : '', decisions: { ...job.decisions }, fixes: status === 'fix' ? list.map(x => x.lvl === 'spell' ? `${x.why}: “${x.found}” → “${x.fix}”` : x.title.replace(/<[^>]+>/g, '')) : [], spell: job.spell.status };
+      return { status, at: new Date().toISOString(), by: st.name.trim(), hash: job.hash, options: opt.options || null, version: job.files.map(f => f.name).join(', '), checks: status === 'approved' ? CHECKS.slice() : [], statement: status === 'approved' ? STATEMENT : '', decisions: { ...job.decisions }, fixes: status === 'fix' ? list.map(x => x.lvl === 'spell' ? `${x.why}: “${x.found}” → “${x.fix}”` : x.title.replace(/<[^>]+>/g, '')) : [], spell: job.spell.status,
+        // approved with points still showing (e.g. a soft picture): their choice, recorded with the approval
+        accepted: status === 'approved' ? list.filter(x => x.lvl !== 'spell').map(x => x.title.replace(/<[^>]+>/g, '').replace(/\s+\(.*\)$/, '')) : [],
+        lowres: status === 'approved' && job.issues.some(x => x.key === 'dpi') ? { dpi: job.lowestDpi, accepted: true } : null,
+        fixed: job.issues.filter(x => x.lvl === 'fixed').map(x => x.title.replace(/<[^>]+>/g, '')), print: status === 'approved' && job.print ? job.print : null };
     };
     const ap = el.querySelector('#pf-approve'); if (ap) ap.onclick = () => { close(); opt.onDone && opt.onDone(result('approved')); };
     const sd = el.querySelector('#pf-send'); if (sd) sd.onclick = () => { close(); opt.onDone && opt.onDone(result('fix')); };
@@ -582,5 +736,79 @@ function open(job, opt) {
   render(); el.querySelector('.pf-x').focus();
   return { close };
 }
-return { spec, analyse, checker, spell, open, saveFiles, loadFiles, dropFiles, CHECKS, STATEMENT, needsDecision, score };
+/* ---------- the print file: made from the approved proof, exactly the finished size plus bleed ----------
+   plan = approval.print (job.print). Each page is drawn from the customer's own file with the same placement the
+   customer approved (enlarged / fitted / as it is), at 300 dpi (150 dpi for large format), into a PDF whose page is the
+   bleed size, with TrimBox = the cut and BleedBox = the page. Anything the placement reaches past the file's edge is filled
+   by carrying the file's edge colour out. Supplier gets this file and has nothing left to resize. */
+const IOS = typeof navigator !== 'undefined' && /iP(hone|ad|od)/.test(navigator.userAgent || '');
+async function printFile(files, plan, onProgress) {
+  if (!plan || !plan.pages || !plan.pages.length) throw new Error('No print plan');
+  files = [...files]; const docs = {}, imgs = {};
+  const MAXPX = IOS ? 16e6 : 40e6, MAXSIDE = IOS ? 8192 : 16000;
+  const pages = [];
+  for (const [n, pl] of plan.pages.entries()) {
+    onProgress && onProgress(n, plan.pages.length);
+    const f = files[pl.f]; if (!f) throw new Error('A file is missing');
+    let [W, H] = plan.mm; if (pl.r) [W, H] = [H, W];
+    const b = plan.bleed, bW = W + 2 * b, bH = H + 2 * b;
+    let dpi = plan.dpi || 300; dpi = Math.min(dpi, Math.sqrt(MAXPX / (bW * bH / 645.16)), MAXSIDE / (Math.max(bW, bH) / 25.4));
+    const ow = Math.round(bW / 25.4 * dpi), oh = Math.round(bH / 25.4 * dpi);
+    const c = document.createElement('canvas'); c.width = ow; c.height = oh; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, ow, oh);
+    const A = pl.a, isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+    if (isPdf) {
+      const lib = await pdfjs();
+      if (!docs[pl.f]) docs[pl.f] = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
+      const pg = await docs[pl.f].getPage(pl.p + 1), v1 = pg.getViewport({ scale: 1 });
+      const sc = ow / (A[2] * v1.width);
+      const vp = pg.getViewport({ scale: sc, offsetX: -A[0] * v1.width * sc, offsetY: -A[1] * v1.height * sc });
+      await pg.render({ canvasContext: g, viewport: vp, background: 'rgba(255,255,255,1)' }).promise;
+    } else {
+      if (!imgs[pl.f]) { const url = URL.createObjectURL(f); imgs[pl.f] = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('bad image')); i.src = url; }); }
+      const im = imgs[pl.f], sw = im.naturalWidth, sh = im.naturalHeight;
+      // the part of the picture inside the area, and where it lands on the page
+      const x0 = Math.max(0, A[0]), y0 = Math.max(0, A[1]), x1 = Math.min(1, A[0] + A[2]), y1 = Math.min(1, A[1] + A[3]);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(im, x0 * sw, y0 * sh, (x1 - x0) * sw, (y1 - y0) * sh, (x0 - A[0]) / A[2] * ow, (y0 - A[1]) / A[3] * oh, (x1 - x0) / A[2] * ow, (y1 - y0) / A[3] * oh);
+    }
+    // carry the edge out where the area reaches past the file (e.g. a 2 mm bleed file needing 3 mm, or plain edges)
+    const cx0 = Math.max(0, Math.round(-A[0] / A[2] * ow)), cy0 = Math.max(0, Math.round(-A[1] / A[3] * oh));
+    const cx1 = Math.min(ow, Math.round((1 - A[0]) / A[2] * ow)), cy1 = Math.min(oh, Math.round((1 - A[1]) / A[3] * oh));
+    if (cx1 > cx0 + 2 && cy1 > cy0 + 2) {
+      if (cx0 > 0) g.drawImage(c, cx0, cy0, 1, cy1 - cy0, 0, cy0, cx0, cy1 - cy0);
+      if (cx1 < ow) g.drawImage(c, cx1 - 1, cy0, 1, cy1 - cy0, cx1, cy0, ow - cx1, cy1 - cy0);
+      if (cy0 > 0) g.drawImage(c, 0, cy0, ow, 1, 0, 0, ow, cy0);
+      if (cy1 < oh) g.drawImage(c, 0, cy1 - 1, ow, 1, 0, cy1, ow, oh - cy1);
+    }
+    const jpg = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93));
+    pages.push({ jpg: new Uint8Array(await jpg.arrayBuffer()), pw: ow, ph: oh, wPt: bW / 25.4 * 72, hPt: bH / 25.4 * 72, bPt: b / 25.4 * 72, dpi: Math.round(dpi) });
+    c.width = c.height = 0;
+  }
+  Object.values(imgs).forEach(i => URL.revokeObjectURL(i.src));
+  Object.values(docs).forEach(d => { try { d.destroy(); } catch (e) { } });
+  return { blob: pdfWrite(pages, plan), dpi: Math.min(...pages.map(p => p.dpi)), pages: pages.length };
+}
+// a small PDF writer: one JPEG per page, page = bleed size, TrimBox = the cut
+function pdfWrite(pages, plan) {
+  const enc = new TextEncoder(), parts = [], offs = []; let pos = 0;
+  const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); pos += u.length; };
+  const f2 = v => (Math.round(v * 1000) / 1000).toString();
+  const nObj = 2 + pages.length * 3; const obj = (id, body) => { offs[id] = pos; put(`${id} 0 obj\n`); body(); put('\nendobj\n'); };
+  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((p, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`));
+  pages.forEach((p, i) => {
+    const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2, W = f2(p.wPt), H = f2(p.hPt), b = p.bPt;
+    obj(pid, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /BleedBox [0 0 ${W} ${H}] /TrimBox [${f2(b)} ${f2(b)} ${f2(p.wPt - b)} ${f2(p.hPt - b)}] /Resources << /XObject << /Im${i} ${iid} 0 R >> >> /Contents ${cid} 0 R >>`));
+    const cs = `q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+    obj(cid, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(iid, () => { put(`<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`); put(p.jpg); put('\nendstream'); });
+  });
+  const xref = pos;
+  put(`xref\n0 ${nObj + 1}\n0000000000 65535 f \n`); for (let i = 1; i <= nObj; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${nObj + 1} /Root 1 0 R /Info << /Producer (SMR print shop proof) /Title (Print file ${String(plan.hash || '').slice(0, 12)}) >> >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+return { spec, analyse, checker, spell, open, saveFiles, loadFiles, dropFiles, printFile, CHECKS, STATEMENT, needsDecision, score };
 })();

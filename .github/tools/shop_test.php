@@ -90,6 +90,16 @@ $Qe = shop_quote([['pid' => 'posters', 'sel' => $sel, 'qty' => $qty]], '', $NOW 
 ok($Qe['lines'][0]['sell'] > $held, 'no hold without a valid quote');
 $c['markup'] = $old; shop_cfg_save($c);
 $bad = false; try { shop_quote_save(['email' => 'nope', 'lines' => [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty]]], $NOW); } catch (Throwable $e) { $bad = true; } ok($bad, 'bad email refused');
+// owner 30 Nov: quote and order lines name the category and the listing, not the base product
+$FP = shop_product('flyers'); $fsel = null; $fq = 0;
+foreach ($FP['prices'] ?? [] as $k => $t) { $s = array_combine($FP['opts'], explode('|', $k)); if (($s['Size'] ?? '') === 'A5' && $t && shop_entries('flyers', $s, (int) array_key_first($t))) { $fsel = $s; $fq = (int) array_key_first($t); break; } }
+if (!$fsel) foreach (glob(SHOP_DATA . '/flyers--p*.json.php') as $f) { $raw = file_get_contents($f); $j = json_decode(substr($raw, strpos($raw, '{')), true); foreach (($j['prices'] ?? $j) as $k => $t) { $s = array_combine($FP['opts'], explode('|', $k)); if (($s['Size'] ?? '') === 'A5' && $t && shop_entries('flyers', $s, (int) array_key_first($t))) { $fsel = $s; $fq = (int) array_key_first($t); break 2; } } }
+ok(shop_line_label('flyers', ['Size' => 'A5'] + ($fsel ?: [])) === 'Flyers & leaflets: A5 Flyers', 'line label: base product + options -> "Flyers & leaflets: A5 Flyers"');
+ok(shop_line_label('posters', $sel) === 'Posters', 'line label: no "Posters: Posters" when the name is the category (' . shop_line_label('posters', $sel) . ')');
+if ($fsel) { $sqf = shop_quote_save(['name' => 'Asha', 'email' => 'asha@example.com', 'lines' => [['pid' => 'flyers', 'sel' => $fsel, 'qty' => $fq]]], $NOW);
+    $ql = json_decode(shop_quote_get($sqf['token'])['lines'], true)[0]['name'] ?? '';
+    ok($ql === 'Flyers & leaflets: A5 Flyers', 'saved quote line is named "Flyers & leaflets: A5 Flyers" (' . $ql . ')');
+    $mail = end($GLOBALS['SHOP_MAIL_SENT']); ok(strpos(json_encode($mail), 'Flyers & leaflets: A5 Flyers') !== false || strpos(json_encode($mail, JSON_UNESCAPED_UNICODE), 'Flyers & leaflets: A5 Flyers') !== false, 'quote email names the listing'); }
 
 
 section('Pricing');
@@ -292,6 +302,16 @@ $files = json_decode($ls[0]['files'], true);
 ok(count($files) === 1 && is_file(private_dir() . '/shop/' . $o['id'] . '/' . $files[0]['file']), 'artwork moved into the order folder');
 $pr = json_decode($ls[0]['proof'], true);
 ok($pr['by'] === 'Amina Khan' && $pr['files_sha256'][0] === hash('sha256', $pdf), 'proof record keeps name, time and the file hash');
+// print file made from the approved proof (proof.js printFile) travels with the line; the plan and accepted points are kept
+$pp = "%PDF-1.4\nprint file\n%%EOF"; $pid0 = shop_up_start('print-file-abc.pdf', strlen($pp), 'application/pdf'); shop_up_chunk($pid0, 0, $pp); shop_up_finish($pid0, hash('sha256', $pp));
+$l4 = $lines; $l4[0]['print_upload'] = $pid0; $l4[0]['print_dpi'] = 300;
+$l4[0]['proof'] += ['accepted' => ['Your image may print soft'], 'lowres' => ['dpi' => 120, 'accepted' => true], 'print' => ['v' => 1, 'mm' => [148, 210], 'bleed' => 3, 'dpi' => 300, 'hash' => 'abc', 'pages' => [['f' => 0, 'p' => 0, 'k' => 'grow', 'r' => 0, 'a' => [.02, .02, .96, .96], 't' => [.04, .03, .92, .94], 'x' => '<script>']]]];
+$Qz = shop_quote($l4, '', $NOW); $r4 = shop_create(['customer' => $cust, 'lines' => $l4, 'terms' => 1, 'shown_total' => $Qz['total']], $NOW);
+$ln4 = shop_line_row(shop_lines((int) $r4['order']['id'])[0]); $pr4 = $ln4['proof'];
+ok(!empty($ln4['print_file']['file']) && is_file(private_dir() . '/shop/' . $r4['order']['id'] . '/' . $ln4['print_file']['file']) && $ln4['print_file']['dpi'] === 300, 'print file saved with the order line');
+ok($pr4['lowres']['accepted'] && $pr4['accepted'] === ['Your image may print soft'] && $pr4['print']['pages'][0]['k'] === 'grow' && !isset($pr4['print']['pages'][0]['x']), 'approval keeps the soft-picture choice and a clean print plan');
+$l5 = $lines; $l5[0]['print_upload'] = 'nope-not-an-upload-id-x'; $Q5 = shop_quote($l5, '', $NOW); $r5 = shop_create(['customer' => $cust, 'lines' => $l5, 'terms' => 1, 'shown_total' => $Q5['total']], $NOW);
+ok(shop_line_row(shop_lines((int) $r5['order']['id'])[0])['print_file'] === null, 'no print file: the order still goes through');
 $url = shop_checkout($o);
 $sess = shop_order((int) $o['id'])['stripe_sess'];
 ok($STRIPE['sessions'][$sess]['amount_total'] === (int) $o['total'], 'Stripe total matches the order total exactly (incl. discount coupon)');
