@@ -37,6 +37,6 @@ def run(job):
         time.sleep(1)
     return log
 from concurrent.futures import ThreadPoolExecutor
-with ThreadPoolExecutor(int(os.environ.get('NB_THREADS', '6'))) as ex:
+with ThreadPoolExecutor(int(os.environ.get('NB_THREADS', '3'))) as ex:
     for l in ex.map(run, jobs): log += l
 open(f"nb-out/LOG-{os.environ.get('GITHUB_RUN_ID', 'x')}.txt", 'w').write('\n'.join(log) + '\n'); print('\n'.join(log))
