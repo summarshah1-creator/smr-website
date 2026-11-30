@@ -666,3 +666,4 @@ M['grove-corner']=('community','Grove Corner',['Grove Corner Youth','GC Dunstabl
 M['childrens-society']=('charities',"The Children's Society",["Children's Society","Houghton Regis Youth Club (The Children's Society)"],[('hand/childrens-society-logo.svg','logo')])
 M['houghton-regis-tc']=('community','Houghton Regis Town Council',['HRTC','Houghton Regis Town Council youth groups'],[('hand/houghton-regis-tc-logo.png','logo')])
 M['augb-luton']=('community','Association of Ukrainians in Great Britain (Luton branch)',['AUGB Luton','Association of Ukrainians in Great Britain','Luton Ukrainian community'],[('hand/augb-luton-logo.svg','logo')])
+M['hockwell-ring'][3][:]=[('hand/hockwell-ring-logo.png','logo'), ('hand/hockwell-ring-logo-on-dark.png','logo-on-dark')]  # owner's new HRM logo, 30 Nov 2026
