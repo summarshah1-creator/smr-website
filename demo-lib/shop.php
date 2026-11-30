@@ -169,6 +169,19 @@ function shop_product(string $pid): ?array {
 /* The supplier options for one spec + quantity, straight from the data files (chunked products load their part). */
 // Options the owner has put on hold (30 Nov 2026): kept in the data for bespoke quotes, never sold online.
 // index.json "optHold": {product id: [{"o": option, "v": [values], "unless": {option: [values]}}]}
+// Supplier price lines that failed the 30 Nov price check (scraped before the supplier's calculator updated etc.):
+// never sold until re-checked. index.json "hidePid": [price_id, ...]
+function shop_hidden_pids(): array {
+    static $H = null;
+    if ($H === null) { $j = shop_read_json('index.json'); $H = array_fill_keys(array_map('strval', (array) ($j['hidePid'] ?? [])), 1); }
+    return $H;
+}
+function shop_strip_hidden(array $byQ): array {
+    $H = shop_hidden_pids(); if (!$H) return $byQ;
+    $o = [];
+    foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $k = array_values(array_filter($es, function ($e) use ($H) { return !isset($H[(string) ($e[3] ?? '')]); })); if ($k) $o[$q] = $k; }
+    return $o;
+}
 function shop_opt_held(array $ids, array $sel): bool {
     static $H = null;
     if ($H === null) { $j = shop_read_json('index.json'); $H = is_array($j['optHold'] ?? null) ? $j['optHold'] : []; }
@@ -196,10 +209,11 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
             $prices = $part + $prices;
         }
     }
-    $t = $prices[$key][(string) $qty] ?? null;
+    $row = shop_strip_hidden((array) ($prices[$key] ?? []));
+    $t = $row[(string) $qty] ?? null;
     if (!is_array($t) || !$t) return null;
     // quantity ladder (shop_ladder): each entry carries [6] = ladder price, [7] = normal price, in whole pounds
-    $lad = shop_ladder($prices[$key], shop_cfg());
+    $lad = shop_ladder($row, shop_cfg());
     foreach ($t as $i => $e) { $x = $lad[$qty][$i] ?? $lad[(string) $qty][$i] ?? null; if ($x) { $t[$i][6] = $x[0]; $t[$i][7] = $x[1]; } }
     return $t;
 }

@@ -134,7 +134,7 @@ function shop_pub_entry(array $e, array $c, ?array $lad = null): array {
 }
 function shop_pub_prices(array $pr, array $c): array {
     $o = [];
-    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; $lad = shop_ladder($byQ, $c);
+    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; $byQ = shop_strip_hidden($byQ); if (!$byQ) continue; $lad = shop_ladder($byQ, $c);
         foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $o[$key][$q] = []; foreach ($es as $i => $e) $o[$key][$q][] = shop_pub_entry($e, $c, $lad[$q][$i] ?? null); } }
     return $o;
 }

@@ -125,6 +125,7 @@ async function product(id) {
   if (!PROD[id]) {
     try { PROD[id] = await loadProduct(id); }
     catch (e) { delete BUNDLES[(INDEX && (INDEX.products.find(x => x.id === id) || {}).f) || '']; PROD[id] = await loadProduct(id, true); }
+    if (PROD[id] && PROD[id].prices) stripHidden(PROD[id].prices);
   }
   return PROD[id];
 }
@@ -138,11 +139,13 @@ ALT_IMG['power-banks'] = ['power-banks-all', 'power-banks-4000-red', 'power-bank
 const pimg = (p, size = 400) => p.img ? `src="img/p-${p.img}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
 function fillThumbs(root) { if (window.Thumb && INDEX) Thumb.fill(root || app, id => INDEX.products.find(x => x.id === id)); }
 // big products keep their prices in smaller files (per size, or size + pages); load the one we need
+// price lines that failed the price check (index.json hidePid) are never shown or sold
+const stripHidden = pr => { const H = INDEX && INDEX._hid || (INDEX && (INDEX._hid = new Set(INDEX.hidePid || []))); if (!H || !H.size || !pr) return pr; for (const k in pr) { const r = pr[k]; for (const q in r) { r[q] = (r[q] || []).filter(e => !H.has(String(e[3]))); if (!r[q].length) delete r[q]; } if (!Object.keys(r).length) delete pr[k]; } return pr; };
 async function ensurePrices(p, sel) {
   if (!p.chunks) return;
   const f = p.chunks.files[p.opts.slice(0, p.chunks.n).map(o => sel[o]).join('|')];
   if (!f) return; p._got = p._got || {};
-  if (!p._got[f]) p._got[f] = getJSON(f).catch(() => getJSON(f, true)).then(part => Object.assign(p.prices, part.prices || part));
+  if (!p._got[f]) p._got[f] = getJSON(f).catch(() => getJSON(f, true)).then(part => Object.assign(p.prices, stripHidden(part.prices || part)));
   try { await p._got[f]; } catch (e) { delete p._got[f]; throw e; }
 }
 // One photo per product, chosen to match the selected size. 'wall'/'table' are drawn to real scale.
