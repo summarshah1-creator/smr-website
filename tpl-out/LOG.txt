@@ -1,0 +1,87 @@
+OK 41826226 tpl-out/d39eo07iavn1vt/ip_bollard-cover.psd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/13c1ba72-64cf-4ee3-85a9-18585b9e94c5/ip_bollard-cover.psd
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/1a17fb64-6694-4b45-81a5-6d65345a3fc6/Oversized HTTP Error 403: Forbidden
+FAIL A4 unknown url type: 'A4'
+FAIL – unknown url type: '–'
+FAIL Interlocking unknown url type: 'Interlocking'
+FAIL - unknown url type: '-'
+FAIL 0mm unknown url type: '0mm'
+FAIL Capacity.ai unknown url type: 'Capacity.ai'
+OK 100603 tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/2e6b8d9a-99cd-407f-b522-1b734014cebe/Lightbox-DoubleSided.ai
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/3731fdef-7ca4-4c34-a71c-23e292c31c64/Oversized HTTP Error 403: Forbidden
+FAIL A4 unknown url type: 'A4'
+FAIL – unknown url type: '–'
+FAIL Interlocking unknown url type: 'Interlocking'
+FAIL - unknown url type: '-'
+FAIL 0mm unknown url type: '0mm'
+FAIL Capacity.psd unknown url type: 'Capacity.psd'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/481981e3-eeb0-446b-95c9-0cf67b4b34e1/Oversized HTTP Error 403: Forbidden
+FAIL A4 unknown url type: 'A4'
+FAIL – unknown url type: '–'
+FAIL Interlocking unknown url type: 'Interlocking'
+FAIL - unknown url type: '-'
+FAIL 0mm unknown url type: '0mm'
+FAIL Capacity.indd unknown url type: 'Capacity.indd'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/4984a7d9-6b13-4d02-ac79-22edbaba2c99/Oversized HTTP Error 403: Forbidden
+FAIL A4 unknown url type: 'A4'
+FAIL – unknown url type: '–'
+FAIL Interlocking unknown url type: 'Interlocking'
+FAIL - unknown url type: '-'
+FAIL 0mm unknown url type: '0mm'
+FAIL Capacity.pdf unknown url type: 'Capacity.pdf'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/4d163f8b-69e9-40b3-a673-e22e3254c9b8/Perforated HTTP Error 403: Forbidden
+FAIL C-Fold unknown url type: 'C-Fold'
+FAIL Leaflet unknown url type: 'Leaflet'
+FAIL Template.ai unknown url type: 'Template.ai'
+OK 1101824 tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.indd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/5fbd0c50-937e-431c-9efa-a4c8d377967d/Lightbox-DoubleSided.indd
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/617d8c7b-3e7f-4d7c-b406-646a3b4401c2/Small HTTP Error 403: Forbidden
+FAIL Paper unknown url type: 'Paper'
+FAIL Bags.ai unknown url type: 'Bags.ai'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/68a432e7-ad3a-4f5b-a854-8a35975129d9/800x2280mm HTTP Error 403: Forbidden
+FAIL Stretch unknown url type: 'Stretch'
+FAIL Banner unknown url type: 'Banner'
+FAIL Standard.indd unknown url type: 'Standard.indd'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/71095b1e-2ff6-481f-9e10-2af2ed169a13/C-Fold HTTP Error 403: Forbidden
+FAIL Perforation.pdf unknown url type: 'Perforation.pdf'
+OK 1769472 tpl-out/d39eo07iavn1vt/ip_bollard-cover.indd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/94af76f3-a407-479f-aae4-f8f7652ac37a/ip_bollard-cover.indd
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/9bad6ec2-9f02-41de-92d0-c0d21d2883d3/800x2280mm HTTP Error 403: Forbidden
+FAIL Stretch unknown url type: 'Stretch'
+FAIL Banner unknown url type: 'Banner'
+FAIL Standard.pdf unknown url type: 'Standard.pdf'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/9e2e92da-7348-41a3-b540-7d7836d71e29/Perforated HTTP Error 403: Forbidden
+FAIL C-Fold unknown url type: 'C-Fold'
+FAIL Leaflet unknown url type: 'Leaflet'
+FAIL Template.psd unknown url type: 'Template.psd'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/a1e90d44-9797-4b69-9888-69ba2fd730bc/Small HTTP Error 403: Forbidden
+FAIL Paper unknown url type: 'Paper'
+FAIL Bags.indd unknown url type: 'Bags.indd'
+OK 702105 tpl-out/d39eo07iavn1vt/ip_bollard-cover.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/baaaa251-5e2d-44d8-8261-75c6c433d5b0/ip_bollard-cover.pdf
+OK 429669 tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/cab9b7f8-cc20-43b3-b13b-1e49b184c354/Lightbox-DoubleSided.pdf
+OK 15099437 tpl-out/d39eo07iavn1vt/ip_bollard-cover.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/d21d8d09-539f-4a0b-8858-813c0461d9d7/ip_bollard-cover.ai
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/efd59f3b-b9cd-4dae-b9cd-94be134e38bc/800x2280mm HTTP Error 403: Forbidden
+FAIL Stretch unknown url type: 'Stretch'
+FAIL Banner unknown url type: 'Banner'
+FAIL Standard.ai unknown url type: 'Standard.ai'
+FAIL https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/fdb18bd5-67d0-43a1-bd5e-9498f60c654d/Small HTTP Error 403: Forbidden
+FAIL Paper unknown url type: 'Paper'
+FAIL Bags.pdf unknown url type: 'Bags.pdf'
+OK 1320853 tpl-out/cheapestprintonline/booklets-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/booklets-pdf-templates.zip?v=20261125.2
+OK 189194 tpl-out/cheapestprintonline/business-cards-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/business-cards-pdf-templates.zip?v=20261125.2
+OK 1133082 tpl-out/cheapestprintonline/christmas-cards-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/christmas-cards-pdf-templates.zip?v=20261125.2
+OK 1886871 tpl-out/cheapestprintonline/foamboard-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/foamboard-pdf-templates.zip?v=20261125.2
+OK 1133068 tpl-out/cheapestprintonline/greeting-cards-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/greeting-cards-pdf-templates.zip?v=20261125.2
+OK 1321110 tpl-out/cheapestprintonline/menus-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/menus-pdf-templates.zip?v=20261125.2
+OK 20802040 tpl-out/cheapestprintonline/mesh-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/mesh-banners-pdf-templates.zip?v=20261125.2
+OK 20801876 tpl-out/cheapestprintonline/pvc-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/pvc-banners-pdf-templates.zip?v=20261125.2
+OK 755086 tpl-out/cheapestprintonline/roller-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/roller-banners-pdf-templates.zip?v=20261125.2
+OK 20802418 tpl-out/cheapestprintonline/vinyl-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/vinyl-banners-pdf-templates.zip?v=20261125.2
+OK 47079 tpl-out/instantprint/folding-guide-2022-update.pdf <- https://www.instantprint.co.uk/umbraco-media/11153/folding-guide-2022-update.pdf
+OK 58855 tpl-out/instantprint/spot-uv-artwork-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/11511/spot-uv-artwork-guide.pdf
+OK 97570 tpl-out/instantprint/foil-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/11529/foil-guide.pdf
+OK 646916 tpl-out/instantprint/exhibition-display-stand-2x3-ip.pdf <- https://www.instantprint.co.uk/umbraco-media/15460/exhibition-display-stand-2x3-ip.pdf
+OK 85081 tpl-out/instantprint/spot-uv.pdf <- https://www.instantprint.co.uk/umbraco-media/6273/spot-uv.pdf
+OK 53151 tpl-out/instantprint/folding-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/7244/folding-guide.pdf
+OK 316150 tpl-out/instantprint/37mm-circle-sticker-blank-template.psd <- https://www.instantprint.co.uk/umbraco-media/8144/37mm-circle-sticker-blank-template.psd
+OK 1587282 tpl-out/instantprint/37mm-circle-sticker-blank-template.ai <- https://www.instantprint.co.uk/umbraco-media/8154/37mm-circle-sticker-blank-template.ai
+OK 689671 tpl-out/instantprint/37mm-circle-sticker-blank-template.pdf <- https://www.instantprint.co.uk/umbraco-media/8170/37mm-circle-sticker-blank-template.pdf
+OK 598650 tpl-out/instantprint/foil-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/8503/foil-guide.pdf
+OK 718578 tpl-out/instantprint/foiling-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/8528/foiling-guide.pdf
