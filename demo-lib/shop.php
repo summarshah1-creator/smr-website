@@ -67,7 +67,7 @@ function shop_kv_set(string $k, string $v): void { shop_db()->prepare('INSERT OR
 function shop_cfg(): array {
     $c = json_decode(shop_kv('cfg'), true) ?: [];
     return $c + ['markup' => null, 'checkout' => 0, 'buffer' => 0.0, 'extra_day' => 0, 'discounts' => [], 'stripe' => '', 'use_jobs_stripe' => 1,
-        'delivery' => SHOP_DELIVERY, 'delivery_mode' => 'free', 'proof_cap' => 10.0, 'box' => ['host' => '', 'email' => '', 'pass' => ''], 'push' => 1, 'email_customers' => 1];
+        'delivery' => SHOP_DELIVERY, 'delivery_mode' => 'separate', 'proof_cap' => 10.0, 'box' => ['host' => '', 'email' => '', 'pass' => ''], 'push' => 1, 'email_customers' => 1];
 }
 function shop_cfg_save(array $c): void { shop_kv_set('cfg', json_encode($c)); }
 function shop_stripe_key(): string {
