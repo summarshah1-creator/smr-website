@@ -26,6 +26,27 @@ if ($method === 'GET') {
         json_out(['ok' => true, 'order' => shop_order_public($o)]);
     }
     if ($a === 'cfg') json_out(['ok' => true, 'cfg' => shop_cfg_public()]);
+    if ($a === 'pdata') {   // price data for the shop page: customer prices only, no costs or supplier names
+        $f = (string) ($_GET['f'] ?? '');
+        $j = preg_match('/^[a-z0-9][a-z0-9._-]*\.json$/', $f) ? shop_pub_json($f) : null;
+        if ($j === null) { http_response_code(404); header('Content-Type: application/json'); exit('{"ok":false}'); }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: ' . (isset($_GET['v']) ? 'public, max-age=86400' : 'no-cache'));
+        exit($j);
+    }
+    if ($a === 'quote_get') {
+        if (too_many($ipk . ':qg', 60, 600)) $fail('Please slow down a little.', 429);
+        $q = shop_quote_get((string) ($_GET['k'] ?? ''));
+        if (!$q) { note_fail($ipk . ':qg'); $fail('We couldn\'t find that quote.', 404); }
+        json_out(['ok' => true, 'quote' => shop_quote_public_row($q)]);
+    }
+    if ($a === 'adm_pack') {   // owner only: evidence pack ZIP for one problem report
+        if (!admin_token()) { http_response_code(403); exit('Log in to SMR Admin first.'); }
+        try { $zf = shop_issue_pack((int) ($_GET['id'] ?? 0)); } catch (Throwable $e) { http_response_code(404); exit('Not found'); }
+        header('Content-Type: application/zip'); header('Content-Length: ' . filesize($zf));
+        header('Content-Disposition: attachment; filename="problem-' . (int) $_GET['id'] . '-evidence.zip"');
+        readfile($zf); @unlink($zf); exit;
+    }
     if ($a === 'file') {   // owner only: artwork and issue photos
         if (!admin_token()) { http_response_code(403); exit('Log in to SMR Admin first.'); }
         $o = shop_order((int) ($_GET['o'] ?? 0)); $f = basename((string) ($_GET['f'] ?? ''));
@@ -42,6 +63,15 @@ if ($method === 'GET') {
 
 if ($method !== 'POST') $fail('POST only', 405);
 if (!same_origin()) $fail('Bad origin', 403);
+
+/* ---------- photo for a problem report (raw body) ---------- */
+if ($a === 'issue_photo') {
+    if (too_many($ipk . ':iph', 40, 3600)) $fail('Too many photos at once. Please wait a few minutes.', 429);
+    note_fail($ipk . ':iph');
+    $o = shop_order_by_token((string) ($_GET['k'] ?? '')); if (!$o) $fail('Order not found.', 404);
+    $data = (string) file_get_contents('php://input', false, null, 0, 15 * 1048576 + 1);
+    try { json_out(['ok' => true] + shop_issue_photo($data, (string) ($_GET['n'] ?? ''), (string) ($_GET['t'] ?? ''))); } catch (Throwable $e) { $fail($e->getMessage()); }
+}
 
 /* ---------- upload pieces (raw body, so big files never sit in PHP memory twice) ---------- */
 if ($a === 'up_chunk') {
@@ -60,7 +90,7 @@ switch ($a) {
     case 'quote':   // prices a basket (used on the review step and the basket so the page always shows the server's figures)
         if (too_many($ipk . ':q', 120, 600)) $fail('Please slow down a little.', 429);
         note_fail($ipk . ':q');
-        try { $Q = shop_quote((array) ($in['lines'] ?? []), (string) ($in['discount'] ?? '')); }
+        try { $Q = shop_quote((array) ($in['lines'] ?? []), (string) ($in['discount'] ?? ''), 0, (string) ($in['quote_ref'] ?? '')); }
         catch (Throwable $e) { $fail($e->getMessage()); }
         $pc = (string) ($in['postcode'] ?? '');
         json_out(['ok' => true, 'quote' => shop_quote_public($Q), 'postcode' => $pc === '' ? null : ['valid' => shop_pc_valid($pc), 'mainland' => shop_pc_mainland($pc), 'pc' => shop_pc($pc)]]);
@@ -71,6 +101,17 @@ switch ($a) {
         if (!$Q['disc']) json_out(['ok' => false, 'error' => 'That code isn\'t valid.']);
         if (($Q['disc']['why'] ?? '') === 'min') json_out(['ok' => false, 'error' => 'That code needs an order of ' . shop_money((int) round($Q['disc']['min'] * 100)) . ' or more.']);
         json_out(['ok' => true, 'code' => $Q['disc']['code'], 'type' => $Q['disc']['type'], 'value' => $Q['disc']['value'], 'off' => $Q['discount'], 'quote' => shop_quote_public($Q)]);
+    case 'quote_save':   // "Save this quote": prices held for 7 days, emailed, and the owner gets a lead
+        if (too_many($ipk . ':qs', 8, 3600)) $fail('You\'ve saved a few quotes already. Please wait a little or message us.', 429);
+        note_fail($ipk . ':qs');
+        try { $r = shop_quote_save($in); } catch (Throwable $e) { $fail($e->getMessage()); }
+        json_out(['ok' => true, 'url' => $r['url'], 'token' => $r['token'], 'emailed' => $r['emailed']]);
+    case 'issue':   // customer reports a problem with one item
+        if (too_many($ipk . ':iss', 6, 3600)) $fail('Please wait a little before sending another report.', 429);
+        $o = shop_order_by_token((string) ($in['k'] ?? '')); if (!$o) $fail('Order not found.', 404);
+        note_fail($ipk . ':iss');
+        try { $iid = shop_issue_report($o, $in); } catch (Throwable $e) { $fail($e->getMessage()); }
+        json_out(['ok' => true, 'id' => $iid]);
     case 'postcode':
         $pc = (string) ($in['postcode'] ?? '');
         json_out(['ok' => true, 'valid' => shop_pc_valid($pc), 'mainland' => shop_pc_mainland($pc), 'pc' => shop_pc($pc)]);
@@ -223,10 +264,12 @@ switch ($a) {
         $c = shop_cfg();
         if (array_key_exists('markup', $in)) {
             $m = $in['markup'];
-            if ($m === null || $m === '' || $m === false) $c['markup'] = null;
+            if ($m === null || $m === '' || $m === false || $m === 'default') $c['markup'] = SHOP_PRICING;
+            elseif (($m['type'] ?? '') === 'model') { $mm = shop_model_clean($m); if (!$mm) $fail('Please check the pricing figures: every figure needs to be 0 or more, bands need to go up, and the card fee under 20%.'); $c['markup'] = $mm; }
             else { $m = ['type' => ($m['type'] ?? '') === 'times' ? 'times' : 'percent', 'value' => round((float) ($m['value'] ?? 0), 3)]; if (!shop_markup_ok($m)) $fail('Enter a markup above 0% (or a multiplier of 1 or more).'); $c['markup'] = $m; }
         }
         if (isset($in['checkout'])) { if ((int) $in['checkout'] && !shop_markup_ok($c['markup'])) $fail('Set your markup first: checkout can\'t open at cost price.'); $c['checkout'] = (int) !empty($in['checkout']); }
+        if (isset($in['issue_days'])) $c['issue_days'] = max(1, min(60, (int) $in['issue_days']));
         if (isset($in['buffer'])) $c['buffer'] = max(0, min(12, round((float) $in['buffer'], 2)));
         if (isset($in['extra_day'])) $c['extra_day'] = max(0, min(5, (int) $in['extra_day']));
         if (isset($in['proof_cap'])) $c['proof_cap'] = max(0, min(500, round((float) $in['proof_cap'], 2)));
@@ -263,6 +306,26 @@ switch ($a) {
         }
         shop_cfg_save($c);
         json_out(['ok' => true, 'cfg' => shop_cfg_admin()]);
+    case 'adm_price_try':   // examples for figures not saved yet (live table in Settings)
+        $mm = shop_model_clean((array) ($in['markup'] ?? []));
+        if (!$mm) json_out(['ok' => false, 'error' => 'Check the figures.']);
+        json_out(['ok' => true, 'examples' => shop_price_examples($mm)]);
+    case 'adm_issues':   // problems reported by customers (and logged by the owner)
+        $pdo = shop_issues_db();
+        if (!empty($in['id'])) {
+            $st = $pdo->prepare('SELECT * FROM shop_issues WHERE id = ?'); $st->execute([(int) $in['id']]); $i = $st->fetch(); if (!$i) $fail('Not found.', 404);
+            if (isset($in['sup_status'])) {
+                $ss = array_key_exists($in['sup_status'], SHOP_ISSUE_ST) ? $in['sup_status'] : 'new';
+                $dec = isset($in['decision']) ? mb_substr(trim((string) $in['decision']), 0, 1000) : $i['decision'];
+                $closed = in_array($ss, ['reprint', 'refund', 'rejected', 'closed'], true);
+                $pdo->prepare('UPDATE shop_issues SET sup_status = ?, decision = ?, status = ?, closed_at = ?, updated = ? WHERE id = ?')->execute([$ss, $dec, $closed ? 'closed' : 'open', $closed ? now() : 0, now(), (int) $i['id']]);
+                shop_ev((int) $i['order_id'], 'Problem ' . (int) $i['id'] . ': ' . SHOP_ISSUE_ST[$ss] . ($dec !== '' ? ' · ' . mb_substr($dec, 0, 120) : ''), (int) $i['line_id'], 'owner');
+                $st->execute([(int) $i['id']]); $i = $st->fetch();
+            }
+            json_out(['ok' => true, 'issue' => shop_issue_row($i)]);
+        }
+        $rows = $pdo->query('SELECT * FROM shop_issues ORDER BY (status = \'open\') DESC, at DESC LIMIT 200')->fetchAll();
+        json_out(['ok' => true, 'issues' => array_map('shop_issue_row', $rows), 'labels' => SHOP_ISSUE_ST]);
     case 'adm_box_test':
         $b = shop_box_cfg(); if (!$b) $fail('Fill in the ordering mailbox first.');
         try { $im = new SmrImap($b); $n = $im->select('INBOX'); json_out(['ok' => true, 'count' => $n]); } catch (Throwable $e) { $fail('Mailbox: ' . $e->getMessage()); }

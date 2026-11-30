@@ -22,7 +22,7 @@ const SHOP_SUPPLIERS = [
 ];
 /* What SMR pays each supplier for delivery (pounds inc VAT). Same as shop/config.js; editable in SMR Admin → Shop → Settings. */
 /* bundle = the supplier charges once per order (confirmed from its own published wording); otherwise every item is costed with its own charge.
-   together = everything from that supplier in one order ships as one parcel, on the slowest item's date. See shop/DELIVERY-RULES.md. */
+   together = everything from that supplier in one order ships as one parcel, on the slowest item's date. See .github/tools/shop-docs/DELIVERY-RULES.md. */
 const SHOP_DELIVERY = [
     'IP' => ['name' => 'instantprint', 'fee' => 5.99, 'freeOverExVat' => 75, 'bundle' => false],
     'SP' => ['name' => 'Solopress', 'fee' => 0, 'bundle' => false],
@@ -75,8 +75,9 @@ function shop_cfg(): array {
     // supplier rules: saved fees laid over the built-in rules (so new flags like bundle/together always come through)
     $dl = SHOP_DELIVERY; foreach ((array) ($c['delivery'] ?? []) as $k => $v) if (isset($dl[$k]) && is_array($v) && isset($v['fee'])) { $base = $dl[$k]; unset($base['freeOverExVat'], $base['freeOverIncVat']); $dl[$k] = array_intersect_key($v, ['fee' => 1, 'freeOverExVat' => 1, 'freeOverIncVat' => 1]) + $base; }
     $c['delivery'] = $dl;
-    $c['delivery_mode'] = 'free';   // the shop always shows free delivery: each price carries its supplier's charge
-    return $c + ['markup' => null, 'checkout' => 0, 'buffer' => 0.0, 'extra_day' => 0, 'discounts' => [], 'stripe' => '', 'use_jobs_stripe' => 1,
+    $c['delivery_mode'] = 'free';
+    if (!array_key_exists('markup', $c) || $c['markup'] === null) $c['markup'] = SHOP_PRICING;   // pricing is always on; checkout has its own switch   // the shop always shows free delivery: each price carries its supplier's charge
+    return $c + ['markup' => SHOP_PRICING, 'issue_days' => 7, 'checkout' => 0, 'buffer' => 0.0, 'extra_day' => 0, 'discounts' => [], 'stripe' => '', 'use_jobs_stripe' => 1,
         'delivery' => SHOP_DELIVERY, 'delivery_mode' => 'separate', 'proof_cap' => 10.0, 'box' => ['host' => '', 'email' => '', 'pass' => ''], 'push' => 1, 'email_customers' => 1];
 }
 function shop_cfg_save(array $c): void { shop_kv_set('cfg', json_encode($c)); }
@@ -87,7 +88,7 @@ function shop_stripe_key(): string {
     return '';
 }
 /* A markup must be set before anything can be sold (owner rule: never go live at cost price). */
-function shop_markup_ok(?array $m): bool { return is_array($m) && in_array($m['type'] ?? '', ['percent', 'times'], true) && (float) ($m['value'] ?? 0) > 0 && ($m['type'] !== 'times' || (float) $m['value'] >= 1); }
+function shop_markup_ok(?array $m): bool { if (is_array($m) && ($m['type'] ?? '') === 'model') return shop_model_ok($m); return is_array($m) && in_array($m['type'] ?? '', ['percent', 'times'], true) && (float) ($m['value'] ?? 0) > 0 && ($m['type'] !== 'times' || (float) $m['value'] >= 1); }
 function shop_payable(): array {
     $c = shop_cfg(); $why = [];
     if (!shop_markup_ok($c['markup'])) $why[] = 'markup';
@@ -97,13 +98,14 @@ function shop_payable(): array {
 }
 function shop_cfg_public(): array {   // what the shop page is told (no secrets, no discount codes)
     $c = shop_cfg();
-    return ['markup' => shop_markup_ok($c['markup']) ? $c['markup'] : null, 'checkoutEnabled' => !shop_payable(), 'cutoffBufferHours' => (float) $c['buffer'],
-        'extraDays' => (int) $c['extra_day'], 'delivery' => $c['delivery'], 'deliveryMode' => $c['delivery_mode'], 'spellCheckLive' => true, 'server' => true, 'discounts' => new stdClass()];
+    // prices arrive already worked out (served mode): the page never sees costs, suppliers or the profit rules
+    return ['markup' => null, 'served' => true, 'dataUrl' => '/shop/api.php?a=pdata&f=', 'checkoutEnabled' => !shop_payable(), 'cutoffBufferHours' => (float) $c['buffer'],
+        'extraDays' => (int) $c['extra_day'], 'delivery' => shop_pub_rules($c['delivery']), 'issueDays' => shop_issue_days(), 'deliveryMode' => $c['delivery_mode'], 'spellCheckLive' => true, 'server' => true, 'discounts' => new stdClass()];
 }
 function shop_cfg_admin(): array {
     $c = shop_cfg(); $k = shop_stripe_key();
     $box = $c['box'];
-    return ['markup' => $c['markup'], 'checkout' => (int) $c['checkout'], 'buffer' => (float) $c['buffer'], 'extra_day' => (int) $c['extra_day'], 'discounts' => $c['discounts'],
+    return ['markup' => $c['markup'], 'pricing_default' => SHOP_PRICING, 'examples' => shop_markup_ok($c['markup']) && ($c['markup']['type'] ?? '') === 'model' ? shop_price_examples($c['markup']) : [], 'issue_days' => shop_issue_days(), 'checkout' => (int) $c['checkout'], 'buffer' => (float) $c['buffer'], 'extra_day' => (int) $c['extra_day'], 'discounts' => $c['discounts'],
         'stripe' => $k !== '', 'stripe_own' => $c['stripe'] !== '', 'stripe_hint' => $k !== '' ? substr($k, 0, 8) . '…' . substr($k, -4) : '', 'stripe_test' => strpos($k, 'sk_test_') === 0,
         'use_jobs_stripe' => (int) $c['use_jobs_stripe'], 'delivery' => $c['delivery'], 'delivery_mode' => $c['delivery_mode'], 'proof_cap' => (float) $c['proof_cap'],
         'proof_spent' => round((float) shop_kv('pr-spent-' . date('Y-m'), '0'), 3), 'proof_checks' => (int) shop_kv('pr-n-' . date('Y-m'), '0'),
@@ -117,6 +119,7 @@ function shop_p(float $pounds): int { return (int) round($pounds * 100); }
 function shop_sell(float $cost, ?array $m = null): int {
     $m = $m ?? shop_cfg()['markup'];
     if (!shop_markup_ok($m)) return shop_p($cost);
+    if ($m['type'] === 'model') return shop_price_for($cost, $m) * 100;
     $v = $m['type'] === 'percent' ? $cost * (1 + (float) $m['value'] / 100) : $cost * (float) $m['value'];
     return (int) ceil(round($v, 6)) * 100;
 }
@@ -143,14 +146,13 @@ function shop_product(string $pid): ?array {
     static $cache = [];
     if (!preg_match('/^[a-z0-9-]{2,40}$/', $pid)) return null;
     if (isset($cache[$pid])) return $cache[$pid];
-    $f = SHOP_DATA . '/' . $pid . '.json';
-    if (is_file($f)) $p = json_decode((string) file_get_contents($f), true);
+    if (shop_data_file($pid . '.json') !== '') $p = shop_read_json($pid . '.json');
     else { // small products share one file per category (index.json says which)
         static $ix = null, $bund = [];
-        if ($ix === null) { $ix = []; $j = json_decode((string) @file_get_contents(SHOP_DATA . '/index.json'), true); foreach (($j['products'] ?? []) as $e) if (!empty($e['f'])) $ix[$e['id']] = $e['f']; }
+        if ($ix === null) { $ix = []; $j = shop_read_json('index.json'); foreach (($j['products'] ?? []) as $e) if (!empty($e['f'])) $ix[$e['id']] = $e['f']; }
         $bf = $ix[$pid] ?? '';
-        if ($bf === '' || !preg_match('/^c-[a-z0-9-]+\.json$/', $bf) || !is_file(SHOP_DATA . '/' . $bf)) return null;
-        if (!isset($bund[$bf])) $bund[$bf] = json_decode((string) file_get_contents(SHOP_DATA . '/' . $bf), true) ?: [];
+        if ($bf === '' || !preg_match('/^c-[a-z0-9-]+\.json$/', $bf) || shop_data_file($bf) === '') return null;
+        if (!isset($bund[$bf])) $bund[$bf] = shop_read_json($bf) ?: [];
         $p = $bund[$bf][$pid] ?? null;
     }
     if (!is_array($p) || empty($p['opts'])) return null;
@@ -167,8 +169,8 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
     if (!isset($prices[$key]) && !empty($p['chunks']['files'])) {
         $ck = implode('|', array_slice($vals, 0, (int) $p['chunks']['n']));
         $file = $p['chunks']['files'][$ck] ?? '';
-        if ($file !== '' && preg_match('/^[a-z0-9~._-]+\.json$/i', $file) && is_file(SHOP_DATA . '/' . $file)) {
-            $part = json_decode((string) file_get_contents(SHOP_DATA . '/' . $file), true) ?: [];
+        if ($file !== '' && shop_data_file($file) !== '') {
+            $part = shop_read_json($file) ?: [];
             if (isset($part['prices']) && is_array($part['prices'])) $part = $part['prices'];
             $prices = $part + $prices;
         }
@@ -263,7 +265,7 @@ function shop_discount(string $code, int $items, int $now = 0): ?array {
     return ['code' => $code, 'off' => $off, 'type' => $d['type'] ?? 'percent', 'value' => (float) $d['value']];
 }
 /* Prices a basket from the data files. $lines = [{pid, sel, qty, days (Y-m-d target), ...}]. Throws on anything that can't be priced. */
-function shop_quote(array $lines, string $code = '', int $now = 0): array {
+function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok = ''): array {
     $now = $now ?: now(); $c = shop_cfg(); $rules = $c['delivery'];
     if (!$lines) throw new RuntimeException('Your basket is empty.');
     if (count($lines) > 30) throw new RuntimeException('Too many items in one order. Please split it into two orders.');
@@ -295,6 +297,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0): array {
     }
     $supDel = shop_p(array_sum($R['fees']));
     $delivery = 0;
+    if ($qtok !== '') { $H = ['lines' => $out, 'items' => $items, 'total' => $items, 'margin' => 0]; shop_quote_hold($H, $qtok); $out = $H['lines']; $items = $H['items']; }
     $d = $code !== '' ? shop_discount($code, $items, $now) : null;
     $off = $d ? (int) $d['off'] : 0;
     return ['lines' => $out, 'items' => $items, 'delivery' => $delivery, 'discount' => $off, 'disc' => $d, 'total' => $items + $delivery - $off,
@@ -339,7 +342,7 @@ function shop_create(array $in, int $now = 0): array {
     if (empty($in['terms'])) $err[] = 'Please agree to the terms.';
     if ($err) throw new RuntimeException(implode(' ', $err));
     $lines = is_array($in['lines'] ?? null) ? array_values($in['lines']) : [];
-    $Q = shop_quote($lines, (string) ($in['discount'] ?? ''), $now);
+    $Q = shop_quote($lines, (string) ($in['discount'] ?? ''), $now, (string) ($in['quote_ref'] ?? ''));
     // the customer must see the price they pay: if the page showed a different total, stop and show the new one
     $shown = isset($in['shown_total']) ? (int) $in['shown_total'] : null;
     if ($shown !== null && $shown !== $Q['total']) return ['changed' => true, 'quote' => shop_quote_public($Q)];
@@ -548,9 +551,9 @@ function shop_lead(array $f): int {
     $pdo = cl_db(); $now = now();
     $pdo->prepare('INSERT INTO leads (name, business, phone, email, area, what, value, source, status, next_at, next_what, notes, via, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
         ->execute([mb_substr($f['name'] ?? '', 0, 80), mb_substr($f['business'] ?? '', 0, 120), mb_substr($f['phone'] ?? '', 0, 30), mb_substr($f['email'] ?? '', 0, 160), 'graphics',
-            mb_substr($f['what'] ?? 'Design request', 0, 200), 0, 'Print shop', 'new', $now + 3600, 'Reply to their design request', mb_substr($f['notes'] ?? '', 0, 4000), 'shop', $now, $now]);
+            mb_substr($f['what'] ?? 'Design request', 0, 200), 0, 'Print shop', 'new', $now + 3600, $f['next'] ?? 'Reply to their design request', mb_substr($f['notes'] ?? '', 0, 4000), 'shop', $now, $now]);
     $id = (int) $pdo->lastInsertId();
-    try { push_all('🎨 Design request: ' . ($f['business'] ?: $f['name'] ?: 'shop visitor'), mb_substr($f['what'] ?? '', 0, 120), '/demo-admin/#leads', 'shop-lead-' . $id); } catch (Throwable $e) {}
+    try { push_all(($f['push'] ?? '🎨 Design request: ') . (($f['business'] ?? '') ?: ($f['name'] ?? '') ?: 'shop visitor'), mb_substr($f['what'] ?? '', 0, 120), '/demo-admin/#leads', 'shop-lead-' . $id); } catch (Throwable $e) {}
     return $id;
 }
 function shop_brief_text(array $b): string {
@@ -808,8 +811,9 @@ function shop_order_row(array $o, bool $full = false): array {
 function shop_order_public(array $o): array {
     return ['no' => $o['no'], 'status' => $o['status'], 'first' => $o['first'], 'email' => $o['email'], 'total' => (int) $o['total'], 'delivery' => (int) $o['delivery'], 'discount' => (int) $o['discount'],
         'paid_at' => (int) $o['paid_at'], 'invoice' => $o['status'] !== 'pending' ? shop_invoice_url($o) : '',
-        'lines' => array_map(function ($l) { $p = json_decode($l['proof'], true) ?: [];
-            return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'name' => $l['name'], 'qty' => (int) $l['qty'], 'spec' => $l['spec'], 'sell' => (int) $l['sell'], 'arrive' => $l['new_arrive'] ?: $l['arrive'], 'delayed' => $l['new_arrive'] !== '',
+        'lines' => array_map(function ($l) use ($o) { $p = json_decode($l['proof'], true) ?: [];
+            $why = shop_issue_open_why($o, $l);
+            return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'pid' => $l['pid'] ?? '', 'sel' => json_decode($l['sel'] ?? '{}', true) ?: new stdClass(), 'can_report' => $why === '', 'report_why' => $why, 'name' => $l['name'], 'qty' => (int) $l['qty'], 'spec' => $l['spec'], 'sell' => (int) $l['sell'], 'arrive' => $l['new_arrive'] ?: $l['arrive'], 'delayed' => $l['new_arrive'] !== '',
                 'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? '', 'tracking' => $l['tracking'], 'art_mode' => $l['art_mode'],
                 'proof' => $p ? ['status' => $p['status'] ?? '', 'by' => $p['by'] ?? '', 'at' => $p['at'] ?? '', 'ref' => substr((string) (($p['files_sha256'][0] ?? '') ?: ($p['hash'] ?? '')), 0, 12)] : null]; }, shop_lines((int) $o['id']))];
 }
@@ -820,3 +824,4 @@ function shop_summary(): array {
         'mail' => (int) $pdo->query("SELECT COUNT(*) FROM shop_mail WHERE handled = 0 AND kind IN ('delay','problem')")->fetchColumn(),
         'waiting' => (int) $pdo->query("SELECT COUNT(*) FROM shop_lines l JOIN shop_orders o ON o.id = l.order_id WHERE o.status = 'paid' AND l.status IN ('art','proof','design')")->fetchColumn()];
 }
+require_once __DIR__ . '/shop_more.php';

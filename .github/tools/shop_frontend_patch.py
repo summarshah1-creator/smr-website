@@ -56,34 +56,34 @@ app = sub("function wireReview(f) {\n",
           "    };\n"
           "  }\n", app, 'pay with Stripe')
 
-# 4. order page from the server (after paying, and from the link in their emails)
-app = sub("function viewOrder(no) {\n  const o = store.get('orders', []).find(x => x.no === no);\n",
-          "function viewOrder(no) {\n  const o = store.get('orders', []).find(x => x.no === no);\n"
-          "  if (!o && window.SHOP_SERVER) { viewServerOrder(no); return; } //LIVE order\n", app, 'server order page')
-if 'function viewServerOrder' not in app:
-    app = sub("function viewHelp(k) {",
-          "async function viewServerOrder(token) {\n"
-          "  app.innerHTML = '<div class=\"empty\"><h1>Loading your order…</h1></div>';\n"
-          "  const j = await SHOP_SERVER.orderInfo(token);\n"
-          "  if (!j.ok) { app.innerHTML = '<div class=\"empty\"><h1>Order not found</h1><p>Please check the link in your email, or message us on WhatsApp.</p></div>'; return; }\n"
-          "  const o = j.order, pend = store.get('pending', null);\n"
-          "  if (o.status !== 'pending' && pend && pend.token === token) { basket = []; saveBasket(); store.set('discount', null); store.set('pending', null); }\n"
-          "  const fd = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';\n"
-          "  const st = { art: 'We need your artwork', proof: 'We’re checking your file and will send a proof', design: 'Our designer will be in touch', to_place: 'Going to print', placed: 'Being printed', printing: 'Being printed', dispatched: 'On its way', delivered: 'Delivered', issue: 'We’re sorting something out and will be in touch', cancelled: 'Cancelled' };\n"
-          "  app.innerHTML = `<div class=\"center\"><span class=\"eyebrow\">Order ${esc(o.no)}</span><h1>${o.status === 'pending' ? 'Payment not finished' : 'Thank you, ' + esc(o.first)}</h1><p class=\"lede\">${o.status === 'pending' ? 'Your card hasn’t been charged. You can go back to your basket and try again.' : 'Here’s where your order is up to. We’ve emailed a copy to ' + esc(o.email) + '.'}</p></div>\n"
-          "  <div class=\"two\"><div class=\"panel\">${o.lines.map(l => `<div style=\"margin:0 0 16px\"><b>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</b><br><span style=\"font-size:14px\">${esc(st[l.status] || l.status_label)}${l.arrive && ['to_place', 'placed', 'printing', 'dispatched'].includes(l.status) ? ' · arriving ' + fd(l.arrive) + (l.delayed ? ' (new date)' : '') : ''}</span>${l.tracking ? `<br><span style=\"font-size:14px\">Tracking: ${/^https?:/.test(l.tracking) ? `<a href=\"${esc(l.tracking)}\" target=\"_blank\" rel=\"noopener\">track your parcel</a>` : esc(l.tracking)}</span>` : ''}${l.proof && l.proof.status === 'approved' ? `<br><span style=\"font-size:13px;color:var(--ink2)\">Proof approved by ${esc(l.proof.by)}. Reference ${esc(l.proof.ref)}.</span>` : ''}${l.status === 'art' ? `<br><label class=\"btn small green\" style=\"margin-top:6px\">Upload your artwork<input type=\"file\" class=\"sr\" multiple accept=\".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png\" data-att=\"${l.n}\"></label>` : ''}</div>`).join('')}\n"
-          "  ${o.invoice ? `<p style=\"font-size:14px\"><a href=\"${esc(o.invoice)}\" target=\"_blank\" rel=\"noopener\">Your invoice</a></p>` : ''}</div>\n"
-          "  <aside class=\"sum\"><h3>Order summary</h3>${o.lines.map(l => `<div class=\"r\"><span>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</span><span>${money(l.sell / 100)}</span></div>`).join('')}<div class=\"r\"><span>Delivery</span><span>${o.delivery ? money(o.delivery / 100) : 'Free'}</span></div>${o.discount ? `<div class=\"r\"><span>Discount</span><span>−${money(o.discount / 100)}</span></div>` : ''}<div class=\"r t\"><span>Total</span><span>${money(o.total / 100)}</span></div></aside></div>\n"
-          "  <p class=\"center\">${o.status === 'pending' ? '<a class=\"btn green\" href=\"#/basket\">Back to your basket</a>' : '<a class=\"btn ghost\" href=\"#/products\">Back to the shop</a>'}</p>`;\n"
-          "  app.querySelectorAll('[data-att]').forEach(inp => inp.onchange = async () => { const files = [...inp.files]; if (!files.length) return; const line = o.lines.find(l => l.n === +inp.dataset.att); try { const r = await SHOP_SERVER.attach(token, line ? line.id || 0 : 0, files); toast(r.ok ? 'Thanks, we’ve got your artwork' : (r.error || 'Upload failed')); } catch (e) { toast(e.message); } viewServerOrder(token); });\n"
-          "}\n"
-          "function viewHelp(k) {", app, 'server order view')
+# 4. order page from the server: now built into app.js (viewServerOrder, marked //LIVE order); just check it is there
+if '//LIVE order' not in app or 'function viewServerOrder' not in app:
+    sys.exit('shop_frontend_patch: app.js has no server order page (viewServerOrder)')
 
 # 5. index.html: live settings + hook script, preview bar only while checkout is closed
 if 'config.php' not in idx:
-    idx = sub('<script src="config.js"></script>', '<script src="config.js"></script>\n<script src="config.php"></script>\n<script src="shop-api.js"></script>', idx, 'live scripts in index.html')
-if 'preview-bar' in idx and 'SHOP_CONFIG.checkoutEnabled' not in idx:
-    idx = sub('<script src="app.js"></script>', '<script>if(window.SHOP_CONFIG&&SHOP_CONFIG.server&&SHOP_CONFIG.checkoutEnabled){var pb=document.getElementById(\'preview-bar\');pb&&pb.remove()}</script>\n<script src="app.js"></script>', idx, 'hide preview bar when live')
+    idx = sub(r'(<script src="config\.js(?:\?v=(\w+))?"></script>)', r'\1\n<script src="config.php"></script>\n<script src="shop-api.js?v=\2"></script>', idx, 'live scripts in index.html', regex=True)
+if 'preview-bar' in idx:   # the live page never shows the preview bar (it offers cost prices)
+    idx = sub(r'<div id="preview-bar"[^\n]*</div>\n?', '', idx, 'remove preview bar', regex=True)
+
+# 6. config.js: the live copy keeps only what customers may see (no supplier names, delivery costs or profit rules);
+#    config.php lays the live settings over it.
+import json, subprocess
+if 'SMR live copy' not in (d / 'config.js').read_text():
+    js = subprocess.run(['node', '-e', "global.window={};require(process.argv[1]);const c=window.SHOP_CONFIG,o=[];"
+        "for(const k of ['vatRegistered','blockPostcodes','designService','spellCheckLive'])if(k in c)o.push(JSON.stringify(k)+': '+(c[k] instanceof RegExp?c[k].toString():JSON.stringify(c[k])));"
+        "console.log('// SMR live copy: customer-safe settings only. Live prices, delivery and checkout come from config.php.\\nwindow.SHOP_CONFIG = {'+o.join(', ')+', discounts: {}};')",
+        str((d / 'config.js').resolve())], capture_output=True, text=True, check=True).stdout
+    (d / 'config.js').write_text(js)
+    done.append('public config.js')
+
+# 7. price data: the cost files are stored as .json.php (first line <?php exit; ?>) so the web server never hands them out;
+#    the page reads customer prices from api.php?a=pdata.
+dd = d / 'data'
+for f in sorted(dd.glob('*.json')):
+    (dd / (f.name + '.php')).write_text('<?php exit; ?>\n' + f.read_text())
+    f.unlink()
+    if 'price data protected' not in done: done.append('price data protected')
 
 (d / 'app.js').write_text(app)
 (d / 'index.html').write_text(idx)

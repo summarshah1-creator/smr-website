@@ -58,12 +58,12 @@ function badge(){try{parent.postMessage({shopCount:(S.sum.to_place||0)+(S.sum.is
 
 function head(){
   var s=S.sum,c=S.cfg||{};
-  var lock=c.payable&&c.payable.length?'<div class="lock"><b>Checkout is closed.</b> '+(c.payable.indexOf('markup')>=0?'Set your markup in Settings. ':'')+(c.payable.indexOf('stripe')>=0?'Add a Stripe key. ':'')+(c.payable.indexOf('off')>=0&&c.payable.indexOf('markup')<0?'Switch checkout on in Settings.':'')+'</div>':'';
+  var lock=c.payable&&c.payable.length?'<div class="lock"><b>Checkout is closed.</b> '+(c.payable.indexOf('markup')>=0?'Check your pricing in Settings. ':'')+(c.payable.indexOf('stripe')>=0?'Add a Stripe key. ':'')+(c.payable.indexOf('off')>=0&&c.payable.indexOf('markup')<0?'Switch checkout on in Settings.':'')+'</div>':'';
   return lock+'<div class="chips"><div class="chip'+(s.to_place?' hot':'')+'"><b>'+(s.to_place||0)+'</b><span>To place</span></div><div class="chip"><b>'+(s.waiting||0)+'</b><span>Waiting for customer</span></div><div class="chip'+(s.issues?' hot':'')+'"><b>'+(s.issues||0)+'</b><span>Problems</span></div><div class="chip'+(s.mail?' hot':'')+'"><b>'+(s.mail||0)+'</b><span>Supplier delays</span></div></div>'
-   +'<div class="seg" id="views"><button data-v="orders" class="'+(S.view==='orders'?'on':'')+'">Orders</button><button data-v="mail" class="'+(S.view==='mail'?'on':'')+'">Supplier inbox</button><button data-v="cfg" class="'+(S.view==='cfg'?'on':'')+'">Settings</button></div>';
+   +'<div class="seg" id="views"><button data-v="orders" class="'+(S.view==='orders'?'on':'')+'">Orders</button><button data-v="probs" class="'+(S.view==='probs'?'on':'')+'">Problems</button><button data-v="mail" class="'+(S.view==='mail'?'on':'')+'">Supplier inbox</button><button data-v="cfg" class="'+(S.view==='cfg'?'on':'')+'">Settings</button></div>';
 }
 function wireHead(){document.querySelectorAll('#views button').forEach(function(b){b.onclick=function(){S.view=b.dataset.v;S.cur=null;go()}})}
-function go(){if(S.cur)return detail(S.cur);if(S.view==='mail')return mail();if(S.view==='cfg')return cfg();return list()}
+function go(){if(S.cur)return detail(S.cur);if(S.view==='mail')return mail();if(S.view==='probs')return probs();if(S.view==='cfg')return cfg();return list()}
 
 /* ---------- orders list ---------- */
 function list(check){
@@ -156,9 +156,14 @@ function mail(sync){
 function cfg(){
   return api('adm_list',{f:'open'}).then(function(j){S.cfg=j.cfg;S.sum=j.sum;var c=j.cfg,m=c.markup||{};
     var sup=c.suppliers,del=c.delivery;
-    var h=head()+'<div class="card"><h2>Markup</h2><p class="mut">Every price is the supplier cost (inc VAT) plus your markup, rounded up to whole pounds. Checkout can\'t open without it.</p>'
-      +'<div class="grid"><div class="fld"><label>Type</label><select id="mt"><option value="">Not set (cost-price preview)</option><option value="percent"'+(m.type==='percent'?' selected':'')+'>Percent on top</option><option value="times"'+(m.type==='times'?' selected':'')+'>Multiply cost by</option></select></div><div class="fld"><label>Value</label><input id="mv" inputmode="decimal" value="'+(m.value||'')+'" placeholder="e.g. 60 or 1.8"></div></div>'
-      +'<div class="mut sm" id="mex"></div><div class="btns"><button class="btn pri" id="msave">Save markup</button></div></div>'
+    var P=m.type==='model'?m:c.pricing_default,b1=(P.bands[0]||[100,25]),b2=(P.bands[1]||[1e9,10]);
+    var h=head()+'<div class="card"><h2>Pricing</h2><p class="mut">Each item\'s price = what it costs you (supplier price inc VAT + its delivery + the card fee) + your profit, rounded to a price ending in '+esc(P.ends.join(' or '))+'. Profit is worked out per item; the cheapest supplier is still picked by cost.</p>'
+      +'<div class="grid"><div class="fld"><label>Minimum profit (£)</label><input data-pm="min" inputmode="decimal" value="'+P.min+'"></div><div class="fld"><label>Base profit (£)</label><input data-pm="base" inputmode="decimal" value="'+P.base+'"></div>'
+      +'<div class="fld"><label>% of cost up to £</label><div class="row"><input data-pm="b1p" inputmode="decimal" value="'+b1[1]+'" style="width:40%"><span class="mut">% up to £</span><input data-pm="b1h" inputmode="decimal" value="'+b1[0]+'" style="width:40%"></div></div><div class="fld"><label>% of cost above that</label><input data-pm="b2p" inputmode="decimal" value="'+b2[1]+'"></div>'
+      +'<div class="fld"><label>Prices end in</label><input data-pm="ends" value="'+esc(P.ends.join(', '))+'"></div><div class="fld"><label>Round down if it costs you no more than (£)</label><input data-pm="maxDown" inputmode="decimal" value="'+P.maxDown+'"></div>'
+      +'<div class="fld"><label>Card fee %</label><input data-pm="cardPct" inputmode="decimal" value="'+P.cardPct+'"></div><div class="fld"><label>Card fee fixed (£)</label><input data-pm="cardFixed" inputmode="decimal" value="'+P.cardFixed+'"></div></div>'
+      +'<h3>Examples</h3><div id="pex"></div><div class="btns"><button class="btn pri" id="msave">Save pricing</button><button class="btn" id="mdef">Back to the standard figures</button></div>'
+      +'<div class="fld"><label>Customers can report a problem for (days after delivery)</label><input id="idays" inputmode="numeric" value="'+c.issue_days+'"></div><div class="btns"><button class="btn" id="isave">Save</button></div></div>'
       +'<div class="card"><h2>Checkout</h2><label class="row"><span>Take payments on the shop</span><input type="checkbox" id="co" style="width:auto" '+(c.checkout?'checked':'')+'></label><p class="mut sm">'+(c.payable.length?'Still needed: '+c.payable.map(function(x){return {markup:'markup',off:'switch on',stripe:'Stripe key'}[x]}).join(', '):'<span class="ok">Open: customers can pay.</span>')+'</p>'
       +'<div class="grid"><div class="fld"><label>Bring cut-offs forward (hours)</label><input id="bf" inputmode="decimal" value="'+c.buffer+'"></div><div class="fld"><label>Extra safety days on delivery dates</label><input id="xd" inputmode="numeric" value="'+c.extra_day+'"></div></div>'
       +'<div class="fld"><label>Delivery</label><p class="mut" style="margin:4px 0 0">Customers always see free UK mainland delivery: each price carries its supplier\'s charge. Banana Print charges once per order, so items from it get a bundle price; every other supplier\'s charge is counted per item until confirmed.</p></div>'
@@ -171,8 +176,12 @@ function cfg(){
       +'<div class="card"><h2>Free spelling & grammar check</h2><p class="mut sm">Runs on every upload (Claude Sonnet, your key in Proofs ⚙). This month: '+c.proof_checks+' pages, $'+c.proof_spent.toFixed(2)+'.</p><div class="fld"><label>Monthly limit ($)</label><input id="pc" inputmode="decimal" value="'+c.proof_cap+'"></div><div class="btns"><button class="btn pri" id="psave">Save</button></div></div>'
       +'<div class="card"><h2>Supplier order mailbox</h2><p class="mut sm">The email address you use to order from suppliers. SMR Admin reads it and matches their emails (confirmations, delays, tracking) to orders. Put our order number (SMR-P…) in each supplier order\'s reference.</p><div class="fld"><label>Email address</label><input id="be" value="'+esc(c.box.email)+'"></div><div class="fld"><label>Mail server (IMAP)</label><input id="bh" value="'+esc(c.box.host||'')+'" placeholder="e.g. the SiteGround server name"></div><div class="fld"><label>Password '+(c.box.set?'(saved; leave empty to keep)':'')+'</label><input id="bp" type="password" autocomplete="new-password"></div><div class="btns"><button class="btn pri" id="bsave">Save</button>'+(c.box.set?'<button class="btn" id="btest">Test</button>':'')+'</div></div>';
     $('#app').innerHTML=h;wireHead();
-    var ex=function(){var v=+$('#mv').value,t=$('#mt').value;$('#mex').textContent=t&&v?'Example: a £23.40 supplier cost sells for £'+Math.ceil(+(t==='percent'?23.4*(1+v/100):23.4*v).toFixed(6)):''};$('#mv').oninput=ex;$('#mt').onchange=ex;ex();
-    $('#msave').onclick=function(){var t=$('#mt').value;api('adm_cfg',{markup:t?{type:t,value:+$('#mv').value}:null}).then(function(){toast('Saved');cfg()})};
+    var pm=function(){var v=function(k){return $('[data-pm="'+k+'"]').value};return {type:'model',min:+v('min'),base:+v('base'),bands:[[+v('b1h'),+v('b1p')],[0,+v('b2p')]],ends:v('ends').split(/[^0-9]+/).filter(Boolean).map(Number),maxDown:+v('maxDown'),cardPct:+v('cardPct'),cardFixed:+v('cardFixed')}};
+    var showEx=function(ex){$('#pex').innerHTML=ex&&ex.length?'<table style="width:100%;border-collapse:collapse;font-size:13px"><tr class="mut"><td>Your cost</td><td>Target profit</td><td>Customer pays</td><td>You make</td></tr>'+ex.map(function(e){return '<tr><td>£'+e.cost+'</td><td>£'+e.target.toFixed(2)+'</td><td><b>£'+e.price+'</b></td><td class="ok">£'+e.profit.toFixed(2)+'</td></tr>'}).join('')+'</table><p class="mut sm">Your cost here already includes the card fee.</p>':'<p class="bad sm">Check the figures.</p>'};
+    showEx(c.examples);var pt;document.querySelectorAll('[data-pm]').forEach(function(i){i.oninput=function(){clearTimeout(pt);pt=setTimeout(function(){api('adm_price_try',{markup:pm()}).then(function(j){showEx(j.ok?j.examples:null)}).catch(function(){})},300)}});
+    $('#msave').onclick=function(){api('adm_cfg',{markup:pm()}).then(function(){toast('Pricing saved');cfg()})};
+    $('#mdef').onclick=function(){if(confirm('Put the standard pricing figures back?'))api('adm_cfg',{markup:'default'}).then(function(){toast('Saved');cfg()})};
+    $('#isave').onclick=function(){api('adm_cfg',{issue_days:$('#idays').value}).then(function(){toast('Saved')})};
     $('#csave').onclick=function(){api('adm_cfg',{checkout:$('#co').checked?1:0,buffer:$('#bf').value,extra_day:$('#xd').value,email_customers:$('#ec').checked?1:0,push:$('#pu').checked?1:0}).then(function(){toast('Saved');cfg()})};
     $('#ssave').onclick=function(){var d={use_jobs_stripe:$('#uj').checked?1:0};if($('#sk').value.trim())d.stripe=$('#sk').value.trim();api('adm_cfg',d).then(function(){toast('Saved');cfg()})};
     if($('#sclr'))$('#sclr').onclick=function(){api('adm_cfg',{stripe:''}).then(function(){cfg()})};
@@ -182,6 +191,35 @@ function cfg(){
     $('#psave').onclick=function(){api('adm_cfg',{proof_cap:$('#pc').value}).then(function(){toast('Saved')})};
     $('#bsave').onclick=function(){api('adm_cfg',{box:{email:$('#be').value,host:$('#bh').value,pass:$('#bp').value}}).then(function(){toast('Saved');cfg()})};
     if($('#btest'))$('#btest').onclick=function(){api('adm_box_test',{}).then(function(j){toast('Connected: '+j.count+' emails in the inbox')})};
+  });
+}
+/* ---------- problems reported by customers ---------- */
+function probs(){
+  return api('adm_issues',{}).then(function(j){
+    var L=j.issues;
+    $('#app').innerHTML=head()+(L.length?L.map(function(i){return '<div class="card tap" data-pi="'+i.id+'"><div class="row"><b>'+esc(i.no)+' · '+esc(i.line?i.line.name:'Order')+'</b><span class="b '+(i.status==='open'?'red':'grn')+'">'+esc(i.sup_status_label)+'</span></div><div class="mut sm">'+esc(i.kind_label)+(i.qty?' · '+i.qty+' items':'')+' · '+esc(i.customer)+' · '+dt(i.at)+(i.files.length?' · '+i.files.length+' photos':'')+'</div></div>'}).join(''):'<div class="empty">No problems reported. 🎉</div>');
+    wireHead();document.querySelectorAll('[data-pi]').forEach(function(c){c.onclick=function(){prob(+c.dataset.pi)}});
+  });
+}
+function prob(id,set){
+  return api('adm_issues',Object.assign({id:id},set||{})).then(function(j){var i=j.issue,l=i.line||{},p=i.proof;
+    var ph=i.files.map(function(f){var u='/shop/api.php?a=file&o='+i.order_id+'&f='+encodeURIComponent(f.f);return '<a href="'+u+'" target="_blank"><img class="ph" src="'+u+'" alt=""></a>'}).join('');
+    var meta=i.files.map(function(f){return '<div class="mut sm">'+esc(f.slot)+' · '+esc(f.taken||'no camera time')+' · sha256 '+esc(String(f.sha256||'').slice(0,16))+'…</div>'}).join('');
+    var cm=i.customer_msgs[i.sup_status]||'';
+    sheet('<h2>'+esc(i.no)+' · '+esc(i.kind_label)+'</h2><p class="mut sm">'+dt(i.at)+' · '+esc(i.customer)+(i.by_customer?' (sent by the customer)':' (logged by you)')+'</p>'
+      +'<div class="spec">'+esc(l.name||'')+' × '+(l.qty||'')+'\n'+esc(l.spec||'')+'\n'+esc(l.supplier||'')+' order '+esc(l.sup_no||'not placed')+' · due '+esc(l.arrive||'')+'</div>'
+      +'<p><b>'+(i.qty?i.qty+' items affected. ':'')+'</b>'+esc(i.note)+'</p><p class="mut sm">'+(i.still_have?'✓ Still has the items':'Hasn\'t said they still have the items')+'</p>'
+      +(ph?'<h3>Photos</h3>'+ph+meta:'<p class="mut">No photos.</p>')
+      +'<h3>Signed proof</h3>'+(p?'<p class="mut sm">'+esc(p.status)+' by '+esc(p.by)+' · '+esc(p.at)+'</p>':'<p class="mut sm">No signed proof on this item.</p>')
+      +'<div class="btns"><a class="btn" href="/shop/api.php?a=adm_pack&id='+i.id+'">Download evidence pack (ZIP)</a></div>'
+      +'<h3>Message to the supplier</h3><div class="spec">'+esc(i.supplier_msg)+'</div><div class="btns"><button class="btn" id="cpS">Copy</button></div>'
+      +'<h3>Where it\'s up to</h3><select id="ss">'+Object.keys(j.labels||{new:'New',sent:'Sent to supplier',reprint:'Reprint agreed',refund:'Refund agreed',rejected:'Supplier rejected it',closed:'Closed'}).map(function(k){return '<option value="'+k+'"'+(k===i.sup_status?' selected':'')+'>'+esc((j.labels||{})[k]||k)+'</option>'}).join('')+'</select>'
+      +'<div class="fld"><label>Supplier\'s answer (optional, goes in the customer message)</label><textarea id="sdec">'+esc(i.decision)+'</textarea></div><div class="btns"><button class="btn pri" id="sst">Save</button></div>'
+      +(cm?'<h3>Message to the customer</h3><div class="spec">'+esc(cm)+'</div><div class="btns"><button class="btn" id="cpC">Copy</button>'+(i.phone?'<a class="btn grn" target="_blank" href="'+wa(i.phone,cm)+'">WhatsApp</a>':'')+(i.email?'<a class="btn" href="mailto:'+esc(i.email)+'?subject='+encodeURIComponent('Your order '+i.no)+'&body='+encodeURIComponent(cm)+'">Email</a>':'')+'</div>':'')
+      +'<div class="btns"><button class="btn" id="pOpen">Open the order</button><button class="btn" id="pX">Close</button></div>');
+    $('#cpS').onclick=function(){copy(i.supplier_msg)};if($('#cpC'))$('#cpC').onclick=function(){copy(cm)};
+    $('#sst').onclick=function(){prob(id,{sup_status:$('#ss').value,decision:$('#sdec').value}).then(function(){toast('Saved');if(S.view==='probs'&&!S.cur)probs()})};
+    $('#pOpen').onclick=function(){shut();S.cur=i.order_id;go()};$('#pX').onclick=shut;
   });
 }
 var h=location.hash.match(/^#o(\d+)$/);if(h)S.cur=+h[1];

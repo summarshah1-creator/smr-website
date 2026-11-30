@@ -30,7 +30,7 @@
   }
   let SCENES = null;
   async function scenes() {
-    if (!SCENES) SCENES = await fetch('scenes/scenes.json').then(r => r.json());
+    if (!SCENES) SCENES = await fetch('scenes/scenes.json' + (window.SHOP_BUILD ? '?v=' + window.SHOP_BUILD : '')).then(r => r.json());
     return SCENES;
   }
   // Build the stage element for a scene. art = object URL / data URL of the customer's design (or null for the photo only)

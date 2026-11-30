@@ -41,8 +41,18 @@
     if (!el) { el = document.createElement('div'); el.id = 'busy'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.innerHTML = '<div><span class="spin"></span>' + String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) + '</div>';
   }
+  function quoteRef() { try { var v = JSON.parse(localStorage.getItem('smrshop-quoteRef') || 'null'); return typeof v === 'string' ? v : ''; } catch (e) { return ''; } }
   window.SHOP_SERVER = {
-    quote: function (basket, code, postcode) { return post('quote', { lines: lines(basket), discount: code || '', postcode: postcode || '' }); },
+    saveQuote: function (basket, name, email, phone) { return post('quote_save', { lines: lines(basket), name: name, email: email, phone: phone }); },
+    getQuote: function (id) { return fetch(API + 'quote_get&k=' + encodeURIComponent(id), { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }); },
+    // one problem-report photo, sent as it is (the original keeps its camera details); returns {ok, id, sha}
+    issuePhoto: function (token, file) {
+      return fetch(API + 'issue_photo&k=' + encodeURIComponent(token) + '&n=' + encodeURIComponent(file.name || '') + '&t=' + encodeURIComponent(file.lastModified ? new Date(file.lastModified).toISOString() : ''),
+        { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: file })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'That photo didn’t upload. Please try again.' }; }); });
+    },
+    reportIssue: function (d) { return post('issue', d); },
+    quote: function (basket, code, postcode) { return post('quote', { lines: lines(basket), discount: code || '', postcode: postcode || '', quote_ref: quoteRef() }); },
     discount: function (basket, code) { return post('discount', { lines: lines(basket), code: code }); },
     postcode: function (pc) { return post('postcode', { postcode: pc }); },
     brief: function (b) { return post('brief', b); },
@@ -67,7 +77,7 @@
       overlay('Getting your order ready…');
       return up().then(function () {
         overlay('Taking you to secure payment…');
-        return post('order', { customer: customer, lines: L, discount: code || '', shown_total: shownTotal, terms: 1, updates: updates ? 1 : 0 });
+        return post('order', { customer: customer, lines: L, discount: code || '', shown_total: shownTotal, terms: 1, updates: updates ? 1 : 0, quote_ref: quoteRef() });
       }).then(function (j) { if (!j.ok) overlay(null); return j; }, function (e) { overlay(null); return { ok: false, error: e.message }; });
     },
     orderInfo: function (token) { return fetch(API + 'order&k=' + encodeURIComponent(token), { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }); },

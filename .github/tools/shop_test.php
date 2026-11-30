@@ -43,8 +43,52 @@ $cheap = min(array_column($ent, 1));
 $NOW = strtotime('2026-12-01 09:30:00');   // a Tuesday morning
 
 section('Settings and locks');
-ok(shop_payable() === ['markup', 'off', 'stripe'] || shop_payable() === ['markup', 'off'], 'checkout locked with no markup');
-ok(shop_cfg_public()['checkoutEnabled'] === false && shop_cfg_public()['markup'] === null, 'page told checkout is locked');
+ok(shop_payable() === ['off', 'stripe'] || shop_payable() === ['off'], 'pricing on by default, checkout still locked until switched on');
+ok(shop_cfg_public()['checkoutEnabled'] === false && shop_cfg_public()['markup'] === null && !empty(shop_cfg_public()['served']), 'page told checkout is locked, and gets no pricing rules');
+
+section('Pricing model (project doc examples)');
+$doc = [20 => 29, 40 => 55, 60 => 79, 80 => 105, 100 => 129, 150 => 185, 200 => 239, 300 => 349, 500 => 569, 1000 => 1119];
+foreach ($doc as $c0 => $want) ok(shop_price_total($c0, SHOP_PRICING) === $want, "cost £$c0 (card fee in) → £$want (got £" . shop_price_total($c0, SHOP_PRICING) . ')');
+ok(array_column(shop_price_examples(SHOP_PRICING), 'price') === array_values($doc), 'SMR Admin examples table matches the doc');
+$okEnds = true; $okFee = true; $okProfit = true;
+for ($x = 1; $x <= 1500; $x += 0.37) { $pr = shop_price_for($x, SHOP_PRICING); if (!in_array($pr % 10, [5, 9], true)) $okEnds = false;
+    $fee = 0.2 + 0.015 * $pr; $prof = $pr - $x - $fee; $tgt = shop_target_profit($x + $fee, SHOP_PRICING); if ($prof < $tgt - 1.5 - 0.01) $okProfit = false; if ($prof < 0) $okFee = false; }
+ok($okEnds, 'every price ends in 5 or 9');
+ok($okFee, 'card fee always covered');
+ok($okProfit, 'never more than £1.50 under the target profit');
+ok(shop_sell(23.4) === shop_price_for(23.4, SHOP_PRICING) * 100, 'shop_sell uses the model by default');
+ok(shop_model_clean(['type' => 'model', 'min' => 10, 'base' => 5, 'bands' => [[100, 25], [0, 10]], 'ends' => [9, 5], 'maxDown' => 1.5, 'cardPct' => 1.5, 'cardFixed' => .2]) == SHOP_PRICING, 'settings form figures clean up to the standard model');
+ok(shop_model_clean(['min' => -1, 'base' => 5, 'bands' => [[100, 25]], 'ends' => [5], 'maxDown' => 1, 'cardPct' => 1, 'cardFixed' => 0]) === null, 'bad figures refused');
+
+section('Customer price data (no costs or suppliers)');
+$pub = shop_pub_json('index.json'); $pj = json_decode($pub, true);
+$names = array_map(function ($s) { return $s['name']; }, SHOP_SUPPLIERS);
+$leak = function ($txt) use ($names) { foreach (array_merge(array_keys(SHOP_SUPPLIERS), $names) as $w) if (preg_match('/"' . preg_quote($w, '/') . '"/i', $txt) || stripos($txt, $w) !== false && strlen($w) > 3) return $w; return ''; };
+ok($pj && count($pj['products']) > 50 && $leak($pub) === '', 'index.json: customer prices, no supplier names');
+$pp = shop_pub_json('posters.json') ?? ''; $ppj = json_decode($pp, true);
+ok($ppj && !isset($ppj['src']) && $leak($pp) === '', 'product file: no supplier list or names');
+$e1 = $ppj['prices'][$key][(string) $qty][0] ?? null;
+ok(is_array($e1) && count($e1) === 6 && preg_match('/^s\d$/', $e1[2]) && $e1[3] === '' && fmod($e1[1], 1.0) == 0.0, 'entries are [days, price, tag, "", cut-off, bundle price] in whole pounds');
+$raw = shop_entries('posters', $sel, $qty); $best = null; foreach ($raw as $r) if ($r[2] === array_search($e1[2], array_map('shop_pub_tag', array_keys(SHOP_SUPPLIERS)))) {}
+ok(in_array((int) round($e1[1] * 100), array_map(function ($r) { return shop_sell((float) $r[1] + shop_line_fee($r[2], (float) $r[1], shop_cfg()['delivery'])); }, $raw), true), 'customer price = server price for that option');
+$pubcfg = json_encode(shop_cfg_public()); ok($leak($pubcfg) === '' && strpos($pubcfg, 'cardPct') === false, 'page settings: no supplier names or pricing rules');
+foreach (glob(SHOP_DATA . '/*') as $f) if (substr($f, -9) === '.json.php') { ok(strpos((string) file_get_contents($f), "<?php exit; ?>\n") === 0, 'cost files start with <?php exit (' . basename($f) . ')'); break; }
+
+section('Saved quotes');
+$sq = shop_quote_save(['name' => 'Bilal Khan', 'email' => 'Bilal@Example.com', 'phone' => '07700900123', 'lines' => [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty]]], $NOW);
+$qr = shop_quote_get($sq['token']);
+ok($qr && $qr['email'] === 'bilal@example.com' && (int) $qr['until'] === $NOW + 7 * 86400, 'quote saved for 7 days, email lowercased');
+ok(strpos($sq['url'], '/shop/#/quote/') !== false && $sq['emailed'], 'link made and emailed');
+ok((int) $qr['lead_id'] > 0, 'saving a quote makes a lead');
+$held = (int) json_decode($qr['lines'], true)[0]['sell'];
+$c = shop_cfg(); $old = $c['markup']; $c['markup'] = ['type' => 'percent', 'value' => 300]; shop_cfg_save($c);
+$Qh = shop_quote([['pid' => 'posters', 'sel' => $sel, 'qty' => $qty]], '', $NOW + 86400, $sq['token']);
+ok($Qh['lines'][0]['sell'] === $held && !empty($Qh['lines'][0]['held']), 'held price used while the quote is live');
+$Qe = shop_quote([['pid' => 'posters', 'sel' => $sel, 'qty' => $qty]], '', $NOW + 86400, 'nonsense-token');
+ok($Qe['lines'][0]['sell'] > $held, 'no hold without a valid quote');
+$c['markup'] = $old; shop_cfg_save($c);
+$bad = false; try { shop_quote_save(['email' => 'nope', 'lines' => [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty]]], $NOW); } catch (Throwable $e) { $bad = true; } ok($bad, 'bad email refused');
+
 
 section('Pricing');
 $Q = shop_quote([['pid' => 'posters', 'sel' => $sel, 'qty' => $qty, 'days' => '2999-12-31']], '', $NOW);
@@ -176,7 +220,7 @@ require_once $tmp . '/site/demo-lib/clients.php';
 $inv = inv_get((int) $o['invoice_id']); $items = json_decode($inv['items'], true);
 ok((int) $inv['total'] === (int) $o['total'] && array_sum(array_map(function ($i) { return $i['q'] * $i['p']; }, $items)) === (int) $o['total'], 'invoice lines add up to what was paid');
 ok(count(array_filter($GLOBALS['SHOP_MAIL_SENT'], function ($m) use ($o) { return strpos($m[1], $o['no']) !== false; })) === 1, 'order confirmation email sent once');
-ok((int) cl_db()->query("SELECT COUNT(*) FROM leads WHERE source = 'Print shop'")->fetchColumn() === 1, 'design request became a lead');
+ok((int) cl_db()->query("SELECT COUNT(*) FROM leads WHERE source = 'Print shop' AND what NOT LIKE 'Saved quote%'")->fetchColumn() === 1, 'design request became a lead');
 ok((int) shop_cfg()['discounts']['TEST10']['uses'] === 1, 'discount use counted');
 ok(!shop_check_paid($o), 'checking again does nothing (no double emails)');
 $pub = shop_order_public($o);
@@ -211,6 +255,36 @@ ok(!empty(shop_proofread(['hash' => 'abc123', 'page' => 1, 'full' => $img])['cac
 ok(shop_proofread(['full' => 'data:text/html;base64,PGI+'])['ok'] === false, 'non-image refused');
 $c = shop_cfg(); $c['proof_cap'] = 0; shop_cfg_save($c);
 ok(shop_proofread(['hash' => 'zzz', 'page' => 1, 'full' => $img])['ok'] === false, 'monthly cap stops the check');
+
+section('Report a problem');
+$jpg = function ($w) { $im = imagecreatetruecolor($w, 300); imagefill($im, 0, 0, imagecolorallocate($im, 200, 40, 40)); ob_start(); imagejpeg($im, null, 90); return ob_get_clean(); };
+$o = shop_order((int) $o['id']); $L = shop_lines((int) $o['id']); $ln = $L[0];
+$p1 = shop_issue_photo($jpg(400), 'whole.jpg'); $p2 = shop_issue_photo($jpg(401), 'close.jpg'); $p3 = shop_issue_photo($jpg(402), 'parcel.jpg');
+ok(strlen($p1['sha']) === 64, 'photo kept with its sha256');
+$bad = false; try { shop_issue_photo('<html>' . str_repeat('x', 3000), 'x.jpg'); } catch (Throwable $e) { $bad = true; } ok($bad, 'non-photo refused');
+$try = function ($in) use ($o, $NOW) { try { shop_issue_report($o, $in, $NOW + 86400); return ''; } catch (Throwable $e) { return $e->getMessage(); } };
+$base = ['line' => (int) $ln['id'], 'kind' => 'damaged', 'qty' => 5, 'note' => 'Corners bent on a whole stack of them', 'still_have' => 1];
+ok(stripos($try($base + ['photos' => [['id' => $p1['id'], 'slot' => 'whole'], ['id' => $p2['id'], 'slot' => 'close']]]), 'parcel') !== false, 'delivery damage needs a photo of the parcel and label');
+ok(stripos($try(['still_have' => 0] + $base + ['photos' => []]), 'have') !== false, 'must say they still have the items');
+ok(stripos($try(['note' => 'bad'] + $base), 'describe') !== false, 'needs a description');
+$c = shop_cfg(); $c['issue_days'] = 7; shop_cfg_save($c);
+$late = ''; try { shop_issue_report($o, $base + ['photos' => []], strtotime($ln['arrive'] . ' 12:00') + 9 * 86400); } catch (Throwable $e) { $late = $e->getMessage(); }
+ok(stripos($late, '7 days') !== false, 'over 7 days after delivery is refused');
+$iid = shop_issue_report($o, $base + ['photos' => [['id' => $p1['id'], 'slot' => 'whole'], ['id' => $p2['id'], 'slot' => 'close'], ['id' => $p3['id'], 'slot' => 'parcel']]], $NOW + 86400);
+$st = shop_issues_db()->prepare('SELECT * FROM shop_issues WHERE id = ?'); $st->execute([$iid]); $row = shop_issue_row($st->fetch());
+ok($row['by_customer'] === 1 && count($row['files']) === 3 && $row['files'][0]['sha256'] === $p1['sha'], 'report saved with 3 photos and their hashes');
+ok(is_file(private_dir() . '/shop/' . $o['id'] . '/' . $row['files'][0]['f']), 'photos moved into the order folder');
+ok(shop_line((int) $ln['id'])['status'] === 'issue', 'item marked as a problem');
+ok(strpos($row['supplier_msg'], (string) $o['no']) !== false && strpos($row['supplier_msg'], 'reprint') !== false, 'ready message for the supplier');
+$bad = false; try { shop_issue_report($o, $base + ['photos' => [['id' => $p1['id'], 'slot' => 'whole'], ['id' => $p2['id'], 'slot' => 'close'], ['id' => $p3['id'], 'slot' => 'parcel']]], $NOW + 86400); } catch (Throwable $e) { $bad = true; }
+ok($bad, 'a photo can only be used once');
+$zf = shop_issue_pack($iid); $z = new ZipArchive(); $z->open($zf);
+ok($z->numFiles === 4 && $z->locateName('summary.html') !== false, 'evidence pack ZIP: 3 photos + summary'); $z->close(); @unlink($zf);
+ok(isset($row['customer_msgs']['reprint'], $row['customer_msgs']['rejected']) && strpos($row['customer_msgs']['rejected'], 'printer') !== false, 'ready customer messages for each outcome');
+ok(shop_summary()['issues'] >= 1, 'problem counts in the SMR Admin summary');
+$pubo = shop_order_public(shop_order((int) $o['id']));
+ok($pubo['lines'][0]['pid'] !== '' && is_array($pubo['lines'][0]['sel']) && array_key_exists('can_report', $pubo['lines'][0]), 'order page has what it needs to reorder');
+ok($leak(json_encode($pubo)) === '', 'order page shows no supplier names');
 
 section('Tick');
 $log = shop_tick();

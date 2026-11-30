@@ -1,0 +1,305 @@
+<?php
+/* Print shop, part 2: pricing model, protected price data, saved quotes, customer problem reports.
+   Loaded at the end of demo-lib/shop.php. */
+if (!defined('SMR_DEMO')) { http_response_code(404); exit; }
+
+/* ---------------- pricing model (owner, 30 Nov 2026; project doc claude/print-shop-pricing-model.md) ----------------
+   cost = what SMR pays for one basket line (supplier price inc VAT + the delivery it carries).
+   Profit per line = max(min, base + banded % of cost). The card fee (cardPct % + cardFixed) is covered.
+   Price = nearest whole pound ending in one of `ends`; rounded down only if that loses ≤ maxDown of profit, else up.
+   Same maths as priceFor() in shop/app.js (checked by .github/tools/shop_test.php). */
+const SHOP_PRICING = ['type' => 'model', 'min' => 10, 'base' => 5, 'bands' => [[100, 25], [1000000000, 10]], 'ends' => [5, 9], 'maxDown' => 1.5, 'cardPct' => 1.5, 'cardFixed' => 0.2];
+
+function shop_model_ok($m): bool {
+    if (!is_array($m) || ($m['type'] ?? '') !== 'model') return false;
+    foreach (['min', 'base', 'maxDown', 'cardPct', 'cardFixed'] as $k) if (!isset($m[$k]) || !is_numeric($m[$k]) || $m[$k] < 0) return false;
+    if ((float) $m['cardPct'] >= 20 || empty($m['bands']) || !is_array($m['bands']) || empty($m['ends']) || !is_array($m['ends'])) return false;
+    $lo = 0;
+    foreach ($m['bands'] as $b) { if (!is_array($b) || count($b) !== 2 || (float) $b[0] <= $lo || (float) $b[1] < 0 || (float) $b[1] > 300) return false; $lo = (float) $b[0]; }
+    foreach ($m['ends'] as $e) if (!is_numeric($e) || $e < 0 || $e > 9) return false;
+    return (float) $m['min'] > 0 || (float) $m['base'] > 0;
+}
+/* clean up a model coming from the settings form */
+function shop_model_clean(array $in): ?array {
+    $bands = [];
+    foreach ((array) ($in['bands'] ?? []) as $b) { if (!is_array($b) || count($b) < 2) continue; $hi = (float) $b[0]; if ($hi <= 0) $hi = 1000000000; $bands[] = [$hi >= 1e8 ? 1000000000 : round($hi, 2), round((float) $b[1], 3)]; }
+    usort($bands, function ($a, $b) { return $a[0] <=> $b[0]; });
+    $ends = array_values(array_unique(array_map('intval', array_filter((array) ($in['ends'] ?? []), 'is_numeric')))); sort($ends);
+    $m = ['type' => 'model', 'min' => round((float) ($in['min'] ?? 0), 2), 'base' => round((float) ($in['base'] ?? 0), 2), 'bands' => $bands, 'ends' => $ends,
+        'maxDown' => round((float) ($in['maxDown'] ?? 0), 2), 'cardPct' => round((float) ($in['cardPct'] ?? 0), 3), 'cardFixed' => round((float) ($in['cardFixed'] ?? 0), 2)];
+    if ($bands) $m['bands'][count($bands) - 1][0] = 1000000000;   // the last band always runs on
+    return shop_model_ok($m) ? $m : null;
+}
+function shop_r2(float $x): float { return floor($x * 100 + 0.5) / 100; }   // same as Math.round(x * 100) / 100
+function shop_target_profit(float $c, array $M): float {
+    $t = (float) $M['base']; $lo = 0.0;
+    foreach ($M['bands'] as [$hi, $pct]) { $hi = (float) $hi; if ($c > $lo) $t += (min($c, $hi) - $lo) * (float) $pct / 100; $lo = $hi; }
+    return max((float) $M['min'], $t);
+}
+function shop_round_price(float $R, array $M): int {
+    $ends = array_map('intval', $M['ends'] ?: [5, 9]);
+    $ok = function (int $n) use ($ends) { return in_array((($n % 10) + 10) % 10, $ends, true); };
+    $r = shop_r2($R);
+    $up = (int) ceil($r - 1e-9); while (!$ok($up)) $up++;
+    $dn = (int) floor($r + 1e-9); while (!$ok($dn)) $dn--;
+    if ($up - $r < 1e-9) return $up;
+    $loss = ($r - $dn) * (1 - (float) $M['cardPct'] / 100);
+    return ($r - $dn) <= ($up - $r) + 1e-9 && $loss <= (float) $M['maxDown'] + 1e-9 ? $dn : $up;
+}
+function shop_price_total(float $c, array $M): int { return shop_round_price($c + shop_target_profit($c, $M), $M); }   // $c already includes the card fee
+function shop_price_for(float $cost, array $M): int {   // whole pounds
+    $fee = (float) $M['cardFixed'];
+    for ($k = 0; $k < 5; $k++) { $c = $cost + $fee; $fee = (float) $M['cardFixed'] + (float) $M['cardPct'] / 100 * ($c + shop_target_profit($c, $M)); }
+    return shop_price_total(shop_r2($cost + $fee), $M);
+}
+/* the examples table for SMR Admin (cost here = SMR's total cost, card fee included, as in the project doc) */
+function shop_price_examples(array $M): array {
+    $o = [];
+    foreach ([20, 40, 60, 80, 100, 150, 200, 300, 500, 1000] as $c) { $p = shop_price_total($c, $M); $o[] = ['cost' => $c, 'target' => round(shop_target_profit($c, $M), 2), 'price' => $p, 'profit' => round($p - $c, 2)]; }
+    return $o;
+}
+
+/* ---------------- price data files ----------------
+   On the live site the data files are stored as <name>.php that start with "<?php exit; ?>": PHP refuses to show them and the
+   web server never hands out the raw JSON (SiteGround's nginx serves .json files directly, ignoring .htaccess). Only this file reads them. */
+function shop_data_file(string $name): string {
+    if (!preg_match('/^[a-z0-9][a-z0-9._-]*\.json$/', $name)) return '';
+    if (is_file(SHOP_DATA . '/' . $name . '.php')) return SHOP_DATA . '/' . $name . '.php';
+    return is_file(SHOP_DATA . '/' . $name) ? SHOP_DATA . '/' . $name : '';
+}
+function shop_read_json(string $name): ?array {
+    $f = shop_data_file($name); if ($f === '') return null;
+    $s = (string) file_get_contents($f);
+    if (substr($f, -4) === '.php') { $nl = strpos($s, "\n"); $s = $nl === false ? '' : substr($s, $nl + 1); }
+    $j = json_decode($s, true);
+    return is_array($j) ? $j : null;
+}
+/* Supplier codes are never shown to customers: each supplier gets an anonymous tag. */
+function shop_pub_tag(string $s): string { $i = array_search($s, array_keys(SHOP_SUPPLIERS), true); return 's' . ($i === false ? 0 : $i + 1); }
+/* What the page is told about delivery: tags only, no names or fees (prices already carry them). */
+function shop_pub_rules(array $rules): array {
+    $o = [];
+    foreach (array_keys(SHOP_SUPPLIERS) as $s) { $r = $rules[$s] ?? []; $o[shop_pub_tag($s)] = ['fee' => 0, 'bundle' => !empty($r['bundle']), 'together' => !empty($r['together']), 'sameTurn' => $s === 'CPO']; }
+    return $o;
+}
+/* One price entry, customer view: [days, price on its own, tag, '', cut-off, price when it rides with another line from the same supplier]. */
+function shop_pub_entry(array $e, array $c): array {
+    $rules = $c['delivery']; $s = (string) $e[2]; $cost = (float) $e[1];
+    $p1 = shop_sell($cost + shop_line_fee($s, $cost, $rules), $c['markup']) / 100;
+    $p2 = !empty($rules[$s]['bundle']) ? shop_sell($cost, $c['markup']) / 100 : $p1;
+    return [(int) $e[0], $p1, shop_pub_tag($s), '', (float) $e[4], $p2];
+}
+function shop_pub_prices(array $pr, array $c): array {
+    $o = [];
+    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $o[$key][$q] = array_map(function ($e) use ($c) { return shop_pub_entry($e, $c); }, $es); } }
+    return $o;
+}
+function shop_pub_product(array $p, array $c): array {
+    unset($p['src']);
+    $p['prices'] = shop_pub_prices((array) ($p['prices'] ?? []), $c);
+    return $p;
+}
+/* The customer copy of one data file, cached until the file or the pricing changes. */
+function shop_pub_json(string $name): ?string {
+    $f = shop_data_file($name); if ($f === '') return null;
+    $c = shop_cfg();
+    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v2');
+    $dir = private_dir() . '/shop/pub'; if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    $cf = $dir . '/' . $key . '.json';
+    if (is_file($cf)) return (string) file_get_contents($cf);
+    $j = shop_read_json($name); if ($j === null) return null;
+    if ($name === 'index.json') {
+        foreach ($j['products'] as &$e) { if (isset($e['from'])) $e['from'] = shop_sell((float) $e['from'], $c['markup']) / 100; unset($e['src']); }
+        unset($e);
+    } elseif (strpos($name, 'c-') === 0) {
+        foreach ($j as $id => $p) if (is_array($p)) $j[$id] = shop_pub_product($p, $c);
+    } elseif (strpos($name, '--p') !== false) {
+        $j = isset($j['prices']) ? ['prices' => shop_pub_prices($j['prices'], $c)] : shop_pub_prices($j, $c);
+    } else $j = shop_pub_product($j, $c);
+    $out = json_encode($j, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    foreach (glob($dir . '/*.json') ?: [] as $old) if (filemtime($old) < time() - 7 * 86400) @unlink($old);
+    @file_put_contents($cf, $out);
+    return $out;
+}
+
+/* ---------------- saved quotes (prices held for 7 days) ---------------- */
+function shop_quotes_db(): PDO {
+    static $done = false; $pdo = shop_db();
+    if (!$done) { $done = true;
+        $pdo->exec("CREATE TABLE IF NOT EXISTS shop_quotes (id INTEGER PRIMARY KEY, token TEXT UNIQUE, created INTEGER, until INTEGER, name TEXT DEFAULT '', email TEXT DEFAULT '', phone TEXT DEFAULT '',
+            lines TEXT DEFAULT '[]', total INTEGER DEFAULT 0, cost INTEGER DEFAULT 0, lead_id INTEGER DEFAULT 0, order_id INTEGER DEFAULT 0, ip TEXT DEFAULT '')"); }
+    return $pdo;
+}
+function shop_quote_save(array $in, int $now = 0): array {
+    $now = $now ?: now();
+    $name = mb_substr(trim((string) ($in['name'] ?? '')), 0, 80); $email = strtolower(mb_substr(trim((string) ($in['email'] ?? '')), 0, 160)); $phone = mb_substr(trim((string) ($in['phone'] ?? '')), 0, 30);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Please check your email address.');
+    $lines = array_values(array_filter((array) ($in['lines'] ?? []), 'is_array'));
+    $Q = shop_quote($lines, '', $now);
+    $keep = array_map(function ($l) { return ['pid' => $l['pid'], 'name' => $l['name'], 'sel' => $l['sel'], 'qty' => $l['qty'], 'days' => $l['arrive'], 'price' => $l['sell'] / 100, 'sell' => $l['sell']]; }, $Q['lines']);
+    $pdo = shop_quotes_db(); do { $tok = rand_token(12); } while ((int) $pdo->query('SELECT COUNT(*) FROM shop_quotes WHERE token = ' . $pdo->quote($tok))->fetchColumn());
+    $pdo->prepare('INSERT INTO shop_quotes (token, created, until, name, email, phone, lines, total, cost, ip) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$tok, $now, $now + 7 * 86400, $name, $email, $phone, json_encode($keep), $Q['total'], $Q['cost'] + $Q['sup_delivery'], client_ip()]);
+    $qid = (int) $pdo->lastInsertId();
+    $url = shop_host() . '/shop/#/quote/' . $tok;
+    $what = 'Saved quote ' . shop_money($Q['total']) . ': ' . implode(', ', array_map(function ($l) { return $l['name'] . ' × ' . number_format((int) $l['qty']); }, $Q['lines']));
+    try { $lid = shop_lead(['name' => $name, 'email' => $email, 'phone' => $phone, 'what' => $what, 'push' => '🧾 Saved quote: ', 'next' => 'Follow up their saved quote', 'notes' => $what . "\nQuote link: " . $url . "\nPrices held until " . date('j M Y', $now + 7 * 86400) . '.']);
+        $pdo->prepare('UPDATE shop_quotes SET lead_id = ? WHERE id = ?')->execute([$lid, $qid]); } catch (Throwable $e) {}
+    $text = 'Hi' . ($name !== '' ? ' ' . explode(' ', $name)[0] : '') . ",\n\nHere's your print quote from SMR Graphics & Print. We'll hold these prices until " . date('l j F', $now + 7 * 86400) . ".\n\n"
+        . implode("\n", array_map(function ($l) { return '• ' . $l['name'] . ' × ' . number_format((int) $l['qty']) . ': ' . shop_money($l['sell']); }, $Q['lines']))
+        . "\n\nTotal: " . shop_money($Q['total']) . " with free UK delivery.\n\nOrder when you're ready: " . $url . "\n\nAny questions, just reply or WhatsApp 07931 814538.\n\nSummar\nSMR Graphics & Print\nsummar@smrgraphics.co.uk";
+    $emailed = false;
+    try { $emailed = shop_email(['email' => $email, 'first' => $name, 'id' => 0, 'no' => ''], 'Your print quote (prices held for 7 days)', $text); } catch (Throwable $e) {}
+    return ['token' => $tok, 'url' => $url, 'total' => $Q['total'], 'emailed' => $emailed];
+}
+function shop_quote_get(string $tok): ?array {
+    if (!preg_match('/^[A-Za-z0-9_-]{8,40}$/', $tok)) return null;
+    $st = shop_quotes_db()->prepare('SELECT * FROM shop_quotes WHERE token = ?'); $st->execute([$tok]); $q = $st->fetch();
+    return $q ?: null;
+}
+function shop_quote_public_row(array $q): array {
+    return ['until' => (int) $q['until'] * 1000, 'total' => (int) $q['total'], 'lines' => json_decode($q['lines'], true) ?: [], 'live' => (int) $q['until'] > now()];
+}
+/* Held prices: a line that matches a live saved quote (same product, options and quantity) never costs more than quoted. */
+function shop_quote_hold(array &$Q, string $tok): void {
+    $q = $tok !== '' ? shop_quote_get($tok) : null;
+    if (!$q || (int) $q['until'] < now()) return;
+    $held = json_decode($q['lines'], true) ?: [];
+    $items = 0;
+    foreach ($Q['lines'] as &$l) {
+        foreach ($held as $h) if ($h['pid'] === $l['pid'] && (int) $h['qty'] === (int) $l['qty'] && json_encode($h['sel']) === json_encode($l['sel']) && (int) $h['sell'] < (int) $l['sell']) { $l['sell'] = (int) $h['sell']; $l['held'] = true; break; }
+        $items += $l['sell'];
+    }
+    unset($l);
+    $Q['total'] += $items - $Q['items']; $Q['margin'] += $items - $Q['items']; $Q['items'] = $items; $Q['quote_token'] = $tok;
+}
+
+/* ---------------- customer problem reports ---------------- */
+const SHOP_ISSUE_KINDS = ['damaged' => 'Damaged in delivery', 'print' => 'Print fault', 'wrong' => 'Wrong item or quantity', 'missing' => 'Items missing', 'late' => 'Late delivery', 'other' => 'Something else'];
+/* photos each kind needs: [key, label, required] */
+function shop_issue_slots(string $kind): array {
+    if ($kind === 'late') return [];
+    if ($kind === 'missing') return [['parcel', 'The parcel and its label', true], ['arrived', 'Everything that did arrive', true]];
+    $s = [['whole', 'The whole item', true], ['close', 'A close-up of the problem', true]];
+    if ($kind === 'damaged') $s[] = ['parcel', 'The parcel and its label', true];
+    return $s;
+}
+function shop_issues_db(): PDO {
+    static $done = false; $pdo = shop_db();
+    if (!$done) { $done = true;
+        $cols = array_column($pdo->query('PRAGMA table_info(shop_issues)')->fetchAll(), 'name');
+        foreach (['by_customer' => 'INTEGER DEFAULT 0', 'qty' => 'INTEGER DEFAULT 0', 'still_have' => 'INTEGER DEFAULT 0', 'files' => "TEXT DEFAULT '[]'", 'sup_status' => "TEXT DEFAULT 'new'",
+            'decision' => "TEXT DEFAULT ''", 'ip' => "TEXT DEFAULT ''", 'updated' => 'INTEGER DEFAULT 0'] as $k => $t) if (!in_array($k, $cols, true)) $pdo->exec("ALTER TABLE shop_issues ADD COLUMN $k $t");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS shop_issue_up (id TEXT PRIMARY KEY, created INTEGER, ip TEXT, path TEXT, name TEXT, mime TEXT, size INTEGER, sha TEXT, taken TEXT DEFAULT '', used INTEGER DEFAULT 0)"); }
+    return $pdo;
+}
+function shop_issue_days(): int { return max(1, min(60, (int) (shop_cfg()['issue_days'] ?? 7))); }
+/* can this line still be reported? returns '' or the reason it can't */
+function shop_issue_open_why(array $o, array $l, int $now = 0): string {
+    $now = $now ?: now();
+    if (!in_array($o['status'], ['paid', 'done'], true)) return 'You can report a problem once your order is paid.';
+    $arr = strtotime(($l['new_arrive'] ?: $l['arrive']) . ' 23:59:59') ?: 0;
+    if ($arr && $now > $arr + shop_issue_days() * 86400) return 'Problems need reporting within ' . shop_issue_days() . ' days of delivery. Please message us and we\'ll still help where we can.';
+    return '';
+}
+/* one photo for a report, sent raw (max 15 MB); kept exactly as sent, with its sha256 and the time the camera recorded */
+function shop_issue_photo(string $data, string $name, string $taken = ''): array {
+    if (strlen($data) < 2000) throw new RuntimeException('That photo didn’t come through. Please try again.');
+    if (strlen($data) > 15 * 1048576) throw new RuntimeException('Each photo must be under 15 MB.');
+    $tmp = tempnam(sys_get_temp_dir(), 'iss'); file_put_contents($tmp, $data);
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp) ?: '';
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/heic' => 'heic', 'image/heif' => 'heic'][$mime] ?? '';
+    if ($ext === '') { @unlink($tmp); throw new RuntimeException('Please send photos as JPG, PNG, WEBP or HEIC.'); }
+    $exif = '';
+    if ($ext === 'jpg' && function_exists('exif_read_data')) { $x = @exif_read_data($tmp); $exif = (string) ($x['DateTimeOriginal'] ?? $x['DateTime'] ?? ''); }
+    $id = rand_token(20); $dir = private_dir() . '/shop/iss-tmp'; if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    $path = $dir . '/' . $id . '.' . $ext; rename($tmp, $path);
+    $sha = hash_file('sha256', $path);
+    shop_issues_db()->prepare('INSERT INTO shop_issue_up (id, created, ip, path, name, mime, size, sha, taken) VALUES (?,?,?,?,?,?,?,?,?)')
+        ->execute([$id, now(), client_ip(), $path, mb_substr($name, 0, 120), $mime, strlen($data), $sha, mb_substr($exif !== '' ? 'camera: ' . $exif : ($taken !== '' ? 'file date: ' . $taken : ''), 0, 60)]);
+    foreach (glob($dir . '/*') ?: [] as $f) if (filemtime($f) < time() - 2 * 86400) @unlink($f);
+    return ['id' => $id, 'sha' => $sha];
+}
+function shop_issue_report(array $o, array $in, int $now = 0): int {
+    $now = $now ?: now();
+    $l = shop_line((int) ($in['line'] ?? 0));
+    if (!$l || (int) $l['order_id'] !== (int) $o['id']) throw new RuntimeException('Please choose the item with the problem.');
+    if (($why = shop_issue_open_why($o, $l, $now)) !== '') throw new RuntimeException($why);
+    $kind = array_key_exists($in['kind'] ?? '', SHOP_ISSUE_KINDS) ? $in['kind'] : '';
+    if ($kind === '') throw new RuntimeException('Please choose what went wrong.');
+    $note = mb_substr(trim((string) ($in['note'] ?? '')), 0, 3000);
+    if (mb_strlen($note) < 15) throw new RuntimeException('Please describe the problem in a sentence or two.');
+    $qty = max(0, min((int) $l['qty'], (int) ($in['qty'] ?? 0)));
+    if ($kind !== 'late' && $qty < 1) throw new RuntimeException('Please say how many items are affected.');
+    if ($kind !== 'late' && empty($in['still_have'])) throw new RuntimeException('Please keep the items until this is sorted, and tick the box to say you have them.');
+    $slots = shop_issue_slots($kind); $photos = (array) ($in['photos'] ?? []);
+    $pdo = shop_issues_db(); $got = [];
+    foreach ($photos as $p) {
+        $st = $pdo->prepare('SELECT * FROM shop_issue_up WHERE id = ? AND used = 0'); $st->execute([(string) ($p['id'] ?? '')]); $u = $st->fetch();
+        if ($u && is_file($u['path'])) $got[] = $u + ['slot' => preg_replace('/[^a-z]/', '', (string) ($p['slot'] ?? 'other'))];
+    }
+    foreach ($slots as [$k, $label, $req]) if ($req && !array_filter($got, function ($g) use ($k) { return $g['slot'] === $k; })) throw new RuntimeException('Please add a photo of ' . lcfirst($label) . '.');
+    if ($slots && count($got) < 2) throw new RuntimeException('Please add at least 2 photos.');
+    if (count($got) > 10) throw new RuntimeException('Please send no more than 10 photos.');
+    $dir = private_dir() . '/shop/' . (int) $o['id']; if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    $pdo->prepare('INSERT INTO shop_issues (order_id, line_id, at, kind, note, photos, by_customer, qty, still_have, files, sup_status, ip, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([(int) $o['id'], (int) $l['id'], $now, $kind, $note, '[]', 1, $qty, (int) !empty($in['still_have']), '[]', 'new', client_ip(), $now]);
+    $iid = (int) $pdo->lastInsertId(); $files = []; $names = [];
+    foreach ($got as $n => $g) {
+        $fn = 'report-' . $iid . '-' . ($n + 1) . '-' . $g['slot'] . '.' . pathinfo($g['path'], PATHINFO_EXTENSION);
+        rename($g['path'], $dir . '/' . $fn);
+        $pdo->prepare('UPDATE shop_issue_up SET used = 1, path = ? WHERE id = ?')->execute([$dir . '/' . $fn, $g['id']]);
+        $files[] = ['f' => $fn, 'slot' => $g['slot'], 'name' => $g['name'], 'size' => (int) $g['size'], 'sha256' => $g['sha'], 'taken' => $g['taken'], 'mime' => $g['mime']]; $names[] = $fn;
+    }
+    $pdo->prepare('UPDATE shop_issues SET files = ?, photos = ? WHERE id = ?')->execute([json_encode($files), json_encode($names), $iid]);
+    $pdo->prepare("UPDATE shop_lines SET status = 'issue', updated = ? WHERE id = ?")->execute([$now, (int) $l['id']]);
+    shop_ev((int) $o['id'], 'Customer reported a problem (' . SHOP_ISSUE_KINDS[$kind] . ', ' . $qty . ' items, ' . count($files) . ' photos): ' . mb_substr($note, 0, 160), (int) $l['id'], 'customer');
+    shop_push('⚠️ Problem reported: ' . $o['no'], SHOP_ISSUE_KINDS[$kind] . ' · ' . $l['name'] . ' · ' . count($files) . ' photos', 'shop-issue-' . $iid);
+    return $iid;
+}
+const SHOP_ISSUE_ST = ['new' => 'New', 'sent' => 'Sent to supplier', 'reprint' => 'Reprint agreed', 'refund' => 'Refund agreed', 'rejected' => 'Supplier rejected it', 'closed' => 'Closed'];
+function shop_issue_row(array $i): array {
+    $o = shop_order((int) $i['order_id']); $l = $i['line_id'] ? shop_line((int) $i['line_id']) : null;
+    $p = $l ? (json_decode($l['proof'], true) ?: []) : [];
+    $sup = $l ? (SHOP_SUPPLIERS[$l['supplier']]['name'] ?? $l['supplier']) : '';
+    $kind = SHOP_ISSUE_KINDS[$i['kind']] ?? ucfirst((string) $i['kind']);
+    $first = $o ? $o['first'] : '';
+    $supMsg = 'Hi,' . "\n\n" . 'We have a problem with our order ' . ($l && $l['sup_no'] !== '' ? $l['sup_no'] : '[your order number]') . ' (our ref ' . ($o['no'] ?? '') . ')' . ($l ? ': ' . $l['name'] . ' × ' . number_format((int) $l['qty']) . ' (' . $l['spec'] . ')' : '') . ".\n\n"
+        . $kind . ($i['qty'] ? ', ' . (int) $i['qty'] . ' items affected' : '') . '. ' . trim((string) $i['note']) . "\n\n"
+        . ((int) $i['still_have'] ? "The customer still has the items and can return them if you need them.\n\n" : '')
+        . (json_decode($i['files'] ?: '[]', true) ? "Photos attached.\n\n" : '')
+        . "Please let us know whether you can reprint or refund, and the new dispatch date.\n\nThanks,\nSummar\nSMR Graphics & Print\nsummar@smrgraphics.co.uk · 07931 814538";
+    $dec = (string) $i['decision'];
+    $custMsg = ['reprint' => 'Hi ' . $first . ', thanks for your patience. Our printer has agreed to reprint your ' . ($l['name'] ?? 'order') . ' free of charge. We\'ll send you the new delivery date as soon as we have it.' . ($dec !== '' ? ' ' . $dec : '') . ' Summar, SMR Graphics & Print',
+        'refund' => 'Hi ' . $first . ', thanks for your patience. Our printer has agreed a refund for your ' . ($l['name'] ?? 'order') . '. We\'ll process it to your card now; it usually shows within 5–10 working days.' . ($dec !== '' ? ' ' . $dec : '') . ' Summar, SMR Graphics & Print',
+        'rejected' => 'Hi ' . $first . ', thanks for sending the photos. Our printer has checked them' . ($dec !== '' ? ': ' . $dec : '') . '. Under our terms, claims follow the printer\'s checks, so we can\'t offer a reprint or refund this time. If you\'d like to talk it through, just reply. Summar, SMR Graphics & Print',
+        'sent' => 'Hi ' . $first . ', thanks for reporting this and for the photos. We\'ve sent everything to our printer to check, and we\'ll come back to you as soon as we hear (usually 1–2 working days). Summar, SMR Graphics & Print'];
+    return ['id' => (int) $i['id'], 'order_id' => (int) $i['order_id'], 'no' => $o['no'] ?? '', 'customer' => $o ? trim($o['first'] . ' ' . $o['last']) : '', 'email' => $o['email'] ?? '', 'phone' => $o['phone'] ?? '',
+        'line' => $l ? ['id' => (int) $l['id'], 'name' => $l['name'], 'qty' => (int) $l['qty'], 'spec' => $l['spec'], 'supplier' => $sup, 'sup_no' => $l['sup_no'], 'arrive' => $l['new_arrive'] ?: $l['arrive']] : null,
+        'proof' => $p ? ['status' => $p['status'] ?? '', 'by' => $p['by'] ?? '', 'at' => $p['at'] ?? '', 'statement' => $p['statement'] ?? '', 'files_sha256' => $p['files_sha256'] ?? [], 'checks' => $p['checks'] ?? []] : null,
+        'at' => (int) $i['at'], 'kind' => $i['kind'], 'kind_label' => $kind, 'note' => $i['note'], 'qty' => (int) $i['qty'], 'still_have' => (int) $i['still_have'], 'by_customer' => (int) $i['by_customer'],
+        'files' => json_decode($i['files'] ?: '[]', true) ?: array_map(function ($f) { return ['f' => $f, 'slot' => 'photo']; }, json_decode($i['photos'] ?: '[]', true) ?: []),
+        'status' => $i['status'], 'sup_status' => $i['sup_status'] ?: 'new', 'sup_status_label' => SHOP_ISSUE_ST[$i['sup_status'] ?: 'new'] ?? '', 'decision' => $dec, 'outcome' => $i['outcome'],
+        'supplier_msg' => $supMsg, 'customer_msgs' => $custMsg];
+}
+/* ZIP of every photo + a summary page, to send to the supplier */
+function shop_issue_pack(int $iid): string {
+    $st = shop_issues_db()->prepare('SELECT * FROM shop_issues WHERE id = ?'); $st->execute([$iid]); $i = $st->fetch();
+    if (!$i) throw new RuntimeException('Not found');
+    $r = shop_issue_row($i); $dir = private_dir() . '/shop/' . (int) $i['order_id'];
+    $zf = tempnam(sys_get_temp_dir(), 'pack'); $z = new ZipArchive(); $z->open($zf, ZipArchive::OVERWRITE);
+    $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES); };
+    $rows = '';
+    foreach ($r['files'] as $f) { $p = $dir . '/' . basename($f['f']); if (!is_file($p)) continue; $z->addFile($p, 'photos/' . basename($f['f']));
+        $rows .= '<tr><td>' . $e($f['f']) . '</td><td>' . $e($f['slot']) . '</td><td>' . $e($f['taken'] ?? '') . '</td><td style="font:11px monospace">' . $e($f['sha256'] ?? hash_file('sha256', $p)) . '</td></tr>'; }
+    $l = $r['line'] ?: []; $pr = $r['proof'] ?: [];
+    $html = '<!doctype html><meta charset="utf-8"><title>Problem report ' . $e($r['no']) . '</title><style>body{font:14px/1.5 Arial;margin:30px;color:#111}td,th{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}table{border-collapse:collapse;margin:8px 0 18px}h1{font-size:20px}</style>'
+        . '<h1>Problem report · ' . $e($r['no']) . '</h1><table><tr><th>Reported</th><td>' . date('j M Y H:i', $r['at']) . '</td></tr><tr><th>Item</th><td>' . $e(($l['name'] ?? '') . ' × ' . ($l['qty'] ?? '')) . '<br>' . $e($l['spec'] ?? '') . '</td></tr>'
+        . '<tr><th>Supplier order</th><td>' . $e($l['supplier'] ?? '') . ' ' . $e($l['sup_no'] ?? '') . '</td></tr><tr><th>Due</th><td>' . $e($l['arrive'] ?? '') . '</td></tr><tr><th>Problem</th><td>' . $e($r['kind_label']) . ($r['qty'] ? ' · ' . $r['qty'] . ' items affected' : '') . '</td></tr>'
+        . '<tr><th>Customer says</th><td>' . nl2br($e($r['note'])) . '</td></tr><tr><th>Still has the items</th><td>' . ($r['still_have'] ? 'Yes' : 'No') . '</td></tr></table>'
+        . '<h2 style="font-size:16px">Proof the customer approved</h2><table><tr><th>Status</th><td>' . $e($pr['status'] ?? 'none') . '</td></tr><tr><th>Signed by</th><td>' . $e($pr['by'] ?? '') . ' · ' . $e($pr['at'] ?? '') . '</td></tr><tr><th>Artwork sha256</th><td style="font:11px monospace">' . $e(implode(', ', (array) ($pr['files_sha256'] ?? []))) . '</td></tr><tr><th>Statement</th><td>' . $e($pr['statement'] ?? '') . '</td></tr></table>'
+        . '<h2 style="font-size:16px">Photos</h2><table><tr><th>File</th><th>Shows</th><th>Taken</th><th>sha256</th></tr>' . $rows . '</table>';
+    $z->addFromString('summary.html', $html);
+    $z->close();
+    return $zf;
+}
