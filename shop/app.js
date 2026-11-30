@@ -380,7 +380,7 @@ async function viewProduct(id, q = '') {
   { const ix = await index(); const sp = (ix.soon || []).find(x => x.id === id);
     if (sp) { app.innerHTML = `<div class="crumb"><a href="#/products">Products</a> › ${esc(sp.name)}</div><div class="center soon-page"><img ${pimg(sp)} alt="" width="320" height="320"><h1>${esc(sp.name)}</h1><p class="lede">Coming soon. We’re getting this one ready and it isn’t available to order yet.</p><a class="btn" href="#/products">See our other products</a></div>`; return; } }
   let p; try { p = await product(id); } catch (e) { loadFail(INDEX && INDEX.products.some(x => x.id === id)); return; }
-  await loadTpl();
+  await Promise.all([loadTpl(), loadDesc()]);
   const keys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
   const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: null, artMode: 'upload', scene: 0, brief: {} };
   if (PENDING_DESIGN === id) { st.artMode = 'design'; PENDING_DESIGN = null; }
@@ -542,6 +542,7 @@ async function viewProduct(id, q = '') {
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${wholePounds() ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
           ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
         </div>
+        ${aboutHTML(p.id)}
         ${artBox()}
         <div class="buy"><div class="row"><div><div class="price">${cur ? money(capSell(cur, eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(p, st))}${cur && st.qty > 1 ? ' · ' + each(sell(eff(cur).c), st.qty) : ''}</small></div>
           <div class="arrive">Arrives <b>${W ? fmtD(W.arrive) : ''}</b></div></div>
@@ -576,6 +577,7 @@ async function viewProduct(id, q = '') {
     $('#go-upload').onclick = () => { st.artMode = 'upload'; render(); setTimeout(() => { const f = $('#art-file'); f && f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
     const dm = $('#dl-mock'); if (dm) dm.onclick = () => { if (stageEl._canvas) Mockup.flatDownload(stageEl, 'my-' + p.id + '-mock-up.jpg'); else Mockup.download(scene, st.art.img, aspect, 'my-' + p.id + '-mock-up.jpg'); };
     wireArt(p, st, mm, render);
+    const ab = $('#about-p'); if (ab) ab.ontoggle = () => { ABOUT_OPEN = ab.open; };
     $('#add').onclick = async () => {
       if (st.artMode === 'design' && !briefOK(st)) { toast('Please fill in the design brief'); const e = $('#brief'); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const lid = 'L' + Date.now().toString(36);
@@ -706,6 +708,15 @@ function designTile(where) {
     <p>Already have a design? We’ll make it look its best.<br>No design yet? We’ll create it for you.</p><p class="dt-s">You’re paying for the print. Make sure the design earns it.</p></div>${btn}</aside>`;
 }
 /* ---------- artwork templates (tpl/index.json, made by shop/tpl/make_templates.py) ---------- */
+/* ---------- product descriptions (data/desc.json: intro, what you can choose, good to know) ---------- */
+let DESC = null, DESCP = null, ABOUT_OPEN = null;
+function loadDesc() { if (!DESCP) DESCP = getJSON('desc.json').catch(() => ({})).then(j => (DESC = j || {})); return DESCP; }
+function aboutHTML(id) {
+  const d = DESC && DESC[id]; if (!d) return '';
+  const open = ABOUT_OPEN != null ? ABOUT_OPEN : !matchMedia('(max-width:699px)').matches;   // closed on phones until tapped
+  const list = (h, a) => a && a.length ? `<h3>${h}</h3><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  return `<details class="about-p" id="about-p"${open ? ' open' : ''}><summary>About this product</summary><div class="ap-in"><p>${esc(d.intro)}</p>${list('What you can choose', d.choose)}${list('Good to know', d.know)}</div></details>`;
+}
 let TPL = null, TPLP = null;
 function loadTpl() { if (!TPLP) TPLP = fetch('tpl/index.json?v=' + encodeURIComponent(BUILD || '1')).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (TPL = window.SHOP_TPL = j || {})); return TPLP; }
 function tplFor(pid, sel) {
@@ -743,7 +754,7 @@ function tplGuide(p, sel) {
 }
 function productInfo(p, sel, mm) {
   const tg = tplGuide(p, sel);
-  return `<details open><summary>About this product</summary><p>${esc(p.blurb)}</p>${mm && !tg ? `<p>Finished size: <b>${mm[0]} × ${mm[1]} mm</b>. Please supply artwork at ${mm[0] + 6} × ${mm[1] + 6} mm (3 mm bleed on each side) with text at least 3 mm inside the edge.</p>` : ''}</details>
+  return `${DESC && DESC[p.id] ? '' : `<details open><summary>About this product</summary><p>${esc(p.blurb)}</p>${mm && !tg ? `<p>Finished size: <b>${mm[0]} × ${mm[1]} mm</b>. Please supply artwork at ${mm[0] + 6} × ${mm[1] + 6} mm (3 mm bleed on each side) with text at least 3 mm inside the edge.</p>` : ''}</details>`}
   ${tg || `<details><summary>Artwork guide</summary><ul><li>PDF is best. JPG and PNG work if they are large enough (300 dpi at print size).</li><li>Add 3 mm bleed on every edge and keep text 3 mm inside the trim.</li><li>Use CMYK colours where you can. Bright RGB colours can print slightly duller.</li><li>We check your file as soon as you upload it and show you a proof, including a free spelling and grammar check. Nothing is printed until you approve it.</li></ul></details>`}
   <details><summary>Delivery</summary><p>Free delivery to mainland UK addresses. Choose your arrival date in the table above: dates depend on your artwork being approved by the time shown. We can’t deliver to Northern Ireland, the Highlands and Islands, the Isle of Man, the Channel Islands or the Isles of Scilly yet.</p></details>`;
 }

@@ -333,3 +333,14 @@ textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10
 #g-thumbs .g-th{position:static;top:auto;right:auto;border:2px solid transparent;border-radius:10px;padding:0;background:#fff;color:inherit;line-height:normal;cursor:pointer;overflow:hidden;width:64px;height:64px;flex:none}
 #g-thumbs .g-th img{width:100%;height:100%;object-fit:cover;display:block}
 #g-thumbs .g-th.on{border-color:#10b981}
+/* product description under the options (data/desc.json) */
+.about-p{margin:4px 0 18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:0 16px}
+.about-p summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;font-weight:700;cursor:pointer;list-style:none}
+.about-p summary::-webkit-details-marker{display:none}
+.about-p summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.about-p[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.ap-in{padding:0 0 14px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.ap-in p{margin:0 0 10px}
+.ap-in h3{margin:12px 0 4px;font-size:14px;color:var(--ink)}
+.ap-in ul{margin:0;padding-left:1.1em}
+.ap-in li{margin:0 0 4px}

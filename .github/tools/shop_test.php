@@ -67,6 +67,8 @@ $leak = function ($txt) use ($names) { foreach (array_merge(array_keys(SHOP_SUPP
 ok($pj && count($pj['products']) > 50 && $leak($pub) === '', 'index.json: customer prices, no supplier names');
 $pp = shop_pub_json('posters.json') ?? ''; $ppj = json_decode($pp, true);
 ok($ppj && !isset($ppj['src']) && $leak($pp) === '', 'product file: no supplier list or names');
+$dsc = shop_pub_json('desc.json') ?? ''; $dj = json_decode($dsc, true);
+ok($dj && isset($dj['flyers']['intro']) && !isset($dj['prices']) && $leak($dsc) === '', 'desc.json: descriptions served as written, no supplier names');
 $e1 = $ppj['prices'][$key][(string) $qty][0] ?? null;
 ok(is_array($e1) && count($e1) === 6 && preg_match('/^s\d$/', $e1[2]) && $e1[3] === '' && fmod($e1[1], 1.0) == 0.0, 'entries are [days, price, tag, "", cut-off, bundle price] in whole pounds');
 $raw = shop_entries('posters', $sel, $qty); $best = null; foreach ($raw as $r) if ($r[2] === array_search($e1[2], array_map('shop_pub_tag', array_keys(SHOP_SUPPLIERS)))) {}

@@ -152,7 +152,9 @@ function shop_pub_json(string $name): ?string {
     $cf = $dir . '/' . $key . '.json';
     if (is_file($cf)) return (string) file_get_contents($cf);
     $j = shop_read_json($name); if ($j === null) return null;
-    if ($name === 'index.json') {
+    if ($name === 'desc.json') {
+        // product descriptions: plain text only, no prices or suppliers, served as written
+    } elseif ($name === 'index.json') {
         foreach ($j['products'] as &$e) { if (isset($e['from'])) $e['from'] = shop_sell((float) $e['from'], $c['markup']) / 100; unset($e['src']); }
         unset($e);
     } elseif (strpos($name, 'c-') === 0) {
