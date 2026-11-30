@@ -46,24 +46,33 @@ function sell(cost) {
   const v = C.markup.type === 'percent' ? cost * (1 + C.markup.value / 100) : cost * C.markup.value;
   return Math.ceil(v);                   // whole pounds, never .99 / .90
 }
-/* Smaller quantities (owner, 30 Nov 2026): a smaller quantity must cost less than any bigger one that arrives as fast or faster.
-   From the biggest down, a price that isn't below them is cut to the next 5/9 price under them, keeping at least £6 profit after the
-   card fee (M.smallMin); if that still isn't cheaper it stays (and is hidden). Same as shop_stepdown() in demo-lib/shop_more.php.
-   Preview only (the live server sends prices with this already done): sets e[6] = the most the customer pays. */
-function floorPrice(cost, M) { const ends = (M.ends || [5, 9]).map(Number), min = M.smallMin != null ? +M.smallMin : 6;
-  for (let n = Math.floor(cost); n < cost + 1e5; n++) if (n > 0 && ends.includes(n % 10) && n - (+M.cardFixed || 0) - (+M.cardPct || 0) / 100 * n - cost >= min - 1e-9) return n; return Infinity; }
-const STEPPED = new WeakSet();
-function stepDown(byQ) {
-  if (!byQ || STEPPED.has(byQ) || C.served || !C.markup || C.markup.type !== 'model') return; STEPPED.add(byQ);
-  const M = C.markup, ends = (M.ends || [5, 9]).map(Number), done = [];
-  for (const q of Object.keys(byQ).map(Number).sort((a, b) => b - a)) { const cur = [];
-    for (const e of byQ[q] || []) { const cost = e[1] + lineFee(e[2], e[1]), P = priceFor(cost, M); let C2 = Infinity;
-      for (const [dd, pp] of done) if (dd <= e[0] && pp < C2) C2 = pp;
-      let f = P; if (P >= C2) { let n = C2 - 1; while (n > 0 && !ends.includes(n % 10)) n--; if (n > 0 && n >= floorPrice(cost, M)) f = n; }
-      e[6] = f; cur.push([e[0], f]); }
-    done.push(...cur); }
+/* Quantity ladder (owner, 30 Nov 2026), preview only (the live server sends prices with it done). Same as shop_ladder() in
+   demo-lib/shop_more.php: per delivery speed, each bigger quantity costs clearly more than the one below (about +40% for double
+   the quantity, steps £3–£10, never more than max(£10, 25%) over its normal price); the smallest quantity alone may drop (to 30%
+   of cost profit, £3–£6) so the second keeps its normal price. Sets e[6] = ladder price, e[7] = normal price (whole pounds). */
+const okE = (n, M) => (M.ends || [5, 9]).map(Number).includes(((n % 10) + 10) % 10);
+const up59 = (n, M) => { while (!okE(n, M)) n++; return n; }, dn59 = (n, M) => { while (n > 0 && !okE(n, M)) n--; return n; };
+function floorPrice(cost, M) { const min = Math.max(3, Math.min(6, .3 * cost));
+  for (let n = Math.max(1, Math.floor(cost)); n < cost + 1e5; n++) if (okE(n, M) && n - (+M.cardFixed || 0) - (+M.cardPct || 0) / 100 * n - cost >= min - 1e-9) return n; return Infinity; }
+const lstep = (below, qa, qb) => Math.max(3, Math.min(10, .4 * below * (qb / Math.max(1, qa) - 1)));
+const LADDERED = new WeakSet();
+function ladder(byQ) {
+  if (!byQ || LADDERED.has(byQ) || C.served || !C.markup || C.markup.type !== 'model') return; LADDERED.add(byQ);
+  const M = C.markup, qs = Object.keys(byQ).map(Number).sort((a, b) => a - b), days = new Set();
+  for (const q of qs) for (const e of byQ[q] || []) { e._c = e[1] + lineFee(e[2], e[1]); e[7] = priceFor(e._c, M); e[6] = e[7]; days.add(e[0]); }
+  for (const d of days) {
+    const base = {}, bc = {};
+    for (const q of qs) for (const e of byQ[q] || []) if (e[0] === d && (base[q] == null || e[7] < base[q])) { base[q] = e[7]; bc[q] = e._c; }
+    const lq = qs.filter(q => base[q] != null); if (!lq.length) continue;
+    const L = { [lq[0]]: base[lq[0]] };
+    if (lq.length > 1) { const want = dn59(Math.floor(base[lq[1]] - lstep(base[lq[0]], lq[0], lq[1])), M); if (want < base[lq[0]]) L[lq[0]] = Math.max(want, Math.min(base[lq[0]], floorPrice(bc[lq[0]], M))); }
+    for (let k = 1; k < lq.length; k++) { const q = lq[k], pq = lq[k - 1], nb = base[q];
+      const t = up59(Math.ceil(L[pq] + lstep(L[pq], pq, q) - 1e-9), M), cap = dn59(Math.floor(nb + Math.max(10, .25 * nb)), M);
+      L[q] = Math.max(nb, Math.min(t, cap)); }
+    for (const q of lq) for (const e of byQ[q]) if (e[0] === d) e[6] = L[q] < e[7] ? Math.max(L[q], floorPrice(e._c, M)) : Math.max(L[q], e[7]);
+  }
 }
-const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && !SHOWCOST && !C.served ? Math.min(v, e[6]) : v; };
+const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && e[7] != null && !SHOWCOST && !C.served ? Math.max(1, v + e[6] - e[7]) : v; };
 const wholePounds = () => !!(C.served || (C.markup && !SHOWCOST));
 function money(v) { return '£' + (wholePounds() ? Number(v).toLocaleString('en-GB', { maximumFractionDigits: 0 }) : Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
 // price per item: "8p each" / "£1.20 each"
@@ -406,7 +415,7 @@ async function viewProduct(id, q = '') {
     render();
   }
   const key = () => p.opts.map(o => st.sel[o]).join('|');
-  function table() { const t = p.prices[key()] || {}; stepDown(t); return t; }
+  function table() { const t = p.prices[key()] || {}; ladder(t); return t; }
   const BX = basketCtx();
   const eff = e => addCost(e, BX);
   function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key <= d && (!b || eff(e).c < eff(b).c || (eff(e).c === eff(b).c && w.deadline > when(b).deadline))) b = e; } return b; }

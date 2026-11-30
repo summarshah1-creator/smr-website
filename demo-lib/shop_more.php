@@ -82,49 +82,60 @@ function shop_pub_rules(array $rules): array {
     foreach (array_keys(SHOP_SUPPLIERS) as $s) { $r = $rules[$s] ?? []; $o[shop_pub_tag($s)] = ['fee' => 0, 'bundle' => !empty($r['bundle']), 'together' => !empty($r['together']), 'sameTurn' => $s === 'CPO']; }
     return $o;
 }
-/* Smaller quantities (owner, 30 Nov 2026): a smaller quantity must always cost less than any bigger one that arrives as fast or faster,
-   or nobody would pick it. Going from the biggest quantity down, a price that isn't below the bigger ones is cut to the next price
-   ending in 5 or 9 under them, keeping at least `smallMin` (£6) profit after the card fee. If even that isn't cheaper, it stays as it is
-   (and the page hides it). Same as stepDown() in shop/app.js. Returns [qty][index] => price in whole pounds. */
+/* Quantity ladder (owner, 30 Nov 2026): within each delivery speed, each bigger quantity costs clearly more than the one below,
+   so every quantity is a real choice and the bigger ones still earn. Step = about 40% of the price below for double the quantity
+   (scaled to the jump: 25→50 = +40%, 100→110 = +4%), never under £3 or over £10, then up to the next price ending in 5/9.
+   A quantity is never raised more than max(£10, 25%) above its normal price. The smallest quantity alone may be LOWERED so the
+   second one can stay at its normal price (down to 30% of cost profit after the card fee, at most £6, at least £3).
+   Same as ladder() in shop/app.js. Returns [qty][index] => [ladder price, normal price] in whole pounds. */
 function shop_ends_ok(int $n, array $m): bool { return in_array((($n % 10) + 10) % 10, array_map('intval', $m['ends'] ?? [5, 9]), true); }
 function shop_floor_price(float $cost, array $m): int {
-    $min = isset($m['smallMin']) ? (float) $m['smallMin'] : 6.0;
-    for ($n = (int) floor($cost); $n < $cost + 100000; $n++) {
-        if ($n <= 0 || !shop_ends_ok($n, $m)) continue;
-        if ($n - (float) $m['cardFixed'] - (float) $m['cardPct'] / 100 * $n - $cost >= $min - 1e-9) return $n;
-    }
+    $min = max(3.0, min(6.0, 0.3 * $cost));
+    for ($n = max(1, (int) floor($cost)); $n < $cost + 100000; $n++)
+        if (shop_ends_ok($n, $m) && $n - (float) $m['cardFixed'] - (float) $m['cardPct'] / 100 * $n - $cost >= $min - 1e-9) return $n;
     return PHP_INT_MAX;
 }
-function shop_stepdown(array $byQ, array $c): array {
+function shop_up59(int $n, array $m): int { while (!shop_ends_ok($n, $m)) $n++; return $n; }
+function shop_dn59(int $n, array $m): int { while ($n > 0 && !shop_ends_ok($n, $m)) $n--; return $n; }
+function shop_lstep(int $below, float $qa, float $qb): float { return max(3.0, min(10.0, 0.4 * $below * ($qb / max(1.0, $qa) - 1))); }
+function shop_ladder(array $byQ, array $c): array {
     $m = $c['markup']; if (!shop_markup_ok($m) || ($m['type'] ?? '') !== 'model') return [];
-    $rules = $c['delivery']; $qs = array_keys($byQ); usort($qs, function ($a, $b) { return (int) $b - (int) $a; });
-    $fin = []; $done = [];
-    foreach ($qs as $q) {
-        if (!is_array($byQ[$q])) continue; $cur = [];
-        foreach ($byQ[$q] as $i => $e) {
-            $s = (string) $e[2]; $cost = (float) $e[1] + shop_line_fee($s, (float) $e[1], $rules);
-            $P = intdiv(shop_sell($cost, $m), 100); $C = PHP_INT_MAX;
-            foreach ($done as $d) if ($d[0] <= (int) $e[0] && $d[1] < $C) $C = $d[1];
-            $f = $P;
-            if ($P >= $C) { $n = $C - 1; while ($n > 0 && !shop_ends_ok($n, $m)) $n--; if ($n > 0 && $n >= shop_floor_price($cost, $m)) $f = $n; }
-            $fin[$q][$i] = $f; $cur[] = [(int) $e[0], $f];
+    $rules = $c['delivery']; $info = []; $days = [];
+    foreach ($byQ as $q => $es) { if (!is_array($es)) continue; foreach ($es as $i => $e) {
+        $cost = (float) $e[1] + shop_line_fee((string) $e[2], (float) $e[1], $rules);
+        $info[$q][$i] = [(int) $e[0], $cost, intdiv(shop_sell($cost, $m), 100)]; $days[(int) $e[0]] = 1; } }
+    $qs = array_keys($info); usort($qs, function ($a, $b) { return (int) $a - (int) $b; });
+    $out = [];
+    foreach ($info as $q => $l) foreach ($l as $i => $x) $out[$q][$i] = [$x[2], $x[2]];
+    foreach (array_keys($days) as $d) {
+        $base = []; $bc = [];
+        foreach ($qs as $q) foreach ($info[$q] as $x) if ($x[0] === $d && (!isset($base[$q]) || $x[2] < $base[$q])) { $base[$q] = $x[2]; $bc[$q] = $x[1]; }
+        $lq = array_keys($base); if (!$lq) continue;
+        $L = [$lq[0] => $base[$lq[0]]];
+        if (isset($lq[1])) { $want = shop_dn59((int) floor($base[$lq[1]] - shop_lstep($base[$lq[0]], (float) $lq[0], (float) $lq[1])), $m); if ($want < $base[$lq[0]]) $L[$lq[0]] = max($want, min($base[$lq[0]], shop_floor_price($bc[$lq[0]], $m))); }
+        for ($k = 1; $k < count($lq); $k++) {
+            $q = $lq[$k]; $pq = $lq[$k - 1]; $nb = $base[$q];
+            $t = shop_up59((int) ceil($L[$pq] + shop_lstep($L[$pq], (float) $pq, (float) $q) - 1e-9), $m);
+            $cap = shop_dn59((int) floor($nb + max(10.0, 0.25 * $nb)), $m);
+            $L[$q] = max($nb, min($t, $cap));
         }
-        $done = array_merge($done, $cur);
+        foreach ($L as $q => $lp) foreach ($info[$q] as $i => $x) if ($x[0] === $d)
+            $out[$q][$i] = [$lp < $x[2] ? max($lp, shop_floor_price($x[1], $m)) : max($lp, $x[2]), $x[2]];
     }
-    return $fin;
+    return $out;
 }
 /* One price entry, customer view: [days, price on its own, tag, '', cut-off, price when it rides with another line from the same supplier]. */
-function shop_pub_entry(array $e, array $c, ?int $cap = null): array {
+function shop_pub_entry(array $e, array $c, ?array $lad = null): array {
     $rules = $c['delivery']; $s = (string) $e[2]; $cost = (float) $e[1];
     $p1 = shop_sell($cost + shop_line_fee($s, $cost, $rules), $c['markup']) / 100;
     $p2 = !empty($rules[$s]['bundle']) ? shop_sell($cost, $c['markup']) / 100 : $p1;
-    if ($cap !== null) { $p1 = min($p1, $cap); $p2 = min($p2, $cap); }
+    if ($lad) { $p2 += $lad[0] - $lad[1]; $p1 = $lad[0]; }   // quantity ladder: same change on the bundle price
     return [(int) $e[0], $p1, shop_pub_tag($s), '', (float) $e[4], $p2];
 }
 function shop_pub_prices(array $pr, array $c): array {
     $o = [];
-    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; $cap = shop_stepdown($byQ, $c);
-        foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $o[$key][$q] = []; foreach ($es as $i => $e) $o[$key][$q][] = shop_pub_entry($e, $c, $cap[$q][$i] ?? null); } }
+    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; $lad = shop_ladder($byQ, $c);
+        foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $o[$key][$q] = []; foreach ($es as $i => $e) $o[$key][$q][] = shop_pub_entry($e, $c, $lad[$q][$i] ?? null); } }
     return $o;
 }
 function shop_pub_product(array $p, array $c): array {
@@ -136,7 +147,7 @@ function shop_pub_product(array $p, array $c): array {
 function shop_pub_json(string $name): ?string {
     $f = shop_data_file($name); if ($f === '') return null;
     $c = shop_cfg();
-    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v3');
+    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v4');
     $dir = private_dir() . '/shop/pub'; if (!is_dir($dir)) @mkdir($dir, 0750, true);
     $cf = $dir . '/' . $key . '.json';
     if (is_file($cf)) return (string) file_get_contents($cf);

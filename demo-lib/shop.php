@@ -178,9 +178,9 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
     }
     $t = $prices[$key][(string) $qty] ?? null;
     if (!is_array($t) || !$t) return null;
-    // smaller-quantity price cut (shop_stepdown): carried on each entry as [6] = most the customer pays, in whole pounds
-    $cap = shop_stepdown($prices[$key], shop_cfg());
-    foreach ($t as $i => $e) if (isset($cap[(string) $qty][$i]) || isset($cap[$qty][$i])) $t[$i][6] = $cap[$qty][$i] ?? $cap[(string) $qty][$i];
+    // quantity ladder (shop_ladder): each entry carries [6] = ladder price, [7] = normal price, in whole pounds
+    $lad = shop_ladder($prices[$key], shop_cfg());
+    foreach ($t as $i => $e) { $x = $lad[$qty][$i] ?? $lad[(string) $qty][$i] ?? null; if ($x) { $t[$i][6] = $x[0]; $t[$i][7] = $x[1]; } }
     return $t;
 }
 function shop_spec_text(array $p, array $sel): string { $o = []; foreach ($p['opts'] as $k) $o[] = $k . ': ' . ($sel[$k] ?? ''); return implode('; ', $o); }
@@ -292,7 +292,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
     foreach ($R['pick'] as $i => $e) {
         $lineCost = (float) $e[1] + (float) $R['per'][$i];
         $sell = shop_sell($lineCost, $c['markup']);
-        if (isset($e[6])) $sell = min($sell, (int) $e[6] * 100);
+        if (isset($e[6], $e[7])) $sell = max(100, $sell + ((int) $e[6] - (int) $e[7]) * 100);   // quantity ladder
         $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $m = $meta[$i];
         $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => $m['p']['name'], 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],
