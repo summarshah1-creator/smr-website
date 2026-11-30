@@ -1,26 +1,54 @@
 [
  {
-  "name": "fix30-folded-leaflets",
-  "n": 1,
+  "name": "b3-water-bottles",
   "images": [
-   "nb-inbox/fix30/folded-ref.jpg"
+   "nb-inbox/b3/bottle-sport.jpg",
+   "nb-inbox/b3/bottle-carabiner.jpg"
   ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of our A4 tri-fold (roll fold) leaflets: reproduce these leaflets EXACTLY - same A4 tri-fold format (three equal panels, 99 mm wide each), same paper, same design: charcoal black cover panel with the SMR logo and the words 'Folded Leaflets', mint-to-green gradient blocks, white inside panels with 'What we do' and 'Our prices' headings. Scene: zoomed in close on a light oak desk: one leaflet folded and standing upright, slightly opened in a Z so its cover panel faces the camera, and one leaflet lying fully opened flat in front showing its three inside panels; crisp real folds with a soft crease highlight, uncoated 170gsm silk paper with a soft sheen. Camera low and close so the two leaflets fill about 80% of the frame. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: two BLANK plain water bottles standing upright side by side on a weathered light wooden park bench, green park softly blurred behind. Bottle 1 (left): exactly the sport bottle in reference photo 1: a 650 ml dark NAVY BLUE matt plastic sports bottle with a smooth gently waisted body, rounded shoulders and a navy push-pull sports cap. Bottle 2 (right): exactly the bottle in reference photo 2: a 400 ml ROYAL BLUE aluminium bottle with a straight cylindrical body, rounded shoulder, black screw cap and a silver metal carabiner clip through the cap loop; it is shorter than bottle 1 (about 3/4 of its height). Both bottles face the camera straight on, camera at bottle height, so each body shows a wide smooth plain uninterrupted area facing the viewer. Ignore the dotted print-area guide lines and the measurement text in the reference photos: they are not part of the product. The bottles fill about 75% of the frame height. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
+  "n": 1
  },
  {
-  "name": "fix30-a-boards",
-  "n": 1,
+  "name": "b3-backing-cards",
   "images": [
-   "nb-inbox/fix30/aboard-ref.jpg"
+   "nb-inbox/b3/backing.jpg"
   ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of the A-board we sell: reproduce it EXACTLY - a silver anodised aluminium snap-frame A-board (A-frame pavement sign): narrow rounded silver snap-frame profile round the poster with mitred corners, two straight silver legs on each side that splay out at the bottom with small black rubber feet, a thin silver cross bar near the bottom between the legs, the two sides hinged at the top; same proportions as the render (A1 poster in portrait). The poster under its clear PVC cover is exactly the render's poster: charcoal black, the SMR Graphics & Print logo at the top, the big white word 'A-Boards' and a mint-to-green band across the lower part - copy it exactly, no other words. Scene: standing on a clean UK paved pavement outside a shop with a blurred plain shopfront behind, daylight. Zoomed in: the A-board fills most of the frame from feet to top, seen from the front at a slight three-quarter angle. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: three BLANK jewellery backing cards (display cards that earrings are mounted on), like the cards in the reference photo but completely unprinted, lying flat on a soft pale mint-green surface, camera looking down from above at about 70 degrees. Card A (left): portrait 55 x 85 mm card in plain brown kraft card with rounded corners, two small punched holes in the upper third holding a pair of small white pearl stud earrings. Card B (right, front): square 55 x 55 mm plain white card, square corners, two small punched holes near the top holding a pair of small gold stud earrings. Card C (behind, slightly overlapped by the others): portrait 55 x 85 mm plain white card with rounded corners and no holes. Thick 350 gsm card with crisp clean cut edges. All three cards lie flat and face the camera with large plain areas. Ignore the printed designs and the Trustpilot banner in the reference: no designs, no text. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
+  "n": 1
  },
  {
-  "name": "fix30-cushions",
-  "n": 1,
+  "name": "b3-table-talkers",
   "images": [
-   "nb-inbox/fix30/cushions-ref.jpg"
+   "nb-inbox/b3/talker-1.jpg",
+   "nb-inbox/b3/talker-2.jpg"
   ],
-  "prompt": "Edit this photograph. Remove the woman completely - no person, no legs, no feet, no skin anywhere in the picture. Fill the space where she sat with the empty beige sofa seat cushion, the sofa arm and the wooden floor, matching the existing sofa fabric, lighting and perspective exactly. Keep EVERYTHING else identical: the two printed cushions (green gradient cushion and black cushion) with exactly the same logo, the word 'Cushions', the same colours, size, position and the same printed design, the sofa, the window, the plants, the shelves, the light. Then crop in slightly so the two cushions are bigger and are the clear hero, centred. No new text, no new objects, no watermarks."
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: two BLANK plain white card table talkers standing on a wooden cafe table, cosy cafe interior softly blurred behind. Each table talker is a free-standing hollow three-sided triangular prism made of thick white card, standing upright on its triangular end, exactly the shape in both reference photos (three equal rectangular portrait faces meeting at sharp vertical folded edges, open triangle at the top and bottom, no stand, no acrylic, no plastic). Left talker: A6 size, each face 105 mm wide by 148 mm tall (height only 1.4 times the face width: short and squat). Right talker: DL size, each face 99 mm wide by 210 mm tall (height 2.1 times the face width: tall and slim), so the right one is clearly taller, about 1.4 times the height of the left one. Both stand a little apart, each turned so one vertical folded edge points roughly towards the camera and two faces are visible, the left face of each turned more towards the camera. Camera slightly above table height, looking a little down. The faces are smooth, matt, completely white card. Ignore the printed coffee design in the references. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
+  "n": 1
+ },
+ {
+  "name": "b3-certificate",
+  "images": [],
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: one BLANK A4 landscape sheet of thick smooth bright white premium certificate card (297 x 210 mm) lying flat on a light oak wooden desk, seen from above at about 65 degrees, the sheet straight and square to the camera (long edge horizontal), filling about 70% of the frame width. Beside it on the desk: a black fountain pen lying to the lower right, and a small green plant in a pot in the top left corner, partly out of frame. Nothing on top of the sheet. The sheet is completely blank white card with very subtle paper texture and soft natural shading. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
+  "n": 1
+ },
+ {
+  "name": "b3-wall-calendar",
+  "images": [
+   "nb-inbox/b3/calendar.jpg"
+  ],
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: one BLANK portrait A3 wire-bound wall calendar (297 mm wide x 420 mm tall) hanging flat on a softly painted sage-green wall from a small nail, like the PORTRAIT calendar on the right of the reference image. Silver wire-o binding loops run along the TOP edge only, with a small gap in the middle of the wire where a silver wire hanger hook rises up to the nail. Nothing at the bottom edge: no binding at the bottom. Several pages stacked behind (visible as a thin edge), a white card backboard. The front page is completely blank smooth white paper. The calendar faces the camera straight on, camera at the same height, filling about 70% of the frame height. A little of a light wooden sideboard top at the very bottom of the frame. Ignore the blue 'your image here' pins and grid in the reference. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
+  "n": 1
+ },
+ {
+  "name": "b3-window-cling",
+  "images": [],
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: the front of a small modern independent shop in a UK high street, seen from outside on the pavement, straight on: a large clean plate-glass shop window with a slim dark grey aluminium frame, set in a red-brick front, the shop interior softly visible through the glass (shelves and warm lights, blurred), subtle daylight reflections on the glass. The glass is completely clear with nothing stuck on it. The window fills most of the frame. No people anywhere, no signage, no text. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
+  "n": 1
+ },
+ {
+  "name": "b3-placemat",
+  "images": [],
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: a restaurant table setting seen from above at about 60 degrees: one BLANK plain white A3 landscape paper placemat (420 x 297 mm, thin smooth paper with a slight sheen) lying flat and straight on a warm wooden restaurant table, long edge horizontal and square to the camera, filling about 80% of the frame width. An empty clean white round dinner plate sits in the exact centre of the placemat, not touching the edges of the placemat. A silver fork lies on the table just left of the placemat and a silver knife just right of the placemat (not on the placemat), a glass of water at the top right corner on the table. No food. The placemat is completely blank white. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
+  "n": 1
  }
 ]
