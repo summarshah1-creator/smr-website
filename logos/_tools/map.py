@@ -20,7 +20,7 @@ M = {
 'faizan-e-mushkil-kusha':('mosques','Faizan-e-Mushkil Kusha',[],[('winter/faizan-e-mushkil-kusha.png','logo')]),
 'farley-hill-cc': ('mosques','Farley Hill Community Centre',[],[('winter/farley-hill-cc.svg','logo')]),
 'farley-hill-masjid':('mosques','Farley Hill Masjid',[],[('winter/farley-hill-masjid.svg','logo')]),
-'ghosia-trust':   ('mosques','Ghosia Trust',[],[('winter/ghosia-trust.svg','logo')]),
+'ghosia-trust':   ('mosques','Jamia Islamia Ghousia Trust',['Ghosia Trust','Ghousia Trust','Jamia Islamia Ghosia Trust'],[('winter/ghosia-trust.svg','logo')]),
 'hockwell-ring':  ('mosques','Hockwell Ring Masjid (HRM)',['HRM'],[('winter/hockwell-ring.png','logo')]),
 'ibrahim':        ('mosques','Masjid Ibrahim',[],[('winter/ibrahim.png','logo')]),
 'irshad':         ('mosques','Irshad Trust',[],[('winter/irshad.svg','logo')]),
@@ -667,3 +667,4 @@ M['childrens-society']=('charities',"The Children's Society",["Children's Societ
 M['houghton-regis-tc']=('community','Houghton Regis Town Council',['HRTC','Houghton Regis Town Council youth groups'],[('hand/houghton-regis-tc-logo.png','logo')])
 M['augb-luton']=('community','Association of Ukrainians in Great Britain (Luton branch)',['AUGB Luton','Association of Ukrainians in Great Britain','Luton Ukrainian community'],[('hand/augb-luton-logo.svg','logo')])
 M['hockwell-ring'][3][:]=[('hand/hockwell-ring-logo.png','logo'), ('hand/hockwell-ring-logo-on-dark.png','logo-on-dark')]  # owner's new HRM logo, 30 Nov 2026
+M['ghosia-trust'][3][:]=[('hand/ghosia-trust-logo.png','logo'), ('hand/ghosia-trust-logo-on-dark.png','logo-on-dark')]  # owner's new logo, 30 Nov 2026 (web address removed)

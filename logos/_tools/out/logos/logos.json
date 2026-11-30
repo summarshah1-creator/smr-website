@@ -1321,129 +1321,6 @@
    ]
   },
   {
-   "slug": "ghosia-trust",
-   "name": "Ghosia Trust",
-   "aliases": [],
-   "category": "mosques",
-   "category_name": "Mosques & Islamic centres",
-   "path": "mosques/ghosia-trust/",
-   "styles": [
-    "logo",
-    "icon"
-   ],
-   "original_vector": true,
-   "quality": "vector",
-   "details": {
-    "address": "23 Westbourne Rd, Luton",
-    "postcode": "LU4 8JD",
-    "phone": "01582 419885",
-    "lat": 51.8877,
-    "lng": -0.4334,
-    "jummah": "13:00",
-    "source": "Inspire FM app"
-   },
-   "signed_off": false,
-   "files": [
-    {
-     "file": "ghosia-trust-logo.svg",
-     "variant": "logo",
-     "style": "logo",
-     "vector": true
-    },
-    {
-     "file": "ghosia-trust-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 993,
-     "h": 179
-    },
-    {
-     "file": "ghosia-trust-icon.png",
-     "variant": "icon",
-     "style": "icon",
-     "w": 133,
-     "h": 169,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 993,
-     "h": 179,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 993,
-     "h": 179,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-logo-black.svg",
-     "variant": "logo-black",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 993,
-     "h": 179,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-icon-black.png",
-     "variant": "icon-black",
-     "style": "icon",
-     "w": 133,
-     "h": 169,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-icon-white.png",
-     "variant": "icon-white",
-     "style": "icon",
-     "w": 133,
-     "h": 169,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-icon-black.svg",
-     "variant": "icon-black",
-     "style": "icon",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-icon-white.svg",
-     "variant": "icon-white",
-     "style": "icon",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "ghosia-trust-icon-brand-colour.png",
-     "variant": "icon-brand-colour",
-     "style": "icon",
-     "w": 133,
-     "h": 169,
-     "made": true
-    }
-   ]
-  },
-  {
    "slug": "hockwell-ring",
    "name": "Hockwell Ring Masjid (HRM)",
    "aliases": [
@@ -1815,6 +1692,80 @@
      "style": "logo",
      "w": 1000,
      "h": 621,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "ghosia-trust",
+   "name": "Jamia Islamia Ghousia Trust",
+   "aliases": [
+    "Ghosia Trust",
+    "Ghousia Trust",
+    "Jamia Islamia Ghosia Trust"
+   ],
+   "category": "mosques",
+   "category_name": "Mosques & Islamic centres",
+   "path": "mosques/ghosia-trust/",
+   "styles": [
+    "logo",
+    "logo-on-dark"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {
+    "address": "23 Westbourne Rd, Luton",
+    "postcode": "LU4 8JD",
+    "phone": "01582 419885",
+    "lat": 51.8877,
+    "lng": -0.4334,
+    "jummah": "13:00",
+    "source": "Inspire FM app"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "ghosia-trust-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1486,
+     "h": 978
+    },
+    {
+     "file": "ghosia-trust-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1486,
+     "h": 978
+    },
+    {
+     "file": "ghosia-trust-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1486,
+     "h": 978,
+     "made": true
+    },
+    {
+     "file": "ghosia-trust-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1486,
+     "h": 978,
+     "made": true
+    },
+    {
+     "file": "ghosia-trust-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "ghosia-trust-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
      "made": true
     }
    ]
