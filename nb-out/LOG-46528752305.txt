@@ -1,0 +1,13 @@
+nb-out/backing-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/belly-bands-1.jpg via gemini-3-pro-image-preview
+nb-out/boxes-with-handles-1.jpg via gemini-3-pro-image-preview
+nb-out/branded-chairs-1.jpg via gemini-3-pro-image-preview
+nb-out/usb-sticks-1.jpg via gemini-3-pro-image-preview
+nb-out/printed-water-bottles-1.jpg via gemini-3-pro-image-preview
+nb-out/power-banks-1.jpg via gemini-3-pro-image-preview
+nb-out/canvas-prints-1.jpg via gemini-3-pro-image-preview
+nb-out/flags-1.jpg via gemini-3-pro-image-preview
+nb-out/fridge-magnets-1.jpg via gemini-3-pro-image-preview
+nb-out/foil-lined-paper-food-bags-1.jpg via gemini-3-pro-image-preview
+tent-cards#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede'
+nb-out/tent-cards-1.png via gemini-2.5-flash-image
