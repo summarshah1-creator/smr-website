@@ -87,32 +87,25 @@ const HOL = ['2026-12-25', '2026-12-28', '2027-01-01', '2027-04-02', '2027-04-05
 const isWD = d => d.getDay() % 6 !== 0 && !HOL.includes(iso(d));
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function nextWD(d) { const x = new Date(d); do { x.setDate(x.getDate() + 1); } while (!isWD(x)); return x; }
-function addWD(n, from) { let d = from ? new Date(from) : lnow(); for (let k = 0; k < n; k++) d = nextWD(d); return d; }
-// Our order/approval deadline is the supplier's advertised cut-off (in the price data) minus a buffer: 2 hours by default
-// (owner 30 Nov), set in SMR Admin → Print shop → Settings, per supplier if needed. Same as shop_buffer() in demo-lib/shop.php.
-const bufH = s => { const o = C.cutoffBuffers ? C.cutoffBuffers[s] : null; const v = o != null && o !== '' ? o : (C.cutoffBufferHours != null ? C.cutoffBufferHours : 2); return Math.max(0, Math.min(12, +v || 0)); };
-// Shop times are London times whatever the visitor's clock is set to: lnow() = London's wall clock as a local Date.
-const LFMT = (() => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }); } catch (e) { return null; } })();
-function lnow() { const n = new Date(); if (!LFMT) return n; const p = {}; for (const x of LFMT.formatToParts(n)) p[x.type] = +x.value; return new Date(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second, n.getMilliseconds()); }
-// When an option arrives if ordered (and artwork approved) now, and our deadline to get that date (London time).
-function when(e, now = lnow()) {
-  const cut = Math.max(0, e[4] - bufH(e[2]));
+function addWD(n, from) { let d = from ? new Date(from) : new Date(); for (let k = 0; k < n; k++) d = nextWD(d); return d; }
+// When an option arrives if ordered (and artwork approved) now, and the deadline to get that date.
+function when(e, now = new Date()) {
+  const cut = e[4] - (C.cutoffBufferHours || 0);
   let start = new Date(now); start.setHours(0, 0, 0, 0);
-  const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const h = now.getHours() + now.getMinutes() / 60;
   if (!isWD(start) || h >= cut) start = nextWD(start);
   const deadline = new Date(start); deadline.setHours(Math.floor(cut), Math.round((cut % 1) * 60), 0, 0);
   return { arrive: addWD(e[0] + (C.extraDays || 0), start), deadline, key: iso(addWD(e[0] + (C.extraDays || 0), start)) };
 }
-const fmtT = d => { if (d.getHours() === 0 && d.getMinutes() === 0) return 'midnight'; const h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? 'am' : 'pm'); };
-// "3:00pm today" / "4:30pm tomorrow" / "3:00pm on Wednesday 2 Dec" (short: "3:00pm Wed")
-function fmtDeadline(d, short) {
-  if (d.getHours() === 0 && d.getMinutes() === 0) { const y = new Date(d - 1); return 'midnight ' + fmtDeadline(y, short).replace(/^\S+ /, '').replace(/^today$/, 'tonight').replace(/^tomorrow$/, 'tomorrow night'); }
-  const t = lnow(); t.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0);
+const fmtT = d => { if (d.getHours() === 0 && d.getMinutes() === 0) return 'midnight'; const h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
+function fmtDeadline(d) {
+  if (d.getHours() === 0 && d.getMinutes() === 0) { const y = new Date(d - 1); return 'midnight ' + fmtDeadline(y).replace(/^\S+ /, '').replace(/^today$/, 'tonight').replace(/^tomorrow$/, 'tomorrow night'); }
+  const t = new Date(); t.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0);
   const days = Math.round((x - t) / 864e5);
-  return fmtT(d) + ' ' + (days === 0 ? 'today' : days === 1 ? 'tomorrow' : short ? d.toLocaleDateString('en-GB', { weekday: 'short' }) : 'on ' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }));
+  return fmtT(d) + ' ' + (days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'on ' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }));
 }
 const fmtD = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const speedName = d => { const t = lnow(); t.setHours(0,0,0,0); let n = 0, x = new Date(t); while (iso(x) < iso(d)) { x = nextWD(x); n++; } return n <= 1 ? 'Next working day' : n + ' working days'; };
+const speedName = d => { const t = new Date(); t.setHours(0,0,0,0); let n = 0, x = new Date(t); while (iso(x) < iso(d)) { x = nextWD(x); n++; } return n <= 1 ? 'Next working day' : n + ' working days'; };
 /* ---------------- toast ---------------- */
 let tt; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
 /* ---------------- data ---------------- */
@@ -299,14 +292,10 @@ function addCost(e, BX) {
 /* ---------------- reassurance, countdown, often ordered with ---------------- */
 const trust = () => `<ul class="trust"><li>Secure card payment by Stripe, with Apple Pay and Google Pay. We never see your card details</li><li>Nothing is printed until you approve your proof</li><li>Free UK delivery, ${C.vatRegistered ? 'VAT included' : 'no VAT to add'}</li><li>Something wrong when it arrives? Report it with photos from your order page</li></ul>`;
 const assure = () => `<p class="assure">Free UK delivery · ${C.vatRegistered ? 'VAT included' : 'No VAT to add'} · No extra costs at checkout</p>`;
-// honest countdown to our real order/approval deadline (London time), only in the last 2 hours: "Order within 1h 20m for delivery Thu 3 Dec";
-// ticks every 30 s and re-draws the page when it passes (the date then moves on)
-function countdown(dl, arr) { const ms = dl - lnow(); if (ms <= 0 || ms > 72e5) return ''; const f = arr ? fmtD(arr) : ''; return `<span class="cd" data-dl="${dl.getTime()}" data-for="${f}">${cdText(ms, f)}</span>`; }
-function cdText(ms, f) { const m = Math.max(0, Math.floor(ms / 6e4)), h = Math.floor(m / 60); return 'Order within ' + (h ? h + 'h ' : '') + (m % 60) + 'm' + (f ? ' for delivery ' + f : ''); }
-setInterval(() => { document.querySelectorAll('.cd[data-dl]').forEach(el => { const ms = +el.dataset.dl - lnow(); if (ms <= 0) { el.removeAttribute('data-dl'); routeTo && routeTo(); } else el.textContent = cdText(ms, el.dataset.for); }); }, 30000);
-const TEAM_CHECK = 'One of our team checks every file before it goes to print.';   // owner-approved wording (30 Nov)
-// a basket line whose date counts from a later approval (artwork after ordering, design service, or a file not approved yet)
-const fromApproval = l => l.artMode === 'later' || l.artMode === 'design' || !l.art || !(l.proof && l.proof.status === 'approved');
+// honest countdown to the real order-by time (only inside 24 hours); ticks every 30 s, re-draws the page when it passes
+function countdown(dl) { const ms = dl - Date.now(); if (ms <= 0 || ms > 864e5) return ''; return `<span class="cd" data-dl="${dl.getTime()}">${cdText(ms)}</span>`; }
+function cdText(ms) { const m = Math.max(0, Math.floor(ms / 6e4)), h = Math.floor(m / 60); return 'Order within ' + (h ? h + 'h ' : '') + (m % 60) + 'm'; }
+setInterval(() => { document.querySelectorAll('.cd[data-dl]').forEach(el => { const ms = +el.dataset.dl - Date.now(); if (ms <= 0) { el.removeAttribute('data-dl'); routeTo && routeTo(); } else el.textContent = cdText(ms); }); }, 30000);
 // "Often ordered with": by product id first, then by category
 const ALSO = { 'flyers': ['business-cards', 'posters', 'roller-banners'], 'business-cards': ['flyers', 'letterheads', 'compliment-slips'], 'menus': ['table-talkers', 'flyers', 'business-cards'],
   'table-talkers': ['menus', 'posters', 'stickers-labels'], 'roller-banners': ['pvc-banners', 'flyers', 'business-cards'], 'pvc-banners': ['roller-banners', 'flyers', 'posters'],
@@ -597,9 +586,7 @@ async function viewProduct(id, q = '') {
     const recQ = qs.find(q => q >= (qsAll[0] === 1 ? 1 : (REC_QTY[id] || p.dq || 250))) || qs[0];
     if (!st.qty || !qs.includes(st.qty)) st.qty = (t[st.qty] && qs.find(q => q >= st.qty)) || recQ;
     if (!st.days || !ds.includes(st.days)) st.days = ds[ds.length - 1];
-    const cur = cell(t, st.qty, st.days); st.cur = cur;
-    // our approval deadline for each delivery date column (the chosen quantity's option, else any quantity's)
-    const dlFor = d => { const e = cell(t, st.qty, d) || qs.map(q => cell(t, q, d)).find(Boolean); return e ? when(e).deadline : null; };
+    const cur = cell(t, st.qty, st.days);
     // "save x% each" against the smallest quantity, on the chosen delivery date
     const unitAt = q => { const e = cell(t, q, st.days); return e ? capSell(e, eff(e).c) / q : null; };
     const u0 = qs.length ? unitAt(qs[0]) : null;
@@ -628,7 +615,7 @@ async function viewProduct(id, q = '') {
         ${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
         <div class="opt"><span class="ol">Price and delivery date</span>
-          <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => { const dl = dlFor(d); return `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small>${dl ? `<small class="abd">Approve by ${fmtDeadline(dl, true)}</small>` : ''}</th>`; }).join('')}</tr></thead>
+          <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small></th>`).join('')}</tr></thead>
           <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${q === recQ && qs.length > 2 ? '<i class="pop">Recommended</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(capSell(e, x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(capSell(e, x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${wholePounds() ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
           ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
@@ -637,7 +624,7 @@ async function viewProduct(id, q = '') {
         ${artBox()}
         <div class="buy"><div class="row"><div><div class="price">${cur ? money(capSell(cur, eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(LST ? { id: p.id, name: NAME } : p, st))}${cur && st.qty > 1 ? ' · ' + each(sell(eff(cur).c), st.qty) : ''}</small></div>
           <div class="arrive">Arrives <b>${W ? fmtD(W.arrive) : ''}</b></div></div>
-          ${W ? `<div class="deadline" role="note">${countdown(W.deadline, W.arrive)}<b>Approve by ${fmtDeadline(W.deadline)} to keep this date</b> (delivery ${fmtD(W.arrive)}). Approve later and it moves to the next working day; your order waits.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(capSell(later, eff(later).c))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ` <span>${st.artMode === 'later' ? 'Uploading after you order? ' : ''}Your delivery date counts from when you approve your proof, so the sooner the better.</span>` : ''}</div>` : ''}
+          ${W ? `<div class="deadline" role="note">${countdown(W.deadline)}<b>Order and approve your artwork by ${fmtDeadline(W.deadline)}</b> to get this price and delivery by ${fmtD(W.arrive)}.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(capSell(later, eff(later).c))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ' <span>Dates start once your artwork is approved, so the sooner the better.</span>' : ''}</div>` : ''}
           <button class="btn green" id="add" type="button" ${cur ? '' : 'disabled'}>Add to basket</button>${assure()}</div>
           ${cur && !C.server ? `<details class="costs"><summary>Cost breakdown (preview only)</summary><table><tr><td>Cheapest supplier</td><td>${esc(C.delivery[cur[2]].name)}</td></tr><tr><td>Price ID</td><td>${esc(cur[3])}</td></tr><tr><td>Supplier cut-off</td><td>${fmtT(when(cur).deadline)}${C.cutoffBufferHours ? ' (incl. ' + C.cutoffBufferHours + 'h buffer)' : ''}</td></tr><tr><td>Your cost inc VAT</td><td>£${cur[1].toFixed(2)} + delivery £${(eff(cur).c - cur[1]).toFixed(2)}</td></tr><tr><td>Other suppliers</td><td>${(t[st.qty] || []).filter(e => when(e).key <= st.days && e[2] !== cur[2]).map(e => C.delivery[e[2]].name + ' £' + e[1].toFixed(2)).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'none for this date'}</td></tr></table></details>` : ''}
         </div>
@@ -700,7 +687,7 @@ async function viewProduct(id, q = '') {
   function artBox() {
     const m = st.artMode, A = st.art;
     if (isLogo(p.id)) return logoBox(st);
-    return `<div class="art-box" id="artbox"><h3>Your artwork</h3><p class="team-chk">${TEAM_CHECK}</p>
+    return `<div class="art-box" id="artbox"><h3>Your artwork</h3>
       <label class="radio ${m === 'upload' ? 'on' : ''}"><input type="radio" name="am" value="upload" ${m === 'upload' ? 'checked' : ''}><div><b>Upload my design now</b><span>PDF, JPG or PNG. We check it in a few seconds and show you a proof to approve, with a free spelling &amp; grammar check.</span></div></label>
       ${m === 'upload' ? `<div class="drop" id="drop"><input type="file" id="art-file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="sr">
         ${A ? proofCard(A, st.proof, 'pp') : `<label for="art-file" class="btn small">Choose file</label><div style="font-size:13px;color:var(--mut);margin-top:6px">or drag it here${st.sp && st.sp.sides === 2 ? '. Printed both sides? Choose the front and back together, or one PDF with both pages.' : ''}</div><button type="button" class="art-tpl" data-tpl>No file yet? Use our template</button>`}</div>` : ''}
@@ -808,7 +795,6 @@ function wireArt(p, st, mm, render) {
 function openStProof(p, st, render) {
   if (!st.art || !st.art.job) return;
   Proof.open(st.art.job, { title: p.name + (st.sel.Size || st.sel['Flat size'] ? ' · ' + (st.sel.Size || st.sel['Flat size']) : ''),
-    when: () => { if (!st.cur) return ''; const W = when(st.cur); return `Approve by ${fmtDeadline(W.deadline)} to keep this date: delivery ${fmtD(W.arrive)}.`; }, team: TEAM_CHECK,
     onDone: r => { st.proof = r; render(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
     onReplace: () => { const f = $('#art-file'); if (f) { f.value = ''; f.click(); } }, options: { ...st.sel, Quantity: st.qty },
     onRedesign: ideas => { st.artMode = 'design'; st.brief.mode = 'improve'; st.brief.ideas = ideas; render(); setTimeout(() => { const e = $('#brief'); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); } });
@@ -834,7 +820,9 @@ function tplFor(pid, sel) {
   const T = TPL && TPL[pid]; if (!T) return null;
   const v = (sel && (sel.Size || sel['Flat size'])) || '_';
   const round = sel && /round/i.test(sel.Corners || '');
-  return (round && T[v + ' | rounded corners']) || (sel && sel.Type && T[v + ' | ' + sel.Type]) || T[v] || null;
+  // a folded product with a fold picked uses that fold's template only (never the plain flat-sheet one, which has no fold lines)
+  const fk = sel && sel.Fold && !/^(flat|standard)/i.test(sel.Fold) && Object.keys(T).some(k => k.startsWith(v + ' | ')) ? v + ' | ' + sel.Fold : '';
+  return (round && T[v + ' | rounded corners']) || (sel && sel.Type && T[v + ' | ' + sel.Type]) || (fk ? T[fk] || null : T[v] || null);
 }
 window.tplFor = tplFor;
 const fmm = v => (Math.round(v * 10) / 10).toLocaleString('en-GB');
@@ -893,11 +881,11 @@ function tplGuide(p, sel) {
   const wait = `<p class="tg-wait">Template being checked — message us for the exact template.</p><a class="btn small ghost tg-wa" href="${WA_TPL(p, size)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`;
   // nothing is pre-selected: until the size (and a door hanger's type) is chosen there is no template to show
   const TT = TPL && TPL[p.id], so = p.opts.includes('Size') ? 'Size' : p.opts.includes('Flat size') ? 'Flat size' : null;
-  const need = so && !sel[so] ? 'size' : TT && so && !TT[sel[so]] && p.opts.includes('Type') && !sel.Type && Object.keys(TT).some(k => k.startsWith(sel[so] + ' | ')) ? 'type' : '';
+  const need = so && !sel[so] ? 'size' : TT && so && !TT[sel[so]] && p.opts.includes('Type') && !sel.Type && Object.keys(TT).some(k => k.startsWith(sel[so] + ' | ')) ? 'type' : TT && so && p.opts.includes('Fold') && !sel.Fold && Object.keys(TT).some(k => k.startsWith(sel[so] + ' | ')) ? 'fold' : '';
   if (need) return `<details class="tg" open><summary>Artwork guide</summary><div class="tg-in"><p class="tg-s" style="font-size:15px;color:var(--ink2)">Choose your ${need} above to see its artwork template.</p>${tips}</div></details>`;
   if (!t) return `<details class="tg" open><summary>Artwork guide${size ? ' · ' + esc(size) : ''}</summary><div class="tg-in">${size ? `<ul class="tg-l"><li><b>Size:</b> ${esc(size)}</li></ul>` : ''}<div class="tg-act">${wait}</div>${tips}</div></details>`;
   const [W, H] = t.trim_mm, b = t.bleed_mm, sf = t.safe_mm;
-  const folded = t.folds && t.folds.length;
+  const folded = (t.folds && t.folds.length) || / · /.test(t.title || '');   // per-fold templates ("A4 · Cross fold") are the flat sheet even before the fold lines are confirmed
   const rows = [];
   rows.push(`<li><b>${folded ? 'Flat size (before folding)' : t.shape === 'circle' ? 'Diameter' : 'Finished size'}:</b> ${t.shape === 'circle' ? fmm(W) + ' mm' : fmm(W) + ' × ' + fmm(H) + ' mm'}</li>`);
   rows.push(b ? `<li><b>Bleed:</b> ${fmm(b)} mm on every edge, so your artwork is ${fmm(W + 2 * b)} × ${fmm(H + 2 * b)} mm. Run background colours and photos right to the outer edge.</li>` : '<li><b>Bleed:</b> not confirmed yet for this size. Message us before you start.</li>');
@@ -909,7 +897,7 @@ function tplGuide(p, sel) {
   (t.notes || []).filter(n => !/^(folds in half|round shape|rounded corners|hole:)/i.test(n)).forEach(n => rows.push(`<li>${esc(n.charAt(0).toUpperCase() + n.slice(1) + (/[.!?]$/.test(n) ? '' : '.'))}</li>`));
   const V = encodeURIComponent(BUILD || '1');
   const dl = t.verified && t.pdf
-    ? `<a class="btn small tg-dl" href="${esc(t.pdf)}" download>Download template (PDF)</a>${t.psd ? `<a class="btn small ghost tg-dl" href="${esc(t.psd)}" download>Photoshop (PSD)</a>` : ''}${t.overlay ? `<a class="btn small ghost tg-dl" href="${esc(t.overlay)}" download>Canva (PNG)</a>` : ''}`
+    ? `<a class="btn small tg-dl" href="${esc(t.pdf)}" download>Download template (PDF)</a>${t.psd ? `<a class="btn small ghost tg-dl" href="${esc(t.psd)}" download>Photoshop${t.psd_inside ? ' outside' : ''} (PSD)</a>` : ''}${t.psd_inside ? `<a class="btn small ghost tg-dl" href="${esc(t.psd_inside)}" download>Photoshop inside (PSD)</a>` : ''}${t.overlay ? `<a class="btn small ghost tg-dl" href="${esc(t.overlay)}" download>Canva${t.overlay_inside ? ' outside' : ''} (PNG)</a>` : ''}${t.overlay_inside ? `<a class="btn small ghost tg-dl" href="${esc(t.overlay_inside)}" download>Canva inside (PNG)</a>` : ''}`
     : wait;
   const sheet = t.verified && t.sheet ? `<a class="tg-sh" href="${esc(t.sheet)}?v=${V}" target="_blank" rel="noopener"><img src="${esc(t.sheet)}?v=${V}" alt="How to use the template in Canva, Photoshop and Illustrator" loading="lazy"><span>How to use it: Canva, Photoshop, Illustrator (tap to open)</span></a>` : '';
   return `<details class="tg" open><summary>Artwork guide${size ? ' · ' + esc(size) : ''}</summary>
@@ -1004,7 +992,7 @@ function viewBasket() {
   const arrive = new Date(Math.max(...P.map(p => p.arrive)));
   const deadline = new Date(Math.min(...basket.map((l, i) => when(R.pick[i]).deadline)));
   app.innerHTML = `<div class="center"><h1>Your basket</h1></div>
-  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img ${l.img ? `src="img/p-${l.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(l.pid)}" data-size="160"`} alt=""><div><b>${esc(l.name)}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · ${fromApproval(l) ? `delivery from approval: ${fmtD(lineArrive(R, i))} if you approve by ${fmtDeadline(when(R.pick[i]).deadline)}` : `arrives ${fmtD(lineArrive(R, i))}<br><span class="abd">Approve by ${fmtDeadline(when(R.pick[i]).deadline)} to keep this date</span>`} ${countdown(when(R.pick[i]).deadline, lineArrive(R, i))}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
+  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img ${l.img ? `src="img/p-${l.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(l.pid)}" data-size="160"`} alt=""><div><b>${esc(l.name)}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · arrives ${fmtD(lineArrive(R, i))} if approved by ${fmtDeadline(when(R.pick[i]).deadline)}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
       <div class="acts"><button type="button" data-edit="${i}">Change</button><button type="button" data-rm="${i}">Remove</button></div></div><div class="lp">${money(lp(i))}${l.qty > 1 ? `<small>${each(lp(i), l.qty)}</small>` : ''}</div></div>`).join('')}</div>
       ${basket.some(l => l.artMode !== 'design' && !isLogo(l.pid)) ? designTile('basket').replace('</div></aside>', `<div class="dt-b">${basket.map((l, i) => l.artMode !== 'design' && !isLogo(l.pid) ? `<button type="button" class="btn small ghost" data-wantdesign="${i}">Design for ${esc(l.name)}</button>` : '').join('')}</div></div></aside>`) : ''}
       ${alsoBlock([...new Set(basket.map(l => l.pid))], 'Often ordered with')}
@@ -1016,7 +1004,7 @@ function viewBasket() {
       <div class="r t"><span>Total</span><span>${money(total)}</span></div>
       ${P.length > 1 ? `<div class="parcels"><b>Your deliveries</b>${P.map((p, k) => `<div class="pr"><span>Parcel ${k + 1}: ${p.idx.map(i => esc(basket[i].name)).join(', ')}</span><span>${fmtD(p.arrive)}</span></div>`).join('')}</div>` : ''}
       <div class="arrive" style="margin:6px 0 12px">${P.length > 1 ? 'Everything arrives by' : 'Arrives'} <b>${fmtD(arrive)}</b></div>
-      <form id="pcf" class="field pcf"><label for="pcq">Delivery postcode</label><div style="display:flex;gap:8px"><input id="pcq" autocomplete="postal-code" value="${esc(co.dpostcode || '')}" placeholder="e.g. LU1 1AA"><button class="btn small ghost" type="submit">Check</button></div><div id="pcmsg">${pcMsg(co.dpostcode)}</div></form><div class="deadline"><b>Approve by ${fmtDeadline(deadline)} to keep these dates</b> and prices. Approve later and the date moves to the next working day; your order waits.</div>
+      <form id="pcf" class="field pcf"><label for="pcq">Delivery postcode</label><div style="display:flex;gap:8px"><input id="pcq" autocomplete="postal-code" value="${esc(co.dpostcode || '')}" placeholder="e.g. LU1 1AA"><button class="btn small ghost" type="submit">Check</button></div><div id="pcmsg">${pcMsg(co.dpostcode)}</div></form><div class="deadline"><b>Order and approve artwork by ${fmtDeadline(deadline)}</b> to keep these prices and dates.</div>
       <form id="disc" class="field" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="dc">Discount code</label><input id="dc" autocomplete="off" value="${disc ? esc(disc.code) : ''}"></div><button class="btn small ghost" type="submit">${disc ? 'Remove' : 'Apply'}</button></form>
       <a class="btn green" style="width:100%" href="#/checkout/1" id="go-co">Checkout</a>${assure()}
       <button class="btn ghost" style="width:100%;margin-top:8px" type="button" id="save-q">Not ready? Save this quote</button>
@@ -1063,8 +1051,7 @@ async function lineProof(i) {
   const l = basket[i]; if (isLogo(l.pid)) return; const got = await lineJob(l);
   if (!got) { toast('Please upload your file again: this browser didn’t keep a copy.'); l.art = null; l.artMode = 'later'; l.proof = null; saveBasket(); routeTo(); return; }
   if (got.art.job.hash !== (l.art && l.art.hash)) l.proof = null;
-  Proof.open(got.art.job, { title: l.name + ' · ' + lineSpec(l), options: { ...l.sel, Quantity: l.qty }, team: TEAM_CHECK,
-    when: () => { const R = route(basket), W = when(R.pick[i]), A = lineArrive(R, i); return l.days && iso(A) > l.days ? `The approval time for ${fmtD(new Date(l.days + 'T12:00:00'))} has passed, so if you approve now your order arrives on ${fmtD(A)}. Your order waits for you: nothing is cancelled.` : `Approve by ${fmtDeadline(W.deadline)} to keep this date: delivery ${fmtD(A)}.`; }, onDone: r => { l.proof = r; saveBasket(); routeTo(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
+  Proof.open(got.art.job, { title: l.name + ' · ' + lineSpec(l), options: { ...l.sel, Quantity: l.qty }, onDone: r => { l.proof = r; saveBasket(); routeTo(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
     onRedesign: ideas => { l.artMode = 'design'; l.brief = { mode: 'improve', ideas, current: got.files.map(f => f.name) }; l.proof = null; saveBasket(); routeTo(); toast('Our designer will contact you about improving it'); },
     onReplace: () => { const f = document.createElement('input'); f.type = 'file'; f.multiple = true; f.accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'; f.onchange = () => lineUpload(i, [...f.files]); f.click(); } });
 }
@@ -1203,7 +1190,7 @@ async function viewServerOrder(token) {
   const fd = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   const st = { art: 'We need your artwork', proof: 'We’re checking your file and will send a proof', design: 'Our designer will be in touch', to_place: 'Going to print', placed: 'Being printed', printing: 'Being printed', dispatched: 'On its way', delivered: 'Delivered', issue: 'We’re looking into the problem you reported and will be in touch', cancelled: 'Cancelled' };
   app.innerHTML = `<div class="center"><span class="eyebrow">Order ${esc(o.no)}</span><h1>${o.status === 'pending' ? 'Payment not finished' : 'Thank you, ' + esc(o.first)}</h1><p class="lede">${o.status === 'pending' ? 'Your card hasn’t been charged. You can go back to your basket and try again.' : 'Here’s where your order is up to. We’ve emailed a copy to ' + esc(o.email) + '.'}</p></div>
-  <div class="two"><div class="panel">${o.lines.map(l => `<div class="oline"><b>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</b><br><span style="font-size:14px">${esc(st[l.status] || l.status_label)}${l.arrive && ['to_place', 'placed', 'printing', 'dispatched'].includes(l.status) ? ' · arriving ' + fd(l.arrive) + (l.delayed ? ' (new date)' : '') : l.from_approval ? ' · delivery ' + l.from_approval + ' working day' + (l.from_approval === 1 ? '' : 's') + ' from approval' : ''}</span>${l.tracking ? `<br><span style="font-size:14px">Tracking: ${/^https?:/.test(l.tracking) ? `<a href="${esc(l.tracking)}" target="_blank" rel="noopener">track your parcel</a>` : esc(l.tracking)}</span>` : ''}${l.proof && l.proof.status === 'approved' ? `<br><span style="font-size:13px;color:var(--ink2)">Proof approved by ${esc(l.proof.by)}. Reference ${esc(l.proof.ref)}.</span>` : ''}${l.status === 'art' ? `<br><label class="btn small green" style="margin-top:6px">${isLogo(l.pid) ? 'Upload your logo' : 'Upload your artwork'}<input type="file" class="sr" multiple accept="${isLogo(l.pid) ? LOGO_ACCEPT : '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'}" data-att="${l.n}"></label>` : ''}
+  <div class="two"><div class="panel">${o.lines.map(l => `<div class="oline"><b>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</b><br><span style="font-size:14px">${esc(st[l.status] || l.status_label)}${l.arrive && ['to_place', 'placed', 'printing', 'dispatched'].includes(l.status) ? ' · arriving ' + fd(l.arrive) + (l.delayed ? ' (new date)' : '') : ''}</span>${l.tracking ? `<br><span style="font-size:14px">Tracking: ${/^https?:/.test(l.tracking) ? `<a href="${esc(l.tracking)}" target="_blank" rel="noopener">track your parcel</a>` : esc(l.tracking)}</span>` : ''}${l.proof && l.proof.status === 'approved' ? `<br><span style="font-size:13px;color:var(--ink2)">Proof approved by ${esc(l.proof.by)}. Reference ${esc(l.proof.ref)}.</span>` : ''}${l.status === 'art' ? `<br><label class="btn small green" style="margin-top:6px">${isLogo(l.pid) ? 'Upload your logo' : 'Upload your artwork'}<input type="file" class="sr" multiple accept="${isLogo(l.pid) ? LOGO_ACCEPT : '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'}" data-att="${l.n}"></label>` : ''}
     <div class="obtn">${l.pid ? `<button class="btn small ghost" type="button" data-re="${l.n}">Order again</button>` : ''}${l.can_report ? `<button class="btn small ghost" type="button" data-rp="${l.n}">Report a problem</button>` : ''}</div></div>`).join('')}
   ${o.invoice ? `<p style="font-size:14px"><a href="${esc(o.invoice)}" target="_blank" rel="noopener">Your invoice</a></p>` : ''}</div>
   <aside class="sum"><h3>Order summary</h3>${o.lines.map(l => `<div class="r"><span>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</span><span>${money(l.sell / 100)}</span></div>`).join('')}<div class="r"><span>Delivery</span><span>${o.delivery ? money(o.delivery / 100) : 'Free'}</span></div>${o.discount ? `<div class="r"><span>Discount</span><span>−${money(o.discount / 100)}</span></div>` : ''}<div class="r t"><span>Total</span><span>${money(o.total / 100)}</span></div>
