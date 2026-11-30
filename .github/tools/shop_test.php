@@ -151,10 +151,10 @@ function fullsel(string $pid, array $part): array {
     }
     return $best ?: $part;
 }
-$bsel = fullsel('business-cards', ['Paper' => '400gsm Silk', 'Printed sides' => 'Double sided', 'Finish' => 'No lamination', 'Corners' => 'Square corners', 'Size' => '85 x 55 mm']);
+$bsel = fullsel('business-cards', ['Paper' => '400gsm Silk', 'Printed sides' => 'Double sided', 'Lamination' => 'No lamination', 'Corners' => 'Square corners', 'Size' => '85 x 55 mm']);
 $bent = shop_entries('business-cards', $bsel, 100);
 ok($bent && count(array_filter($bent, function ($e) { return $e[2] === 'BP'; })) > 0, 'Banana Print prices are in the business cards data');
-$fl = shop_entries('flyers', fullsel('flyers', ['Size' => 'A6', 'Paper' => '170gsm Silk', 'Printed sides' => 'Single sided', 'Finish' => 'No lamination']), 100);
+$fl = shop_entries('flyers', fullsel('flyers', ['Size' => 'A6', 'Paper' => '170gsm Silk', 'Printed sides' => 'Single sided', 'Lamination' => 'No lamination']), 100);
 ok($fl && count(array_filter($fl, function ($e) { return $e[2] === 'BP'; })) > 0, 'Banana Print prices are in the flyers data');
 $Qb = shop_quote([['pid' => 'business-cards', 'sel' => $bsel, 'qty' => 100]], '', $NOW);
 $e0 = $Qb['lines'][0];

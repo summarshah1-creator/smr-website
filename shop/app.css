@@ -315,3 +315,5 @@ body.pf-open{overflow:hidden}
 textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px}
 
 .soon .grid{opacity:.95}.card.soon-c{position:relative}.soon-tag{position:absolute;top:10px;left:10px;z-index:2;background:#111;color:#bff59a;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}.card.soon-c img{filter:saturate(.75)}.card.soon-c .from{color:var(--mut)}.soon-page img{border-radius:16px;max-width:70vw;height:auto;margin:10px auto}
+
+.optinfo{font-size:13px;color:var(--mut);margin:-2px 0 12px;line-height:1.45}

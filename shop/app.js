@@ -123,6 +123,7 @@ function unitName(p, st) {
   if (p.id === 'ncr-pads' && st && st.sel && /^Loose/.test(st.sel['Sets per pad'] || '')) return 'NCR sets';
   return p.name.replace(/\b(?!NCR|PVC)([A-Z])([a-z]+)/g, (m, a, b) => a.toLowerCase() + b);
 }
+const REC_QTY = { flyers: 500, 'folded-leaflets': 500, 'business-cards': 500, postcards: 250, 'stickers-labels': 250, menus: 250, 'greeting-cards': 100, 'christmas-cards': 100, invitations: 100 };
 const PREFER_BY = { postcards: ['A6', '350gsm Silk', 'Double sided'], 'greeting-cards': ['A6', '350gsm Silk', 'Single sided'], 'presentation-folders': ['A4', 'Glued', 'Single sided'], 'ncr-pads': ['A4', '200 pages per pad'], menus: ['A4', 'Half fold', '250gsm Silk', 'Double sided'], 'folded-leaflets': ['A4', 'C-fold (roll fold)', '130gsm Silk'], booklets: ['A5', '8 pages', '130gsm Silk', 'Self cover'], letterheads: ['120gsm', 'Single sided'], 'compliment-slips': ['120gsm', 'Single sided'], 'pvc-banners': ['2 x 1 m', '440gsm PVC', 'Hemmed with eyelets'], 'table-talkers': ['A6'] };
 /* ---------------- size maths ---------------- */
 const ISO = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297], A5: [148, 210], A6: [105, 148], A7: [74, 105], DL: [99, 210], B0: [1000, 1400], B1: [707, 1000], B2: [500, 707], 'A4 Slim': [99, 297], 'A5 Slim': [74, 210] };
@@ -355,7 +356,10 @@ async function viewProduct(id, q = '') {
   if (PENDING_DESIGN === id) { st.artMode = 'design'; PENDING_DESIGN = null; }
   // default selection
   const pref = PREFER_BY[id] || [];
-  const score = k => k.reduce((a, v) => a + (pref.includes(v) ? 3 : 0) + (PREFER.includes(v) ? 1 : 0), 0);
+  // recommended = the house favourites, then the mainstream spec (offered in the most quantities, plain finish)
+  const breadth = k => { const t = p.prices && p.prices[k.join('|')]; return t ? Math.min(Object.keys(t).length, 15) * 0.4 : 0; };
+  const plain = k => k.reduce((a, v) => a + (/^(no (lamination|foil|spot uv|white ink|metallic ink)|square corners|—|standard)$/i.test(v) ? 0.3 : 0), 0);
+  const score = k => k.reduce((a, v) => a + (pref.includes(v) ? 3 : 0) + (PREFER.includes(v) ? 1 : 0), 0) + breadth(k) + plain(k);
   // a search like "A5 flyers 350gsm" opens with those options picked
   const qw = q ? qWords(q) : [];
   const vhit = v => qw.reduce((a, w) => a + (hasW(norm(v).split(/\s+/).map(stem).join(' '), w) ? (/\d/.test(w) ? 3 : 2) : 0), 0);
@@ -388,38 +392,80 @@ async function viewProduct(id, q = '') {
   const BX = basketCtx();
   const eff = e => addCost(e, BX);
   function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key <= d && (!b || eff(e).c < eff(b).c || (eff(e).c === eff(b).c && w.deadline > when(b).deadline))) b = e; } return b; }
-  const recT = (v, rec) => v === rec ? ' · Recommended' : '';
-  function optHTML(o, i) {
-    const vals = p.values[i];
-    if (o === 'Option' && vals.length === 1) return '';
-    if (/^paper$/i.test(o)) { const h = paperHTML(o, i); if (h) return h; }
-    return `<div class="opt"><label class="ol" for="o-${i}">${esc(o)}</label><div class="selw"><select id="o-${i}" class="osel" data-o="${esc(o)}">${vals.map(v => {
-      const fix = fixFor(o, v);
-      const ch = fix ? p.opts.filter(oo => oo !== o && fix[oo] !== st.sel[oo]) : [];
-      return `<option value="${esc(v)}"${st.sel[o] === v ? ' selected' : ''}>${esc(v === '—' ? 'Not needed' : v)}${vals.length > 1 ? recT(v, REC[o]) : ''}${ch.length ? ' (changes ' + esc(ch.map(c => c.toLowerCase()).join(' and ')) + ')' : ''}</option>`;
-    }).join('')}</select></div></div>`;
+  const recT = (v, rec) => v === rec && !/^(no\b|none|standard|—|square corners|not needed)/i.test(String(v)) ? ' · Recommended' : '';
+  // ---- option dropdowns: matching choices first, the rest in their own group that says what they change ----
+  const PH = v => /^(standard|—|none|no|not required|no thank you|no foil|no holes?|no envelopes|not available.*)$/i.test(String(v).trim());
+  const PRIMARY = /^(size|flat size|paper|material|card stock|paper type|cover|inner paper|cover stock|printed sides|sides printed|finish|lamination|coating|coating \(laminated\)|fold|pages|printed pages|type|shape|style|kit options|capacity|fabric|print sides|parts|sets per pad|binding type|sticker type|sticker material|thickness)$/i;
+  const HIDE = /^(should we resize your artwork|send five additional file copies.*)$/i;
+  const NICE = { 'Additional Finishing Options (Lamination': 'Extra lamination', 'Foiling or Spot UV': 'Foil or spot UV', 'Spot UV and Foiling': 'Foil or spot UV', 'Specification': 'Extras', 'Paper Weight': 'Heavier card', 'Total Pages (includes front and back cov': 'Total pages (including covers)', 'Hole For RIbbon': 'Ribbon hole', 'Number of parallel Perforations': 'Perforations', 'Would You Like To Add holes': 'Holes', 'Euro': 'Euro hang slot', 'My custom shape fits into': 'Custom shape size', 'Coating (Laminated)': 'Lamination', 'Sides Printed': 'Printed sides', 'Card Stock': 'Card', 'Options': 'Style' };
+  const label = o => NICE[o] || o;
+  const shown = v => v === '—' ? 'Not needed' : /^standard$/i.test(v) ? 'None' : v;
+  const fits = (o, v) => !fixFor(o, v);
+  const changedBy = (o, v) => { const f = fixFor(o, v); return f ? p.opts.filter(oo => oo !== o && f[oo] !== st.sel[oo]) : []; };
+  // an add-on that only means something once another add-on is switched on (e.g. foil colour needs foiling)
+  function dependent(o, vals) {
+    const fv = vals.filter(v => fits(o, v)); if (!fv.every(PH)) return false;
+    const others = vals.filter(v => !fits(o, v) && !PH(v)); if (!others.length) return true;
+    return others.every(v => changedBy(o, v).some(oo => PH(st.sel[oo]) && !PRIMARY.test(oo)));
   }
-  // "300gsm Silk", "300gsm Kraft" … become two choices: weight and type
-  const PSPLIT = v => { const m = v.match(/^(\d+(?:\.\d+)?)\s?(gsm|mic)\b\s*(.*)$/i); return m ? { w: m[1] + m[2].toLowerCase(), n: +m[1], t: m[3].trim() || 'Standard' } : { w: 'Other', n: 1e9, t: v }; };
-  function paperHTML(o, i) {
-    const vals = p.values[i].filter(v => keys.some(k => k[i] === v)), P = vals.map(v => ({ v, ...PSPLIT(v) }));
-    if (P.filter(x => x.w !== 'Other').length < 2) return '';
+  // what has to change for value v of option o, as a short note, e.g. "needs Paper type: Kraft"
+  function needs(o, v) { const f = fixFor(o, v); if (!f) return ''; return p.opts.filter(oo => oo !== o && f[oo] !== st.sel[oo] && !HIDE.test(oo)).map(oo => `${label(oo).toLowerCase()} ${shown(f[oo])}`).join(', '); }
+  function groupsHTML(o, vals, rec, disp = shown) {
+    const ok = vals.filter(v => fits(o, v)), other = vals.filter(v => !fits(o, v));
+    const opt = v => `<option value="${esc(v)}"${st.sel[o] === v ? ' selected' : ''}>${esc(disp(v))}${vals.length > 1 ? recT(v, rec) : ''}</option>`;
+    const off = v => `<option value="${esc(v)}" disabled>${esc(disp(v))} – needs ${esc(needs(o, v))}</option>`;
+    return ok.map(opt).join('') + (other.length ? `<optgroup label="Not available with your current choices">${other.map(off).join('')}</optgroup>` : '');
+  }
+  // an option whose value always follows from an earlier one (e.g. "Options" repeating "Type") isn't a real choice
+  const DET = p.opts.map((o, i) => { for (let j = 0; j < i; j++) { const m = {}; let ok = true; for (const k of keys) { if (m[k[j]] === undefined) m[k[j]] = k[i]; else if (m[k[j]] !== k[i]) { ok = false; break; } } if (ok && new Set(keys.map(k => k[j])).size > 1) return j; } return -1; });
+  function infoLine() {
+    const L = p.opts.map((o, i) => DET[i] >= 0 && !HIDE.test(o) && !PH(st.sel[o]) && new Set(keys.map(k => k[i])).size > 1 ? `${label(o)}: ${shown(st.sel[o])}` : '').filter(Boolean);
+    return L.length ? `<p class="optinfo">${esc(L.join(' · '))}</p>` : '';
+  }
+  function optHTML(o, i) {
+    const vals = p.values[i].filter(v => keys.some(k => k[i] === v));
+    if (HIDE.test(o) || vals.length <= 1 || DET[i] >= 0) return '';
+    if (/^(paper|material|card stock|paper type|cover|inner paper|cover stock|inner paper stock|cover paper)$/i.test(o)) { const h = paperHTML(o, i, vals); if (h !== null) return h; }
+    return `<div class="opt"><label class="ol" for="o-${i}">${esc(label(o))}</label><div class="selw"><select id="o-${i}" class="osel" data-o="${esc(o)}">${groupsHTML(o, vals, REC[o])}</select></div></div>`;
+  }
+  // "300gsm Silk", "300gsm Kraft" … become two choices: weight (thickness) and type
+  const PSPLIT = v => { v = String(v); let m = v.match(/^(\d+(?:\.\d+)?)\s?(gsm|mic)\b\s*(.*)$/i); if (!m) { const e = v.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s?(gsm|mic)$/i); if (e) m = [v, e[2], e[3], e[1]]; } return m ? { w: m[1] + m[2].toLowerCase(), n: +m[1], t: (m[3] || '').replace(/^\((.*)\)$/, '$1').replace(/\s+(cover|paper)$/i, '').trim() || 'Standard' } : { w: 'Other', n: 1e9, t: v }; };
+  function paperHTML(o, i, vals) {
+    const P = vals.map(v => ({ v, ...PSPLIT(v) }));
+    if (P.filter(x => x.w !== 'Other').length < 2) return null;
+    const cur = PSPLIT(st.sel[o]), rec = PSPLIT(REC[o]);
+    const base = /cover/i.test(o) ? 'Cover' : /inner/i.test(o) ? 'Inside pages' : /card/i.test(o) ? 'Card' : 'Paper';
+    const okP = x => fits(o, x.v);
     const ws = [...new Map(P.map(x => [x.w, x.n])).entries()].sort((a, b) => a[1] - b[1]).map(x => x[0]);
     const ts = [...new Set(P.map(x => x.t))].sort((a, b) => a === 'Standard' ? -1 : b === 'Standard' ? 1 : a.localeCompare(b));
-    if (ws.length < 2 && ts.length < 2) return '';
-    const cur = PSPLIT(st.sel[o]), rec = PSPLIT(REC[o]);
-    const pickW = w => P.find(x => x.w === w && x.t === cur.t) || P.find(x => x.w === w);
-    const pickT = t => P.find(x => x.t === t && x.w === cur.w) || P.filter(x => x.t === t).sort((a, b) => Math.abs(a.n - cur.n) - Math.abs(b.n - cur.n))[0];
-    const note = (x, other) => x && x.v !== st.sel[o] && PSPLIT(x.v)[other] !== cur[other] ? ` (changes ${other === 'w' ? 'weight' : 'type'})` : '';
-    const sel = (id, label, list, curV, recV, pick, other) => `<div class="opt"><label class="ol" for="${id}">${label}</label><div class="selw"><select id="${id}" class="osel psel" data-o="${esc(o)}">${list.map(v => { const x = pick(v); return `<option value="${esc(x ? x.v : '')}"${v === curV ? ' selected' : ''}>${esc(v)}${list.length > 1 ? recT(v, recV) : ''}${note(x, other)}</option>`; }).join('')}</select></div></div>`;
-    return (ws.length > 1 ? sel('o-' + i + 'w', 'Paper weight', ws, cur.w, rec.w, pickW, 't') : '') + (ts.length > 1 ? sel('o-' + i + 't', 'Paper type', ts, cur.t, rec.t, pickT, 'w') : '');
+    // weight list: weights that come in the chosen type (and fit the other choices) first
+    const pickW = w => P.find(x => x.w === w && x.t === cur.t && okP(x)) || P.find(x => x.w === w && x.t === cur.t) || P.find(x => x.w === w && okP(x)) || P.find(x => x.w === w);
+    const pickT = t => P.find(x => x.t === t && x.w === cur.w && okP(x)) || P.find(x => x.t === t && x.w === cur.w) || P.filter(x => x.t === t).sort((a, b) => (okP(b) - okP(a)) || Math.abs(a.n - cur.n) - Math.abs(b.n - cur.n))[0];
+    const tName = t => t === 'Standard' ? 'Standard (uncoated)' : t;
+    const sel = (id, lab, list, curV, recV, pick, same, otherName, disp) => {
+      const good = list.filter(v => { const x = pick(v); return x && same(x) && okP(x); }), rest = list.filter(v => !good.includes(v));
+      const opt = v => { const x = pick(v); return `<option value="${esc(x ? x.v : '')}"${v === curV ? ' selected' : ''}>${esc(disp(v))}${list.length > 1 ? recT(v, recV) : ''}</option>`; };
+      const off = v => { const alts = P.filter(x => (x.w === v || x.t === v)); const in_ = [...new Set(alts.map(x => otherName.endsWith('weight') ? x.w : tName(x.t)))].slice(0, 4).join(', '); const x = pick(v); const nd = x && x.w === cur.w && x.t === cur.t ? '' : (x ? needs(o, x.v) : ''); return `<option value="${esc(x ? x.v : '')}" disabled>${esc(disp(v))} – ${in_ && !(x && same(x)) ? 'only in ' + esc(in_) : 'needs ' + esc(nd || 'other choices')}</option>`; };
+      return `<div class="opt"><label class="ol" for="${id}">${lab}</label><div class="selw"><select id="${id}" class="osel psel" data-o="${esc(o)}">${good.map(opt).join('')}${rest.length ? `<optgroup label="Not available in this ${otherName}">${rest.map(off).join('')}</optgroup>` : ''}</select></div></div>`;
+    };
+    const tOut = ts.length > 1 ? sel('o-' + i + 't', base + ' type', ts, cur.t, rec.t, pickT, x => x.w === cur.w, base.toLowerCase() + ' weight', tName) : '';
+    const wOut = ws.length > 1 ? sel('o-' + i + 'w', base + ' weight (thickness)', ws, cur.w, rec.w, pickW, x => x.t === cur.t, base.toLowerCase() + ' type', w => w === 'Other' ? 'Other' : w) : '';
+    return wOut + tOut;
   }
   let rid = 0;
   async function render() {
     const my = ++rid; try { await ensurePrices(p, st.sel); } catch (e) { if (my === rid) loadFail(true); return; } if (my !== rid) return;
-    const t = table(); const qs = Object.keys(t).map(Number).sort((a, b) => a - b);
-    const ds = [...new Set(qs.flatMap(q => t[q].map(e => when(e).key)))].sort();
-    if (!st.qty || !t[st.qty]) st.qty = qs.find(q => q >= (id === 'roller-banners' || id === 'posters' ? 1 : p.dq || 250)) || qs[0];
+    const t = table(); const qsAll = Object.keys(t).map(Number).sort((a, b) => a - b);
+    const dsAll = [...new Set(qsAll.flatMap(q => t[q].map(e => when(e).key)))].sort();
+    // Only show choices that make sense: a later delivery date only where it's cheaper, and no quantity
+    // that costs the same as (or more than) a bigger one on the same dates.
+    const pr = (q, d) => { const e = cell(t, q, d); return e ? sell(eff(e).c) : null; };
+    const SHOW = {};
+    for (const q of qsAll) { let last = Infinity; for (const d of dsAll) { const v = pr(q, d); if (v != null && v < last) { SHOW[q + '|' + d] = v; last = v; } } }
+    const qs = qsAll.filter((q, i) => !qsAll.slice(i + 1).some(q2 => dsAll.every(d => { const a = SHOW[q + '|' + d]; if (a == null) return true; const b = pr(q2, d); return b != null && b <= a; })));
+    const ds = dsAll.filter(d => qs.some(q => SHOW[q + '|' + d] != null));
+    const recQ = qs.find(q => q >= (qsAll[0] === 1 ? 1 : (REC_QTY[id] || p.dq || 250))) || qs[0];
+    if (!st.qty || !qs.includes(st.qty)) st.qty = (t[st.qty] && qs.find(q => q >= st.qty)) || recQ;
     if (!st.days || !ds.includes(st.days)) st.days = ds[ds.length - 1];
     const cur = cell(t, st.qty, st.days);
     // "save x% each" against the smallest quantity, on the chosen delivery date
@@ -447,11 +493,11 @@ async function viewProduct(id, q = '') {
         <h1>${esc(p.name)}</h1>
         <p class="lede" style="margin-left:0">${esc(p.blurb)}</p>
         ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-        ${p.opts.map((o, i) => optHTML(o, i)).join('')}
+        ${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
         <div class="opt"><span class="ol">Price and delivery date</span>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small></th>`).join('')}</tr></thead>
-          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${qs.length >= 3 && q === qs[Math.floor((qs.length - 1) / 2)] ? '<i class="pop">Recommended</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(sell(x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(sell(x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${q === recQ && qs.length > 2 ? '<i class="pop">Recommended</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(sell(x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(sell(x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${wholePounds() ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
           ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
         </div>
