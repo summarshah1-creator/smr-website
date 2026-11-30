@@ -1,0 +1,6 @@
+HAVE tpl-out/cheapestprintonline/mesh-banners-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/vinyl-banners-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/booklets-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/business-cards-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/foamboard-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/roller-banners-pdf-templates.zip
