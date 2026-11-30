@@ -1,34 +1,34 @@
-OK 41826226 tpl-out/d39eo07iavn1vt/ip_bollard-cover.psd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/13c1ba72-64cf-4ee3-85a9-18585b9e94c5/ip_bollard-cover.psd
-OK 1103605 tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/1a17fb64-6694-4b45-81a5-6d65345a3fc6/Oversized%20A4%20%E2%80%93%20Interlocking%20-%200mm%20Capacity.ai
-OK 100603 tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/2e6b8d9a-99cd-407f-b522-1b734014cebe/Lightbox-DoubleSided.ai
-OK 2356479 tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.psd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/3731fdef-7ca4-4c34-a71c-23e292c31c64/Oversized%20A4%20%E2%80%93%20Interlocking%20-%200mm%20Capacity.psd
-OK 1241088 tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.indd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/481981e3-eeb0-446b-95c9-0cf67b4b34e1/Oversized%20A4%20%E2%80%93%20Interlocking%20-%200mm%20Capacity.indd
-OK 517000 tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/4984a7d9-6b13-4d02-ac79-22edbaba2c99/Oversized%20A4%20%E2%80%93%20Interlocking%20-%200mm%20Capacity.pdf
-OK 652865 tpl-out/d39eo07iavn1vt/Perforated C-Fold Leaflet Template.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/4d163f8b-69e9-40b3-a673-e22e3254c9b8/Perforated%20C-Fold%20Leaflet%20Template.ai
-OK 1101824 tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.indd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/5fbd0c50-937e-431c-9efa-a4c8d377967d/Lightbox-DoubleSided.indd
-OK 137608 tpl-out/d39eo07iavn1vt/Small Paper Bags.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/617d8c7b-3e7f-4d7c-b406-646a3b4401c2/Small%20Paper%20Bags.ai
-OK 1077248 tpl-out/d39eo07iavn1vt/800x2280mm Stretch Banner Standard.indd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/68a432e7-ad3a-4f5b-a854-8a35975129d9/800x2280mm%20Stretch%20Banner%20Standard.indd
-OK 152778 tpl-out/d39eo07iavn1vt/C-Fold Perforation.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/71095b1e-2ff6-481f-9e10-2af2ed169a13/C-Fold%20Perforation.pdf
-OK 1769472 tpl-out/d39eo07iavn1vt/ip_bollard-cover.indd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/94af76f3-a407-479f-aae4-f8f7652ac37a/ip_bollard-cover.indd
-OK 532073 tpl-out/d39eo07iavn1vt/800x2280mm Stretch Banner Standard.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/9bad6ec2-9f02-41de-92d0-c0d21d2883d3/800x2280mm%20Stretch%20Banner%20Standard.pdf
-OK 4055923 tpl-out/d39eo07iavn1vt/Perforated C-Fold Leaflet Template.psd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/9e2e92da-7348-41a3-b540-7d7836d71e29/Perforated%20C-Fold%20Leaflet%20Template.psd
-OK 1130496 tpl-out/d39eo07iavn1vt/Small Paper Bags.indd <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/a1e90d44-9797-4b69-9888-69ba2fd730bc/Small%20Paper%20Bags.indd
-OK 702105 tpl-out/d39eo07iavn1vt/ip_bollard-cover.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/baaaa251-5e2d-44d8-8261-75c6c433d5b0/ip_bollard-cover.pdf
-OK 429669 tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/cab9b7f8-cc20-43b3-b13b-1e49b184c354/Lightbox-DoubleSided.pdf
-OK 15099437 tpl-out/d39eo07iavn1vt/ip_bollard-cover.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/d21d8d09-539f-4a0b-8858-813c0461d9d7/ip_bollard-cover.ai
-OK 282149 tpl-out/d39eo07iavn1vt/800x2280mm Stretch Banner Standard.ai <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/efd59f3b-b9cd-4dae-b9cd-94be134e38bc/800x2280mm%20Stretch%20Banner%20Standard.ai
-OK 530751 tpl-out/d39eo07iavn1vt/Small Paper Bags.pdf <- https://d39eo07iavn1vt.cloudfront.net/Live/InstantPrint/ProductPages/ArtworkGuides/fdb18bd5-67d0-43a1-bd5e-9498f60c654d/Small%20Paper%20Bags.pdf
+HAVE tpl-out/d39eo07iavn1vt/ip_bollard-cover.psd
+HAVE tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.ai
+HAVE tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.ai
+HAVE tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.psd
+HAVE tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.indd
+HAVE tpl-out/d39eo07iavn1vt/Oversized A4 – Interlocking - 0mm Capacity.pdf
+HAVE tpl-out/d39eo07iavn1vt/Perforated C-Fold Leaflet Template.ai
+HAVE tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.indd
+HAVE tpl-out/d39eo07iavn1vt/Small Paper Bags.ai
+HAVE tpl-out/d39eo07iavn1vt/800x2280mm Stretch Banner Standard.indd
+HAVE tpl-out/d39eo07iavn1vt/C-Fold Perforation.pdf
+HAVE tpl-out/d39eo07iavn1vt/ip_bollard-cover.indd
+HAVE tpl-out/d39eo07iavn1vt/800x2280mm Stretch Banner Standard.pdf
+HAVE tpl-out/d39eo07iavn1vt/Perforated C-Fold Leaflet Template.psd
+HAVE tpl-out/d39eo07iavn1vt/Small Paper Bags.indd
+HAVE tpl-out/d39eo07iavn1vt/ip_bollard-cover.pdf
+HAVE tpl-out/d39eo07iavn1vt/Lightbox-DoubleSided.pdf
+HAVE tpl-out/d39eo07iavn1vt/ip_bollard-cover.ai
+HAVE tpl-out/d39eo07iavn1vt/800x2280mm Stretch Banner Standard.ai
+HAVE tpl-out/d39eo07iavn1vt/Small Paper Bags.pdf
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/a-boards-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/aluminium-boards-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/appointment-cards-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/bag-toppers-pdf-templates.zip HTTP Error 404: Not Found
-OK 1320853 tpl-out/cheapestprintonline/booklets-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/booklets-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/booklets-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/bookmarks-pdf-templates.zip HTTP Error 404: Not Found
-OK 189194 tpl-out/cheapestprintonline/business-cards-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/business-cards-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/business-cards-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/calendars-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/canvas-prints-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/certificates-pdf-templates.zip HTTP Error 404: Not Found
-OK 1133082 tpl-out/cheapestprintonline/christmas-cards-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/christmas-cards-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/christmas-cards-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/compliment-slips-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/correx-boards-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/desk-calendars-pdf-templates.zip HTTP Error 404: Not Found
@@ -39,26 +39,26 @@ FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/feather-f
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/flags-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/floor-graphics-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/flyers-pdf-templates.zip HTTP Error 404: Not Found
-OK 1886871 tpl-out/cheapestprintonline/foamboard-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/foamboard-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/foamboard-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/foamex-boards-pdf-templates.zip HTTP Error 404: Not Found
-OK 1509888 tpl-out/cheapestprintonline/folded-leaflets-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/folded-leaflets-pdf-templates.zip
-OK 1133068 tpl-out/cheapestprintonline/greeting-cards-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/greeting-cards-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/folded-leaflets-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/greeting-cards-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/greetings-cards-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/invitations-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/labels-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/leaflets-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/letterheads-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/loyalty-cards-pdf-templates.zip HTTP Error 404: Not Found
-OK 1321110 tpl-out/cheapestprintonline/menus-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/menus-pdf-templates.zip?v=20261125.2
-OK 20802040 tpl-out/cheapestprintonline/mesh-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/mesh-banners-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/menus-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/mesh-banners-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/ncr-pads-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/notepads-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/pop-up-banners-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/postcards-pdf-templates.zip HTTP Error 404: Not Found
-OK 2263706 tpl-out/cheapestprintonline/posters-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/posters-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/posters-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/presentation-folders-pdf-templates.zip HTTP Error 404: Not Found
-OK 20801876 tpl-out/cheapestprintonline/pvc-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/pvc-banners-pdf-templates.zip?v=20261125.2
-OK 755086 tpl-out/cheapestprintonline/roller-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/roller-banners-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/pvc-banners-pdf-templates.zip
+HAVE tpl-out/cheapestprintonline/roller-banners-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/stickers-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/strut-cards-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/swing-tags-pdf-templates.zip HTTP Error 404: Not Found
@@ -66,186 +66,186 @@ FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/table-tal
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/teardrop-flags-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/tent-cards-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/tickets-pdf-templates.zip HTTP Error 404: Not Found
-OK 20802418 tpl-out/cheapestprintonline/vinyl-banners-pdf-templates.zip <- https://www.cheapestprintonline.co.uk/downloads/product-templates/vinyl-banners-pdf-templates.zip?v=20261125.2
+HAVE tpl-out/cheapestprintonline/vinyl-banners-pdf-templates.zip
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/wall-calendars-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/wedding-invitations-pdf-templates.zip HTTP Error 404: Not Found
 FAIL https://www.cheapestprintonline.co.uk/downloads/product-templates/window-graphics-pdf-templates.zip HTTP Error 404: Not Found
-OK 47079 tpl-out/instantprint/folding-guide-2022-update.pdf <- https://www.instantprint.co.uk/umbraco-media/11153/folding-guide-2022-update.pdf
-OK 58855 tpl-out/instantprint/spot-uv-artwork-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/11511/spot-uv-artwork-guide.pdf
-OK 97570 tpl-out/instantprint/foil-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/11529/foil-guide.pdf
-OK 646916 tpl-out/instantprint/exhibition-display-stand-2x3-ip.pdf <- https://www.instantprint.co.uk/umbraco-media/15460/exhibition-display-stand-2x3-ip.pdf
-OK 85081 tpl-out/instantprint/spot-uv.pdf <- https://www.instantprint.co.uk/umbraco-media/6273/spot-uv.pdf
-OK 53151 tpl-out/instantprint/folding-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/7244/folding-guide.pdf
-OK 316150 tpl-out/instantprint/37mm-circle-sticker-blank-template.psd <- https://www.instantprint.co.uk/umbraco-media/8144/37mm-circle-sticker-blank-template.psd
-OK 1587282 tpl-out/instantprint/37mm-circle-sticker-blank-template.ai <- https://www.instantprint.co.uk/umbraco-media/8154/37mm-circle-sticker-blank-template.ai
-OK 689671 tpl-out/instantprint/37mm-circle-sticker-blank-template.pdf <- https://www.instantprint.co.uk/umbraco-media/8170/37mm-circle-sticker-blank-template.pdf
-OK 598650 tpl-out/instantprint/foil-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/8503/foil-guide.pdf
-OK 718578 tpl-out/instantprint/foiling-guide.pdf <- https://www.instantprint.co.uk/umbraco-media/8528/foiling-guide.pdf
-OK 40625 tpl-out/product/template-config <- https://product.instantprint.co.uk/productpages/130/template-config
-FAIL https://www.solopress.com/downloads/206189/hook-door-hanger-templates-90-x-200-mm.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206192/hook-door-hanger-templates-90-x-270-mm.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206183/hole-door-hanger-templates-90-x-200-mm.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206189/hole-door-hanger-templates-90-x-200-mm.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206186/hole-door-hanger-templates-90-x-270-mm.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206195/side-slit-door-hanger-templates-90-x-200-mm.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206198/side-slit-door-hanger-templates-90-x-270-mm.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6763/swing-tag-a6-strip-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6779/swing-tag-a6-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6785/swing-tag-a7-strip-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6789/swing-tag-a7-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6793/swing-tag-a8-strip-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6797/swing-tag-a8-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6805/a6-strip-die-cut-swing-tag-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6809/a6-die-cut-swing-tag-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6813/a7-strip-die-cut-swing-tag-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6817/a7-die-cut-swing-tag-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6821/a8-strip-die-cut-swing-tag-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6825/a8-die-cut-swing-tag-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213794/square-sticker-sheets.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213797/rectangle-sticker-sheets.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213812/individual-circle-stickers.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213800/square-sticker-roll.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213803/rectangle-sticker-roll.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213806/circle-sticker-roll.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213815/square-stickers.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/213809/rectangle-square-edge.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5219 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5217 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5218 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5216 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5235 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5233 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5232 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5234 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5239 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5236 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5237 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5238 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5243 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5240 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5241 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5242 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5223 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5220 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5221 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5222 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5224 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5225 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5226 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5227 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5231 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5228 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5229 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5230 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5263 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5260 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5261 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5262 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5255 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5252 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5253 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5254 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5251 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5248 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5249 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5250 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5247 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5244 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5245 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5246 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5277 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5274 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5275 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5276 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5283 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5280 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5281 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5282 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/7512/flyer-2-3-a4-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6845/74x74-flyer-leaflet-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6626/105-square-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6630/125-square-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6634/148-square-template-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6849/210-x-210-flyer-leaflet-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5273 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5270 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5271 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5272 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5268 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5265 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5266 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5267 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5259 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5256 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5257 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5258 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5291 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5288 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5289 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/5290 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6857 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8677 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8671 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8662 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6858 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6851 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8674 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8665 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8659 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8656 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8650 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8647 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8644 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8638 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8635 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8632 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/214780 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6690/800x2000mm-roller-banner-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/15553/black-roller-banner.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6694/1000x2000mm-roller-banner-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6698/1200x2000mm-roller-banner-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6702/1500x2000mm-roller-banner-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6706/a4-desktop-roller-banner-portrait-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6710/a3-desktop-roller-banner-portrait-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/204284/2000-x-2000mm-roller-banner-templates.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/204287/2000-x-3000mm-roller-banner-templates.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6830/a6-table-talker-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6832/dl-folded-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6828/297x140-folded-pdf.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209295/a5-0mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206590/a5-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/203570/a5-interlocking-presentation-folder-templates-0mm-capacity-no-business-card-slits.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209292/a5-0mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209027/a5-glued-presentation-folder-templates-0mm-capacity-with-business-card-slits-april-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/203573/a5-interlocking-presentation-folder-templates-0mm-capacity-with-business-card-slits.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209304/a5-5mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209301/a5-5mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209313/a5-10mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209310/a5-10mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206572/a4-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/203546/a4-interlocking-presentation-folder-templates-0mm-capacity-no-business-card-slits.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206569/a4-glued-presentation-folder-templates-0mm-capacity-with-business-card-slits.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209283/a4-interlocking-presentation-folder-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209268/a4-5mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209265/a4-5mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209277/a4-10mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/209274/a4-10mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/206605/dl-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/38239 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/38219 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/38222 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/38224 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8803/1000mm-width-vinyl-banners.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8809/2000mm-width-vinyl-banners.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8812/3000mm-width-vinyl-banners.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8818/4000mm-width-vinyl-banners.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/8824/5000mm-width-vinyl-banners.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/204778 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/204775 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/204766 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/204763 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/204772 HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/16832/cardboard-cups.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/13219/round-beer-mats.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/13216/square-beer-mats.zip HTTP Error 403: Forbidden
-FAIL https://www.solopress.com/downloads/6538/a7-strip-flyer-portrait-pdf.zip HTTP Error 403: Forbidden
+HAVE tpl-out/instantprint/folding-guide-2022-update.pdf
+HAVE tpl-out/instantprint/spot-uv-artwork-guide.pdf
+HAVE tpl-out/instantprint/foil-guide.pdf
+HAVE tpl-out/instantprint/exhibition-display-stand-2x3-ip.pdf
+HAVE tpl-out/instantprint/spot-uv.pdf
+HAVE tpl-out/instantprint/folding-guide.pdf
+HAVE tpl-out/instantprint/37mm-circle-sticker-blank-template.psd
+HAVE tpl-out/instantprint/37mm-circle-sticker-blank-template.ai
+HAVE tpl-out/instantprint/37mm-circle-sticker-blank-template.pdf
+HAVE tpl-out/instantprint/foil-guide.pdf
+HAVE tpl-out/instantprint/foiling-guide.pdf
+HAVE tpl-out/product/template-config
+OK 1809621 tpl-out/solopress/hook-door-hanger-templates-90-x-200-mm.zip <- https://www.solopress.com/downloads/206189/hook-door-hanger-templates-90-x-200-mm.zip
+OK 1797480 tpl-out/solopress/hook-door-hanger-templates-90-x-270-mm.zip <- https://www.solopress.com/downloads/206192/hook-door-hanger-templates-90-x-270-mm.zip
+OK 2589085 tpl-out/solopress/hole-door-hanger-templates-90-x-200-mm.zip <- https://www.solopress.com/downloads/206183/hole-door-hanger-templates-90-x-200-mm.zip
+HAVE tpl-out/solopress/hole-door-hanger-templates-90-x-200-mm.zip
+OK 2544896 tpl-out/solopress/hole-door-hanger-templates-90-x-270-mm.zip <- https://www.solopress.com/downloads/206186/hole-door-hanger-templates-90-x-270-mm.zip
+OK 1867625 tpl-out/solopress/side-slit-door-hanger-templates-90-x-200-mm.zip <- https://www.solopress.com/downloads/206195/side-slit-door-hanger-templates-90-x-200-mm.zip
+OK 1869994 tpl-out/solopress/side-slit-door-hanger-templates-90-x-270-mm.zip <- https://www.solopress.com/downloads/206198/side-slit-door-hanger-templates-90-x-270-mm.zip
+OK 109786 tpl-out/solopress/swing-tag-a6-strip-template-pdf.zip <- https://www.solopress.com/downloads/6763/swing-tag-a6-strip-template-pdf.zip
+OK 116890 tpl-out/solopress/swing-tag-a6-template-pdf.zip <- https://www.solopress.com/downloads/6779/swing-tag-a6-template-pdf.zip
+OK 109957 tpl-out/solopress/swing-tag-a7-strip-template-pdf.zip <- https://www.solopress.com/downloads/6785/swing-tag-a7-strip-template-pdf.zip
+OK 118576 tpl-out/solopress/swing-tag-a7-template-pdf.zip <- https://www.solopress.com/downloads/6789/swing-tag-a7-template-pdf.zip
+OK 220168 tpl-out/solopress/swing-tag-a8-strip-template-pdf.zip <- https://www.solopress.com/downloads/6793/swing-tag-a8-strip-template-pdf.zip
+OK 113202 tpl-out/solopress/swing-tag-a8-template-pdf.zip <- https://www.solopress.com/downloads/6797/swing-tag-a8-template-pdf.zip
+OK 821119 tpl-out/solopress/a6-strip-die-cut-swing-tag-template-pdf.zip <- https://www.solopress.com/downloads/6805/a6-strip-die-cut-swing-tag-template-pdf.zip
+OK 1006258 tpl-out/solopress/a6-die-cut-swing-tag-template-pdf.zip <- https://www.solopress.com/downloads/6809/a6-die-cut-swing-tag-template-pdf.zip
+OK 1012674 tpl-out/solopress/a7-strip-die-cut-swing-tag-template-pdf.zip <- https://www.solopress.com/downloads/6813/a7-strip-die-cut-swing-tag-template-pdf.zip
+OK 1041399 tpl-out/solopress/a7-die-cut-swing-tag-template-pdf.zip <- https://www.solopress.com/downloads/6817/a7-die-cut-swing-tag-template-pdf.zip
+OK 386958 tpl-out/solopress/a8-strip-die-cut-swing-tag-template-pdf.zip <- https://www.solopress.com/downloads/6821/a8-strip-die-cut-swing-tag-template-pdf.zip
+OK 1002341 tpl-out/solopress/a8-die-cut-swing-tag-template-pdf.zip <- https://www.solopress.com/downloads/6825/a8-die-cut-swing-tag-template-pdf.zip
+OK 10995515 tpl-out/solopress/square-sticker-sheets.zip <- https://www.solopress.com/downloads/213794/square-sticker-sheets.zip
+OK 49480685 tpl-out/solopress/rectangle-sticker-sheets.zip <- https://www.solopress.com/downloads/213797/rectangle-sticker-sheets.zip
+OK 22955513 tpl-out/solopress/individual-circle-stickers.zip <- https://www.solopress.com/downloads/213812/individual-circle-stickers.zip
+OK 26891506 tpl-out/solopress/square-sticker-roll.zip <- https://www.solopress.com/downloads/213800/square-sticker-roll.zip
+OK 66693255 tpl-out/solopress/rectangle-sticker-roll.zip <- https://www.solopress.com/downloads/213803/rectangle-sticker-roll.zip
+OK 18198008 tpl-out/solopress/circle-sticker-roll.zip <- https://www.solopress.com/downloads/213806/circle-sticker-roll.zip
+OK 3518597 tpl-out/solopress/square-stickers.zip <- https://www.solopress.com/downloads/213815/square-stickers.zip
+OK 19173536 tpl-out/solopress/rectangle-square-edge.zip <- https://www.solopress.com/downloads/213809/rectangle-square-edge.zip
+OK 7790881 tpl-out/solopress/5219 <- https://www.solopress.com/downloads/5219
+OK 606837 tpl-out/solopress/5217 <- https://www.solopress.com/downloads/5217
+OK 597806 tpl-out/solopress/5218 <- https://www.solopress.com/downloads/5218
+OK 651745 tpl-out/solopress/5216 <- https://www.solopress.com/downloads/5216
+OK 7522610 tpl-out/solopress/5235 <- https://www.solopress.com/downloads/5235
+OK 588736 tpl-out/solopress/5233 <- https://www.solopress.com/downloads/5233
+OK 494137 tpl-out/solopress/5232 <- https://www.solopress.com/downloads/5232
+OK 2802775 tpl-out/solopress/5234 <- https://www.solopress.com/downloads/5234
+OK 3971853 tpl-out/solopress/5239 <- https://www.solopress.com/downloads/5239
+OK 453357 tpl-out/solopress/5236 <- https://www.solopress.com/downloads/5236
+OK 366112 tpl-out/solopress/5237 <- https://www.solopress.com/downloads/5237
+OK 474460 tpl-out/solopress/5238 <- https://www.solopress.com/downloads/5238
+OK 8022827 tpl-out/solopress/5243 <- https://www.solopress.com/downloads/5243
+OK 6939742 tpl-out/solopress/5240 <- https://www.solopress.com/downloads/5240
+OK 766429 tpl-out/solopress/5241 <- https://www.solopress.com/downloads/5241
+OK 5262398 tpl-out/solopress/5242 <- https://www.solopress.com/downloads/5242
+OK 8049218 tpl-out/solopress/5223 <- https://www.solopress.com/downloads/5223
+OK 6998812 tpl-out/solopress/5220 <- https://www.solopress.com/downloads/5220
+OK 746123 tpl-out/solopress/5221 <- https://www.solopress.com/downloads/5221
+OK 3780528 tpl-out/solopress/5222 <- https://www.solopress.com/downloads/5222
+OK 8086482 tpl-out/solopress/5224 <- https://www.solopress.com/downloads/5224
+OK 7046821 tpl-out/solopress/5225 <- https://www.solopress.com/downloads/5225
+OK 757384 tpl-out/solopress/5226 <- https://www.solopress.com/downloads/5226
+OK 3818552 tpl-out/solopress/5227 <- https://www.solopress.com/downloads/5227
+OK 8066347 tpl-out/solopress/5231 <- https://www.solopress.com/downloads/5231
+OK 7054603 tpl-out/solopress/5228 <- https://www.solopress.com/downloads/5228
+OK 732052 tpl-out/solopress/5229 <- https://www.solopress.com/downloads/5229
+OK 3824813 tpl-out/solopress/5230 <- https://www.solopress.com/downloads/5230
+OK 7288282 tpl-out/solopress/5263 <- https://www.solopress.com/downloads/5263
+OK 6374317 tpl-out/solopress/5260 <- https://www.solopress.com/downloads/5260
+OK 290044 tpl-out/solopress/5261 <- https://www.solopress.com/downloads/5261
+OK 3135301 tpl-out/solopress/5262 <- https://www.solopress.com/downloads/5262
+OK 5541318 tpl-out/solopress/5255 <- https://www.solopress.com/downloads/5255
+OK 6376437 tpl-out/solopress/5252 <- https://www.solopress.com/downloads/5252
+OK 291844 tpl-out/solopress/5253 <- https://www.solopress.com/downloads/5253
+OK 3138328 tpl-out/solopress/5254 <- https://www.solopress.com/downloads/5254
+OK 5818725 tpl-out/solopress/5251 <- https://www.solopress.com/downloads/5251
+OK 6379252 tpl-out/solopress/5248 <- https://www.solopress.com/downloads/5248
+OK 322187 tpl-out/solopress/5249 <- https://www.solopress.com/downloads/5249
+OK 3141214 tpl-out/solopress/5250 <- https://www.solopress.com/downloads/5250
+OK 6092667 tpl-out/solopress/5247 <- https://www.solopress.com/downloads/5247
+OK 6375721 tpl-out/solopress/5244 <- https://www.solopress.com/downloads/5244
+OK 319858 tpl-out/solopress/5245 <- https://www.solopress.com/downloads/5245
+OK 3142043 tpl-out/solopress/5246 <- https://www.solopress.com/downloads/5246
+OK 6713825 tpl-out/solopress/5277 <- https://www.solopress.com/downloads/5277
+OK 7198495 tpl-out/solopress/5274 <- https://www.solopress.com/downloads/5274
+OK 520486 tpl-out/solopress/5275 <- https://www.solopress.com/downloads/5275
+OK 3142053 tpl-out/solopress/5276 <- https://www.solopress.com/downloads/5276
+OK 7718694 tpl-out/solopress/5283 <- https://www.solopress.com/downloads/5283
+OK 3997348 tpl-out/solopress/5280 <- https://www.solopress.com/downloads/5280
+OK 296731 tpl-out/solopress/5281 <- https://www.solopress.com/downloads/5281
+OK 697193 tpl-out/solopress/5282 <- https://www.solopress.com/downloads/5282
+OK 1570869 tpl-out/solopress/flyer-2-3-a4-pdf.zip <- https://www.solopress.com/downloads/7512/flyer-2-3-a4-pdf.zip
+OK 176742 tpl-out/solopress/74x74-flyer-leaflet-pdf.zip <- https://www.solopress.com/downloads/6845/74x74-flyer-leaflet-pdf.zip
+OK 182649 tpl-out/solopress/105-square-template-pdf.zip <- https://www.solopress.com/downloads/6626/105-square-template-pdf.zip
+OK 181664 tpl-out/solopress/125-square-template-pdf.zip <- https://www.solopress.com/downloads/6630/125-square-template-pdf.zip
+OK 181966 tpl-out/solopress/148-square-template-pdf.zip <- https://www.solopress.com/downloads/6634/148-square-template-pdf.zip
+OK 184581 tpl-out/solopress/210-x-210-flyer-leaflet-pdf.zip <- https://www.solopress.com/downloads/6849/210-x-210-flyer-leaflet-pdf.zip
+OK 4370744 tpl-out/solopress/5273 <- https://www.solopress.com/downloads/5273
+OK 6381968 tpl-out/solopress/5270 <- https://www.solopress.com/downloads/5270
+OK 319155 tpl-out/solopress/5271 <- https://www.solopress.com/downloads/5271
+OK 3142772 tpl-out/solopress/5272 <- https://www.solopress.com/downloads/5272
+OK 4026987 tpl-out/solopress/5268 <- https://www.solopress.com/downloads/5268
+OK 6380558 tpl-out/solopress/5265 <- https://www.solopress.com/downloads/5265
+OK 309255 tpl-out/solopress/5266 <- https://www.solopress.com/downloads/5266
+OK 3144110 tpl-out/solopress/5267 <- https://www.solopress.com/downloads/5267
+OK 7441438 tpl-out/solopress/5259 <- https://www.solopress.com/downloads/5259
+OK 3997578 tpl-out/solopress/5256 <- https://www.solopress.com/downloads/5256
+OK 298215 tpl-out/solopress/5257 <- https://www.solopress.com/downloads/5257
+OK 298143 tpl-out/solopress/5258 <- https://www.solopress.com/downloads/5258
+OK 7311904 tpl-out/solopress/5291 <- https://www.solopress.com/downloads/5291
+OK 4000324 tpl-out/solopress/5288 <- https://www.solopress.com/downloads/5288
+OK 292100 tpl-out/solopress/5289 <- https://www.solopress.com/downloads/5289
+OK 700581 tpl-out/solopress/5290 <- https://www.solopress.com/downloads/5290
+OK 5294001 tpl-out/solopress/6857 <- https://www.solopress.com/downloads/6857
+OK 16063626 tpl-out/solopress/8677 <- https://www.solopress.com/downloads/8677
+OK 47108305 tpl-out/solopress/8671 <- https://www.solopress.com/downloads/8671
+OK 45329985 tpl-out/solopress/8662 <- https://www.solopress.com/downloads/8662
+OK 15955624 tpl-out/solopress/6858 <- https://www.solopress.com/downloads/6858
+OK 5450179 tpl-out/solopress/6851 <- https://www.solopress.com/downloads/6851
+OK 18431103 tpl-out/solopress/8674 <- https://www.solopress.com/downloads/8674
+OK 29538324 tpl-out/solopress/8665 <- https://www.solopress.com/downloads/8665
+OK 16500458 tpl-out/solopress/8659 <- https://www.solopress.com/downloads/8659
+OK 5558216 tpl-out/solopress/8656 <- https://www.solopress.com/downloads/8656
+OK 5407183 tpl-out/solopress/8650 <- https://www.solopress.com/downloads/8650
+OK 5509733 tpl-out/solopress/8647 <- https://www.solopress.com/downloads/8647
+OK 5250570 tpl-out/solopress/8644 <- https://www.solopress.com/downloads/8644
+OK 8418407 tpl-out/solopress/8638 <- https://www.solopress.com/downloads/8638
+OK 5334674 tpl-out/solopress/8635 <- https://www.solopress.com/downloads/8635
+OK 2761645 tpl-out/solopress/8632 <- https://www.solopress.com/downloads/8632
+OK 21522485 tpl-out/solopress/214780 <- https://www.solopress.com/downloads/214780
+OK 883488 tpl-out/solopress/800x2000mm-roller-banner-pdf.zip <- https://www.solopress.com/downloads/6690/800x2000mm-roller-banner-pdf.zip
+OK 9492696 tpl-out/solopress/black-roller-banner.zip <- https://www.solopress.com/downloads/15553/black-roller-banner.zip
+OK 888697 tpl-out/solopress/1000x2000mm-roller-banner-pdf.zip <- https://www.solopress.com/downloads/6694/1000x2000mm-roller-banner-pdf.zip
+OK 893170 tpl-out/solopress/1200x2000mm-roller-banner-pdf.zip <- https://www.solopress.com/downloads/6698/1200x2000mm-roller-banner-pdf.zip
+OK 896432 tpl-out/solopress/1500x2000mm-roller-banner-pdf.zip <- https://www.solopress.com/downloads/6702/1500x2000mm-roller-banner-pdf.zip
+OK 785070 tpl-out/solopress/a4-desktop-roller-banner-portrait-pdf.zip <- https://www.solopress.com/downloads/6706/a4-desktop-roller-banner-portrait-pdf.zip
+OK 784030 tpl-out/solopress/a3-desktop-roller-banner-portrait-pdf.zip <- https://www.solopress.com/downloads/6710/a3-desktop-roller-banner-portrait-pdf.zip
+OK 13502138 tpl-out/solopress/2000-x-2000mm-roller-banner-templates.zip <- https://www.solopress.com/downloads/204284/2000-x-2000mm-roller-banner-templates.zip
+OK 13283148 tpl-out/solopress/2000-x-3000mm-roller-banner-templates.zip <- https://www.solopress.com/downloads/204287/2000-x-3000mm-roller-banner-templates.zip
+OK 952954 tpl-out/solopress/a6-table-talker-pdf.zip <- https://www.solopress.com/downloads/6830/a6-table-talker-pdf.zip
+OK 954545 tpl-out/solopress/dl-folded-pdf.zip <- https://www.solopress.com/downloads/6832/dl-folded-pdf.zip
+OK 957147 tpl-out/solopress/297x140-folded-pdf.zip <- https://www.solopress.com/downloads/6828/297x140-folded-pdf.zip
+OK 3307105 tpl-out/solopress/a5-0mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209295/a5-0mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip
+OK 6618004 tpl-out/solopress/a5-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip <- https://www.solopress.com/downloads/206590/a5-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip
+OK 1049966 tpl-out/solopress/a5-interlocking-presentation-folder-templates-0mm-capacity-no-business-card-slits.zip <- https://www.solopress.com/downloads/203570/a5-interlocking-presentation-folder-templates-0mm-capacity-no-business-card-slits.zip
+OK 4891474 tpl-out/solopress/a5-0mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209292/a5-0mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip
+OK 629349 tpl-out/solopress/a5-glued-presentation-folder-templates-0mm-capacity-with-business-card-slits-april-2023.zip <- https://www.solopress.com/downloads/209027/a5-glued-presentation-folder-templates-0mm-capacity-with-business-card-slits-april-2023.zip
+OK 1031959 tpl-out/solopress/a5-interlocking-presentation-folder-templates-0mm-capacity-with-business-card-slits.zip <- https://www.solopress.com/downloads/203573/a5-interlocking-presentation-folder-templates-0mm-capacity-with-business-card-slits.zip
+OK 3683152 tpl-out/solopress/a5-5mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209304/a5-5mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip
+OK 5394313 tpl-out/solopress/a5-5mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209301/a5-5mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip
+OK 4918463 tpl-out/solopress/a5-10mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209313/a5-10mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip
+OK 4905021 tpl-out/solopress/a5-10mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209310/a5-10mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip
+OK 9018137 tpl-out/solopress/a4-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip <- https://www.solopress.com/downloads/206572/a4-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip
+OK 1133540 tpl-out/solopress/a4-interlocking-presentation-folder-templates-0mm-capacity-no-business-card-slits.zip <- https://www.solopress.com/downloads/203546/a4-interlocking-presentation-folder-templates-0mm-capacity-no-business-card-slits.zip
+OK 8885260 tpl-out/solopress/a4-glued-presentation-folder-templates-0mm-capacity-with-business-card-slits.zip <- https://www.solopress.com/downloads/206569/a4-glued-presentation-folder-templates-0mm-capacity-with-business-card-slits.zip
+OK 148727 tpl-out/solopress/a4-interlocking-presentation-folder-templates-may-2023.zip <- https://www.solopress.com/downloads/209283/a4-interlocking-presentation-folder-templates-may-2023.zip
+OK 5453348 tpl-out/solopress/a4-5mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209268/a4-5mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip
+OK 5366387 tpl-out/solopress/a4-5mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209265/a4-5mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip
+OK 11433685 tpl-out/solopress/a4-10mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209277/a4-10mm-glued-presentation-folder-without-business-card-slits-templates-may-2023.zip
+OK 11339599 tpl-out/solopress/a4-10mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip <- https://www.solopress.com/downloads/209274/a4-10mm-glued-presentation-folder-with-business-card-slits-templates-may-2023.zip
+OK 15615012 tpl-out/solopress/dl-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip <- https://www.solopress.com/downloads/206605/dl-glued-presentation-folder-templates-0mm-capacity-without-business-card-slits.zip
+OK 4146582 tpl-out/solopress/38239 <- https://www.solopress.com/downloads/38239
+OK 132603 tpl-out/solopress/38219 <- https://www.solopress.com/downloads/38219
+OK 349394 tpl-out/solopress/38222 <- https://www.solopress.com/downloads/38222
+OK 148637 tpl-out/solopress/38224 <- https://www.solopress.com/downloads/38224
+OK 13426774 tpl-out/solopress/1000mm-width-vinyl-banners.zip <- https://www.solopress.com/downloads/8803/1000mm-width-vinyl-banners.zip
+OK 13554269 tpl-out/solopress/2000mm-width-vinyl-banners.zip <- https://www.solopress.com/downloads/8809/2000mm-width-vinyl-banners.zip
+OK 13955502 tpl-out/solopress/3000mm-width-vinyl-banners.zip <- https://www.solopress.com/downloads/8812/3000mm-width-vinyl-banners.zip
+OK 14289702 tpl-out/solopress/4000mm-width-vinyl-banners.zip <- https://www.solopress.com/downloads/8818/4000mm-width-vinyl-banners.zip
+OK 14606468 tpl-out/solopress/5000mm-width-vinyl-banners.zip <- https://www.solopress.com/downloads/8824/5000mm-width-vinyl-banners.zip
+OK 5102211 tpl-out/solopress/204778 <- https://www.solopress.com/downloads/204778
+OK 5126693 tpl-out/solopress/204775 <- https://www.solopress.com/downloads/204775
+OK 5102478 tpl-out/solopress/204766 <- https://www.solopress.com/downloads/204766
+OK 5118632 tpl-out/solopress/204763 <- https://www.solopress.com/downloads/204763
+OK 5132487 tpl-out/solopress/204772 <- https://www.solopress.com/downloads/204772
+OK 14405493 tpl-out/solopress/cardboard-cups.zip <- https://www.solopress.com/downloads/16832/cardboard-cups.zip
+OK 8945619 tpl-out/solopress/round-beer-mats.zip <- https://www.solopress.com/downloads/13219/round-beer-mats.zip
+OK 7640019 tpl-out/solopress/square-beer-mats.zip <- https://www.solopress.com/downloads/13216/square-beer-mats.zip
+OK 173105 tpl-out/solopress/a7-strip-flyer-portrait-pdf.zip <- https://www.solopress.com/downloads/6538/a7-strip-flyer-portrait-pdf.zip
