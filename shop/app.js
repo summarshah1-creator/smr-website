@@ -814,13 +814,14 @@ async function viewProduct(id, q = '') {
     if (scene && Mockup.FLAT[scene]) stageEl = await Mockup.flatStage(scene, artSrc, (mm || [210, 297])[0], (mm || [210, 297])[1]);
     else if (scene) stageEl = await Mockup.stage(scene, artSrc, aspect);
     else if (colourImg(id, st.sel)) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + colourImg(id, st.sel) + '.webp?v=' + (window.SHOP_BUILD || 1), alt: p.name + ' in ' + st.sel[COLOUR_IMG[id].o] });
+    else if (LST && LST.img) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + LST.img + '.webp?v=' + (window.SHOP_BUILD || 1), alt: NAME });   // a listing with its own picture (e.g. Hard Cover Notebooks)
     else if (p.img) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + p.img + '.webp', alt: p.name });
     else if (imgOf(p)) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + imgOf(p) + '.webp?v=' + (window.SHOP_BUILD || 1), alt: p.name });
     else { stageEl = Object.assign(document.createElement('img'), { alt: p.name, width: 800, height: 800, src: NOPIC }); stageEl.style.cssText = 'width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block'; }
     gm.innerHTML = ''; gm.appendChild(stageEl);
     // extra pictures (owner: show our 3D render next to the real-life photo)
     // with a live mock-up (scene) the first thumbnail goes back to the customer's design
-    const extra = p.img ? (ALT_IMG[p.id] || []) : [];
+    const extra = p.img && !(LST && LST.img) ? (ALT_IMG[p.id] || []) : [];
     if (extra.length) { const all = scene ? ['', p.img, ...extra] : [p.img, ...extra]; th.hidden = false;
       const pic = scene ? Object.assign(document.createElement('img'), { alt: p.name }) : stageEl;
       th.innerHTML = all.map((k, i) => `<button type="button" class="g-th${i ? '' : ' on'}" data-k="${esc(k)}" aria-label="${k ? 'Picture ' + (i + 1) : 'Your design'}">${k ? `<img src="img/p-${esc(k)}.webp?v=${window.SHOP_BUILD || 1}" alt="" width="64" height="64">` : '<span class="g-mk">Your design</span>'}</button>`).join('');
@@ -849,7 +850,7 @@ async function viewProduct(id, q = '') {
       const up = st.artMode === 'upload' && st.art;
       if (up) { ART[lid] = { art: st.art, files: st.files }; await Proof.saveFiles(lid, st.files); }
       if (st.artMode === 'design' && st.briefFiles) await Proof.saveFiles(lid + '-brief', st.briefFiles);
-      const NL = ({ id: lid, pid: p.id, ...(LST ? { listing: LST.id } : {}), name: NAME, img: p.img, sel: { ...st.sel }, qty: st.qty, days: st.days, entries: t[st.qty], artMode: st.artMode === 'upload' && !st.art ? 'later' : st.artMode,
+      const NL = ({ id: lid, pid: p.id, ...(LST ? { listing: LST.id } : {}), name: NAME, img: (LST && LST.img) || p.img, sel: { ...st.sel }, qty: st.qty, days: st.days, entries: t[st.qty], artMode: st.artMode === 'upload' && !st.art ? 'later' : st.artMode,
         art: up ? { name: st.art.name, type: st.art.type, w: st.art.w, h: st.art.h, dpi: st.art.dpi, thumb: st.art.thumb, hash: st.art.job.hash, issues: Proof.needsDecision(st.art.job).length } : null,
         proof: up ? st.proof : null, brief: st.artMode === 'design' ? { ...st.brief, mode: st.brief.mode || (st.files ? 'improve' : 'new'), current: st.files ? st.files.map(f => f.name) : (st.brief.cur || []) } : null });
       const ei = ED ? basket.findIndex(l => l.id === ED.lid) : -1;
