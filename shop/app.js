@@ -416,17 +416,18 @@ async function viewProducts(cat, q0 = '') {
   const CL = catList(ix);
   // listings with a group (Flyers by size, Half fold leaflets…) show under headings, in the order they're listed
   const gl = cat && list.some(p => p.grp), gcat = g => ix.shown.find(p => p.grp === g).cat;
-  const listHTML = () => !gl ? list.map(p => cardHTML(p)).join('') : [...new Set(ix.shown.filter(p => p.grp && inCat(p, cat)).map(p => p.grp))].sort((a, b) => (gcat(a) !== cat) - (gcat(b) !== cat)).map(g => {
+  const listHTML = () => !gl ? list.map(p => lcard(p)).join('') : (cat === 'Folded leaflets' ? foldRow('Shop by fold') : '') + [...new Set(ix.shown.filter(p => p.grp && inCat(p, cat)).map(p => p.grp))].sort((a, b) => (gcat(a) !== cat) - (gcat(b) !== cat)).map(g => {
     const I = ix.shown.filter(p => p.grp === g && inCat(p, cat)), oc = gcat(g) !== cat ? gcat(g) : '';
-    return `<h2 class="pgrp">${esc(g)}${oc ? ` <a href="#/products/${catSlug(oc)}">See every fold</a>` : ''}</h2>` + I.map(p => cardHTML(p)).join(''); }).join('')
+    return `<h2 class="pgrp">${esc(g)}${oc ? ` <a href="#/products/${catSlug(oc)}">See every fold</a>` : ''}</h2>` + I.map(p => lcard(p)).join('') + (g === 'Flyers by size' && cat === 'Flyers & leaflets' ? foldRow('Need more room? Shop by fold') : ''); }).join('')
     + (list.some(p => !p.grp) ? `<h2 class="pgrp">More ${esc(cat.toLowerCase())}</h2>` + list.filter(p => !p.grp).map(p => cardHTML(p)).join('') : '');
   app.innerHTML = `<div class="center"><h1>${esc(cat || 'All products')}</h1>${searchBox(q0).replace('class="psearch"', 'class="psearch big"')}</div>
   <nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All <small>${ix.shown.length}</small></a>${CL.map(({ c, n }) => `<a href="#/products/${catSlug(c)}" class="${c === cat ? 'on' : ''}">${esc(c)} <small>${n}</small></a>`).join('')}<a href="#/az">A–Z</a></nav>
-  <div class="grid" id="plist">${listHTML()}</div>
+  <div class="grid" id="plist">${listHTML()}</div><div id="paperc"></div>
   ${soonHTML((ix.soon || []).filter(p => !cat || p.cat === cat))}
   <section class="section">${designTile('home').replace('</div></aside>', '<p class="dt-s" style="margin-top:8px">Pick a product above, then choose “Design it for me”.</p></div></aside>')}</section>`;
   const show = q => { const L = q.trim() ? search(ix, q).filter(x => inCat(x.p, cat)).map(x => cardHTML(x.p, resultHref(x.p, q, x.r))) : [listHTML()]; $('#plist').innerHTML = L.length ? L.join('') : '<p class="empty-s">No products match that. Try a shorter word, or <a href="#/az">see everything A–Z</a>.</p>'; };
   wireSearch(ix, show); if (q0) show(q0);
+  paperTable(cat);
 }
 function viewAZ() {
   const ix = INDEX, by = {};
@@ -435,6 +436,47 @@ function viewAZ() {
   <nav class="az-jump" aria-label="Jump to letter">${Object.keys(by).map(l => `<a href="#az-${esc(l)}" onclick="document.getElementById('az-${esc(l)}').scrollIntoView();return false">${esc(l)}</a>`).join('')}</nav>
   <div class="az" id="azl">${Object.entries(by).map(([l, ps]) => `<section id="az-${esc(l)}"><h2>${esc(l)}</h2><ul>${ps.map(p => `<li data-n="${esc(norm(p.name + ' ' + p.cat))}"><a href="#/p/${p.id}">${esc(p.name)}</a> <small>${esc(p.cat)} · from ${money(sell(p.from))}</small></li>`).join('')}</ul></section>`).join('')}</div>`;
   wireSearch(ix, q => { app.querySelectorAll('#azl li').forEach(li => li.hidden = q.trim() && !matches({ name: li.textContent, cat: '', blurb: '' }, q)); app.querySelectorAll('#azl section').forEach(se => se.hidden = !se.querySelector('li:not([hidden])')); });
+}
+/* ---------- plain-English notes for choices (owner 30 Nov: tiles, category pages, paper table) ---------- */
+const psplitG = v => { v = String(v); let m = v.match(/^(\d+(?:\.\d+)?)\s?(gsm|mic)\b\s*(.*)$/i); if (!m) { const e = v.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s?(gsm|mic)$/i); if (e) m = [v, e[2], e[3], e[1]]; } return m ? { w: m[1] + m[2].toLowerCase(), n: +m[1], t: (m[3] || '').replace(/^\((.*)\)$/, '$1').replace(/\s+(cover|paper)$/i, '').trim() || 'Standard' } : { w: 'Other', n: 1e9, t: v }; };
+function wNote(w) { const m = String(w).match(/^(\d+(?:\.\d+)?)(gsm|mic)/i); if (!m) return ''; const n = +m[1]; if (/mic/i.test(m[2])) return 'Measured by thickness, not weight';
+  return n <= 90 ? 'Thin, like everyday printer paper' : n <= 100 ? 'Light, a touch thicker than printer paper' : n <= 120 ? 'Light paper, a step up from printer paper' : n <= 130 ? 'Standard leaflet feel' : n <= 150 ? 'A touch thicker than standard' : n <= 170 ? 'Thicker, feels more substantial' : n <= 200 ? 'Heavy paper, close to card' : n <= 250 ? 'Light card' : n <= 300 ? 'Card, like a thin postcard' : n <= 350 ? 'Thick card, postcard feel' : n <= 400 ? 'Very thick card, classic business card feel' : 'Extra-thick card'; }
+function tNote(t) { t = String(t); return /spot uv/i.test(t) ? 'Matt film with shiny spot UV' : /matt laminated/i.test(t) ? 'Comes with a matt film on' : /silk/i.test(t) ? 'Smooth, low shine. Good for photos and text' : /gloss/i.test(t) ? 'Shiny, makes colours bright' : /kraft/i.test(t) ? 'Brown, natural-looking card' : /recycled/i.test(t) ? 'Made from recycled paper' : /textured/i.test(t) ? 'Card with a textured surface' : /uncoated|^standard/i.test(t) ? 'Natural matt paper, easy to write on' : ''; }
+const OPT_NOTE = { 'Double sided': 'Printed on the front and back', 'Single sided': 'Printed on the front only', 'No lamination': 'No film, just the paper', 'Matt lamination': 'Thin matt film: tougher, no shine', 'Gloss lamination': 'Thin shiny film: tougher, colours pop', 'Soft touch lamination': 'Velvety matt film with a soft feel', 'Square corners': 'Standard straight corners', 'Rounded corners': 'Corners cut round' };
+const FLYER_USE = { A3: 'Big flyers and small posters', A4: 'Menus, price lists and info sheets', A5: 'Offers, price lists and takeaway menus', A6: 'Handouts, vouchers and invitations', A7: 'Pocket-sized handouts and vouchers', DL: 'Fits a standard DL envelope', 'A4 Slim': 'Tall and narrow, for menus and rate cards', 'A5 Slim': 'Narrow handouts that are easy to hold', 'Square 74mm': 'Small square cards that stand out', 'Square 148mm': 'Square flyers that stand out', 'Square 210mm': 'Large square flyers' };
+const FOLDS = { 'Half fold': ['Half fold', 'Folded once down the middle, 4 sides', 'M11 6 L30 20 L11 34'], 'C-fold (roll fold)': ['Tri-fold (roll fold)', 'Two folds, the end tucked inside, 6 sides', 'M33 32 H7 V8 H33 V21 H15'], 'Z-fold': ['Z-fold', 'Two folds in a zig-zag, 6 sides', 'M7 9 H33 V20 H7 V31 H33'], 'Concertina': ['Concertina', 'Folds back and forth like an accordion', 'M5 30 L11 10 L17 30 L23 10 L29 30 L35 10'], 'Cross fold': ['Cross fold', 'Folded in half, then in half again the other way', 'M6 8 H34 V32 H6 Z', 'M20 8 V32 M6 20 H34'], 'Gate fold': ['Gate fold', 'Two side panels fold in to meet in the middle', 'M17 9 L7 17 V32 H33 V17 L23 9'], '8pp A6 (Map Fold)': ['Map fold', '8 panels that fold down to A6', 'M5 9 H35 V31 H5 Z', 'M12.5 9 V31 M20 9 V31 M27.5 9 V31 M5 20 H35'], '8pp A6 Strip (Double Parallel Fold)': ['Double parallel fold', 'Folded in half, then in half again the same way, 8 panels', 'M33 32 H7 V8 H33 V26 H13 V14 H27'] };
+const foldIcon = f => { const F = FOLDS[f]; return F ? `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="${F[2]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${F[3] ? `<path d="${F[3]}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/>` : ''}</svg>` : ''; };
+function mmTxt(v) { v = String(v || ''); const m = v.match(/(\d+)\s*x\s*(\d+)\s*mm/i); let d = m ? [+m[1], +m[2]] : null; if (!d) { const s = v.match(/^Square (\d+)mm$/i); if (s) d = [+s[1], +s[1]]; } if (!d) d = ISO[v.replace(/\s*\(.*\)$/, '')]; return d ? d[0] + ' × ' + d[1] + ' mm' : ''; }
+// category pages: size listings show their size in mm and a one-line use (instantprint style)
+function lcard(p) {
+  if (!p.base) return cardHTML(p);
+  const fx = p.fix || {}, sz = (fx.Size || fx['Flat size'] || [])[0], fold = (fx.Fold || [])[0];
+  const mm = p.mm ? p.mm[0] + ' × ' + p.mm[1] + ' mm' : mmTxt(sz), use = fold ? (FOLDS[fold] || [])[1] : p.base === 'flyers' ? FLYER_USE[sz] : '';
+  const sub = (mm ? `<span class="mm">${p.base === 'folded-leaflets' ? 'Flat size ' : ''}${esc(mm)}</span>` : '') + (use ? `<span class="use">${esc(use)}</span>` : '');
+  return cardHTML(p).replace('<div class="from">', sub + '<div class="from">');
+}
+function foldRow(h) {
+  const by = {}; INDEX.shown.filter(x => x.base === 'folded-leaflets' && x.fix && x.fix.Fold).forEach(x => { const f = x.fix.Fold[0]; (by[f] = by[f] || []).push(x); });
+  const order = Object.keys(FOLDS).filter(f => by[f]); if (!order.length) return '';
+  return `<h2 class="pgrp">${esc(h)}</h2><div class="folds">${order.map(f => { const xs = by[f], to = xs.find(x => (x.fix['Flat size'] || [])[0] === 'A4') || xs[0];
+    return `<a class="fold" href="#/p/${to.id}">${foldIcon(f)}<span><b>${esc(FOLDS[f][0])}</b><small>${esc(FOLDS[f][1])}</small><em>From <b>${money(sell(Math.min(...xs.map(x => x.from))))}</b></em></span></a>`; }).join('')}</div>`;
+}
+// a simple paper comparison under flyers, folded leaflets and business cards (only papers we actually sell)
+const PAPER_FOR = { 'Flyers & leaflets': 'flyers', 'Folded leaflets': 'folded-leaflets', 'Business cards': 'business-cards' };
+async function paperTable(cat) {
+  const pid = PAPER_FOR[cat]; if (!pid) return;
+  let p; try { p = await product(pid); } catch (e) { return; }
+  const el = $('#paperc'), pi = p.opts.indexOf('Paper'); if (!el || pi < 0) return;
+  const H = (INDEX.optHold || {})[pid] || [], oi = o => p.opts.indexOf(o);
+  const ks = (p.keys || Object.keys(p.prices || {})).map(k => k.split('|')).filter(k => !H.some(h => h.v.includes(k[oi(h.o)]) && !Object.entries(h.unless || {}).some(([o, vs]) => vs.includes(k[oi(o)]))));
+  const papers = [...new Set(ks.map(k => k[pi]))].map(v => psplitG(v)), ws = {}, types = new Set();
+  papers.forEach(x => { if (x.w === 'Other') return; (ws[x.w] = ws[x.w] || { n: x.n, t: new Set() }).t.add(x.t); types.add(x.t); });
+  const other = papers.filter(x => x.w === 'Other').map(x => x.t), tn = t => t === 'Standard' ? 'Uncoated' : t.replace(/ paper \(white\)$/i, '');
+  if (Object.keys(ws).length < 2) return;
+  el.innerHTML = `<section class="section papers"><h2>Which paper?</h2><p class="lede">gsm is the paper’s weight: the higher the number, the thicker it feels.</p>
+    <div class="ptw"><table class="ptab"><thead><tr><th>Weight</th><th>What it feels like</th><th>Finishes</th></tr></thead><tbody>${Object.entries(ws).sort((a, b) => a[1].n - b[1].n).map(([w, x]) => `<tr><th>${esc(w)}</th><td>${esc(wNote(w))}</td><td>${esc([...new Set([...x.t].map(tn))].sort().join(', '))}</td></tr>`).join('')}</tbody></table></div>
+    <ul class="fins">${[...new Map([...types].filter(t => tNote(t)).map(t => [tn(t), tNote(t)]))].sort().map(([t, n]) => `<li><b>${esc(t)}</b> ${esc(n)}</li>`).join('')}</ul>
+    <p class="hint">${other.length ? 'Also: ' + esc(other.join(', ')) + '. ' : ''}Not every paper comes in every size. Each product page shows what’s available.</p></section>`;
 }
 /* ---------- product page ---------- */
 async function viewProduct(id, q = '') {
@@ -503,7 +545,7 @@ async function viewProduct(id, q = '') {
     // QA 30 Nov: tell the customer when their pick needed another option changed (e.g. foil needs lamination)
     const chg = p.opts.filter(oo => oo !== o && was[oo] !== st.sel[oo] && !HIDE.test(oo) && !(DET[oi(oo)] >= 0));
     st.changed = chg.length ? `${shown(v)} comes with ${chg.map(oo => label(oo).toLowerCase() + ': ' + shown(st.sel[oo])).join(', ')}, so we’ve changed ${chg.length > 1 ? 'those' : 'that'} for you.` : '';
-    st.picked.add(o);
+    st.picked.add(o); if (st.rec) st.rec.edited = true;
     st.qty = null;
     if (st.files) reproof(); else render();
   }
@@ -523,7 +565,7 @@ async function viewProduct(id, q = '') {
     const x = eff(e).c, y = eff(b).c; if (Math.abs(x - y) > 1e-9) { if (x < y) b = e; continue; }
     const pe = capSell(e, x), pb = capSell(b, y); if (pe < pb || (pe === pb && w.deadline > when(b).deadline)) b = e; } return b; }
   // never a Recommended tag on a colour choice (owner 30 Nov): colour options get rec = null
-  const recT = (v, rec) => v === rec && !/^(no\b|none|standard|—|square corners|not needed)/i.test(String(v)) ? ' · Recommended' : '';
+  const recT = () => '';   // owner 30 Nov: no "Recommended" tags in option lists; the Recommended specification button replaces them
   // ---- option dropdowns: matching choices first, the rest in their own group that says what they change ----
   const PH = v => /^(standard|—|none|no|not required|no thank you|no foil|no holes?|no envelopes|not available.*)$/i.test(String(v).trim());
   const PRIMARY = /^(size|flat size|paper|material|card stock|paper type|cover|inner paper|cover stock|printed sides|sides printed|finish|lamination|coating|coating \(laminated\)|fold|pages|printed pages|type|shape|style|kit options|capacity|fabric|print sides|parts|sets per pad|binding type|sticker type|sticker material|thickness)$/i;
@@ -596,9 +638,80 @@ async function viewProduct(id, q = '') {
     const wOut = ws.length > 1 ? sel('o-' + i + 'w', base + ' weight (thickness)', ws, cur.w, rec.w, pickW, x => !st.picked.has(o + '#t') || x.t === cur.t, base.toLowerCase() + ' type', w => w === 'Other' ? 'Other' : w) : '';
     return wOut + tOut;
   }
+  // ---- Recommended specification (owner 30 Nov): a button the customer taps, never a default. Specs: index.json recSpec ----
+  const RS = (INDEX.recSpec || {})[LST ? LST.id : id];
+  let recNow = null;
+  async function recFind() {
+    recNow = null; if (!RS) return null;
+    const c = (RS.list || [RS]).find(c => Object.entries(c.if || {}).every(([o, v]) => [].concat(v).includes(st.sel[o])));
+    if (!c || !c.sel) return null;
+    const isCol = o => /colou?r/i.test(o) && !/number of|spot/i.test(o);   // never touches colour choices
+    const m = keys.filter(k => p.opts.every((o, i) => isCol(o) ? k[i] === st.sel[o] : c.sel[o] != null ? k[i] === c.sel[o] : c.if && c.if[o] != null ? [].concat(c.if[o]).includes(k[i]) : true));
+    if (!m.length) { console.warn('recSpec: not sold', LST ? LST.id : id, c.sel); return null; }
+    const sel0 = k => Object.fromEntries(p.opts.map((o, i) => [o, k[i]]));
+    for (const k of m) { try { await ensurePrices(p, sel0(k)); } catch (e) { } }
+    const pt = k => { const t = p.prices && p.prices[k.join('|')]; return t && Object.keys(t).length ? t : null; };
+    const extras = k => p.opts.reduce((s, o, i) => s + (c.sel[o] == null && !NOX(k[i]) ? 1 : 0), 0);   // never a paid extra nobody asked for
+    const cost = k => { const t = pt(k), qs = Object.keys(t).map(Number).sort((a, b) => a - b), q = qs.find(q => q >= (c.qty || 0)) || qs[qs.length - 1]; return Math.min(...t[q].map(e => e[1])); };
+    const ok = m.filter(pt); if (!ok.length) { console.warn('recSpec: no live price', LST ? LST.id : id, c.sel); return null; }
+    const ex0 = Math.min(...ok.map(extras)), best = ok.filter(k => extras(k) === ex0).sort((a, b) => cost(a) - cost(b))[0];
+    return (recNow = { k: best, c });
+  }
+  const SIDEW = { 'Double sided': 'printed both sides', 'Single sided': 'printed on one side' };
+  const recSummary = R => [...Object.keys(R.c.if || {}).filter(o => !FOS.includes(o)).map(o => st.sel[o]), ...p.opts.filter(o => R.c.sel[o] != null && !NOX(R.c.sel[o]) && !FOS.includes(o)).map(o => SIDEW[R.c.sel[o]] || R.c.sel[o])].join(', ');
+  const STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z" fill="currentColor"/></svg>';
+  function recHTML() {
+    const R = recNow; if (!R) return '';
+    if (st.rec) return `<div class="recspec on" role="status">${STAR}<div><b>${st.rec.edited ? 'Based on our recommended spec' : 'Recommended spec added'}</b><p>${esc(recSummary(R))}${R.c.qty ? ', ' + R.c.qty.toLocaleString('en-GB') + ' ' + esc(unitName(LST ? { id: p.id, name: NAME } : p, { ...st, qty: R.c.qty })) : ''}. ${esc(R.c.why || '')}</p><p class="rs-s">${st.rec.edited ? 'You’ve changed some options since.' : 'You can still change anything below.'} <button type="button" class="rs-undo" id="recundo">Undo</button></p></div></div>`;
+    return `<button type="button" class="recbtn" id="recbtn">${STAR}<span><b>Recommended specification</b><small>Not sure which paper? Tap and we’ll fill in what we’d choose.</small></span></button>`;
+  }
+  function applyRec() {
+    const R = recNow; if (!R) return;
+    st.rec = { undo: { sel: { ...st.sel }, picked: [...st.picked], qty: st.qty, days: st.days }, edited: false };
+    p.opts.forEach((o, i) => st.sel[o] = R.k[i]);
+    [...Object.keys(R.c.sel), ...Object.keys(R.c.if || {})].forEach(o => { st.picked.add(o); st.picked.add(o + '#w'); st.picked.add(o + '#t'); });
+    st.qty = R.c.qty || null; st.days = null; st.changed = '';
+    if (st.files) reproof(); else render();
+  }
+  function undoRec() {
+    const u = st.rec && st.rec.undo; if (!u) return;
+    st.sel = u.sel; st.picked = new Set(u.picked); st.qty = u.qty; st.days = u.days; st.rec = null; st.changed = '';
+    if (st.files) reproof(); else render();
+  }
+  // while options are untouched the grid shows a starting spec: say which, so nothing looks chosen for them
+  function startNote() {
+    const L = p.opts.filter((o, i) => !FOS.includes(o) && !HIDE.test(o) && DET[i] < 0 && !st.picked.has(o) && new Set(keys.map(k => k[i])).size > 1 && !PH(st.sel[o]) && !NOX(st.sel[o])).map(o => SIDEW[st.sel[o]] || shown(st.sel[o]));
+    return L.length ? `<p class="startnote">Prices below are for ${esc(L.join(', '))} until you choose.</p>` : '';
+  }
+  // main choices as tiles with a one-line note; the (hidden) select underneath still does the work
+  const TILE_O = /^(size|flat size|fold|paper|card|cover|printed sides|sides printed|lamination)/i;
+  function tileNote(o, v, kind) {
+    if (kind === 'w') return wNote(v);
+    if (kind === 't') return tNote(v);
+    if (/^(size|flat size)$/i.test(o)) { if (/\d\s*x\s*\d/i.test(v)) return ''; const mm = mmTxt(v); return mm ? (/flat/i.test(o) ? 'Flat ' : '') + mm : ''; }
+    if (/^fold$/i.test(o)) return (FOLDS[v] || [])[1] || '';
+    return OPT_NOTE[v] || '';
+  }
+  function tileize() {
+    app.querySelectorAll('select.osel').forEach(s => {
+      if (s.id === 'o-qty') return;
+      const lab = app.querySelector(`label[for="${s.id}"]`), name = lab ? lab.textContent : '', ops = [...s.options];
+      if (ops.length < 2 || ops.length > 12 || !TILE_O.test(name)) return;
+      const o = s.dataset.o || s.dataset.f, psel = s.classList.contains('psel'), kind = psel && /weight/i.test(name) ? 'w' : psel ? 't' : s.classList.contains('fam') ? 'f' : 'o';
+      const on = kind === 'f' ? true : kind === 'w' ? st.picked.has(o + '#w') || (st.picked.has(o) && !st.picked.has(o + '#t')) : kind === 't' ? st.picked.has(o + '#t') || (st.picked.has(o) && !st.picked.has(o + '#w')) : st.picked.has(o);
+      const g = document.createElement('div'); g.className = 'tiles' + (kind === 'f' && /size/i.test(o) ? ' sz' : ''); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name);
+      g.innerHTML = ops.map((op, j) => { const [txt, why] = op.textContent.split(' – '), v = op.value, sel = on && op.selected && !op.disabled;
+        const note = op.disabled ? (why ? why[0].toUpperCase() + why.slice(1) : '') : v[0] === '#' ? '' : tileNote(o, psel ? txt : v, kind);
+        return `<button type="button" class="tile${sel ? ' on' : ''}" data-j="${j}" aria-pressed="${sel}"${op.disabled ? ' disabled' : ''}><b>${esc(txt)}</b>${note ? `<small>${esc(note)}</small>` : ''}</button>`; }).join('');
+      g.querySelectorAll('.tile').forEach(b => b.onclick = () => { const op = ops[+b.dataset.j]; if (op.disabled) return; s.value = op.value; s.dispatchEvent(new Event('change')); });
+      s.closest('.selw').hidden = true; if (lab) { lab.removeAttribute('for'); lab.id = s.id + '-l'; g.setAttribute('aria-labelledby', lab.id); }
+      s.closest('.selw').after(g);
+    });
+  }
   let rid = 0;
   async function render() {
     const my = ++rid; try { await ensurePrices(p, st.sel); } catch (e) { if (my === rid) loadFail(true); return; } if (my !== rid) return;
+    await recFind(); if (my !== rid) return;
     const t = table(); const qsAll = Object.keys(t).map(Number).sort((a, b) => a - b);
     const dsAll = [...new Set(qsAll.flatMap(q => t[q].map(e => when(e).key)))].sort();
     // Only show choices that make sense: a later delivery date only where it's cheaper, and no quantity
@@ -639,11 +752,11 @@ async function viewProduct(id, q = '') {
         <h1>${esc(NAME)}</h1>
         <p class="lede" style="margin-left:0">${esc(BLURB)}</p>
         ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-        ${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}${st.changed ? `<p class="note info" id="optchg" role="status">${esc(st.changed)}</p>` : ''}
+        ${recHTML()}${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}${st.changed ? `<p class="note info" id="optchg" role="status">${esc(st.changed)}</p>` : ''}
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
-        <div class="opt"><span class="ol">Price and delivery date</span>
+        <div class="opt"><span class="ol">Price and delivery date</span>${startNote()}<p class="qhint">Tap a price to choose the quantity and delivery date in one go.</p>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => { const dl = dlFor(d); return `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small>${dl ? `<small class="abd">Approve by ${fmtDeadline(dl, true)}</small>` : ''}</th>`; }).join('')}</tr></thead>
-          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${q === recQ && qs.length > 2 ? '<i class="pop">Recommended</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(capSell(e, x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(capSell(e, x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(capSell(e, x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(capSell(e, x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${wholePounds() ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
           ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
         </div>
@@ -694,6 +807,7 @@ async function viewProduct(id, q = '') {
     app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => { if (b.classList.contains('psel')) st.picked.add(b.dataset.o + (/w$/.test(b.id) ? '#w' : '#t')); choose(b.dataset.o, b.value); });
     $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
     app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; render(); });
+    tileize(); { const rb = $('#recbtn'), ru = $('#recundo'); if (rb) rb.onclick = applyRec; if (ru) ru.onclick = undoRec; }
     $('#go-upload').onclick = () => { st.artMode = 'upload'; render(); setTimeout(() => { const f = $('#art-file'); f && f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
     const dm = $('#dl-mock'); if (dm) dm.onclick = () => { if (stageEl._canvas) Mockup.flatDownload(stageEl, 'my-' + p.id + '-mock-up.jpg'); else Mockup.download(scene, st.art.img, aspect, 'my-' + p.id + '-mock-up.jpg'); };
     wireArt(p, st, mm, render);
