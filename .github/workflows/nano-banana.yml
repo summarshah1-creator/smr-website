@@ -1,0 +1,25 @@
+name: Nano Banana images
+# Push a branch named nb/<anything> with nb-inbox/jobs.json (+ any reference images).
+# Each job: {"name": "aboard", "prompt": "...", "images": ["nb-inbox/aboard-artwork.png"], "n": 2}
+# Results land in nb-out/ on the same branch. Needs the repo secret GEMINI_API_KEY.
+on:
+  push:
+    branches: ['nb/**']
+    paths: ['nb-inbox/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "No GEMINI_API_KEY secret set" | tee nb-out-error.txt; mkdir -p nb-out; mv nb-out-error.txt nb-out/ERROR.txt; else python3 .github/tools/nano_banana.py; fi
+      - name: Save results
+        run: |
+          git config user.name "nano-banana-bot"; git config user.email "bot@users.noreply.github.com"
+          git add nb-out && git commit -m "Nano Banana results [skip ci]" && git push || echo "nothing to commit"

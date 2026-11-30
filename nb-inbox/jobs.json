@@ -1,0 +1,26 @@
+[
+ {
+  "name": "aboard",
+  "n": 2,
+  "images": [
+   "nb-inbox/aboard-artwork.png"
+  ],
+  "prompt": "A corrugated plastic A-frame pavement sign: a single sheet of white fluted correx folded into a tent shape, standing on the dark polished concrete floor of a bright modern shop, soft window light with sun patches and soft shadows. The front face is printed edge to edge with the attached artwork. There's a handle slot cut through the top near the fold, and the thin white fluted edges are visible along the side. Three-quarter view from slightly above, with the sign filling about 70% of the frame. Square 1:1 image, photorealistic commercial product photography, sharp focus, natural colours. Keep the attached artwork exactly as supplied: do not redraw, retype or change the logo or any text. No other text, logos, watermarks or brand names anywhere."
+ },
+ {
+  "name": "bag-toppers",
+  "n": 2,
+  "images": [
+   "nb-inbox/bag-topper-artwork.png"
+  ],
+  "prompt": "Two clear cellophane bags filled with colourful pick and mix sweets (jelly sweets, foam bananas, cola bottles, gummy rings). Each bag is closed at the top with a folded white card bag topper, stapled through the bag, and each topper has a small round hang hole. The front of each topper is printed with the attached artwork. The bags hang from a chrome peg on a light grey shop display wall, with soft studio lighting, real cellophane crinkles and reflections, and shallow depth of field. Square 1:1 image, photorealistic commercial product photography, sharp focus, natural colours. Keep the attached artwork exactly as supplied: do not redraw, retype or change the logo or any text. No other text, logos, watermarks or brand names anywhere."
+ },
+ {
+  "name": "selfie-frame",
+  "n": 2,
+  "images": [
+   "nb-inbox/selfie-frame-artwork.png"
+  ],
+  "prompt": "A smiling young woman at a lively evening party, holding up a large printed foamboard selfie frame with both hands in front of her face and shoulders, so her face shows through the open cut-out window in the middle. The frame border is printed with the attached artwork; the grey area in the artwork is the cut-out and must be empty, showing her face. Warm party lighting with blurred guests and fairy lights behind her, and the frame is sharp in focus. Square 1:1 image, photorealistic commercial product photography, sharp focus, natural colours. Keep the attached artwork exactly as supplied: do not redraw, retype or change the logo or any text. No other text, logos, watermarks or brand names anywhere."
+ }
+]
