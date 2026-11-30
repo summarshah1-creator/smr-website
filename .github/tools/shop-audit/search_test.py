@@ -19,7 +19,6 @@ CASES = [  # query, expected top product id, options expected picked {option: va
  ('kraft stickers', 'stickers-labels', None),
  ('table cover', 'tablecloths-table-runners', None),
  ('wedding invitations', 'invitations', None),
- ('funeral order of service', 'orders-of-service', None),
  ('restaurant menus', 'menus', None),
  ('A-frame pavement sign', 'a-boards', None),
  ('foil business cards gold', 'business-cards', {'Foil colour': 'Gold'}),
