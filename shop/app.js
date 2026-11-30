@@ -124,6 +124,8 @@ async function product(id) {
   return PROD[id];
 }
 // product picture: the photo for hand-built products, a drawn sample for the rest
+// second pictures: our 3D render beside the real-life photo (img/p-<id>-3d.webp)
+const ALT_IMG = Object.fromEntries(['printed-t-shirts', 'branded-clothing-hoodies-sweatshirts-fle', 'caps-hats', 'lanyards', 'cushions', 'cube-seats', 'roller-banners', 'flags', 'exhibition-stands', 'printed-umbrellas', 'printed-mugs-tumblers', 'printed-water-bottles', 'promotional-pens'].map(k => [k, [k + '-3d']]));
 const pimg = (p, size = 400) => p.img ? `src="img/p-${p.img}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
 function fillThumbs(root) { if (window.Thumb && INDEX) Thumb.fill(root || app, id => INDEX.products.find(x => x.id === id)); }
 // big products keep their prices in smaller files (per size, or size + pages); load the one we need
@@ -550,6 +552,11 @@ async function viewProduct(id, q = '') {
     else if (p.img) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + p.img + '.webp', alt: p.name });
     else { stageEl = Object.assign(document.createElement('img'), { alt: p.name, width: 800, height: 800 }); stageEl.style.cssText = 'width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block'; Thumb.get({ ...p, mm: p.mm }, 800).then(u => stageEl.src = u); }
     gm.innerHTML = ''; gm.appendChild(stageEl);
+    // extra pictures (owner: show our 3D render next to the real-life photo)
+    const extra = !scene && p.img ? (ALT_IMG[p.id] || []) : [];
+    if (extra.length) { const all = [p.img, ...extra]; th.hidden = false;
+      th.innerHTML = all.map((k, i) => `<button type="button" class="g-th${i ? '' : ' on'}" data-k="${esc(k)}" aria-label="Picture ${i + 1}"><img src="img/p-${esc(k)}.webp?v=${window.SHOP_BUILD || 1}" alt="" width="64" height="64"></button>`).join('');
+      th.querySelectorAll('.g-th').forEach(b => b.onclick = () => { th.querySelectorAll('.g-th').forEach(x => x.classList.toggle('on', x === b)); stageEl.src = 'img/p-' + b.dataset.k + '.webp?v=' + (window.SHOP_BUILD || 1); }); }
     // events
     app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => choose(b.dataset.o, b.value));
     $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
