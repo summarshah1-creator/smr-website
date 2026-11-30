@@ -1,0 +1,4 @@
+nb-out/cat-promotional-clothing-r-1.jpg via gemini-3-pro-image-preview
+nb-out/hp-pizza-boxes-r-1.jpg via gemini-3-pro-image-preview
+nb-out/hp-tickets-r-1.jpg via gemini-3-pro-image-preview
+nb-out/hp-certificates-r-1.jpg via gemini-3-pro-image-preview
