@@ -21,9 +21,15 @@ const SHOP_SUPPLIERS = [
     'EE' => ['name' => 'Elegant Event Essentials', 'site' => 'https://www.eleganteventessentials.co.uk', 'domains' => ['eleganteventessentials.co.uk']],
 ];
 /* What SMR pays each supplier for delivery (pounds inc VAT). Same as shop/config.js; editable in SMR Admin → Shop → Settings. */
+/* bundle = the supplier charges once per order (confirmed from its own published wording); otherwise every item is costed with its own charge.
+   together = everything from that supplier in one order ships as one parcel, on the slowest item's date. See shop/DELIVERY-RULES.md. */
 const SHOP_DELIVERY = [
-    'IP' => ['fee' => 5.99, 'freeOverExVat' => 75], 'SP' => ['fee' => 0], 'CPO' => ['fee' => 0],
-    'BP' => ['fee' => 4.95], 'EE' => ['fee' => 5, 'freeOverIncVat' => 100], 'VB' => ['fee' => 14.99],
+    'IP' => ['name' => 'instantprint', 'fee' => 5.99, 'freeOverExVat' => 75, 'bundle' => false],
+    'SP' => ['name' => 'Solopress', 'fee' => 0, 'bundle' => false],
+    'CPO' => ['name' => 'Cheapest Print Online', 'fee' => 0, 'bundle' => false, 'together' => true],
+    'BP' => ['name' => 'Banana Print', 'fee' => 4.95, 'bundle' => true, 'together' => true],
+    'EE' => ['name' => 'Elegant Event Essentials', 'fee' => 5, 'freeOverIncVat' => 100, 'bundle' => true, 'together' => true],
+    'VB' => ['name' => 'Vinyl Banners Printing', 'fee' => 14.99, 'bundle' => false],   // £9.99 / £14.99 next day from their page data; owner to confirm
 ];
 const SHOP_HOL = ['2026-12-25', '2026-12-28', '2027-01-01', '2027-04-02', '2027-04-05', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'];
 /* Mainland UK only for now (owner 30 Nov): Northern Ireland, Highlands & Islands, Isle of Man, Channel Islands, Scilly. */
@@ -66,6 +72,10 @@ function shop_kv_set(string $k, string $v): void { shop_db()->prepare('INSERT OR
 /* ---------------- settings ---------------- */
 function shop_cfg(): array {
     $c = json_decode(shop_kv('cfg'), true) ?: [];
+    // supplier rules: saved fees laid over the built-in rules (so new flags like bundle/together always come through)
+    $dl = SHOP_DELIVERY; foreach ((array) ($c['delivery'] ?? []) as $k => $v) if (isset($dl[$k]) && is_array($v) && isset($v['fee'])) { $base = $dl[$k]; unset($base['freeOverExVat'], $base['freeOverIncVat']); $dl[$k] = array_intersect_key($v, ['fee' => 1, 'freeOverExVat' => 1, 'freeOverIncVat' => 1]) + $base; }
+    $c['delivery'] = $dl;
+    $c['delivery_mode'] = 'free';   // the shop always shows free delivery: each price carries its supplier's charge
     return $c + ['markup' => null, 'checkout' => 0, 'buffer' => 0.0, 'extra_day' => 0, 'discounts' => [], 'stripe' => '', 'use_jobs_stripe' => 1,
         'delivery' => SHOP_DELIVERY, 'delivery_mode' => 'separate', 'proof_cap' => 10.0, 'box' => ['host' => '', 'email' => '', 'pass' => ''], 'push' => 1, 'email_customers' => 1];
 }
@@ -172,34 +182,64 @@ function shop_candidates(array $entries, string $byKey, int $now, bool &$late = 
     $c = array_values($by); usort($c, function ($a, $b) { return $a[1] <=> $b[1]; });
     return $c;
 }
-/* Supplier delivery charges for a set of picks (pounds) */
-function shop_fees(array $pick, array $rules): array {
-    $subs = [];
-    foreach ($pick as $e) $subs[$e[2]] = ($subs[$e[2]] ?? 0) + $e[1];
-    $fees = [];
-    foreach ($subs as $s => $v) {
-        $r = $rules[$s] ?? ['fee' => 0]; $f = (float) ($r['fee'] ?? 0);
-        if (!empty($r['freeOverExVat']) && $v / 1.2 >= (float) $r['freeOverExVat']) $f = 0;
-        if (!empty($r['freeOverIncVat']) && $v >= (float) $r['freeOverIncVat']) $f = 0;
-        $fees[$s] = $f;
+/* Supplier delivery charge for one amount (pounds inc VAT) */
+function shop_line_fee(string $s, float $cost, array $rules): float {
+    $r = $rules[$s] ?? ['fee' => 0]; $f = (float) ($r['fee'] ?? 0);
+    if (!empty($r['freeOverExVat']) && $cost / 1.2 >= (float) $r['freeOverExVat']) $f = 0;
+    if (!empty($r['freeOverIncVat']) && $cost >= (float) $r['freeOverIncVat']) $f = 0;
+    return $f;
+}
+/* Delivery charge carried by each line: bundle suppliers charge once per order (on their first line), others per item. Same as perFees() in shop/app.js. */
+function shop_per_fees(array $pick, array $rules): array {
+    $per = array_fill(0, count($pick), 0.0); $subs = []; $first = [];
+    foreach ($pick as $i => $e) {
+        $s = $e[2];
+        if (!empty($rules[$s]['bundle'])) { $subs[$s] = ($subs[$s] ?? 0) + $e[1]; if (!isset($first[$s])) $first[$s] = $i; }
+        else $per[$i] = shop_line_fee($s, (float) $e[1], $rules);
     }
+    foreach ($subs as $s => $v) $per[$first[$s]] = $v > 0 ? shop_line_fee($s, (float) $v, $rules) : 0;
+    return $per;
+}
+/* Supplier delivery charges per supplier for a set of picks (pounds) */
+function shop_fees(array $pick, array $rules): array {
+    $per = shop_per_fees($pick, $rules); $fees = [];
+    foreach ($pick as $i => $e) $fees[$e[2]] = ($fees[$e[2]] ?? 0) + $per[$i];
     return $fees;
 }
+/* Cheapest Print Online makes every item in one order at one turnaround: use the fastest any line needs. Same as harmonise() in shop/app.js. */
+function shop_harmonise(array $pick, array $entries): ?array {
+    $idx = []; foreach ($pick as $i => $e) if ($e[2] === 'CPO') $idx[] = $i;
+    if (count($idx) < 2) return $pick;
+    $T = min(array_map(function ($i) use ($pick) { return (int) $pick[$i][0]; }, $idx));
+    foreach ($idx as $i) if ((int) $pick[$i][0] !== $T) {
+        $b = null; foreach ($entries[$i] as $e) if ($e[2] === 'CPO' && (int) $e[0] === $T && (!$b || $e[1] < $b[1])) $b = $e;
+        if (!$b) return null; $pick[$i] = $b;
+    }
+    return $pick;
+}
 /* Picks a supplier per line so items + supplier delivery cost the least (max 4 options per line, 20,000 combinations). */
-function shop_route(array $cands, array $rules): ?array {
+function shop_route(array $cands, array $rules, array $entries = []): ?array {
     $best = null; $pick = []; $n = 0;
-    $rec = function (int $i) use (&$rec, &$best, &$pick, &$n, $cands, $rules) {
+    $rec = function (int $i) use (&$rec, &$best, &$pick, &$n, $cands, $rules, $entries) {
         if ($n > 20000) return;
         if ($i === count($cands)) {
-            $n++; $fees = shop_fees($pick, $rules); $items = 0; foreach ($pick as $e) $items += $e[1];
-            $t = $items + array_sum($fees);
-            if (!$best || $t < $best['t'] - 1e-9) $best = ['t' => $t, 'items' => $items, 'fees' => $fees, 'pick' => $pick];
+            $n++; ksort($pick); $ps = $entries ? shop_harmonise($pick, $entries) : $pick; if (!$ps) return;
+            $per = shop_per_fees($ps, $rules); $items = 0; foreach ($ps as $e) $items += $e[1];
+            $t = $items + array_sum($per);
+            if (!$best || $t < $best['t'] - 1e-9) $best = ['t' => $t, 'items' => $items, 'per' => $per, 'fees' => shop_fees($ps, $rules), 'pick' => $ps];
             return;
         }
         foreach (array_slice($cands[$i], 0, 4) as $c) { $pick[$i] = $c; $rec($i + 1); }
     };
     $rec(0);
     return $best;
+}
+/* Parcels: suppliers marked together send an order as one parcel, on its slowest item's date. Returns the arrival key per line. */
+function shop_arrivals(array $pick, array $rules, int $now): array {
+    $arr = []; $grp = [];
+    foreach ($pick as $i => $e) { $arr[$i] = shop_when($e, $now)['key']; if (!empty($rules[$e[2]]['together'])) $grp[$e[2]][] = $i; }
+    foreach ($grp as $ids) { $m = max(array_map(function ($i) use ($arr) { return $arr[$i]; }, $ids)); foreach ($ids as $i) $arr[$i] = $m; }
+    return $arr;
 }
 /* Discount code (server side only; codes are never sent to the page). */
 function shop_discount(string $code, int $items, int $now = 0): ?array {
@@ -220,7 +260,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0): array {
     $now = $now ?: now(); $c = shop_cfg(); $rules = $c['delivery'];
     if (!$lines) throw new RuntimeException('Your basket is empty.');
     if (count($lines) > 30) throw new RuntimeException('Too many items in one order. Please split it into two orders.');
-    $cands = []; $meta = [];
+    $cands = []; $meta = []; $ents = [];
     foreach ($lines as $i => $l) {
         $pid = (string) ($l['pid'] ?? ''); $sel = is_array($l['sel'] ?? null) ? $l['sel'] : []; $qty = (int) ($l['qty'] ?? 0);
         $p = shop_product($pid);
@@ -228,26 +268,26 @@ function shop_quote(array $lines, string $code = '', int $now = 0): array {
         if (!$ent) throw new RuntimeException('One item in your basket can no longer be priced (' . ($p['name'] ?? $pid) . '). Please remove it and add it again.');
         $days = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($l['days'] ?? '')) ? (string) $l['days'] : '2999-12-31';
         $late = false;
-        $cands[$i] = shop_candidates($ent, $days, $now, $late);
+        $cands[$i] = shop_candidates($ent, $days, $now, $late); $ents[$i] = $ent;
         $meta[$i] = ['p' => $p, 'sel' => $sel, 'qty' => $qty, 'days' => $days, 'late' => $late];
     }
-    $R = shop_route($cands, $rules);
+    $R = shop_route($cands, $rules, $ents);
     if (!$R) throw new RuntimeException('Your basket could not be priced. Please try again.');
-    // what the customer pays: each line's markup price; delivery either free (supplier charge built into the first line it applies to) or shown separately
-    $out = []; $items = 0; $cost = 0; $feeLeft = $R['fees'];
+    // what the customer pays: each line's markup price with the supplier delivery it carries (delivery is shown as free)
+    $out = []; $items = 0; $cost = 0; $arr = shop_arrivals($R['pick'], $rules, $now);
     foreach ($R['pick'] as $i => $e) {
-        $lineCost = (float) $e[1];
-        if ($c['delivery_mode'] === 'free' && !empty($feeLeft[$e[2]])) { $lineCost += $feeLeft[$e[2]]; $feeLeft[$e[2]] = 0; }
+        $lineCost = (float) $e[1] + (float) $R['per'][$i];
         $sell = shop_sell($lineCost, $c['markup']);
-        $w = shop_when($e, $now);
+        $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $m = $meta[$i];
         $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => $m['p']['name'], 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],
             'supplier' => $e[2], 'price_id' => (string) $e[3], 'days' => (int) $e[0], 'cutoff' => (float) $e[4], 'cost' => shop_p((float) $e[1]), 'sell' => $sell,
-            'arrive' => $w['key'], 'deadline' => $w['deadline'], 'late' => $m['late']];
+            'arrive' => $w['key'], 'deadline' => $w['deadline'], 'late' => $m['late'], 'delivery_cost' => shop_p((float) $R['per'][$i]),
+            'bundled' => !empty($rules[$e[2]]['bundle']) && (float) $R['per'][$i] == 0.0 && shop_line_fee($e[2], (float) $e[1], $rules) > 0];
         $items += $sell; $cost += shop_p((float) $e[1]);
     }
     $supDel = shop_p(array_sum($R['fees']));
-    $delivery = $c['delivery_mode'] === 'free' ? 0 : ($supDel ? shop_sell($supDel / 100, $c['markup']) : 0);
+    $delivery = 0;
     $d = $code !== '' ? shop_discount($code, $items, $now) : null;
     $off = $d ? (int) $d['off'] : 0;
     return ['lines' => $out, 'items' => $items, 'delivery' => $delivery, 'discount' => $off, 'disc' => $d, 'total' => $items + $delivery - $off,

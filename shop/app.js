@@ -101,29 +101,77 @@ function candidates(line) {
   }
   return Object.values(by).sort((a, b) => a[1] - b[1]);
 }
+// Supplier delivery, as SMR pays it. A supplier with bundle:true charges once per order; otherwise each item is costed on its own.
+function lineFee(s, cost) {
+  const r = C.delivery[s] || { fee: 0 }; let f = r.fee || 0;
+  if (r.freeOverExVat && cost / 1.2 >= r.freeOverExVat) f = 0;
+  if (r.freeOverIncVat && cost >= r.freeOverIncVat) f = 0;
+  return f;
+}
+const groupFee = (s, sub) => sub > 0 ? lineFee(s, sub) : 0;
+// delivery charge carried by each line (bundle suppliers: the whole charge sits on that supplier's first line)
+function perFees(pick) {
+  const per = pick.map(() => 0), subs = {}, first = {};
+  pick.forEach((e, i) => { const s = e[2], r = C.delivery[s] || {}; if (r.bundle) { subs[s] = (subs[s] || 0) + e[1]; if (first[s] == null) first[s] = i; } else per[i] = lineFee(s, e[1]); });
+  for (const s in subs) per[first[s]] = groupFee(s, subs[s]);
+  return per;
+}
+// Cheapest Print Online makes every item in one order at the same turnaround: use the fastest one any line needs.
+function harmonise(lines, pick) {
+  const ps = pick.slice(), idx = ps.map((e, i) => e[2] === 'CPO' ? i : -1).filter(i => i >= 0);
+  if (idx.length < 2) return ps;
+  const T = Math.min(...idx.map(i => ps[i][0]));
+  for (const i of idx) if (ps[i][0] !== T) {
+    let b = null; for (const e of lines[i].entries) if (e[2] === 'CPO' && e[0] === T && (!b || e[1] < b[1])) b = e;
+    if (!b) return null; ps[i] = b;
+  }
+  return ps;
+}
 function route(lines) {
   // choose a supplier per line to minimise item cost + supplier delivery charges
   const cands = lines.map(candidates);
   let best = null; const pick = new Array(lines.length);
   const total = () => {
-    const subs = {}; let items = 0;
-    pick.forEach(e => { items += e[1]; subs[e[2]] = (subs[e[2]] || 0) + e[1]; });
-    let del = 0; const fees = {};
-    for (const s in subs) {
-      const r = C.delivery[s] || { fee: 0 }; let f = r.fee || 0;
-      if (r.freeOverExVat && subs[s] / 1.2 >= r.freeOverExVat) f = 0;
-      if (r.freeOverIncVat && subs[s] >= r.freeOverIncVat) f = 0;
-      fees[s] = f; del += f;
-    }
-    return { items, del, fees, subs, pick: pick.slice() };
+    const ps = harmonise(lines, pick); if (!ps) return null;
+    const per = perFees(ps); let items = 0, del = 0; const fees = {};
+    ps.forEach((e, i) => { items += e[1]; del += per[i]; fees[e[2]] = (fees[e[2]] || 0) + per[i]; });
+    return { items, del, fees, per, pick: ps };
   };
   let n = 0;
   (function rec(i) {
     if (n > 20000) return;
-    if (i === lines.length) { n++; const t = total(); if (!best || t.items + t.del < best.items + best.del) best = t; return; }
+    if (i === lines.length) { n++; const t = total(); if (t && (!best || t.items + t.del < best.items + best.del - 1e-9)) best = t; return; }
     for (const c of cands[i].slice(0, 4)) { pick[i] = c; rec(i + 1); }
   })(0);
   return best;
+}
+// Parcels: suppliers that send an order together (Banana Print, CPO, EE) arrive on their slowest item's date.
+function parcels(R) {
+  const g = []; const by = {};
+  R.pick.forEach((e, i) => {
+    const r = C.delivery[e[2]] || {}; const w = when(e).arrive;
+    if (r.together) { if (!by[e[2]]) { by[e[2]] = { idx: [], arrive: w }; g.push(by[e[2]]); } by[e[2]].idx.push(i); if (w > by[e[2]].arrive) by[e[2]].arrive = w; }
+    else g.push({ idx: [i], arrive: w });
+  });
+  return g;
+}
+const lineArrive = (R, i) => parcels(R).find(p => p.idx.includes(i)).arrive;
+// a line rides along with another line's delivery (no charge of its own although its supplier normally charges)
+const bundled = (R, i) => R.per[i] === 0 && (C.delivery[R.pick[i][2]] || {}).bundle && lineFee(R.pick[i][2], R.pick[i][1]) > 0;
+// what one option costs SMR on the product page: item + the delivery it adds to the current basket
+function addCost(e, BX) {
+  const s = e[2], r = C.delivery[s] || {};
+  if (!r.bundle || !BX) return { c: e[1] + lineFee(s, e[1]), bundle: false };
+  const sub = BX.subs[s] || 0;
+  const add = groupFee(s, sub + e[1]) - groupFee(s, sub);
+  return { c: e[1] + add, bundle: sub > 0 && add < lineFee(s, e[1]) - 1e-9 };
+}
+function basketCtx(skipId) {
+  const L = basket.filter(l => l.id !== skipId); if (!L.length) return null;
+  const R = route(L); if (!R) return null;
+  const subs = {}, names = {};
+  R.pick.forEach((e, i) => { subs[e[2]] = (subs[e[2]] || 0) + e[1]; (names[e[2]] = names[e[2]] || []).push(L[i].name.toLowerCase()); });
+  return { subs, names };
 }
 function lineSpec(l) { return Object.entries(l.sel).map(([k, v]) => v).join(' · '); }
 /* ---------------- views ---------------- */
@@ -186,7 +234,9 @@ async function viewProduct(id) {
   }
   const key = () => p.opts.map(o => st.sel[o]).join('|');
   function table() { return p.prices[key()] || {}; }
-  function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key <= d && (!b || e[1] < b[1] || (e[1] === b[1] && w.deadline > when(b).deadline))) b = e; } return b; }
+  const BX = basketCtx();
+  const eff = e => addCost(e, BX);
+  function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key <= d && (!b || eff(e).c < eff(b).c || (eff(e).c === eff(b).c && w.deadline > when(b).deadline))) b = e; } return b; }
   let rid = 0;
   async function render() {
     const my = ++rid; await ensurePrices(p, st.sel); if (my !== rid) return;
@@ -197,7 +247,7 @@ async function viewProduct(id) {
     const cur = cell(t, st.qty, st.days);
     const W = cur ? when(cur) : null;
     // a later order-by time for the same arrival date (usually a bit dearer)
-    let later = null; if (cur) for (const e of t[st.qty]) { const w = when(e); if (w.key <= st.days && w.deadline > W.deadline && (!later || e[1] < later[1])) later = e; }
+    let later = null; if (cur) for (const e of t[st.qty]) { const w = when(e); if (w.key <= st.days && w.deadline > W.deadline && (!later || eff(e).c < eff(later).c)) later = e; }
     const dt = k => new Date(k + 'T12:00:00');
     const mm = sizeMM(st.sel, id);
     st.sp = Proof.spec(id, st.sel, mm, p.name);
@@ -221,15 +271,16 @@ async function viewProduct(id) {
         }).join('')}</div></div>`).join('')}
         <div class="opt"><span class="ol">Quantity and delivery</span>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small></th>`).join('')}</tr></thead>
-          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}</th>${ds.map(d => { const e = cell(t, q, d); return e ? `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}" aria-label="${q} for ${money(sell(e[1]))}, arrives ${fmtD(dt(d))}">${money(sell(e[1]))}</button></td>` : '<td class="na">–</td>'; }).join('')}</tr>`).join('')}</tbody></table></div>
-          <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Arrival dates are for orders with artwork approved by 12pm today. ${C.markup ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
+          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}</th>${ds.map(d => { const e = cell(t, q, d); if (!e) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(sell(x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(sell(x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+          <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${C.markup ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
+          ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
         </div>
         ${artBox()}
-        <div class="buy"><div class="row"><div><div class="price">${cur ? money(sell(cur[1])) : '–'}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(p, st))}${C.vatRegistered ? ' + VAT' : ' · no VAT to add'}</small></div>
+        <div class="buy"><div class="row"><div><div class="price">${cur ? money(sell(eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(p, st))}${C.vatRegistered ? ' + VAT' : ' · no VAT to add'}</small></div>
           <div class="arrive">Arrives <b>${W ? fmtD(W.arrive) : ''}</b></div></div>
-          ${W ? `<div class="deadline" role="note"><b>Order and approve your artwork by ${fmtDeadline(W.deadline)}</b> to get this price and delivery by ${fmtD(W.arrive)}.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(sell(later[1]))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ' <span>Dates start once your artwork is approved, so the sooner the better.</span>' : ''}</div>` : ''}
+          ${W ? `<div class="deadline" role="note"><b>Order and approve your artwork by ${fmtDeadline(W.deadline)}</b> to get this price and delivery by ${fmtD(W.arrive)}.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(sell(eff(later).c))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ' <span>Dates start once your artwork is approved, so the sooner the better.</span>' : ''}</div>` : ''}
           <button class="btn green" id="add" type="button" ${cur ? '' : 'disabled'}>Add to basket</button></div>
-          ${cur && !C.markup ? `<details class="costs"><summary>Cost breakdown (preview only)</summary><table><tr><td>Cheapest supplier</td><td>${esc(C.delivery[cur[2]].name)}</td></tr><tr><td>Price ID</td><td>${esc(cur[3])}</td></tr><tr><td>Supplier cut-off</td><td>${fmtT(when(cur).deadline)}${C.cutoffBufferHours ? ' (incl. ' + C.cutoffBufferHours + 'h buffer)' : ''}</td></tr><tr><td>Your cost inc VAT</td><td>£${cur[1].toFixed(2)}</td></tr><tr><td>Other suppliers</td><td>${(t[st.qty] || []).filter(e => when(e).key <= st.days && e[2] !== cur[2]).map(e => C.delivery[e[2]].name + ' £' + e[1].toFixed(2)).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'none for this date'}</td></tr></table></details>` : ''}
+          ${cur && !C.markup ? `<details class="costs"><summary>Cost breakdown (preview only)</summary><table><tr><td>Cheapest supplier</td><td>${esc(C.delivery[cur[2]].name)}</td></tr><tr><td>Price ID</td><td>${esc(cur[3])}</td></tr><tr><td>Supplier cut-off</td><td>${fmtT(when(cur).deadline)}${C.cutoffBufferHours ? ' (incl. ' + C.cutoffBufferHours + 'h buffer)' : ''}</td></tr><tr><td>Your cost inc VAT</td><td>£${cur[1].toFixed(2)} + delivery £${(eff(cur).c - cur[1]).toFixed(2)}</td></tr><tr><td>Other suppliers</td><td>${(t[st.qty] || []).filter(e => when(e).key <= st.days && e[2] !== cur[2]).map(e => C.delivery[e[2]].name + ' £' + e[1].toFixed(2)).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'none for this date'}</td></tr></table></details>` : ''}
         </div>
         <div class="desc">${productInfo(p, st.sel, mm)}</div>
       </div>
@@ -400,33 +451,49 @@ function designTile(where) {
 function productInfo(p, sel, mm) {
   return `<details open><summary>About this product</summary><p>${esc(p.blurb)}</p>${mm ? `<p>Finished size: <b>${mm[0]} × ${mm[1]} mm</b>. Please supply artwork at ${mm[0] + 6} × ${mm[1] + 6} mm (3 mm bleed on each side) with text at least 3 mm inside the edge.</p>` : ''}</details>
   <details><summary>Artwork guide</summary><ul><li>PDF is best. JPG and PNG work if they are large enough (300 dpi at print size).</li><li>Add 3 mm bleed on every edge and keep text 3 mm inside the trim.</li><li>Use CMYK colours where you can. Bright RGB colours can print slightly duller.</li><li>We check your file as soon as you upload it and show you a proof, including a free spelling and grammar check. Nothing is printed until you approve it.</li></ul></details>
-  <details><summary>Delivery</summary><p>Choose your arrival date in the table above. Dates are for UK mainland addresses and artwork approved by 12pm. Highlands, islands and Northern Ireland can take an extra day.</p></details>`;
+  <details><summary>Delivery</summary><p>Free delivery to mainland UK addresses. Choose your arrival date in the table above: dates depend on your artwork being approved by the time shown. We can’t deliver to Northern Ireland, the Highlands and Islands, the Isle of Man, the Channel Islands or the Isles of Scilly yet.</p></details>`;
+}
+/* ---------- postcodes: mainland UK only ---------- */
+const fmtPC = v => { const p = String(v || '').toUpperCase().replace(/\s+/g, ''); return p.length > 3 ? p.slice(0, -3) + ' ' + p.slice(-3) : p; };
+const pcValid = v => /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/.test(fmtPC(v));
+const pcBad = v => !pcValid(v) || C.blockPostcodes.test(fmtPC(v));
+function pcMsg(v) {
+  if (!v) return '<p class="hint">We deliver to mainland UK addresses.</p>';
+  if (!pcValid(v)) return '<p class="pcm bad">Please enter a full UK postcode.</p>';
+  if (C.blockPostcodes.test(fmtPC(v))) return '<p class="pcm bad">Sorry, we can only deliver to mainland UK at the moment, so we can’t send to ' + esc(fmtPC(v)) + ' (Northern Ireland, the Highlands and Islands, the Isle of Man, the Channel Islands and the Isles of Scilly).</p>';
+  return '<p class="pcm ok">✓ We deliver to ' + esc(fmtPC(v)) + ' free.</p>';
 }
 /* ---------- basket ---------- */
 function viewBasket() {
   if (!basket.length) { app.innerHTML = '<div class="empty"><h1>Your basket is empty</h1><p>Find a product, choose your options and add it here.</p><a class="btn" href="#/products">Browse products</a></div>'; return; }
   const R = route(basket); const disc = store.get('discount', null);
-  const itemsSell = basket.reduce((a, l, i) => a + sell(R.pick[i][1]), 0);
-  const delSell = R.del ? sell(R.del) : 0;
+  const lp = i => sell(R.pick[i][1] + R.per[i]);
+  const itemsSell = basket.reduce((a, l, i) => a + lp(i), 0);
+  const delSell = 0;
+  const P = parcels(R); const co = store.get('checkout', { sameBilling: true });
   const discAmt = disc ? Math.min(itemsSell, disc.type === 'percent' ? itemsSell * disc.value / 100 : disc.value) : 0;
   const total = itemsSell + delSell - discAmt;
-  const arrive = new Date(Math.max(...basket.map((l, i) => when(R.pick[i]).arrive)));
+  const arrive = new Date(Math.max(...P.map(p => p.arrive)));
   const deadline = new Date(Math.min(...basket.map((l, i) => when(R.pick[i]).deadline)));
   app.innerHTML = `<div class="center"><h1>Your basket</h1></div>
-  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img src="img/p-${l.img}.webp" alt=""><div><b>${esc(l.name)}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · arrives ${fmtD(when(R.pick[i]).arrive)} if approved by ${fmtDeadline(when(R.pick[i]).deadline)}</div>${lineArt(l, i)}
-      <div class="acts"><button type="button" data-edit="${i}">Change</button><button type="button" data-rm="${i}">Remove</button></div></div><div class="lp">${money(sell(R.pick[i][1]))}</div></div>`).join('')}</div>
+  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img src="img/p-${l.img}.webp" alt=""><div><b>${esc(l.name)}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · arrives ${fmtD(lineArrive(R, i))} if approved by ${fmtDeadline(when(R.pick[i]).deadline)}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
+      <div class="acts"><button type="button" data-edit="${i}">Change</button><button type="button" data-rm="${i}">Remove</button></div></div><div class="lp">${money(lp(i))}</div></div>`).join('')}</div>
       ${basket.some(l => l.artMode !== 'design') ? designTile('basket').replace('</div></aside>', `<div class="dt-b">${basket.map((l, i) => l.artMode !== 'design' ? `<button type="button" class="btn small ghost" data-wantdesign="${i}">Design for ${esc(l.name)}</button>` : '').join('')}</div></div></aside>`) : ''}
       <p class="center" style="margin-top:16px"><a href="#/products">Continue shopping</a></p></div>
     <aside class="sum"><h2>Order summary</h2>
       <div class="r"><span>Items</span><span>${money(itemsSell)}</span></div>
-      <div class="r"><span>Delivery</span><span>${R.del ? money(delSell) : 'Free'}</span></div>
+      <div class="r"><span>UK delivery</span><span>Free</span></div>
       ${disc ? `<div class="r"><span>Discount (${esc(disc.code)})</span><span>−${money(discAmt)}</span></div>` : ''}
       <div class="r t"><span>Total</span><span>${money(total)}</span></div>
-      <div class="arrive" style="margin:6px 0 12px">Everything arrives by <b>${fmtD(arrive)}</b></div><div class="deadline"><b>Order and approve artwork by ${fmtDeadline(deadline)}</b> to keep these prices and dates.</div>
+      ${P.length > 1 ? `<div class="parcels"><b>Your deliveries</b>${P.map((p, k) => `<div class="pr"><span>Parcel ${k + 1}: ${p.idx.map(i => esc(basket[i].name)).join(', ')}</span><span>${fmtD(p.arrive)}</span></div>`).join('')}</div>` : ''}
+      <div class="arrive" style="margin:6px 0 12px">${P.length > 1 ? 'Everything arrives by' : 'Arrives'} <b>${fmtD(arrive)}</b></div>
+      <form id="pcf" class="field pcf"><label for="pcq">Delivery postcode</label><div style="display:flex;gap:8px"><input id="pcq" autocomplete="postal-code" value="${esc(co.dpostcode || '')}" placeholder="e.g. LU1 1AA"><button class="btn small ghost" type="submit">Check</button></div><div id="pcmsg">${pcMsg(co.dpostcode)}</div></form><div class="deadline"><b>Order and approve artwork by ${fmtDeadline(deadline)}</b> to keep these prices and dates.</div>
       <form id="disc" class="field" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="dc">Discount code</label><input id="dc" autocomplete="off" value="${disc ? esc(disc.code) : ''}"></div><button class="btn small ghost" type="submit">${disc ? 'Remove' : 'Apply'}</button></form>
-      <a class="btn green" style="width:100%" href="#/checkout/1">Checkout</a>
-      ${!C.markup ? `<details class="costs"><summary>Supplier routing (preview only)</summary><table>${basket.map((l, i) => `<tr><td>${esc(l.name)} ×${l.qty}</td><td>${esc(C.delivery[R.pick[i][2]].name)} · £${R.pick[i][1].toFixed(2)}</td></tr>`).join('')}${Object.entries(R.fees).map(([s, f]) => `<tr><td>Delivery: ${esc(C.delivery[s].name)}</td><td>£${f.toFixed(2)}</td></tr>`).join('')}<tr><td><b>Your total cost</b></td><td><b>£${(R.items + R.del).toFixed(2)}</b></td></tr></table></details>` : ''}
+      <a class="btn green" style="width:100%" href="#/checkout/1" id="go-co">Checkout</a>
+      ${!C.markup ? `<details class="costs"><summary>Supplier routing (preview only)</summary><table>${basket.map((l, i) => `<tr><td>${esc(l.name)} ×${l.qty}</td><td>${esc(C.delivery[R.pick[i][2]].name)} · £${R.pick[i][1].toFixed(2)}${R.per[i] ? ' + delivery £' + R.per[i].toFixed(2) : ''}</td></tr>`).join('')}${Object.entries(R.fees).map(([s, f]) => `<tr><td>Delivery: ${esc(C.delivery[s].name)}</td><td>£${f.toFixed(2)}</td></tr>`).join('')}<tr><td><b>Your total cost</b></td><td><b>£${(R.items + R.del).toFixed(2)}</b></td></tr></table></details>` : ''}
     </aside></div>`;
+  $('#pcf').onsubmit = e => { e.preventDefault(); const v = fmtPC($('#pcq').value); co.dpostcode = v; store.set('checkout', co); $('#pcq').value = v; $('#pcmsg').innerHTML = pcMsg(v); };
+  $('#go-co').onclick = e => { if (co.dpostcode && pcBad(co.dpostcode)) { e.preventDefault(); $('#pcmsg').innerHTML = pcMsg(co.dpostcode); toast('Sorry, we can only deliver to mainland UK at the moment'); } };
   app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const l = basket.splice(+b.dataset.rm, 1)[0]; Proof.dropFiles(l.id); saveBasket(); viewBasket(); });
   app.querySelectorAll('[data-lproof]').forEach(b => b.onclick = () => lineProof(+b.dataset.lproof));
   app.querySelectorAll('[data-lup]').forEach(inp => inp.onchange = () => lineUpload(+inp.dataset.lup, [...inp.files]));
@@ -493,7 +560,7 @@ function viewCheckout(step) {
     ${step < 4 ? `<div style="display:flex;gap:10px;justify-content:space-between;margin-top:8px">${step > 1 ? `<a class="btn ghost" href="#/checkout/${step - 1}">Back</a>` : '<a class="btn ghost" href="#/basket">Basket</a>'}<button class="btn green" type="submit">Continue</button></div>` : ''}
   </form>${summaryAside()}</div>`;
   const form = $('#co');
-  const pc = $('#f-dpostcode'); if (pc) { const chk = () => { $('#remote').innerHTML = C.remotePostcodes.test(pc.value.replace(/\s/g, '')) ? '<p class="note">This postcode is in a remote delivery area (Highlands, islands, Northern Ireland, Isle of Man or Channel Islands). Delivery can take an extra working day and some products can’t be sent there. We’ll confirm before printing.</p>' : ''; }; pc.oninput = chk; chk(); }
+  const pc = $('#f-dpostcode'); if (pc) { const chk = () => { const v = pc.value.trim(); $('#remote').innerHTML = v && pcValid(v) && pcBad(v) ? pcMsg(v) : ''; }; pc.oninput = chk; chk(); }
   const same = $('#same'); if (same) same.onchange = () => { f.sameBilling = same.checked; store.set('checkout', f); viewCheckout(3); };
   form.onsubmit = e => {
     e.preventDefault(); if (step === 4) return;
@@ -502,7 +569,8 @@ function viewCheckout(step) {
     form.querySelectorAll('input[required]').forEach(i => { if (!i.value.trim()) { ok = false; const er = $('#e-' + i.name); if (er) er.textContent = 'Please fill this in'; } });
     const em = $('#f-email'); if (em && em.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value)) { ok = false; $('#e-email').textContent = 'Please check your email address'; }
     const ph = $('#f-phone'); if (ph && ph.value && ph.value.replace(/\D/g, '').length < 10) { ok = false; $('#e-phone').textContent = 'Please check your number'; }
-    ['d', 'b'].forEach(p => { const x = $('#f-' + p + 'postcode'); if (x && x.value && !/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(x.value.trim())) { ok = false; $('#e-' + p + 'postcode').textContent = 'Please enter a UK postcode'; } });
+    ['d', 'b'].forEach(p => { const x = $('#f-' + p + 'postcode'); if (x && x.value && !pcValid(x.value)) { ok = false; $('#e-' + p + 'postcode').textContent = 'Please enter a UK postcode'; } else if (x && x.value) { x.value = fmtPC(x.value); f[p + 'postcode'] = x.value; } });
+    const dp = $('#f-dpostcode'); if (dp && dp.value && pcValid(dp.value) && pcBad(dp.value)) { ok = false; $('#e-dpostcode').textContent = 'Sorry, we can only deliver to mainland UK at the moment'; }
     if (f.email) f.email = f.email.toLowerCase();
     store.set('checkout', f);
     if (!ok) { const first = form.querySelector('.err:not(:empty)'); first && first.previousElementSibling && first.parentElement.querySelector('input').focus(); return; }
@@ -517,10 +585,10 @@ function addr(p, f) {
 }
 function summaryAside() {
   const R = route(basket); const disc = store.get('discount', null);
-  const items = basket.reduce((a, l, i) => a + sell(R.pick[i][1]), 0), del = R.del ? sell(R.del) : 0;
+  const items = basket.reduce((a, l, i) => a + sell(R.pick[i][1] + R.per[i]), 0), del = 0;
   const d = disc ? Math.min(items, disc.type === 'percent' ? items * disc.value / 100 : disc.value) : 0;
-  return `<aside class="sum"><h3>Your order</h3>${basket.map((l, i) => `<div class="r"><span>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</span><span>${money(sell(R.pick[i][1]))}</span></div>`).join('')}
-  <div class="r"><span>Delivery</span><span>${del ? money(del) : 'Free'}</span></div>${d ? `<div class="r"><span>Discount</span><span>−${money(d)}</span></div>` : ''}<div class="r t"><span>Total</span><span>${money(items + del - d)}</span></div></aside>`;
+  return `<aside class="sum"><h3>Your order</h3>${basket.map((l, i) => `<div class="r"><span>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</span><span>${money(sell(R.pick[i][1] + R.per[i]))}</span></div>`).join('')}
+  <div class="r"><span>UK delivery</span><span>Free</span></div>${d ? `<div class="r"><span>Discount</span><span>−${money(d)}</span></div>` : ''}<div class="r t"><span>Total</span><span>${money(items + del - d)}</span></div></aside>`;
 }
 function review(f) {
   const a = p => [f[p + 'line1'], f[p + 'line2'], f[p + 'town'], (f[p + 'postcode'] || '').toUpperCase()].filter(Boolean).map(esc).join(', ');
@@ -529,6 +597,7 @@ function review(f) {
   return `<h2>Check and pay</h2>
   <div class="panel" style="padding:12px 14px"><b>${esc(f.first)} ${esc(f.last)}</b>${f.company ? ' · ' + esc(f.company) : ''}<br>${esc(f.email)} · ${esc(f.phone)} <a href="#/checkout/1">Change</a></div>
   <div class="panel" style="padding:12px 14px"><b>Delivery to</b><br>${esc(f.dname)}, ${a('d')} <a href="#/checkout/2">Change</a><br><b>Billing</b><br>${f.sameBilling ? 'Same as delivery' : a('b')} <a href="#/checkout/3">Change</a></div>
+  ${f.dpostcode && pcBad(f.dpostcode) ? `<div class="note bad" id="bad-pc"><b>Sorry, we can only deliver to mainland UK at the moment.</b> Please <a href="#/checkout/2">use a mainland UK address</a>.</div>` : ''}
   ${waiting.length ? `<div class="note bad" id="need-proof"><b>Please approve your proof first</b><br>${waiting.map(l => esc(l.name)).join(', ')} ${waiting.length > 1 ? 'have' : 'has'} a proof waiting. Approve it, or choose “send me a proof first”, in your <a href="#/basket">basket</a>.</div>` : ''}
   ${needArt ? '<p class="note">Some items need a proof or artwork from you after you order. We’ll email you a link. Nothing is printed until you approve your proof, and the delivery date starts from then.</p>' : ''}
   <label class="radio"><input type="checkbox" id="t1"><div><b>I agree to the terms</b><span>Nothing is printed until I approve a proof. I’m responsible for checking spelling, numbers, sizes and colours on my proof.</span></div></label>
@@ -563,9 +632,10 @@ function wireReview(f) { //LIVE pay
   const t = $('#test'); if (t) t.onclick = () => {
     if (basket.some(l => !proofDone(l))) { toast('Please approve your proof first'); $('#need-proof').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (!$('#t1').checked) { toast('Please agree to the terms'); return; }
+    if (!f.dpostcode || pcBad(f.dpostcode)) { toast('Sorry, we can only deliver to mainland UK at the moment'); return; }
     const R = route(basket);
     const no = 'SMR-' + String(Date.now()).slice(-6);
-    const order = { no, at: new Date().toISOString(), customer: f, lines: basket.map((l, i) => ({ ...l, cost: R.pick[i][1], supplier: R.pick[i][2], priceId: R.pick[i][3] })), deliveryCost: R.del, test: true };
+    const order = { no, at: new Date().toISOString(), customer: f, lines: basket.map((l, i) => ({ ...l, cost: R.pick[i][1] + R.per[i], supplier: R.pick[i][2], priceId: R.pick[i][3] })), deliveryCost: 0, supplierDelivery: R.del, test: true };
     const orders = store.get('orders', []); orders.unshift(order); store.set('orders', orders.slice(0, 20));
     basket = []; saveBasket(); store.set('discount', null);
     location.hash = '#/order/' + no;
@@ -603,7 +673,7 @@ async function viewServerOrder(token) {
 }
 function viewHelp(k) {
   const H = {
-    delivery: ['Delivery', '<p>We deliver to UK addresses. Pick your arrival date on each product. Dates assume your artwork is approved by 12pm on a working day.</p><p>Highlands, islands, Northern Ireland, the Isle of Man and the Channel Islands can take an extra working day, and a few large items can’t be sent there. We’ll tell you before printing.</p>'],
+    delivery: ['Delivery', '<p>UK mainland delivery is free on every order. Pick your arrival date on each product: the date depends on your artwork being approved by the time shown.</p><p>If your order is made in more than one place, it can come in more than one parcel, and your basket shows when each one arrives.</p><p>For now we deliver to mainland UK only, so we can’t send to Northern Ireland, the Highlands and Islands, the Isle of Man, the Channel Islands or the Isles of Scilly.</p>'],
     artwork: ['Artwork guide', '<ul><li>PDF is best. JPG and PNG work if they’re 300 dpi at the printed size.</li><li>Add 3 mm bleed on every edge. Keep text at least 3 mm inside the trim.</li><li>Use CMYK colours where you can.</li><li>Outline your fonts or embed them in the PDF.</li><li>Your file is checked as soon as you upload it, with a free spelling and grammar check. The check is done automatically: it’s very good, but not perfect, so please read your proof carefully.</li><li>Nothing is printed until you approve your proof.</li></ul>'],
     terms: ['Terms', '<p class="note">Draft: SMR to confirm the final wording (returns, reprints, cancellations) before launch.</p><p>Nothing is printed until you approve your proof. You’re responsible for checking spelling, numbers, sizes and colours on the proof. Colours can vary slightly between screens and print.</p>']
   }[k] || ['Help', ''];

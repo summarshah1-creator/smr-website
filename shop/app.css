@@ -233,3 +233,13 @@ body.pf-open{overflow:hidden}
 .seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;cursor:pointer}
 .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .pf-box span{z-index:3;box-shadow:0 0 0 2px #fff}
+/* bundle prices + free delivery + postcode check */
+.btag{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.02em;color:#0f7a43;line-height:1.2;margin-top:2px}
+.price .btag{display:inline-block;font-size:12px;margin-left:8px;padding:2px 8px;border-radius:99px;background:#e7f6ee;vertical-align:middle}
+.qtable td button.bdl{outline:1px dashed #2bb673;outline-offset:-3px}
+.bnote{font-size:13px;color:#0f7a43;background:#e7f6ee;border-radius:8px;padding:6px 10px;margin:8px 0 0}
+.bok{display:inline-block;font-size:12px;font-weight:700;color:#0f7a43;margin-top:3px}
+.parcels{font-size:13px;margin:8px 0;padding:8px 10px;border:1px solid var(--line,#e4e4ea);border-radius:10px}
+.parcels .pr{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
+.pcf{margin:10px 0}.pcf input{flex:1;min-width:0}
+.pcm{font-size:13px;margin:6px 0 0}.pcm.bad{color:#b3261e}.pcm.ok{color:#0f7a43}

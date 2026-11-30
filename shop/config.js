@@ -8,14 +8,19 @@ window.SHOP_CONFIG = {
   // Hours to bring every supplier cut-off forward, so SMR has time to place orders by hand. Owner to decide before launch (2–3 h discussed).
   cutoffBufferHours: 0,         // already applied in the data
   // Supplier delivery charges to SMR (inc VAT, what SMR pays)
+  // Supplier delivery charges to SMR (inc VAT, what SMR pays). The shop shows FREE delivery: each price carries its supplier's charge.
+  // bundle: true = the supplier charges once per order (items ship together), confirmed from the supplier's own published rules.
+  // bundle: false = not confirmed, so every item is costed as if it ships on its own (safe for SMR's margin).
   delivery: {
-    IP:  { name: 'instantprint', fee: 5.99, freeOverExVat: 75, note: '£4.99 + VAT, free on orders over £75 ex VAT' },
-    SP:  { name: 'Solopress', fee: 0, note: 'Free UK mainland delivery' },
-    CPO: { name: 'Cheapest Print Online', fee: 0, note: 'Delivery included in price' },
-    BP:  { name: 'Banana Print', fee: 4.95, note: '£4.95 per order' },
-    EE:  { name: 'Elegant Event Essentials', fee: 5, freeOverIncVat: 100, note: '£5 per order, free over £100 inc VAT' },
-    VB:  { name: 'Vinyl Banners Printing', fee: 0, note: 'Delivery cost to confirm' }
+    IP:  { name: 'instantprint', fee: 5.99, freeOverExVat: 75, bundle: false, note: '£4.99 + VAT, free over £75 ex VAT. Per order or per item not confirmed: costed per item.' },
+    SP:  { name: 'Solopress', fee: 0, bundle: false, note: 'Free UK mainland delivery' },
+    CPO: { name: 'Cheapest Print Online', fee: 0, bundle: false, together: true, note: 'Delivery included. Items in one order must share one turnaround and arrive together.' },
+    BP:  { name: 'Banana Print', fee: 4.95, bundle: true, together: true, note: '£4.95 per complete order, any number of items (their FAQ). Multiple items dispatch with the slowest item.' },
+    EE:  { name: 'Elegant Event Essentials', fee: 5, freeOverIncVat: 100, bundle: true, together: true, note: '£5 per order, free over £100 inc VAT' },
+    // Not used by any product yet. Their page data lists delivery at £9.99, or £14.99 next day: the higher figure is used until the owner confirms from an invoice.
+    VB:  { name: 'Vinyl Banners Printing', fee: 14.99, bundle: false, note: 'Delivery £9.99 standard / £14.99 next day (their page data). £14.99 used until confirmed.' }
   },
+  freeDelivery: true,
   // Discount codes are managed in SMR Admin. Empty in the preview.
   discounts: {},
   // Free spelling & grammar check: the page images go to SMR's own server, which asks the AI model and sends back
@@ -23,6 +28,6 @@ window.SHOP_CONFIG = {
   spellCheckLive: false,
   proofApi: '/shop/api.php?a=proofread',
   designService: { label: 'Design it for me', from: null, note: 'Our designer will contact you to agree the design and the price before anything is printed.' },
-  // Postcode areas that couriers treat as remote (extra day, sometimes extra cost)
-  remotePostcodes: /^(BT|HS|ZE|KW|IV|IM|GY|JE|PA(2[0-9]|[3-7][0-9])|PH(1[7-9]|[2-4][0-9]|50)|KA2[78]|TR2[1-5])/i
+  // Mainland UK only for now (owner 30 Nov). Same rule as SHOP_BLOCK_PC in demo-lib/shop.php; tested on the formatted postcode ("LU1 1AA").
+  blockPostcodes: /^(BT|HS|ZE|KW|IV|IM|GY|JE)\d|^PA(2\d|3\d|4[0-9]|6\d|7[0-8])\b|^PH(1[7-9]|2[0-6]|3\d|4[0-4]|49|50)\b|^KA2[78]\b|^TR2[1-5]\b/
 };

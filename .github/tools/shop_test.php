@@ -81,6 +81,30 @@ section('Postcodes (mainland UK only)');
 foreach (['LU1 1AA' => true, 'lu11aa' => true, 'SW1A 1AA' => true, 'PA1 1AA' => true, 'PH1 1AA' => true, 'BT1 1AA' => false, 'IV2 3AB' => false, 'HS1 2AA' => false, 'ZE1 0AA' => false, 'IM1 1AA' => false, 'JE2 3AB' => false, 'GY1 1AA' => false, 'PA20 0AA' => false, 'PA76 6SR' => false, 'PH30 4AA' => false, 'KA27 8AA' => false, 'TR21 0AA' => false, 'KW1 4AA' => false, 'X1 1' => false] as $pc => $want)
     ok(shop_pc_mainland($pc) === $want, "$pc " . ($want ? 'allowed' : 'blocked'));
 
+section('Delivery: free to the customer, bundles and parcels');
+$R0 = shop_cfg()['delivery'];
+ok(!empty($R0['BP']['bundle']) && empty($R0['IP']['bundle']), 'Banana Print bundles (charged once per order), instantprint counted per item until confirmed');
+$per = shop_per_fees([[2, 10, 'BP', 'a', 24], [2, 14, 'BP', 'b', 24], [2, 20, 'IP', 'c', 18.5], [2, 30, 'IP', 'd', 18.5]], $R0);
+ok($per === [4.95, 0.0, 5.99, 5.99], 'two Banana items share one £4.95; each instantprint item carries its own £5.99');
+ok(shop_per_fees([[2, 95, 'IP', 'c', 18.5]], $R0) === [0.0], 'instantprint item over £75 ex VAT ships free');
+$R = shop_route([[[2, 10, 'BP', 'a', 24], [2, 9.5, 'SP', 's', 17]], [[2, 14, 'BP', 'b', 24], [2, 20, 'SP', 't', 17]]], $R0);
+ok($R['pick'][0][2] === 'SP' && $R['pick'][1][2] === 'BP' && abs($R['t'] - 28.45) < 1e-6, 'cheapest overall: Solopress cards + Banana flyers (£9.50 + £14 + £4.95)');
+$R = shop_route([[[2, 10, 'BP', 'a', 24], [2, 13, 'SP', 's', 17]], [[2, 14, 'BP', 'b', 24], [2, 20, 'SP', 't', 17]]], $R0);
+ok($R['pick'][0][2] === 'BP' && $R['pick'][1][2] === 'BP' && abs($R['t'] - 28.95) < 1e-6 && $R['per'] === [4.95, 0.0], 'bundling makes both Banana: £24 + one £4.95');
+$ents = [[[5, 10, 'CPO', 'x5', 12], [2, 12, 'CPO', 'x2', 12]], [[2, 20, 'CPO', 'y2', 12], [5, 18, 'CPO', 'y5', 12]]];
+$h = shop_harmonise([[5, 10, 'CPO', 'x5', 12], [2, 20, 'CPO', 'y2', 12]], $ents);
+ok($h[0][3] === 'x2' && $h[1][3] === 'y2', 'Cheapest Print Online lines moved to one turnaround (the faster one)');
+$arr = shop_arrivals([[1, 10, 'BP', 'a', 14], [4, 14, 'BP', 'b', 24], [1, 5, 'SP', 's', 17]], $R0, strtotime('2026-12-01 10:00'));
+ok($arr[0] === $arr[1] && $arr[0] > $arr[2], 'Banana items arrive together on the slowest date; Solopress on its own');
+$bsel = ['Paper' => '400gsm Silk', 'Printed sides' => 'Double sided', 'Finish' => 'No lamination', 'Corners' => 'Square corners'];
+$bent = shop_entries('business-cards', $bsel, 100);
+ok($bent && count(array_filter($bent, function ($e) { return $e[2] === 'BP'; })) > 0, 'Banana Print prices are in the business cards data');
+$fl = shop_entries('flyers', ['Size' => 'A6', 'Paper' => '170gsm Silk', 'Printed sides' => 'Single sided', 'Finish' => 'No lamination'], 100);
+ok($fl && count(array_filter($fl, function ($e) { return $e[2] === 'BP'; })) > 0, 'Banana Print prices are in the flyers data');
+$Qb = shop_quote([['pid' => 'business-cards', 'sel' => $bsel, 'qty' => 100]], '', $NOW);
+$e0 = $Qb['lines'][0];
+ok($Qb['delivery'] === 0 && $e0['sell'] === shop_sell($e0['cost'] / 100 + shop_line_fee($e0['supplier'], $e0['cost'] / 100, $R0), shop_cfg()['markup']), 'customer pays no delivery line; the supplier charge is in the item price');
+
 section('Discounts');
 $c = shop_cfg(); $c['discounts']['TEST10'] = ['type' => 'percent', 'value' => 10, 'min' => 0, 'until' => 0, 'max' => 2, 'uses' => 0, 'on' => true];
 $c['discounts']['BIG'] = ['type' => 'fixed', 'value' => 5, 'min' => 999, 'until' => 0, 'max' => 0, 'uses' => 0, 'on' => true]; shop_cfg_save($c);

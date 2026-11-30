@@ -20,6 +20,7 @@ TARGETS = [
     (['flappy/admin.php'], 'flappy/admin-light.css', False),
     (['jummahdash/admin.php'], 'jummahdash/admin-light.css', False),
     (['music/stats.php'], 'music/stats-light.css', False),
+    (['shop/admin.php'], 'shop/admin-light.css', False),
 ]
 
 # Light palette (off-white, warm)

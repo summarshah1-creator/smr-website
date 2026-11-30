@@ -33,7 +33,7 @@ input,select,textarea{width:100%;background:#0c0c16;color:#f2f2fa;border:1px sol
 .lock{background:rgba(255,182,72,.12);border:1px solid #ffb648;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
 .ph{width:72px;height:72px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0}
 @media (max-width:420px){.chips{grid-template-columns:repeat(2,1fr)}.money{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
-</style></head><body>
+</style><link rel="stylesheet" href="admin-light.css?v=<?= @filemtime(__DIR__ . '/admin-light.css') ?>"><script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('smr_theme')}catch(e){}if(t!=='dark')d.classList.add('lt');addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.smrTheme)d.classList.toggle('lt',e.data.smrTheme!=='dark')})})();</script></head><body>
 <div id="app"><div class="empty">Loading…</div></div>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -161,7 +161,7 @@ function cfg(){
       +'<div class="mut sm" id="mex"></div><div class="btns"><button class="btn pri" id="msave">Save markup</button></div></div>'
       +'<div class="card"><h2>Checkout</h2><label class="row"><span>Take payments on the shop</span><input type="checkbox" id="co" style="width:auto" '+(c.checkout?'checked':'')+'></label><p class="mut sm">'+(c.payable.length?'Still needed: '+c.payable.map(function(x){return {markup:'markup',off:'switch on',stripe:'Stripe key'}[x]}).join(', '):'<span class="ok">Open: customers can pay.</span>')+'</p>'
       +'<div class="grid"><div class="fld"><label>Bring cut-offs forward (hours)</label><input id="bf" inputmode="decimal" value="'+c.buffer+'"></div><div class="fld"><label>Extra safety days on delivery dates</label><input id="xd" inputmode="numeric" value="'+c.extra_day+'"></div></div>'
-      +'<div class="fld"><label>Delivery</label><select id="dm"><option value="free"'+(c.delivery_mode==='free'?' selected':'')+'>Free delivery (supplier charge built into the price)</option><option value="separate"'+(c.delivery_mode==='separate'?' selected':'')+'>Show delivery separately</option></select></div>'
+      +'<div class="fld"><label>Delivery</label><p class="mut" style="margin:4px 0 0">Customers always see free UK mainland delivery: each price carries its supplier\'s charge. Banana Print charges once per order, so items from it get a bundle price; every other supplier\'s charge is counted per item until confirmed.</p></div>'
       +'<label class="row" style="margin-top:8px"><span>Email customers (confirmations, delays)</span><input type="checkbox" id="ec" style="width:auto" '+(c.email_customers?'checked':'')+'></label><label class="row" style="margin-top:8px"><span>Phone notifications for orders</span><input type="checkbox" id="pu" style="width:auto" '+(c.push?'checked':'')+'></label>'
       +'<div class="btns"><button class="btn pri" id="csave">Save</button></div></div>'
       +'<div class="card"><h2>Card payments (Stripe)</h2><p class="mut sm">'+(c.stripe?'Connected '+esc(c.stripe_hint)+(c.stripe_test?' (test mode)':'')+(c.stripe_own?'':' · using the Jobs & payments key'):'Not connected.')+'</p><label class="row"><span>Use the same key as Jobs & payments</span><input type="checkbox" id="uj" style="width:auto" '+(c.use_jobs_stripe?'checked':'')+'></label><div class="fld"><label>Or paste a separate secret key</label><input id="sk" placeholder="sk_live_…" autocomplete="off"></div><div class="btns"><button class="btn pri" id="ssave">Save</button>'+(c.stripe_own?'<button class="btn" id="sclr">Remove the shop key</button>':'')+'</div></div>'
@@ -173,7 +173,7 @@ function cfg(){
     $('#app').innerHTML=h;wireHead();
     var ex=function(){var v=+$('#mv').value,t=$('#mt').value;$('#mex').textContent=t&&v?'Example: a £23.40 supplier cost sells for £'+Math.ceil(+(t==='percent'?23.4*(1+v/100):23.4*v).toFixed(6)):''};$('#mv').oninput=ex;$('#mt').onchange=ex;ex();
     $('#msave').onclick=function(){var t=$('#mt').value;api('adm_cfg',{markup:t?{type:t,value:+$('#mv').value}:null}).then(function(){toast('Saved');cfg()})};
-    $('#csave').onclick=function(){api('adm_cfg',{checkout:$('#co').checked?1:0,buffer:$('#bf').value,extra_day:$('#xd').value,delivery_mode:$('#dm').value,email_customers:$('#ec').checked?1:0,push:$('#pu').checked?1:0}).then(function(){toast('Saved');cfg()})};
+    $('#csave').onclick=function(){api('adm_cfg',{checkout:$('#co').checked?1:0,buffer:$('#bf').value,extra_day:$('#xd').value,email_customers:$('#ec').checked?1:0,push:$('#pu').checked?1:0}).then(function(){toast('Saved');cfg()})};
     $('#ssave').onclick=function(){var d={use_jobs_stripe:$('#uj').checked?1:0};if($('#sk').value.trim())d.stripe=$('#sk').value.trim();api('adm_cfg',d).then(function(){toast('Saved');cfg()})};
     if($('#sclr'))$('#sclr').onclick=function(){api('adm_cfg',{stripe:''}).then(function(){cfg()})};
     $('#dsave').onclick=function(){var d={};document.querySelectorAll('[data-del]').forEach(function(i){d[i.dataset.del]=d[i.dataset.del]||{};d[i.dataset.del][i.dataset.k]=i.value});api('adm_cfg',{delivery:d}).then(function(){toast('Saved')})};
