@@ -9,6 +9,8 @@ require_once __DIR__ . '/mail.php';
 const AI_MODEL = 'claude-haiku-5-5';
 const AI_PRICE_IN = 0.10;    // $ per million input tokens
 const AI_PRICE_OUT = 0.50;   // $ per million output tokens
+/* Other models some features use ($ per million tokens: in, out). The print shop's spelling check uses Sonnet for accuracy. */
+const AI_PRICES = ['claude-haiku-5-5' => [0.10, 0.50], 'claude-sonnet-5-5' => [2.0, 10.0]];
 
 function ai_kv(string $k, string $def = ''): string {
     db()->exec('CREATE TABLE IF NOT EXISTS ai_kv (k TEXT PRIMARY KEY, v TEXT)');
@@ -21,11 +23,11 @@ function ai_spent(): float { return (float) ai_kv('spent-' . date('Y-m'), '0'); 
 function ai_public(): array { $k = ai_key(); return ['on' => $k !== '', 'hint' => $k !== '' ? substr($k, 0, 10) . '…' . substr($k, -4) : '', 'cap' => ai_cap(), 'spent' => round(ai_spent(), 3)]; }
 
 /* One Messages API call. $content = list of content blocks. Returns the text answer. */
-function ai_call(array $content, int $maxOut = 900, string $system = ''): string {
+function ai_call(array $content, int $maxOut = 900, string $system = '', string $model = AI_MODEL, ?float &$costOut = null): string {
     $key = ai_key();
     if ($key === '') throw new RuntimeException('The AI isn\'t set up yet: add your Anthropic API key in Proofs ⚙.');
     if (ai_spent() >= ai_cap()) throw new RuntimeException('This month\'s AI spending limit ($' . ai_cap() . ') is used up.');
-    $body = ['model' => AI_MODEL, 'max_tokens' => $maxOut, 'messages' => [['role' => 'user', 'content' => $content]]];
+    $body = ['model' => $model, 'max_tokens' => $maxOut, 'messages' => [['role' => 'user', 'content' => $content]]];
     if ($system !== '') $body['system'] = $system;
     $c = curl_init('https://api.anthropic.com/v1/messages');
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body),
@@ -40,7 +42,9 @@ function ai_call(array $content, int $maxOut = 900, string $system = ''): string
         throw new RuntimeException('AI: ' . $m);
     }
     $u = $j['usage'] ?? [];
-    $cost = ((int) ($u['input_tokens'] ?? 0) * AI_PRICE_IN + (int) ($u['output_tokens'] ?? 0) * AI_PRICE_OUT) / 1e6;
+    [$pin, $pout] = AI_PRICES[$model] ?? [AI_PRICE_IN, AI_PRICE_OUT];
+    $cost = ((int) ($u['input_tokens'] ?? 0) * $pin + (int) ($u['output_tokens'] ?? 0) * $pout) / 1e6;
+    $costOut = $cost;
     ai_kv_set('spent-' . date('Y-m'), (string) (ai_spent() + $cost));
     $t = '';
     foreach ($j['content'] ?? [] as $b) if (($b['type'] ?? '') === 'text') $t .= $b['text'];
