@@ -28,6 +28,8 @@
     // column-major 4x4 for CSS
     return `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,${i})`;
   }
+  // scene pictures carry the build number so a new occluder (fingers) reaches phones straight away
+  const SV = () => window.SHOP_BUILD ? '?v=' + window.SHOP_BUILD : '';
   let SCENES = null;
   async function scenes() {
     if (!SCENES) SCENES = await fetch('scenes/scenes.json' + (window.SHOP_BUILD ? '?v=' + window.SHOP_BUILD : '')).then(r => r.json());
@@ -39,7 +41,7 @@
     const el = document.createElement('div');
     el.className = 'mk-stage';
     el.style.aspectRatio = S.w + '/' + S.h;
-    el.innerHTML = `<img class="mk-base" src="scenes/${key}.webp" alt="${S.name}" draggable="false">`;
+    el.innerHTML = `<img class="mk-base" src="scenes/${key}.webp${SV()}" alt="${S.name}" draggable="false">`;
     if (art) {
       const cx=S.quad.reduce((a,p)=>a+p[0],0)/4, cy=S.quad.reduce((a,p)=>a+p[1],0)/4;
       const q = S.quad.map(([x,y])=>{const d=Math.hypot(x-cx,y-cy)||1;return [x+(x-cx)/d*2.5,y+(y-cy)/d*2.5];});
@@ -53,7 +55,7 @@
       const wrap = document.createElement('div'); wrap.className = 'mk-scale';
       wrap.style.width = S.w + 'px'; wrap.style.height = S.h + 'px';
       wrap.appendChild(box);
-      wrap.insertAdjacentHTML('beforeend', `<img class="mk-shade" src="scenes/${key}-shade.webp" alt=""><img class="mk-occ" src="scenes/${key}-occ.webp" alt="">`);
+      wrap.insertAdjacentHTML('beforeend', `<img class="mk-shade" src="scenes/${key}-shade.webp${SV()}" alt=""><img class="mk-occ" src="scenes/${key}-occ.webp${SV()}" alt="">`);
       el.appendChild(wrap);
       const fit = () => { wrap.style.transform = `scale(${el.clientWidth / S.w})`; };
       new ResizeObserver(fit).observe(el); requestAnimationFrame(fit);
@@ -64,7 +66,7 @@
   async function download(key, artImg, aspect, filename) {
     const S = (await scenes())[key];
     const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-    const [base, shade, occ] = await Promise.all([load(`scenes/${key}.webp`), load(`scenes/${key}-shade.webp`), load(`scenes/${key}-occ.webp`)]);
+    const [base, shade, occ] = await Promise.all([load(`scenes/${key}.webp${SV()}`), load(`scenes/${key}-shade.webp${SV()}`), load(`scenes/${key}-occ.webp${SV()}`)]);
     const c = document.createElement('canvas'); c.width = S.w; c.height = S.h;
     const g = c.getContext('2d'); g.drawImage(base, 0, 0);
     // art layer on its own canvas, warped with triangle mesh
