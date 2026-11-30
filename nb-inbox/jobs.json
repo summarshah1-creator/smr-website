@@ -1,26 +1,135 @@
 [
  {
-  "name": "fix30-folded-leaflets",
+  "name": "backing-cards",
   "n": 1,
   "images": [
-   "nb-inbox/fix30/folded-ref.jpg"
+   "nb-inbox/backing-cards/0.jpg",
+   "nb-inbox/backing-cards/1.jpg",
+   "nb-inbox/backing-cards/2.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
   ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of our A4 tri-fold (roll fold) leaflets: reproduce these leaflets EXACTLY - same A4 tri-fold format (three equal panels, 99 mm wide each), same paper, same design: charcoal black cover panel with the SMR logo and the words 'Folded Leaflets', mint-to-green gradient blocks, white inside panels with 'What we do' and 'Our prices' headings. Scene: zoomed in close on a light oak desk: one leaflet folded and standing upright, slightly opened in a Z so its cover panel faces the camera, and one leaflet lying fully opened flat in front showing its three inside panels; crisp real folds with a soft crease highlight, uncoated 170gsm silk paper with a soft sheen. Camera low and close so the two leaflets fill about 80% of the frame. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed jewellery backing cards (display cards). Images 1-2 are the supplier's real product (use only for shape and how they are used; ignore their artwork). Image 3 is our own render with our artwork to copy. Show, on a light oak table at a craft-stall / small boutique with a softly blurred background: three cards. (a) a portrait 85 x 55 mm card in 400gsm brown kraft with two small punched holes near the top holding one pair of small plain silver stud earrings, printed with the SMR Graphics & Print logo in black below the earrings; (b) a portrait 85 x 55 mm white card with the same two small holes (empty), the logo near the bottom; (c) a 55 x 55 mm square white card with square corners and the SMR logo in the middle. Cards are flat, thin 350-400gsm card with crisp square corners, true small size (about the size of a business card). Close-up, cards sharp. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
  },
  {
-  "name": "fix30-a-boards",
+  "name": "belly-bands",
   "n": 1,
   "images": [
-   "nb-inbox/fix30/aboard-ref.jpg"
+   "nb-inbox/belly-bands/0.jpg",
+   "nb-inbox/belly-bands/1.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
   ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of the A-board we sell: reproduce it EXACTLY - a silver anodised aluminium snap-frame A-board (A-frame pavement sign): narrow rounded silver snap-frame profile round the poster with mitred corners, two straight silver legs on each side that splay out at the bottom with small black rubber feet, a thin silver cross bar near the bottom between the legs, the two sides hinged at the top; same proportions as the render (A1 poster in portrait). The poster under its clear PVC cover is exactly the render's poster: charcoal black, the SMR Graphics & Print logo at the top, the big white word 'A-Boards' and a mint-to-green band across the lower part - copy it exactly, no other words. Scene: standing on a clean UK paved pavement outside a shop with a blurred plain shopfront behind, daylight. Zoomed in: the A-board fills most of the frame from feet to top, seen from the front at a slight three-quarter angle. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed paper belly bands, 55 mm wide strips of card wrapped round a stack of paper. Image 1 is the supplier's real product (a band wrapped round an A5 notepad / stack of sheets; use for construction only, ignore its artwork). Image 2 is our render. Show on a clean light desk: a neat stack of plain white A5 sheets / notepads about 2 cm thick, with one 55 mm wide white band wrapped all the way round the middle of the stack (front, edges and back), ends joined at the back; and beside it a second smaller stack of A6 notepads with a black band. The bands are printed with the SMR Graphics & Print logo running along the band, centred on the front. The bands sit tight and flat on the paper, with the paper edges visible above and below the band, clearly a stack of paper, NOT a box or a box sleeve. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
  },
  {
-  "name": "fix30-cushions",
+  "name": "boxes-with-handles",
   "n": 1,
   "images": [
-   "nb-inbox/fix30/cushions-ref.jpg"
+   "nb-inbox/boxes-with-handles/0.jpg",
+   "nb-inbox/boxes-with-handles/1.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
   ],
-  "prompt": "Edit this photograph. Remove the woman completely - no person, no legs, no feet, no skin anywhere in the picture. Fill the space where she sat with the empty beige sofa seat cushion, the sofa arm and the wooden floor, matching the existing sofa fabric, lighting and perspective exactly. Keep EVERYTHING else identical: the two printed cushions (green gradient cushion and black cushion) with exactly the same logo, the word 'Cushions', the same colours, size, position and the same printed design, the sofa, the window, the plants, the shelves, the light. Then crop in slightly so the two cushions are bigger and are the clear hero, centred. No new text, no new objects, no watermarks."
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed card boxes with handles, the classic GABLE box. Image 1 is the supplier's real product: copy its construction EXACTLY: a small rectangular card box, closed on all sides, whose top is a gable: two sloping roof panels rising from the long front and back walls to meet at the top in a flat upright handle panel with an oval hand-hole cut through it; small triangular end flaps under the roof slopes at each end. Image 2 is our render of the same shape with our artwork. Show three of these boxes (sizes 125 x 105 x 75 mm, 100 x 80 x 55 mm and 80 x 65 x 45 mm, height incl. handle; small hand-held boxes) standing CLOSED on a caf\u00e9 counter with a soft blurred background: one charcoal black, one mint-to-green gradient, one white, each printed on the front with the SMR Graphics & Print logo (dark-background version on the black box). Matt laminated card, crisp folds. The boxes are fully closed: no open lids, no food or contents visible, no hands. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "branded-chairs",
+  "n": 1,
+  "images": [
+   "nb-inbox/branded-chairs/0.jpg",
+   "nb-inbox/branded-chairs/1.jpg",
+   "nb-inbox/branded-chairs/2.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: branded folding chairs. Image 1 is the supplier's wooden deck chair; Images 2-3 the supplier's director's chair. Copy their frames EXACTLY (deck chair: light untreated beech frame, sloping back, fabric sling seat hanging between the rails, rear leg stand; director's chair: light wooden frame with crossed X-legs that fold, flat wooden armrests, fabric seat and a separate fabric back panel between the two back posts). Show both chairs, EMPTY, side by side on a sunny paved terrace at an outdoor event, background softly blurred. The deck chair sling is white fabric printed in full colour with a charcoal-to-mint green design and the SMR Graphics & Print logo running up the sling. The director's chair has a plain black fabric seat and a white back panel printed with the SMR Graphics & Print logo (print on the back panel only). Nobody sitting in or near the chairs, no people at all. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "usb-sticks",
+  "n": 1,
+  "images": [
+   "nb-inbox/usb-sticks/0.jpg",
+   "nb-inbox/usb-sticks/1.jpg",
+   "nb-inbox/usb-sticks/2.jpg",
+   "nb-inbox/r/smr-mark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: promotional USB sticks, the three styles we sell, copied EXACTLY from the supplier's photos: Image 1 = metal swivel (twister) USB stick: a coloured plastic body with a brushed-metal swivel clip that turns round it, USB-A plug; Image 2 = swivel USB stick with a white domed resin printed insert on the metal clip, red body; Image 3 = flat key-shaped metal USB in blue with a hole in the head and an exposed USB contact tip. Show the three lying on a light grey desk, close-up product photo, sharp, soft shadow, true small size. Keep each one's colours as in the supplier's photos (orange swivel, red-with-silver doming stick, blue key). Each carries ONLY the SMR icon (the SMR mark, no words), printed big: white on the orange swivel clip area, full colour inside the domed insert on a white background, and white on the blue key head. The last image is the exact SMR icon (the SMR mark only, the R ends in an arrow). Print ONLY this icon, as big as the print area allows, no 'Graphics & Print' words. Reproduce its exact letter shapes and proportions. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "printed-water-bottles",
+  "n": 1,
+  "images": [
+   "nb-inbox/printed-water-bottles/0.jpg",
+   "nb-inbox/printed-water-bottles/1.jpg",
+   "nb-inbox/r/logo-ondark.png",
+   "nb-inbox/r/smr-mark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed water bottles. Copy the two bottle models EXACTLY from the supplier's photos (shape, lid, colour): Image 1 = 650 ml plastic sport bottle in dark navy blue with the push-pull sport cap, waisted grip shape; Image 2 = 400 ml blue aluminium bottle with the black screw lid with carabiner loop. Show the two bottles standing upright side by side on a light wooden bench in a bright gym/park setting, softly blurred background, both sharp. Print is ONE colour, white: on the navy sport bottle, the full SMR Graphics & Print logo running VERTICALLY up the bottle (rotated 90 degrees, reading bottom to top); on the aluminium bottle, the SMR icon (SMR mark only) printed big and HORIZONTAL across the front. Both prints all white, single colour, same exact letter shapes as the logo images. Image 3 is the exact SMR Graphics & Print logo (print the whole thing in white), Image 4 is the exact SMR icon (SMR mark only). Reproduce both exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "power-banks",
+  "n": 1,
+  "images": [
+   "nb-inbox/power-banks/0.jpg",
+   "nb-inbox/power-banks/1.jpg",
+   "nb-inbox/power-banks/2.jpg",
+   "nb-inbox/r/smr-mark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: promotional power banks, copied EXACTLY from the supplier's photos (ignore the print-area boxes drawn on them): Image 1 = 2200 mAh stick power bank, a long square-section aluminium tube with a white end cap holding a USB port; Image 2 = 4000 mAh slim flat card power bank with rounded metal edges; Image 3 = wheat-straw power bank, a flat rounded rectangle in speckled natural beige wheat-straw material with two USB ports and a USB-C port on one end. Colours we offer: the stick and the slim card in RED (metallic red), the wheat-straw one in natural beige. Show these three on a light oak desk, close-up, sharp, soft shadows, with no phone or cables. Each carries ONLY the SMR icon (SMR mark, no words), printed big in one colour: white on the two red ones, black on the beige one. The last image is the exact SMR icon (the SMR mark only, the R ends in an arrow). Print ONLY this icon, as big as the print area allows, no 'Graphics & Print' words. Reproduce its exact letter shapes and proportions. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "canvas-prints",
+  "n": 1,
+  "images": [
+   "nb-inbox/canvas-prints/0.jpg",
+   "nb-inbox/canvas-prints/1.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: stretched canvas prints. Images 1-2 are the supplier's real canvases (use only for construction; ignore their pictures): canvas wrapped round a deep wooden stretcher frame, the image continuing round the sides (gallery wrap), sitting off the wall with depth and a soft shadow. Show a CLOSE-UP of one 8 x 12 inch (203 x 305 mm) portrait canvas hanging on a plain light painted wall, viewed at an angle from the side so the thick wrapped edge (about 3.5 cm deep) is clearly visible with the print wrapping round it and the corner fold of the canvas. The fabric texture / canvas weave is clearly visible in the print. Artwork: an abstract smooth charcoal-to-mint green gradient design with the SMR Graphics & Print logo in the lower part. No frame, no glass, no room furniture, no desk; just the canvas on the wall, close-up. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "flags",
+  "n": 1,
+  "images": [
+   "nb-inbox/flags/0.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed feather flags. Image 1 is the supplier's own photo of its feather flag: copy its SHAPE EXACTLY (a tall narrow flag on a curved flexible pole: straight vertical side down the pole, a curved top that bends over and a straight bottom edge, the flag tapering slightly), and how it stands: the pole pushed straight into the grass with a ground spike, no base, no weights, no cross stand. Ignore the car and its artwork. Show three of these feather flags in a row on a grass verge beside a small UK retail car park, slight breeze, overcast daylight: one charcoal black, one mint-to-green gradient, one white. Each printed single sided with the SMR Graphics & Print logo running vertically up the flag (rotated 90 degrees, reading bottom to top), big and crisp. No cars, no shop signs, no people. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "fridge-magnets",
+  "n": 1,
+  "images": [
+   "nb-inbox/fridge-magnets/0.jpg",
+   "nb-inbox/fridge-magnets/1.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed fridge magnets (900 micron flexible magnetic sheet, thin, flat, square corners or round). Image 1 is the supplier's photo (fridge door with magnets; use for scale and setting). Image 2 is our render with our designs. Show a close-up of a light grey/white modern kitchen fridge door with four of our magnets stuck on it: a 100 x 100 mm square black magnet, a 200 x 100 mm landscape mint-to-green gradient magnet, a 75 x 75 mm white square and a 50 mm round white magnet. Each printed with the SMR Graphics & Print logo (or just the SMR mark on the small round one). Magnets are thin flat sheet lying flush on the door, true small size relative to the fridge handle. No photos, notes, children's drawings or other items on the fridge. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "foil-lined-paper-food-bags",
+  "n": 1,
+  "images": [
+   "nb-inbox/foil-lined-paper-food-bags/0.jpg",
+   "nb-inbox/foil-lined-paper-food-bags/1.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: foil-lined paper food bags, 175 x 280 mm, flat paper bag with no gusset, white paper outside, a shiny silver foil lining inside, a serrated zig-zag cut edge at the open top. Images 1-2 are the supplier's real product (use for construction only; ignore the food and artwork). Show two bags lying on a clean light worktop in a takeaway kitchen, softly blurred background: one bag lying flat, printed on the white paper with the SMR Graphics & Print logo in black and a mint-green band; the other bag with its open top gently opened and folded back a little so the bright silver foil lining is clearly visible inside the mouth and on the folded-back edge. The bags are EMPTY: no food anywhere in the picture. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+ },
+ {
+  "name": "tent-cards",
+  "n": 1,
+  "images": [
+   "nb-inbox/tent-cards/0.jpg",
+   "nb-inbox/tent-cards/1.jpg",
+   "nb-inbox/r/logo-onlight.png",
+   "nb-inbox/r/logo-ondark.png"
+  ],
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed card tent cards for tables. Images 1-2 are the supplier's tall portrait tent cards (ignore their artwork). Construction: one piece of 350gsm card creased into a CLOSED TRIANGLE seen from the side: a front panel and a back panel leaning together and meeting at a sharp fold along the top, AND a flat base panel along the bottom that is folded under and taped, joining the bottom edges of the front and back, so the end view is a complete closed triangle (three sides), standing firmly. Not open at the bottom, not an A-frame with a gap. Show two portrait tent cards (A5 and A6 sizes) on a caf\u00e9 table, angled so one card's triangular end with its base panel is clearly visible; front panels printed: one charcoal black with the SMR Graphics & Print logo (dark-background version) and a mint-green stripe, one mint-to-green gradient with the logo. Light wood table, softly blurred caf\u00e9 background. No food, cups or drinks. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
  }
 ]
