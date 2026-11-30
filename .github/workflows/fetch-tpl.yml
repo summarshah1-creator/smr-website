@@ -1,0 +1,17 @@
+name: Fetch supplier templates
+on:
+  push:
+    branches: [ref-photos]
+    paths: ['tpl-inbox/**']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ref-photos }
+      - run: python3 .github/tools/fetch_tpl.py
+      - run: |
+          git config user.name "smr-bot"; git config user.email "bot@smrgraphics.co.uk"
+          git add tpl-out; git commit -m "Supplier templates" || exit 0; git push
