@@ -111,17 +111,50 @@ ok($Q3['lines'][0]['arrive'] <= $early, 'arrives by the chosen date (' . $early 
 $Q4 = shop_quote([['pid' => 'posters', 'sel' => $sel, 'qty' => $qty, 'days' => '2020-01-01']], '', $NOW);
 ok($Q4['lines'][0]['late'] === true, 'a date that has passed falls back to the earliest arrival and is flagged');
 
-section('Dates');
+section('Dates and the cut-off buffer');
+ok((float) shop_cfg()['buffer'] === 2.0, 'shop-wide buffer is 2 hours by default (owner 30 Nov)');
+$c = shop_cfg(); $c['buffer'] = 0; unset($c['buffer_v']); shop_cfg_save($c);
+ok((float) shop_cfg()['buffer'] === 2.0, 'settings saved with the old 0 default move to 2 once');
+$c = shop_cfg(); $c['buffer'] = 0; shop_cfg_save($c);
+ok((float) shop_cfg()['buffer'] === 0.0, 'after that the owner can set 0 and it stays');
 $e = [1, 10, 'IP', 'x', 17];
-ok(shop_when($e, strtotime('2026-12-01 16:00'))['key'] === '2026-12-02', 'before the 5pm cut-off: next working day');
-ok(shop_when($e, strtotime('2026-12-01 17:30'))['key'] === '2026-12-03', 'after the cut-off: a day later');
+ok(shop_when($e, strtotime('2026-12-01 16:00'))['key'] === '2026-12-02', 'no buffer: before the 5pm cut-off: next working day');
+ok(shop_when($e, strtotime('2026-12-01 17:30'))['key'] === '2026-12-03', 'no buffer: after the cut-off: a day later');
 ok(shop_when($e, strtotime('2026-12-04 18:00'))['key'] === '2026-12-08', 'Friday evening: starts Monday, arrives Tuesday');
 ok(shop_when([2, 1, 'IP', 'x', 18.5], strtotime('2026-12-23 10:00'))['key'] === '2026-12-29', 'Christmas + Boxing Day bank holidays skipped');
-$c = shop_cfg(); $c['buffer'] = 2; shop_cfg_save($c);
-ok(shop_when($e, strtotime('2026-12-01 15:30'))['key'] === '2026-12-03', '2-hour buffer moves a 5pm cut-off to 3pm');
-$c['buffer'] = 0; $c['extra_day'] = 1; shop_cfg_save($c);
-ok(shop_when($e, strtotime('2026-12-01 16:00'))['key'] === '2026-12-03', 'one extra safety day added');
+$c['buffer'] = 2; shop_cfg_save($c);
+ok(shop_when($e, strtotime('2026-12-01 15:01'))['key'] === '2026-12-03', '2h buffer: ordered 1h59 before the 5pm supplier cut-off misses that day');
+ok(shop_when($e, strtotime('2026-12-01 14:59'))['key'] === '2026-12-02', '2h buffer: ordered 2h01 before it makes it');
+ok(shop_when($e, strtotime('2026-12-01 14:59:59'))['key'] === '2026-12-02' && shop_when($e, strtotime('2026-12-01 15:00:00'))['key'] === '2026-12-03', 'our deadline is exactly 3:00pm');
+$w = shop_when($e, strtotime('2026-12-01 09:00'));
+ok(date('Y-m-d H:i', $w['deadline']) === '2026-12-01 15:00' && date('Y-m-d H:i', $w['sup_cut']) === '2026-12-01 17:00', 'deadline 3pm, supplier cut-off 5pm');
+$w = shop_when([2, 1, 'IP', 'x', 18.5], strtotime('2026-12-01 16:29'));
+ok(date('H:i', $w['deadline']) === '16:30' && $w['key'] === '2026-12-03', '6:30pm cut-off → approve by 4:30pm');
+$w = shop_when([2, 1, 'BP', 'x', 24], strtotime('2026-12-01 21:59'));
+ok(date('Y-m-d H:i', $w['deadline']) === '2026-12-01 22:00' && date('Y-m-d H:i', $w['sup_cut']) === '2026-12-02 00:00', 'midnight cut-off → approve by 10pm');
+ok(shop_when([2, 1, 'BP', 'x', 24], strtotime('2026-12-01 22:01'))['key'] === '2026-12-04', 'after 10pm: a day later');
+$w = shop_when($e, strtotime('2027-03-26 18:00'));   // clocks go forward on Sunday 28 March
+ok(date('Y-m-d H:i', $w['deadline']) === '2027-03-29 15:00', 'deadline right across the clock change (3:00pm London time)');
+$c['buffer_sup'] = ['IP' => 3]; shop_cfg_save($c);
+ok(shop_buffer('IP') === 3.0 && shop_buffer('SP') === 2.0, 'one supplier can have its own buffer');
+ok(shop_when($e, strtotime('2026-12-01 13:59'))['key'] === '2026-12-02' && shop_when($e, strtotime('2026-12-01 14:01'))['key'] === '2026-12-03', 'instantprint at 3h: deadline 2pm');
+ok(shop_when([1, 10, 'SP', 'x', 17], strtotime('2026-12-01 14:30'))['key'] === '2026-12-02', 'other suppliers keep 2h');
+$pc = shop_cfg_public(); $ipTag = shop_pub_tag('IP'); $spTag = shop_pub_tag('SP');
+ok((float) $pc['cutoffBufferHours'] === 2.0 && (float) $pc['cutoffBuffers']->$ipTag === 3.0 && (float) $pc['cutoffBuffers']->$spTag === 2.0, 'the page gets the buffer per supplier tag');
+ok(strpos(json_encode($pc), 'instantprint') === false && strpos(json_encode($pc), '"IP"') === false, 'no supplier names or codes in the page settings');
+$ac = shop_cfg_admin(); ok((float) $ac['buffer_sup']->IP === 3.0 && $ac['remind_days'] === [1, 3] && $ac['hold_days'] === 7, 'SMR Admin settings: per-supplier buffer, reminders 1 and 3 days, hold after 7');
+$c['buffer_sup'] = []; $c['extra_day'] = 1; shop_cfg_save($c);
+ok(shop_when($e, strtotime('2026-12-01 14:00'))['key'] === '2026-12-03', 'one extra safety day added');
 $c['extra_day'] = 0; shop_cfg_save($c);
+// approving after ordering: before our deadline keeps the date, after it moves to the next one (the order waits)
+$ln = ['days' => 1, 'supplier' => 'IP', 'price_id' => 'x', 'cutoff' => 17, 'arrive' => '2026-12-02', 'deadline' => strtotime('2026-12-01 15:00'), 'status' => 'proof'];
+$m1 = shop_approval_move($ln, strtotime('2026-12-01 14:59')); ok(!$m1['moved'] && $m1['arrive'] === '2026-12-02', 'approved by the deadline: date kept');
+$m2 = shop_approval_move($ln, strtotime('2026-12-01 15:01')); ok($m2['moved'] && $m2['arrive'] === '2026-12-03' && date('H:i', $m2['deadline']) === '15:00', 'approved after it: next working day, new deadline');
+ok(shop_line_sup_cut($ln) === strtotime('2026-12-01 17:00'), 'supplier cut-off worked out for SMR Admin');
+$nt = shop_approval_note($ln, strtotime('2026-12-01 13:40'));
+ok($nt['text'] === 'Approve by 3:00pm today to keep delivery on Wednesday 2 December. Approve within 1h 20m for delivery Wed 2 Dec.', 'proof page note: ' . $nt['text']);
+$nt = shop_approval_note($ln, strtotime('2026-12-01 16:00'));
+ok(!empty($nt['moved']) && strpos($nt['text'], 'arrives on Thursday 3 December') !== false && strpos($nt['text'], 'nothing is cancelled') !== false, 'proof page shows the new date before they approve');
 
 section('Postcodes (mainland UK only)');
 foreach (['LU1 1AA' => true, 'lu11aa' => true, 'SW1A 1AA' => true, 'PA1 1AA' => true, 'PH1 1AA' => true, 'BT1 1AA' => false, 'IV2 3AB' => false, 'HS1 2AA' => false, 'ZE1 0AA' => false, 'IM1 1AA' => false, 'JE2 3AB' => false, 'GY1 1AA' => false, 'PA20 0AA' => false, 'PA76 6SR' => false, 'PH30 4AA' => false, 'KA27 8AA' => false, 'TR21 0AA' => false, 'KW1 4AA' => false, 'X1 1' => false] as $pc => $want)
@@ -365,6 +398,28 @@ foreach (['bollard-covers', 'paper-cups', 'partition-screens', 'cushions', 'cube
     if ($q1 !== '1') { try { $qq = shop_quote([['pid' => $qp, 'sel' => [], 'qty' => (int) $q1]], '', $NOW); } catch (Throwable $e) { $qq = null; } }
     ok($qq && ($qq['lines'][0]['sell'] ?? 0) > ($qq['lines'][0]['cost'] ?? 0), "$qp (one fixed spec) prices by quantity");
 }
+
+section('Waiting for artwork: reminders and hold (nothing cancelled)');
+$rw = shop_create(['customer' => $cust, 'lines' => [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty, 'artMode' => 'later']], 'terms' => 1], $NOW);
+$ow = $rw['order']; $paidAt = $NOW + 600;
+shop_db()->prepare("UPDATE shop_orders SET status = 'paid', paid_at = ? WHERE id = ?")->execute([$paidAt, (int) $ow['id']]);
+$lw = shop_lines((int) $ow['id'])[0];
+ok($lw['status'] === 'art', 'upload-later line waits for artwork');
+ok(shop_order_public(shop_order((int) $ow['id']))['lines'][0]['from_approval'] === (int) $lw['days'], 'customer order page shows the date as working days from approval');
+$row = shop_line_row($lw); ok($row['sup_cut'] > $row['deadline'] && $row['sup_cut'] - $row['deadline'] === 7200, 'SMR Admin line shows our deadline and the supplier cut-off 2h later');
+$mails = function () use ($ow) { return count(array_filter($GLOBALS['SHOP_MAIL_SENT'], function ($m) use ($ow) { return strpos($m[1], 'Reminder: order ' . $ow['no']) !== false; })); };
+shop_wait_tick($paidAt + 3600); ok($mails() === 0, 'no reminder on day 0');
+shop_wait_tick($paidAt + 86400 + 60); ok($mails() === 1, 'reminder emailed after 1 day');
+shop_wait_tick($paidAt + 86400 + 7200); ok($mails() === 1, 'not sent twice');
+shop_wait_tick($paidAt + 3 * 86400 + 60); ok($mails() === 2, 'second reminder after 3 days');
+shop_wait_tick($paidAt + 7 * 86400 + 60);
+$lw = shop_line((int) $lw['id']); $ow2 = shop_order((int) $ow['id']);
+ok((int) shop_kv('aphold-' . $lw['id']) > 0 && shop_line_row($lw)['held'] > 0, 'after 7 days the line is put on hold for the owner');
+ok($lw['status'] === 'art' && $ow2['status'] === 'paid' && (int) $ow2['refunded'] === 0, 'nothing cancelled or refunded automatically');
+ok($mails() === 2, 'no more reminders once on hold');
+$c = shop_cfg(); $c['remind_days'] = [2]; $c['hold_days'] = 10; shop_cfg_save($c);
+ok(shop_remind_days() === [2] && shop_hold_days() === 10, 'reminder and hold days are owner settings');
+$c['remind_days'] = [1, 3]; $c['hold_days'] = 7; shop_cfg_save($c);
 
 section('Tick');
 $log = shop_tick();

@@ -55,8 +55,36 @@ function shop_proof_signed(array $set, string $name, string $hash): void {
     $proof = ['status' => 'approved', 'by' => mb_substr($name, 0, 80), 'at' => date('c', $now), 'hash' => $hash, 'checks' => PROOF_CHECKS, 'statement' => PROOF_STATEMENT,
         'via' => 'smr-proof', 'proof_set' => $set['token'], 'files_sha256' => array_filter(explode(',', (string) $l['art_hash'])), 'received' => $now];
     $to = in_array($l['status'], ['art', 'proof', 'design'], true) ? 'to_place' : $l['status'];
-    shop_db()->prepare('UPDATE shop_lines SET proof = ?, status = ?, updated = ? WHERE id = ?')->execute([json_encode($proof), $to, $now, $lid]);
+    // the delivery date counts from approval: approved after our deadline = the next date (the order waits, nothing is cancelled)
+    $mv = shop_approval_move($l, $now); shop_kv_set('aphold-' . $lid, '');
+    shop_db()->prepare('UPDATE shop_lines SET proof = ?, status = ?, arrive = ?, deadline = ?, updated = ? WHERE id = ?')->execute([json_encode($proof), $to, $mv['arrive'], $mv['deadline'], $now, $lid]);
     shop_ev((int) $l['order_id'], $l['name'] . ': proof signed off by ' . $proof['by'] . ' (ref ' . strtoupper(substr($hash, 0, 10)) . ')', $lid, 'customer');
+    if ($mv['moved']) shop_ev((int) $l['order_id'], $l['name'] . ': approved after the ' . date('H:i D j M', (int) $l['deadline']) . ' deadline, so delivery moved from ' . shop_fdate((string) $l['arrive']) . ' to ' . shop_fdate($mv['arrive']), $lid);
+}
+
+/* What approving a saved line at $now means for its date: the arrival it gets now and the deadline that goes with it.
+   Approving by the line's deadline keeps its date; later moves it on (never earlier than the date already promised). */
+function shop_approval_move(array $l, int $now = 0): array {
+    $now = $now ?: now(); $old = (string) $l['arrive'];
+    if ((int) $l['deadline'] && $now < (int) $l['deadline']) return ['arrive' => $old, 'deadline' => (int) $l['deadline'], 'moved' => false, 'was' => $old];
+    $w = shop_line_when($l, $now);
+    if ($old !== '' && $w['key'] <= $old) return ['arrive' => $old, 'deadline' => (int) $l['deadline'] ?: $w['deadline'], 'moved' => false, 'was' => $old];
+    return ['arrive' => $w['key'], 'deadline' => $w['deadline'], 'moved' => $old !== '', 'was' => $old];
+}
+
+/* For the customer's proof page (/p/<token>) of a shop line: the plain-words date note shown before they approve. */
+function shop_fwhen(int $t, int $now = 0): string {
+    $now = $now ?: now(); $d = (int) round((strtotime(date('Y-m-d', $t)) - strtotime(date('Y-m-d', $now))) / 86400);
+    return date('g:ia', $t) . ' ' . ($d === 0 ? 'today' : ($d === 1 ? 'tomorrow' : 'on ' . date('l j F', $t)));
+}
+function shop_approval_note(array $l, int $now = 0): array {
+    $now = $now ?: now();
+    if (!in_array($l['status'], ['art', 'proof', 'design'], true)) return [];
+    $mv = shop_approval_move($l, $now);
+    if ($mv['moved']) return ['moved' => true, 'text' => 'The approval time for ' . shop_fdate($mv['was']) . ' has passed, so if you approve now your order arrives on ' . shop_fdate($mv['arrive']) . '. Your order waits for you: nothing is cancelled.'];
+    $left = (int) $mv['deadline'] - $now;
+    return ['moved' => false, 'deadline' => (int) $mv['deadline'], 'arrive' => $mv['arrive'], 'text' => 'Approve by ' . shop_fwhen((int) $mv['deadline'], $now) . ' to keep delivery on ' . shop_fdate($mv['arrive']) . '.'
+        . ($left > 0 && $left < 7200 ? ' Approve within ' . (floor($left / 3600) ? floor($left / 3600) . 'h ' : '') . floor(($left % 3600) / 60) . 'm for delivery ' . date('D j M', strtotime($mv['arrive'])) . '.' : '')];
 }
 
 /* ---------------- database ---------------- */
@@ -91,6 +119,15 @@ function shop_kv(string $k, string $def = ''): string { $st = shop_db()->prepare
 function shop_kv_set(string $k, string $v): void { shop_db()->prepare('INSERT OR REPLACE INTO shop_kv (k, v) VALUES (?, ?)')->execute([$k, $v]); }
 
 /* ---------------- settings ---------------- */
+const SHOP_BUFFER_H = 2.0;   // default hours between our deadline and the supplier's cut-off (SMR Admin → Print shop → Settings)
+/* Hours we bring a supplier's cut-off forward: its own setting if the owner set one, else the shop-wide one. */
+function shop_buffer(string $s, ?array $c = null): float {
+    $c = $c ?? shop_cfg(); $o = $c['buffer_sup'][$s] ?? null;
+    return max(0.0, min(12.0, (float) ($o !== null && $o !== '' ? $o : $c['buffer'])));
+}
+/* Days after payment to remind a customer who still hasn't sent/approved artwork, and when to hold the order and tell the owner. */
+function shop_remind_days(?array $c = null): array { $c = $c ?? shop_cfg(); $d = array_values(array_unique(array_filter(array_map('intval', (array) $c['remind_days']), function ($x) { return $x >= 1 && $x <= 60; }))); sort($d); return $d; }
+function shop_hold_days(?array $c = null): int { $c = $c ?? shop_cfg(); return max(1, min(90, (int) $c['hold_days'])); }
 function shop_cfg(): array {
     $c = json_decode(shop_kv('cfg'), true) ?: [];
     // supplier rules: saved fees laid over the built-in rules (so new flags like bundle/together always come through)
@@ -98,7 +135,11 @@ function shop_cfg(): array {
     $c['delivery'] = $dl;
     $c['delivery_mode'] = 'free';
     if (!array_key_exists('markup', $c) || $c['markup'] === null) $c['markup'] = SHOP_PRICING;   // pricing is always on; checkout has its own switch   // the shop always shows free delivery: each price carries its supplier's charge
-    return $c + ['markup' => SHOP_PRICING, 'issue_days' => 7, 'checkout' => 0, 'buffer' => 0.0, 'extra_day' => 0, 'discounts' => [], 'stripe' => '', 'use_jobs_stripe' => 1,
+    // cut-off buffer (owner 30 Nov): our order/approval deadline is 2 hours before the supplier's advertised cut-off.
+    // The price data carries the suppliers' own cut-offs (no buffer in it); the buffer is only applied here and in when() in shop/app.js.
+    // Settings saved before then held the old default of 0, which is moved to 2 once (buffer_v marks a buffer set since).
+    if (!isset($c['buffer_v'])) { if ((float) ($c['buffer'] ?? 0) == 0.0) $c['buffer'] = SHOP_BUFFER_H; $c['buffer_v'] = 1; }
+    return $c + ['markup' => SHOP_PRICING, 'issue_days' => 7, 'checkout' => 0, 'buffer' => SHOP_BUFFER_H, 'buffer_sup' => [], 'remind_days' => [1, 3], 'hold_days' => 7, 'extra_day' => 0, 'discounts' => [], 'stripe' => '', 'use_jobs_stripe' => 1,
         'delivery' => SHOP_DELIVERY, 'delivery_mode' => 'separate', 'proof_cap' => 10.0, 'box' => ['host' => '', 'email' => '', 'pass' => ''], 'push' => 1, 'email_customers' => 1];
 }
 function shop_cfg_save(array $c): void { shop_kv_set('cfg', json_encode($c)); }
@@ -121,12 +162,14 @@ function shop_cfg_public(): array {   // what the shop page is told (no secrets,
     $c = shop_cfg();
     // prices arrive already worked out (served mode): the page never sees costs, suppliers or the profit rules
     return ['markup' => null, 'served' => true, 'dataUrl' => '/shop/api.php?a=pdata&f=', 'checkoutEnabled' => !shop_payable(), 'cutoffBufferHours' => (float) $c['buffer'],
+        'cutoffBuffers' => (object) array_combine(array_map('shop_pub_tag', array_keys(SHOP_SUPPLIERS)), array_map(function ($s) use ($c) { return shop_buffer($s, $c); }, array_keys(SHOP_SUPPLIERS))),
         'extraDays' => (int) $c['extra_day'], 'delivery' => shop_pub_rules($c['delivery']), 'issueDays' => shop_issue_days(), 'deliveryMode' => $c['delivery_mode'], 'spellCheckLive' => true, 'server' => true, 'discounts' => new stdClass()];
 }
 function shop_cfg_admin(): array {
     $c = shop_cfg(); $k = shop_stripe_key();
     $box = $c['box'];
-    return ['markup' => $c['markup'], 'pricing_default' => SHOP_PRICING, 'examples' => shop_markup_ok($c['markup']) && ($c['markup']['type'] ?? '') === 'model' ? shop_price_examples($c['markup']) : [], 'issue_days' => shop_issue_days(), 'checkout' => (int) $c['checkout'], 'buffer' => (float) $c['buffer'], 'extra_day' => (int) $c['extra_day'], 'discounts' => $c['discounts'],
+    return ['markup' => $c['markup'], 'pricing_default' => SHOP_PRICING, 'examples' => shop_markup_ok($c['markup']) && ($c['markup']['type'] ?? '') === 'model' ? shop_price_examples($c['markup']) : [], 'issue_days' => shop_issue_days(), 'checkout' => (int) $c['checkout'], 'buffer' => (float) $c['buffer'], 'buffer_sup' => (object) array_filter((array) $c['buffer_sup'], function ($v) { return $v !== null && $v !== ''; }),
+        'remind_days' => shop_remind_days($c), 'hold_days' => shop_hold_days($c), 'extra_day' => (int) $c['extra_day'], 'discounts' => $c['discounts'],
         'stripe' => $k !== '', 'stripe_own' => $c['stripe'] !== '', 'stripe_hint' => $k !== '' ? substr($k, 0, 8) . '…' . substr($k, -4) : '', 'stripe_test' => strpos($k, 'sk_test_') === 0,
         'use_jobs_stripe' => (int) $c['use_jobs_stripe'], 'delivery' => $c['delivery'], 'delivery_mode' => $c['delivery_mode'], 'proof_cap' => (float) $c['proof_cap'],
         'proof_spent' => round((float) shop_kv('pr-spent-' . date('Y-m'), '0'), 3), 'proof_checks' => (int) shop_kv('pr-n-' . date('Y-m'), '0'),
@@ -150,17 +193,25 @@ function shop_money(int $p): string { return '£' . number_format($p / 100, $p %
 function shop_wd(int $t): bool { $w = (int) date('N', $t); return $w < 6 && !in_array(date('Y-m-d', $t), SHOP_HOL, true); }
 function shop_next_wd(int $t): int { do { $t = strtotime('+1 day', $t); } while (!shop_wd($t)); return $t; }
 function shop_add_wd(int $n, int $from): int { for ($k = 0; $k < $n; $k++) $from = shop_next_wd($from); return $from; }
-/* When an option arrives if ordered (and artwork approved) at $now, and the deadline to get that date. $e = [days, cost, supplier, priceId, cutoffHour]. */
+/* When an option arrives if ordered (and artwork approved) at $now, and the deadline to get that date. $e = [days, cost, supplier, priceId, cutoffHour].
+   'deadline' = our order/approval deadline (supplier cut-off minus the buffer), 'sup_cut' = the supplier's own cut-off that day (Europe/London). */
 function shop_when(array $e, int $now = 0): array {
     $now = $now ?: now(); $c = shop_cfg();
-    $cut = (float) $e[4] - (float) $c['buffer'];
+    $buf = shop_buffer((string) $e[2], $c);
+    $cut = max(0.0, (float) $e[4] - $buf);
     $start = strtotime(date('Y-m-d 00:00:00', $now));
-    $h = (int) date('G', $now) + (int) date('i', $now) / 60;
+    $h = (int) date('G', $now) + (int) date('i', $now) / 60 + (int) date('s', $now) / 3600;
     if (!shop_wd($start) || $h >= $cut) $start = shop_next_wd($start);
-    $deadline = $start + (int) round($cut * 3600);
+    $deadline = shop_at($start, $cut);
     $arrive = shop_add_wd((int) $e[0] + (int) $c['extra_day'], $start);
-    return ['arrive' => $arrive, 'key' => date('Y-m-d', $arrive), 'deadline' => $deadline];
+    return ['arrive' => $arrive, 'key' => date('Y-m-d', $arrive), 'deadline' => $deadline, 'sup_cut' => shop_at($start, (float) $e[4]), 'buffer' => $buf];
 }
+/* A clock time on a day: $hours after midnight, London time (right on the days the clocks change too). */
+function shop_at(int $day, float $hours): int { return mktime(0, (int) round($hours * 60), 0, (int) date('n', $day), (int) date('j', $day), (int) date('Y', $day)); }
+/* The same for a saved order line (its supplier, speed and cut-off), e.g. when the customer approves a proof after ordering. */
+function shop_line_when(array $l, int $now = 0): array { return shop_when([(int) $l['days'], 0, (string) $l['supplier'], (string) $l['price_id'], (float) $l['cutoff']], $now); }
+/* The supplier's cut-off for a saved line's deadline day. */
+function shop_line_sup_cut(array $l): int { $d = (int) $l['deadline']; return $d ? shop_at(strtotime(date('Y-m-d 00:00:00', $d - 1)), (float) $l['cutoff']) : 0; }
 
 /* ---------------- products & prices ---------------- */
 function shop_product(string $pid): ?array {
@@ -656,7 +707,7 @@ function shop_email(array $o, string $subject, string $text): bool {
     catch (Throwable $e) { shop_ev((int) $o['id'], 'Email failed: ' . $e->getMessage()); return false; }
 }
 function shop_fdate(string $ymd): string { $t = strtotime($ymd); return $t ? date('l j F', $t) : $ymd; }
-/* Ready-written messages. Kinds: received, proof (we need their artwork / approval), dispatched, delayed. */
+/* Ready-written messages. Kinds: received, proof (we need their artwork / approval), remind (still waiting for it), dispatched, delayed. */
 function shop_msg(array $o, string $kind, array $x = []): array {
     $hi = 'Hi ' . ($o['first'] !== '' ? $o['first'] : 'there') . ',';
     $link = shop_order_url($o); $sig = "\n\nThanks,\nSummar\nSMR Graphics & Print\n07931 814538 · summar@smrgraphics.co.uk";
@@ -673,6 +724,10 @@ function shop_msg(array $o, string $kind, array $x = []): array {
             $l = $x['line'] ?? null;
             return ['Your proof for order ' . $o['no'] . ' is ready', $hi . "\n\nYour proof" . ($l ? ' for ' . $l['name'] : '') . " is ready. Please check it carefully and approve it here:\n" . $link
                 . "\n\nNothing is printed until you approve it, and your delivery date starts from then." . $sig];
+        case 'remind':
+            $l = $x['line'] ?? null; $art = $l && $l['status'] === 'art';
+            return ['Reminder: order ' . $o['no'] . ' is waiting for you', $hi . "\n\nJust a reminder: " . ($l ? 'your ' . $l['name'] : 'your order') . ($art ? ' is waiting for your artwork' : ' is waiting for you to approve your proof') . ". Nothing is printed until you approve it, and your delivery date starts from then.\n\n"
+                . ($art ? 'Upload your file here:' : 'Check and approve it here:') . "\n" . $link . "\n\nIf you need a hand, just reply to this email or message me on WhatsApp." . $sig];
         case 'dispatched':
             $l = $x['line'] ?? null; $tr = trim((string) ($x['tracking'] ?? ($l['tracking'] ?? '')));
             return ['Your order ' . $o['no'] . ' is on its way', $hi . "\n\nGood news: " . ($l ? 'your ' . $l['name'] : 'your order') . " has been dispatched" . ($l && ($l['new_arrive'] ?: $l['arrive']) ? ' and should arrive on ' . shop_fdate($l['new_arrive'] ?: $l['arrive']) : '') . '.'
@@ -849,10 +904,48 @@ function shop_tick(): array {
             $log[] = 'shop weekly re-check task';
         } catch (Throwable $e) { $log[] = 'shop recheck: ' . $e->getMessage(); }
     }
-    // a paid order with lines still not placed 2 hours before their cut-off: push once
-    foreach ($pdo->query("SELECT l.*, o.no FROM shop_lines l JOIN shop_orders o ON o.id = l.order_id WHERE o.status = 'paid' AND l.status = 'to_place' AND l.deadline > 0 AND l.deadline - " . now() . " BETWEEN 0 AND 7200")->fetchAll() as $l)
-        if (shop_kv('cutwarn-' . $l['id']) === '') { shop_kv_set('cutwarn-' . $l['id'], '1'); shop_push('⏰ Place ' . $l['no'] . ' now', $l['name'] . ' with ' . (SHOP_SUPPLIERS[$l['supplier']]['name'] ?? $l['supplier']) . ': cut-off ' . date('H:i', (int) $l['deadline']), 'shop-cut-' . $l['id']); }
+    // a paid order with lines still not placed 2 hours before the supplier's cut-off: push once
+    $now = now();
+    foreach ($pdo->query("SELECT l.*, o.no FROM shop_lines l JOIN shop_orders o ON o.id = l.order_id WHERE o.status = 'paid' AND l.status = 'to_place' AND l.deadline > 0 AND l.deadline > " . ($now - 12 * 3600))->fetchAll() as $l) {
+        $sc = shop_line_sup_cut($l); if ($sc - $now < 0 || $sc - $now > 7200) continue;
+        if (shop_kv('cutwarn-' . $l['id']) === '') { shop_kv_set('cutwarn-' . $l['id'], '1'); shop_push('⏰ Place ' . $l['no'] . ' now', $l['name'] . ' with ' . (SHOP_SUPPLIERS[$l['supplier']]['name'] ?? $l['supplier']) . ': their cut-off is ' . date('H:i', $sc), 'shop-cut-' . $l['id']); }
+    }
+    $log = array_merge($log, shop_wait_tick($now));
     shop_up_sweep();
+    return $log;
+}
+
+/* Paid orders still waiting for the customer's artwork or approval (owner 30 Nov): reminder emails after the set days (1 and 3),
+   then after the hold period (7) the line is put on hold and the owner is told once. Nothing is refunded, cancelled or switched off. */
+function shop_wait_since(array $l, array $o): int {
+    if ($l['status'] === 'art') return (int) $o['paid_at'];
+    if ($l['status'] !== 'proof' || !is_file(__DIR__ . '/proofs.php')) return 0;
+    require_once __DIR__ . '/proofs.php';   // only once a proof has been sent to them (a draft is still with us)
+    $st = proofs_db()->prepare("SELECT MAX(i.updated) FROM proof_items i JOIN proof_sets s ON s.id = i.set_id WHERE s.shop_line = ? AND s.archived = 0 AND i.status = 'waiting'"); $st->execute([(int) $l['id']]);
+    return (int) $st->fetchColumn();
+}
+function shop_wait_tick(int $now = 0): array {
+    $now = $now ?: now(); $c = shop_cfg(); $log = []; $rd = shop_remind_days($c); $hd = shop_hold_days($c);
+    foreach (shop_db()->query("SELECT l.* FROM shop_lines l JOIN shop_orders o ON o.id = l.order_id WHERE o.status = 'paid' AND l.status IN ('art','proof')")->fetchAll() as $l) {
+        $o = shop_order((int) $l['order_id']); $since = shop_wait_since($l, $o); if (!$since) continue;
+        $days = (int) floor(($now - $since) / 86400); $tag = $l['status'] . '-' . $since;
+        if ($days >= $hd) {
+            if (shop_kv('aphold-' . $l['id'] . '-' . $tag) === '') {
+                shop_kv_set('aphold-' . $l['id'] . '-' . $tag, (string) $now); shop_kv_set('aphold-' . $l['id'], (string) $now);
+                shop_ev((int) $o['id'], $l['name'] . ': on hold, no ' . ($l['status'] === 'art' ? 'artwork' : 'approval') . ' after ' . $hd . ' days. Nothing has been cancelled or refunded: decide what to do.', (int) $l['id']);
+                shop_push('⏸ ' . $o['no'] . ' on hold', $l['name'] . ': still no ' . ($l['status'] === 'art' ? 'artwork' : 'approval') . ' after ' . $hd . ' days. Decide what to do.', 'shop-hold-' . $l['id']);
+                $log[] = 'shop hold ' . $o['no'];
+            }
+            continue;
+        }
+        $due = 0; foreach ($rd as $d) if ($days >= $d) $due = $d;
+        if ($due && shop_kv('aprem-' . $l['id'] . '-' . $tag . '-' . $due) === '') {
+            foreach ($rd as $d) if ($d <= $due) shop_kv_set('aprem-' . $l['id'] . '-' . $tag . '-' . $d, (string) $now);   // one email, even if two reminders fell due together
+            $sent = (int) $c['email_customers'] && shop_email_tpl($o, 'remind', ['line' => $l]);
+            shop_ev((int) $o['id'], $l['name'] . ': ' . $due . '-day reminder ' . ($sent ? 'emailed' : 'due (not emailed: send it from the order)'), (int) $l['id']);
+            $log[] = 'shop reminder ' . $o['no'];
+        }
+    }
     return $log;
 }
 
@@ -862,7 +955,7 @@ function shop_line_row(array $l): array {
     return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'pid' => $l['pid'], 'name' => $l['name'], 'sel' => $sel, 'spec' => $l['spec'], 'qty' => (int) $l['qty'],
         'supplier' => $l['supplier'], 'supplier_name' => SHOP_SUPPLIERS[$l['supplier']]['name'] ?? $l['supplier'], 'supplier_site' => SHOP_SUPPLIERS[$l['supplier']]['site'] ?? '',
         'price_id' => $l['price_id'], 'days' => (int) $l['days'], 'cutoff' => (float) $l['cutoff'], 'cost' => (int) $l['cost'], 'sell' => (int) $l['sell'], 'arrive' => $l['arrive'], 'new_arrive' => $l['new_arrive'],
-        'deadline' => (int) $l['deadline'], 'art_mode' => $l['art_mode'], 'files' => json_decode($l['files'], true) ?: [], 'proof' => json_decode($l['proof'], true) ?: [], 'brief' => json_decode($l['brief'], true) ?: [],
+        'deadline' => (int) $l['deadline'], 'sup_cut' => shop_line_sup_cut($l), 'next' => in_array($l['status'], ['art', 'proof', 'design'], true) && (int) $l['deadline'] <= now() ? (function ($w) { return ['deadline' => $w['deadline'], 'arrive' => $w['key'], 'sup_cut' => $w['sup_cut']]; })(shop_line_when($l)) : null, 'buffer' => shop_buffer((string) $l['supplier']), 'held' => in_array($l['status'], ['art', 'proof'], true) ? (int) shop_kv('aphold-' . $l['id'], '0') : 0, 'art_mode' => $l['art_mode'], 'files' => json_decode($l['files'], true) ?: [], 'proof' => json_decode($l['proof'], true) ?: [], 'brief' => json_decode($l['brief'], true) ?: [],
         'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? $l['status'], 'sup_no' => $l['sup_no'], 'sup_at' => (int) $l['sup_at'], 'sup_paid' => (int) $l['sup_paid'],
         'tracking' => $l['tracking'], 'notes' => $l['notes']];
 }
@@ -881,7 +974,7 @@ function shop_order_row(array $o, bool $full = false): array {
         $r += ['deliver' => json_decode($o['deliver'], true) ?: [], 'bill' => json_decode($o['bill'], true) ?: [], 'po' => $o['po'], 'dnotes' => $o['dnotes'], 'updates_ok' => (int) $o['updates_ok'],
             'items' => (int) $o['items'], 'delivery' => (int) $o['delivery'], 'discount' => (int) $o['discount'], 'disc_code' => $o['disc_code'], 'sup_delivery' => (int) $o['sup_delivery'],
             'stripe_pi' => $o['stripe_pi'], 'invoice' => shop_invoice_url($o), 'url' => shop_order_url($o), 'notes' => $o['notes'], 'events' => $st->fetchAll(), 'issue_list' => array_map(function ($i) { $i['photos'] = json_decode($i['photos'], true) ?: []; return $i; }, $is->fetchAll()),
-            'mail' => $ml->fetchAll(), 'msgs' => ['received' => shop_msg($o, 'received'), 'proof' => shop_msg($o, 'proof'), 'dispatched' => shop_msg($o, 'dispatched'), 'delayed' => shop_msg($o, 'delayed')]];
+            'mail' => $ml->fetchAll(), 'msgs' => ['received' => shop_msg($o, 'received'), 'proof' => shop_msg($o, 'proof'), 'remind' => shop_msg($o, 'remind', ['line' => (function ($o) { foreach (shop_lines((int) $o['id']) as $l) if (in_array($l['status'], ['art', 'proof'], true)) return $l; return null; })($o)]), 'dispatched' => shop_msg($o, 'dispatched'), 'delayed' => shop_msg($o, 'delayed')]];
     }
     return $r;
 }
@@ -892,7 +985,7 @@ function shop_order_public(array $o): array {
         'lines' => array_map(function ($l) use ($o) { $p = json_decode($l['proof'], true) ?: [];
             $why = shop_issue_open_why($o, $l);
             return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'pid' => $l['pid'] ?? '', 'sel' => json_decode($l['sel'] ?? '{}', true) ?: new stdClass(), 'can_report' => $why === '', 'report_why' => $why, 'name' => $l['name'], 'qty' => (int) $l['qty'], 'spec' => $l['spec'], 'sell' => (int) $l['sell'], 'arrive' => $l['new_arrive'] ?: $l['arrive'], 'delayed' => $l['new_arrive'] !== '',
-                'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? '', 'tracking' => $l['tracking'], 'art_mode' => $l['art_mode'],
+                'from_approval' => in_array($l['status'], ['art', 'proof', 'design'], true) ? (int) $l['days'] + (int) shop_cfg()['extra_day'] : 0, 'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? '', 'tracking' => $l['tracking'], 'art_mode' => $l['art_mode'],
                 'proof' => $p ? ['status' => $p['status'] ?? '', 'by' => $p['by'] ?? '', 'at' => $p['at'] ?? '', 'ref' => substr((string) (($p['files_sha256'][0] ?? '') ?: ($p['hash'] ?? '')), 0, 12)] : null]; }, shop_lines((int) $o['id']))];
 }
 function shop_summary(): array {

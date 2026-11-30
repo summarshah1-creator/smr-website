@@ -483,7 +483,7 @@ function marks(job, i, guides, list) {
 }
 const BAD_BLOCKS = true;   // "Needs fixing" problems can't be approved as they are: upload a new file or let us fix it
 function open(job, opt) {
-  // opt: { title, onDone(result), onRedesign(ideas), onReplace() }
+  // opt: { title, onDone(result), onRedesign(ideas), onReplace(), when: text or () => text (approve-by / new date), team: person-check line }
   const prev = document.activeElement;
   let el;
   if (pending && document.body.contains(pending.el)) { el = pending.el; pending = null; el.setAttribute('aria-label', 'Your proof'); }
@@ -510,6 +510,7 @@ function open(job, opt) {
     const nameOK = st.name.trim().split(/\s+/).length >= 2;
     const ideas = [...new Set(job.issues.map(x => x.design).filter(Boolean))];
     const mode = st.mode || (verdict === 'bad' && BAD_BLOCKS ? null : 'approve');
+    const whenTxt = typeof opt.when === 'function' ? opt.when() : (opt.when || '');
     const full = STEPS.slice(0, 5).map(([k, t]) => {
       const iss = job.issues.filter(x => STEP_OF[x.key] === k), ok = job.log[k] || [];
       const tag = { bad: 'Can’t print yet', warn: 'Please check', fixed: 'Fixed for you', note: 'Good to know' };
@@ -520,7 +521,7 @@ function open(job, opt) {
       <header class="pf-h"><div><b>Your proof</b><span>${esc(opt.title || '')}</span></div><button type="button" class="pf-x" aria-label="Close">×</button></header>
       <div class="pf-body"><div class="pf-cols">
         <div class="pf-pages">
-          <div class="pf-verdict ${verdict}" role="status"><i aria-hidden="true"></i><div><b>${head}</b><span>${sub}</span></div></div>
+          <div class="pf-verdict ${verdict}" role="status"><i aria-hidden="true"></i><div><b>${head}</b><span>${sub}</span>${opt.team ? `<span class="pf-team">${esc(opt.team)}</span>` : ''}</div></div>
           ${job.sp.mm && !job.sp.template ? `<div class="pf-leg"><label><input type="checkbox" id="pf-guides" ${st.guides ? 'checked' : ''}> Show cut lines</label>${st.guides ? '<span class="t">Cut line</span><span class="s">Keep text inside</span><span class="b">Trimmed off</span>' : ''}</div>` : ''}
           ${job.pages.map((p, i) => `<figure class="pf-pg" id="pf-p${i}"><div class="pf-img"><img src="${p.src}" alt="${job.pages.length > 1 ? 'Page ' + (i + 1) + ' of your' : 'Your'} design" width="${p.canvas.width}" height="${p.canvas.height}">${marks(job, i, st.guides, list)}</div>${job.pages.length > 1 ? `<figcaption>${job.sp.sides === 2 && job.pages.length === 2 ? (i ? 'Back' : 'Front') : 'Page ' + (i + 1)}</figcaption>` : ''}</figure>`).join('')}
         </div>
@@ -535,6 +536,7 @@ function open(job, opt) {
           <section class="pf-ok">
           ${mode === 'approve' ? `
             <h3>Approve your proof</h3>
+            ${whenTxt ? `<p class="pf-when${/has passed/.test(whenTxt) ? ' moved' : ''}">${esc(whenTxt)}</p>` : ''}
             <p class="pf-small">Nothing is printed until you approve it. We print your text exactly as it is in your file. Please tick each one once you’ve checked it:</p>
             ${CHECKS.map((c, i) => `<label class="pf-tick"><input type="checkbox" data-tick="${i}" ${st.ticks[i] ? 'checked' : ''}> ${esc(c)}</label>`).join('')}
             <div class="field"><label for="pf-name">Your full name</label><input id="pf-name" autocomplete="name" value="${esc(st.name)}" placeholder="First and last name"></div>
