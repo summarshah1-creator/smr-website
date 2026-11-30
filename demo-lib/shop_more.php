@@ -8,7 +8,7 @@ if (!defined('SMR_DEMO')) { http_response_code(404); exit; }
    Profit per line = max(min, base + banded % of cost). The card fee (cardPct % + cardFixed) is covered.
    Price = nearest whole pound ending in one of `ends`; rounded down only if that loses ≤ maxDown of profit, else up.
    Same maths as priceFor() in shop/app.js (checked by .github/tools/shop_test.php). */
-const SHOP_PRICING = ['type' => 'model', 'min' => 10, 'base' => 5, 'bands' => [[100, 25], [1000000000, 10]], 'ends' => [5, 9], 'maxDown' => 1.5, 'cardPct' => 1.5, 'cardFixed' => 0.2];
+const SHOP_PRICING = ['type' => 'model', 'min' => 5, 'base' => 0, 'bands' => [[300, 20], [1000000000, 15]], 'ends' => [5, 9], 'maxDown' => 2, 'cardPct' => 1.5, 'cardFixed' => 0.2];
 
 function shop_model_ok($m): bool {
     if (!is_array($m) || ($m['type'] ?? '') !== 'model') return false;
@@ -85,7 +85,7 @@ function shop_pub_rules(array $rules): array {
 /* Quantity ladder (owner, 30 Nov 2026): within each delivery speed, each bigger quantity costs clearly more than the one below,
    so every quantity is a real choice and the bigger ones still earn. Step = about 40% of the price below for double the quantity
    (scaled to the jump: 25→50 = +40%, 100→110 = +4%), never under £3 or over £10, then up to the next price ending in 5/9.
-   A quantity is never raised more than max(£10, 25%) above its normal price. The smallest quantity alone may be LOWERED so the
+   A quantity is never raised more than max(£5, 15%) above its normal price. The smallest quantity alone may be LOWERED so the
    second one can stay at its normal price (down to 30% of cost profit after the card fee, at most £6, at least £3).
    Same as ladder() in shop/app.js. Returns [qty][index] => [ladder price, normal price] in whole pounds. */
 function shop_ends_ok(int $n, array $m): bool { return in_array((($n % 10) + 10) % 10, array_map('intval', $m['ends'] ?? [5, 9]), true); }
@@ -116,7 +116,7 @@ function shop_ladder(array $byQ, array $c): array {
         for ($k = 1; $k < count($lq); $k++) {
             $q = $lq[$k]; $pq = $lq[$k - 1]; $nb = $base[$q];
             $t = shop_up59((int) ceil($L[$pq] + shop_lstep($L[$pq], (float) $pq, (float) $q) - 1e-9), $m);
-            $cap = shop_dn59((int) floor($nb + max(10.0, 0.25 * $nb)), $m);
+            $cap = shop_dn59((int) floor($nb + max(5.0, 0.15 * $nb)), $m);
             $L[$q] = max($nb, min($t, $cap));
         }
         foreach ($L as $q => $lp) foreach ($info[$q] as $i => $x) if ($x[0] === $d)

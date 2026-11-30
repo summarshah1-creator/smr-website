@@ -47,17 +47,17 @@ ok(shop_payable() === ['off', 'stripe'] || shop_payable() === ['off'], 'pricing 
 ok(shop_cfg_public()['checkoutEnabled'] === false && shop_cfg_public()['markup'] === null && !empty(shop_cfg_public()['served']), 'page told checkout is locked, and gets no pricing rules');
 
 section('Pricing model (project doc examples)');
-$doc = [20 => 29, 40 => 55, 60 => 79, 80 => 105, 100 => 129, 150 => 185, 200 => 239, 300 => 349, 500 => 569, 1000 => 1119];
+$doc = [20 => 25, 40 => 49, 60 => 75, 80 => 95, 100 => 119, 150 => 179, 200 => 239, 300 => 359, 500 => 589, 1000 => 1165];   // 20% profit, £5 minimum, 15% over £300 (owner, 30 Nov 2026)
 foreach ($doc as $c0 => $want) ok(shop_price_total($c0, SHOP_PRICING) === $want, "cost £$c0 (card fee in) → £$want (got £" . shop_price_total($c0, SHOP_PRICING) . ')');
 ok(array_column(shop_price_examples(SHOP_PRICING), 'price') === array_values($doc), 'SMR Admin examples table matches the doc');
 $okEnds = true; $okFee = true; $okProfit = true;
 for ($x = 1; $x <= 1500; $x += 0.37) { $pr = shop_price_for($x, SHOP_PRICING); if (!in_array($pr % 10, [5, 9], true)) $okEnds = false;
-    $fee = 0.2 + 0.015 * $pr; $prof = $pr - $x - $fee; $tgt = shop_target_profit($x + $fee, SHOP_PRICING); if ($prof < $tgt - 1.5 - 0.01) $okProfit = false; if ($prof < 0) $okFee = false; }
+    $fee = 0.2 + 0.015 * $pr; $prof = $pr - $x - $fee; $tgt = shop_target_profit($x + $fee, SHOP_PRICING); if ($prof < $tgt - 2 - 0.01) $okProfit = false; if ($prof < 0) $okFee = false; }
 ok($okEnds, 'every price ends in 5 or 9');
 ok($okFee, 'card fee always covered');
-ok($okProfit, 'never more than £1.50 under the target profit');
+ok($okProfit, 'never more than £2 under the target profit');
 ok(shop_sell(23.4) === shop_price_for(23.4, SHOP_PRICING) * 100, 'shop_sell uses the model by default');
-ok(shop_model_clean(['type' => 'model', 'min' => 10, 'base' => 5, 'bands' => [[100, 25], [0, 10]], 'ends' => [9, 5], 'maxDown' => 1.5, 'cardPct' => 1.5, 'cardFixed' => .2]) == SHOP_PRICING, 'settings form figures clean up to the standard model');
+ok(shop_model_clean(['type' => 'model', 'min' => 5, 'base' => 0, 'bands' => [[300, 20], [0, 15]], 'ends' => [9, 5], 'maxDown' => 2, 'cardPct' => 1.5, 'cardFixed' => .2]) == SHOP_PRICING, 'settings form figures clean up to the standard model');
 ok(shop_model_clean(['min' => -1, 'base' => 5, 'bands' => [[100, 25]], 'ends' => [5], 'maxDown' => 1, 'cardPct' => 1, 'cardFixed' => 0]) === null, 'bad figures refused');
 
 section('Customer price data (no costs or suppliers)');

@@ -48,7 +48,7 @@ function sell(cost) {
 }
 /* Quantity ladder (owner, 30 Nov 2026), preview only (the live server sends prices with it done). Same as shop_ladder() in
    demo-lib/shop_more.php: per delivery speed, each bigger quantity costs clearly more than the one below (about +40% for double
-   the quantity, steps £3–£10, never more than max(£10, 25%) over its normal price); the smallest quantity alone may drop (to 30%
+   the quantity, steps £3–£10, never more than max(£5, 15%) over its normal price); the smallest quantity alone may drop (to 30%
    of cost profit, £3–£6) so the second keeps its normal price. Sets e[6] = ladder price, e[7] = normal price (whole pounds). */
 const okE = (n, M) => (M.ends || [5, 9]).map(Number).includes(((n % 10) + 10) % 10);
 const up59 = (n, M) => { while (!okE(n, M)) n++; return n; }, dn59 = (n, M) => { while (n > 0 && !okE(n, M)) n--; return n; };
@@ -67,7 +67,7 @@ function ladder(byQ) {
     const L = { [lq[0]]: base[lq[0]] };
     if (lq.length > 1) { const want = dn59(Math.floor(base[lq[1]] - lstep(base[lq[0]], lq[0], lq[1])), M); if (want < base[lq[0]]) L[lq[0]] = Math.max(want, Math.min(base[lq[0]], floorPrice(bc[lq[0]], M))); }
     for (let k = 1; k < lq.length; k++) { const q = lq[k], pq = lq[k - 1], nb = base[q];
-      const t = up59(Math.ceil(L[pq] + lstep(L[pq], pq, q) - 1e-9), M), cap = dn59(Math.floor(nb + Math.max(10, .25 * nb)), M);
+      const t = up59(Math.ceil(L[pq] + lstep(L[pq], pq, q) - 1e-9), M), cap = dn59(Math.floor(nb + Math.max(5, .15 * nb)), M);
       L[q] = Math.max(nb, Math.min(t, cap)); }
     for (const q of lq) for (const e of byQ[q]) if (e[0] === d) e[6] = L[q] < e[7] ? Math.max(L[q], floorPrice(e._c, M)) : Math.max(L[q], e[7]);
   }
