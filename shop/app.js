@@ -124,7 +124,7 @@ async function product(id) {
   return PROD[id];
 }
 // product picture: the photo for hand-built products, a drawn sample for the rest
-const pimg = (p, size = 400) => p.img ? `src="img/p-${p.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
+const pimg = (p, size = 400) => p.img ? `src="img/p-${p.img}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
 function fillThumbs(root) { if (window.Thumb && INDEX) Thumb.fill(root || app, id => INDEX.products.find(x => x.id === id)); }
 // big products keep their prices in smaller files (per size, or size + pages); load the one we need
 async function ensurePrices(p, sel) {
