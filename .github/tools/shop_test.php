@@ -329,6 +329,35 @@ $pubo = shop_order_public(shop_order((int) $o['id']));
 ok($pubo['lines'][0]['pid'] !== '' && is_array($pubo['lines'][0]['sel']) && array_key_exists('can_report', $pubo['lines'][0]), 'order page has what it needs to reorder');
 ok($leak(json_encode($pubo)) === '', 'order page shows no supplier names');
 
+section('Vistaprint Correx A-Boards (new supplier VP)');
+$c = shop_cfg(); $c['markup'] = SHOP_PRICING; shop_cfg_save($c);
+$vsel = ['Size' => '50 x 70 cm', 'Printed sides' => 'Double sided', 'Material' => '5mm Correx'];
+$ve = shop_entries('correx-a-boards', $vsel, 1);
+ok(is_array($ve) && $ve[0][2] === 'VP' && abs($ve[0][1] - 60.09) < .001 && $ve[0][3] === 'VP-AFRAME-5070-q1' && (int) $ve[0][0] === 6 && (float) $ve[0][4] === 20.0, 'Correx A-Board 50 x 70 cm × 1 = Vistaprint £60.09, standard 6 business days, order by 8pm, price ID VP-AFRAME-5070-q1');
+$VQ = shop_quote([['pid' => 'correx-a-boards', 'sel' => $vsel, 'qty' => 1, 'days' => '2999-12-31']], '', $NOW);
+$vl = $VQ['lines'][0];
+ok($vl['supplier'] === 'VP' && $vl['cost'] === 6009 && $vl['sell'] % 100 === 0 && in_array(($vl['sell'] / 100) % 10, [5, 9], true) && $vl['sell'] - $vl['cost'] >= 500, 'priced through the normal model: cost £60.09 → ' . shop_money($vl['sell']));
+$big = shop_entries('correx-a-boards', ['Size' => '65 x 100 cm'] + $vsel, 50);
+ok($big && abs($big[0][1] - 3857.93) < .001, '65 x 100 cm × 50 = £3,857.93');
+ok(shop_entries('correx-a-boards', ['Size' => 'A1'] + $vsel, 1) === null, 'only Vistaprint\'s two sizes are sold');
+ok(isset(SHOP_SUPPLIERS['VP'], SHOP_DELIVERY['VP']) && shop_line_fee('VP', 54.99, SHOP_DELIVERY) === 5.99 && shop_line_fee('VP', 55, SHOP_DELIVERY) === 0.0, 'Vistaprint delivery: £5.99 under £55, free from £55 inc VAT');
+ok($vl['delivery_cost'] === 0 && $vl['cost'] + $vl['delivery_cost'] + 500 <= $vl['sell'], 'A-board cost + delivery (free over £55) + profit all in the price');
+$pub = json_encode(shop_cfg_public()); ok(stripos($pub, 'vistaprint') === false, 'customers never see the Vistaprint name');
+
+section('Supplier links on order lines (SMR Admin)');
+$vk = shop_sup_link('VP-AFRAME-5070-q1');
+ok($vk['supplier_url'] === 'https://www.vistaprint.co.uk/signs-posters/point-of-sale-displays/corrugated-a-frame-signs' && strpos($vk['supplier_spec'], 'Size: 50 x 70 cm') !== false, 'Vistaprint price ID → product page + spec in their words');
+$ipk = shop_sup_link('IP-000039-4WD');
+ok(strpos($ipk['supplier_url'], 'https://www.instantprint.co.uk/flyers-leaflets/') === 0 && $ipk['supplier_deep'] && strpos($ipk['supplier_url'], 'quantity=25') !== false && strpos($ipk['supplier_url'], 'turnaround-2=4-working-days-2') !== false, 'instantprint deep link carries the options, quantity and speed');
+$miss = 0; $seen = 0;
+foreach (['posters', 'flyers', 'business-cards', 'a-boards', 'correx-a-boards'] as $pp) { $pr = shop_product($pp); if (!$pr) continue; foreach (array_slice($pr['prices'], 0, 5, true) as $byq) foreach ($byq as $es) foreach ($es as $e1) { $seen++; if (shop_sup_link((string) $e1[3])['supplier_url'] === '') $miss++; } }
+ok($seen > 0 && $miss === 0, "every sampled price ID has a supplier link ($seen checked)");
+ok(shop_sup_link('nope')['supplier_url'] === '', 'unknown price ID gives no link');
+$vr = shop_create(['customer' => $cust, 'lines' => [['pid' => 'correx-a-boards', 'sel' => $vsel, 'qty' => 2, 'artMode' => 'later']], 'terms' => 1], $NOW);
+$vrow = shop_order_row(shop_order((int) $vr['order']['id']), true)['lines'][0];
+ok($vrow['supplier_name'] === 'Vistaprint' && strpos($vrow['supplier_url'], 'vistaprint.co.uk') !== false && $vrow['price_id'] === 'VP-AFRAME-5070-q2' && $vrow['supplier_turn'] !== '', 'order line in SMR Admin shows supplier, link, price ID and speed');
+ok(!isset(shop_order_row(shop_order((int) $vr['order']['id']))['lines'][0]['supplier_url']), 'order list (not the detail view) skips the link lookup');
+
 section('Tick');
 $log = shop_tick();
 ok(is_array($log), 'tick runs (' . implode('; ', $log) . ')');

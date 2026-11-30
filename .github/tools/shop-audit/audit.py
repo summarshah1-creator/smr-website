@@ -7,7 +7,7 @@ NOW = datetime.datetime(2026, 11, 30, 10, 0)
 HOL = {'2026-12-25', '2026-12-28', '2027-01-01', '2027-04-02', '2027-04-05', '2027-05-03', '2027-05-31', '2027-08-30'}
 cfg = open('site/config.js').read()
 BUF = float(re.search(r'cutoffBufferHours:\s*([\d.]+)', cfg).group(1))
-DEL = {'IP': (5.99, 75, None, False), 'SP': (0, None, None, False), 'CPO': (0, None, None, False), 'BP': (4.95, None, None, True), 'EE': (5, None, 100, True), 'VB': (14.99, None, None, False)}
+DEL = {'IP': (5.99, 75, None, False), 'SP': (0, None, None, False), 'CPO': (0, None, None, False), 'BP': (4.95, None, None, True), 'EE': (5, None, 100, True), 'VB': (14.99, None, None, False), 'VP': (5.99, None, 55, False)}
 def fee(s, c):
     f, ex, inc, _ = DEL[s]
     if ex and c / 1.2 >= ex: return 0

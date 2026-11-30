@@ -74,6 +74,30 @@ function shop_read_json(string $name): ?array {
     $j = json_decode($s, true);
     return is_array($j) ? $j : null;
 }
+
+/* Where to place an order line (SMR Admin only, never sent to customers): the supplier's product page for that price ID,
+   deep-linked with the options, quantity and turnaround where the supplier's URL takes them (instantprint), the spec in
+   the supplier's own words and its turnaround name. Built by the shop work folder's sup_links.py into shop/data/sup/
+   (<n>.json.php = base64 of gzipped JSON chunks of sorted price IDs; index.json.php lists each chunk's first ID). */
+function shop_sup_link(string $priceId, int $qty = 0): array {
+    static $ix = null, $ch = [];
+    $none = ['supplier_url' => '', 'supplier_spec' => '', 'supplier_turn' => '', 'supplier_deep' => false];
+    if ($ix === null) { $s = is_file(SHOP_DATA . '/sup/index.json.php') ? (string) file_get_contents(SHOP_DATA . '/sup/index.json.php') : ''; $nl = strpos($s, "\n"); $j = $nl === false ? null : json_decode(substr($s, $nl + 1), true); $ix = (array) ($j['first'] ?? []); }
+    if ($priceId === '' || !$ix) return $none;
+    $lo = 0; $hi = count($ix) - 1; $n = -1;
+    while ($lo <= $hi) { $m = ($lo + $hi) >> 1; if (strcmp($ix[$m], $priceId) <= 0) { $n = $m; $lo = $m + 1; } else $hi = $m - 1; }
+    if ($n < 0) return $none;
+    if (!isset($ch[$n])) {
+        $f = SHOP_DATA . '/sup/' . $n . '.json.php'; $c = null;
+        if (is_file($f)) { $s = (string) file_get_contents($f); $nl = strpos($s, "\n"); $z = $nl === false ? false : base64_decode(substr($s, $nl + 1), true); $g = $z === false ? false : @gzdecode($z); $c = $g === false ? null : json_decode($g, true); }
+        $ch[$n] = is_array($c) ? $c : [];
+    }
+    $c = $ch[$n]; $e = $c['m'][$priceId] ?? null;
+    if (!is_array($e)) return $none;
+    $u = (string) ($c['u'][$e[0]] ?? ''); $deep = isset($e[3]);
+    if ($deep) $u .= (strpos($u, '?') === false ? '?' : '&') . (string) ($c['q'][$e[3]] ?? '');
+    return ['supplier_url' => preg_match('~^https://~', $u) ? $u : '', 'supplier_spec' => (string) ($c['s'][$e[1]] ?? ''), 'supplier_turn' => (string) ($c['t'][$e[2]] ?? ''), 'supplier_deep' => $deep];
+}
 /* Supplier codes are never shown to customers: each supplier gets an anonymous tag. */
 function shop_pub_tag(string $s): string { $i = array_search($s, array_keys(SHOP_SUPPLIERS), true); return 's' . ($i === false ? 0 : $i + 1); }
 /* What the page is told about delivery: tags only, no names or fees (prices already carry them). */

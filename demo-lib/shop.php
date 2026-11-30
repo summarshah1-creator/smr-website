@@ -19,6 +19,7 @@ const SHOP_SUPPLIERS = [
     'BP' => ['name' => 'Banana Print', 'site' => 'https://www.banana-print.co.uk', 'domains' => ['banana-print.co.uk']],
     'VB' => ['name' => 'Vinyl Banners Printing', 'site' => 'https://vinylbannersprinting.co.uk', 'domains' => ['vinylbannersprinting.co.uk']],
     'EE' => ['name' => 'Elegant Event Essentials', 'site' => 'https://www.eleganteventessentials.co.uk', 'domains' => ['eleganteventessentials.co.uk']],
+    'VP' => ['name' => 'Vistaprint', 'site' => 'https://www.vistaprint.co.uk', 'domains' => ['vistaprint.co.uk', 'vistaprint.com']],
 ];
 /* What SMR pays each supplier for delivery (pounds inc VAT). Same as shop/config.js; editable in SMR Admin → Shop → Settings. */
 /* bundle = the supplier charges once per order (confirmed from its own published wording); otherwise every item is costed with its own charge.
@@ -30,6 +31,7 @@ const SHOP_DELIVERY = [
     'BP' => ['name' => 'Banana Print', 'fee' => 4.95, 'bundle' => true, 'together' => true],
     'EE' => ['name' => 'Elegant Event Essentials', 'fee' => 5, 'freeOverIncVat' => 100, 'bundle' => true, 'together' => true],
     'VB' => ['name' => 'Vinyl Banners Printing', 'fee' => 14.99, 'bundle' => false],   // £9.99 / £14.99 next day from their page data; owner to confirm
+    'VP' => ['name' => 'Vistaprint', 'fee' => 5.99, 'freeOverIncVat' => 55, 'bundle' => false],   // standard delivery (vistaprint.co.uk/delivery, 30 Nov): £5.99, free from £55 inc VAT; 6 business days, order by 8pm; per order or per item not confirmed: costed per item
 ];
 const SHOP_HOL = ['2026-12-25', '2026-12-28', '2027-01-01', '2027-04-02', '2027-04-05', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'];
 /* Mainland UK only for now (owner 30 Nov): Northern Ireland, Highlands & Islands, Isle of Man, Channel Islands, Scilly. */
@@ -844,6 +846,7 @@ function shop_line_row(array $l): array {
 }
 function shop_order_row(array $o, bool $full = false): array {
     $lines = array_map('shop_line_row', shop_lines((int) $o['id']));
+    if ($full) foreach ($lines as &$ln) $ln += shop_sup_link($ln['price_id'], $ln['qty']); unset($ln);   // owner only: where to place it
     $r = ['id' => (int) $o['id'], 'no' => $o['no'], 'token' => $o['token'], 'status' => $o['status'], 'status_label' => SHOP_ORDER_ST[$o['status']] ?? $o['status'], 'name' => trim($o['first'] . ' ' . $o['last']),
         'company' => $o['company'], 'email' => $o['email'], 'phone' => $o['phone'], 'total' => (int) $o['total'], 'cost' => (int) $o['cost'] + (int) $o['sup_delivery'], 'paid_at' => (int) $o['paid_at'],
         'margin' => (int) $o['total'] - (int) $o['cost'] - (int) $o['sup_delivery'] - (int) $o['refunded'], 'refunded' => (int) $o['refunded'], 'created' => (int) $o['created'],
