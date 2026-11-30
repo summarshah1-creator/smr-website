@@ -1,7 +1,7 @@
 name: Fetch product reference photos
 on:
   push:
-    branches: ['refs/**']
+    branches: ['ref-photos']
     paths: ['ref-inbox/**']
 permissions:
   contents: write
