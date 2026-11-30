@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: ref-photos }
       - run: python3 .github/tools/fetch_tpl.py
+      - run: python3 .github/tools/fetch_html.py
       - run: |
           git config user.name "smr-bot"; git config user.email "bot@smrgraphics.co.uk"
-          git add tpl-out; git commit -m "Supplier templates" || exit 0; git push
+          git add tpl-out html-out; git commit -m "Supplier templates" || exit 0; git push
