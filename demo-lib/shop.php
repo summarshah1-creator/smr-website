@@ -146,9 +146,15 @@ function shop_product(string $pid): ?array {
     static $cache = [];
     if (!preg_match('/^[a-z0-9-]{2,40}$/', $pid)) return null;
     if (isset($cache[$pid])) return $cache[$pid];
-    static $ix = null, $soon = [], $bund = [];
-    if ($ix === null) { $ix = []; $j = shop_read_json('index.json'); foreach (($j['products'] ?? []) as $e) { if (!empty($e['soon']) || !empty($e['hold'])) $soon[$e['id']] = 1; if (!empty($e['f'])) $ix[$e['id']] = $e['f']; } }
+    static $ix = null, $soon = [], $bund = [], $lst = [];
+    if ($ix === null) { $ix = []; $j = shop_read_json('index.json'); foreach (($j['products'] ?? []) as $e) { if (!empty($e['soon']) || !empty($e['hold'])) $soon[$e['id']] = 1; if (!empty($e['f'])) $ix[$e['id']] = $e['f']; if (!empty($e['base']) && is_array($e['fix'] ?? null)) $lst[$e['id']] = $e; } }
     if (isset($soon[$pid])) return null; // "coming soon" or on hold for the owner to review: can't be priced or ordered
+    if (isset($lst[$pid])) { // a listing (A5 Flyers, A4 Tri-Fold Leaflets…) = its base product with some options fixed
+        $e = $lst[$pid]; $p = $e['base'] !== $pid ? shop_product((string) $e['base']) : null; if (!$p) return null;
+        foreach ($e['fix'] as $o => $a) { $i = array_search($o, $p['opts'], true); if ($i === false || !is_array($a)) return null; $p['values'][$i] = array_values(array_intersect($p['values'][$i], $a)); }
+        $p['id'] = $pid; $p['name'] = (string) $e['name']; $p['fix'] = $e['fix']; $p['base'] = $e['base'];
+        return $cache[$pid] = $p;
+    }
     if (shop_data_file($pid . '.json') !== '') $p = shop_read_json($pid . '.json');
     else { // small products share one file per category (index.json says which)
         $bf = $ix[$pid] ?? '';
@@ -165,6 +171,7 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
     $p = shop_product($pid); if (!$p) return null;
     $vals = [];
     foreach ($p['opts'] as $o) { if (!isset($sel[$o]) || !is_string($sel[$o])) return null; $vals[] = $sel[$o]; }
+    foreach (($p['fix'] ?? []) as $o => $a) if (!in_array($sel[$o], $a, true)) return null;   // a listing only sells its own sizes / folds
     $key = implode('|', $vals);
     $prices = $p['prices'];
     if (!isset($prices[$key]) && !empty($p['chunks']['files'])) {

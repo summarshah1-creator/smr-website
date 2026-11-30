@@ -162,6 +162,32 @@ $Qb = shop_quote([['pid' => 'business-cards', 'sel' => $bsel, 'qty' => 100]], ''
 $e0 = $Qb['lines'][0];
 ok($Qb['delivery'] === 0 && $e0['sell'] === shop_sell($e0['cost'] / 100 + shop_line_fee($e0['supplier'], $e0['cost'] / 100, $R0), shop_cfg()['markup']), 'customer pays no delivery line; the supplier charge is in the item price');
 
+section('Flyer and folded leaflet listings (A5 Flyers, A4 Tri-Fold Leaflets…)');
+$LST = array_values(array_filter(shop_read_json('index.json')['products'], function ($e) { return !empty($e['base']) && is_array($e['fix'] ?? null); }));
+ok(count($LST) >= 50, 'listings are in the index (' . count($LST) . ')');
+$lfail = []; $qfail = []; $QTY = [100, 250, 500, 1000, 50, 25, 2000, 5000, 10];
+foreach ($LST as $L) {
+    $lp = shop_product($L['id']); $bp = shop_product($L['base']);
+    if (!$lp || !$bp) { $lfail[] = $L['id']; continue; }
+    $found = null;
+    foreach (($bp['keys'] ?? array_keys($bp['prices'])) as $k) {
+        $m = array_combine($bp['opts'], explode('|', $k));
+        foreach ($L['fix'] as $o => $a) if (!in_array($m[$o] ?? null, $a, true)) continue 2;
+        foreach ($QTY as $q) if (shop_entries($L['base'], $m, $q)) { $found = [$m, $q]; break 2; }
+    }
+    if (!$found) { $lfail[] = $L['id']; continue; }
+    [$m, $q] = $found;
+    $a = shop_quote([['pid' => $L['id'], 'sel' => $m, 'qty' => $q]], '', $NOW); $b = shop_quote([['pid' => $L['base'], 'sel' => $m, 'qty' => $q]], '', $NOW);
+    if ($a['total'] !== $b['total'] || $a['lines'][0]['sell'] !== $b['lines'][0]['sell']) $qfail[] = $L['id'];
+}
+ok(!$lfail, 'every listing has a priced option' . ($lfail ? ': missing ' . implode(', ', $lfail) : ''));
+ok(!$qfail, 'a listing quotes exactly the same as its base product' . ($qfail ? ': differs ' . implode(', ', $qfail) : ''));
+$tri = fullsel('folded-leaflets', ['Flat size' => 'A4', 'Fold' => 'C-fold (roll fold)']);
+ok(shop_entries('a4-tri-fold-leaflets', $tri, 500) !== null && shop_entries('a4-half-fold-leaflets', $tri, 500) === null, 'a listing only prices its own size and fold');
+$bad = false; try { shop_quote([['pid' => 'a5-flyers', 'sel' => fullsel('flyers', ['Size' => 'A4']), 'qty' => 100]], '', $NOW); } catch (Throwable $e) { $bad = true; }
+ok($bad, 'another size on a listing is refused');
+ok(shop_product('flyers') !== null && shop_product('folded-leaflets') !== null, 'old flyers / folded-leaflets basket lines still price');
+
 section('Discounts');
 $c = shop_cfg(); $c['discounts']['TEST10'] = ['type' => 'percent', 'value' => 10, 'min' => 0, 'until' => 0, 'max' => 2, 'uses' => 0, 'on' => true];
 $c['discounts']['BIG'] = ['type' => 'fixed', 'value' => 5, 'min' => 999, 'until' => 0, 'max' => 0, 'uses' => 0, 'on' => true]; shop_cfg_save($c);

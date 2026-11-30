@@ -8,7 +8,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('smrshop-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('smrshop-' + k, JSON.stringify(v)); } catch (e) { } }
 };
-let INDEX = null; const PROD = {}; let PENDING_DESIGN = null;
+let INDEX = null; const PROD = {}; let PENDING_DESIGN = null; let CARRY = null;
 const ART = {};   // in-memory artwork: lineId or product id -> { art (proof + mock-up picture), files }
 let basket = store.get('basket', []);
 
@@ -108,10 +108,15 @@ const speedName = d => { const t = new Date(); t.setHours(0,0,0,0); let n = 0, x
 /* ---------------- toast ---------------- */
 let tt; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
 /* ---------------- data ---------------- */
-async function index(fresh) { if (!INDEX || fresh) { const j = await getJSON('index.json', fresh); j.held = j.products.filter(p => p.hold); j.soon = j.products.filter(p => p.soon && !p.hold); j.products = j.products.filter(p => !p.soon && !p.hold); INDEX = j; } return INDEX; }
+async function index(fresh) { if (!INDEX || fresh) { const j = await getJSON('index.json', fresh); j.held = j.products.filter(p => p.hold); j.soon = j.products.filter(p => p.soon && !p.hold); j.products = j.products.filter(p => !p.soon && !p.hold); j.shown = j.products.filter(p => !p.hub); INDEX = j; } return INDEX; }
+// size listings (A5 Flyers, DL Flyers…) open their base product with that size fixed; the base (hub) is hidden from the lists
+const lstOf = id => INDEX && INDEX.products.find(x => x.id === id && x.base);
+const famOf = base => INDEX ? INDEX.products.filter(x => x.base === base) : [];
+const inCat = (p, cat) => !cat || p.cat === cat || (p.xcat || []).includes(cat);
 const BUNDLES = {};
 async function loadProduct(id, fresh) {
   const ix = await index(fresh), e = ix.products.find(x => x.id === id);
+  if (e && e.base) return product(e.base);
   if (e && e.f) { if (fresh || !BUNDLES[e.f]) BUNDLES[e.f] = getJSON(e.f, fresh); const b = await BUNDLES[e.f]; if (!b[id]) throw new Error('missing'); return b[id]; }
   return getJSON(id + '.json', fresh);
 }
@@ -291,9 +296,9 @@ function basketCtx(skipId) {
 function lineSpec(l) { return Object.entries(l.sel).map(([k, v]) => v).join(' · '); }
 /* ---------------- views ---------------- */
 const CAT_ORDER = ['Flyers & leaflets', 'Folded leaflets', 'Booklets & brochures', 'Order of service', 'Business cards', 'Stationery', 'Cards & invitations', 'Posters', 'Large format & banners', 'Signs & boards', 'Stickers & labels', 'Menus & hospitality', 'Packaging', 'Event & table', 'Promotional & clothing'];
-function catList(ix) { const n = {}; ix.products.forEach(p => n[p.cat] = (n[p.cat] || 0) + 1); return Object.keys(n).sort((a, b) => (CAT_ORDER.indexOf(a) + 1 || 99) - (CAT_ORDER.indexOf(b) + 1 || 99)).map(c => ({ c, n: n[c] })); }
+function catList(ix) { const n = {}; ix.shown.forEach(p => [p.cat, ...(p.xcat || [])].forEach(c => n[c] = (n[c] || 0) + 1)); return Object.keys(n).sort((a, b) => (CAT_ORDER.indexOf(a) + 1 || 99) - (CAT_ORDER.indexOf(b) + 1 || 99)).map(c => ({ c, n: n[c] })); }
 const catSlug = c => encodeURIComponent(c);
-function searchBox(v = '') { return `<form class="psearch" role="search" onsubmit="return false"><label for="psq" class="vh">Search products</label><input id="psq" type="search" placeholder="Search ${INDEX ? INDEX.products.length : ''} products" value="${esc(v)}" autocomplete="off"></form>`; }
+function searchBox(v = '') { return `<form class="psearch" role="search" onsubmit="return false"><label for="psq" class="vh">Search products</label><input id="psq" type="search" placeholder="Search ${INDEX ? INDEX.shown.length : ''} products" value="${esc(v)}" autocomplete="off"></form>`; }
 /* ---------- search: names, synonyms and spec tags ---------- */
 // phrases people use → the words our products use (applied to the query before matching)
 const SYN = [
@@ -329,7 +334,7 @@ function scoreP(p, q) {
   if (name.startsWith(words[0])) s += 30;
   return { s, spec };
 }
-function search(ix, q) { return ix.products.map(p => ({ p, r: scoreP(p, q) })).filter(x => x.r).sort((a, b) => b.r.s - a.r.s || a.p.name.localeCompare(b.p.name)); }
+function search(ix, q) { return ix.shown.map(p => ({ p, r: scoreP(p, q) })).filter(x => x.r).sort((a, b) => b.r.s - a.r.s || a.p.name.localeCompare(b.p.name)); }
 function matches(p, q) { return !!scoreP(p, q); }
 const resultHref = (p, q, r) => '#/p/' + p.id + (r && r.spec.length ? '?q=' + encodeURIComponent(q) : '');
 function wireSearch(ix, onq) { const i = $('#psq'); if (!i) return; i.oninput = () => onq(i.value); }
@@ -346,7 +351,7 @@ async function viewHome() {
   </section>
   <section class="section center"><h2>Shop by category</h2>${searchBox()}<div id="hsr"></div>
     <div class="cat-tiles">${catList(ix).map(({ c, n }) => { const first = ix.products.find(p => p.cat === c && p.img) || ix.products.find(p => p.cat === c); return `<a class="ctile" href="#/products/${catSlug(c)}"><img ${pimg(first, 240)} alt="" loading="lazy" width="120" height="120"><b>${esc(c)}</b><span>${n} product${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>
-    <p style="margin-top:14px"><a href="#/az">All ${ix.products.length} products A–Z</a></p></section>
+    <p style="margin-top:14px"><a href="#/az">All ${ix.shown.length} products A–Z</a></p></section>
   <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.filter(p => p.img).map(p => cardHTML(p)).join('')}</div></section>
   ${soonHTML(ix.soon || [])}
   ${heldHTML(ix.held || [])}
@@ -367,20 +372,26 @@ function soonHTML(list) {
 }
 async function viewProducts(cat, q0 = '') {
   const ix = await index(); cat = cat ? decodeURIComponent(cat) : '';
-  const list = ix.products.filter(p => !cat || p.cat === cat).sort((a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0) || a.name.localeCompare(b.name));
+  const list = ix.shown.filter(p => inCat(p, cat)).sort((a, b) => (cat ? (a.cat !== cat) - (b.cat !== cat) : 0) || (b.img ? 1 : 0) - (a.img ? 1 : 0) || a.name.localeCompare(b.name));
   const CL = catList(ix);
+  // listings with a group (Flyers by size, Half fold leaflets…) show under headings, in the order they're listed
+  const gl = cat && list.some(p => p.grp), gcat = g => ix.shown.find(p => p.grp === g).cat;
+  const listHTML = () => !gl ? list.map(p => cardHTML(p)).join('') : [...new Set(ix.shown.filter(p => p.grp && inCat(p, cat)).map(p => p.grp))].sort((a, b) => (gcat(a) !== cat) - (gcat(b) !== cat)).map(g => {
+    const I = ix.shown.filter(p => p.grp === g && inCat(p, cat)), oc = gcat(g) !== cat ? gcat(g) : '';
+    return `<h2 class="pgrp">${esc(g)}${oc ? ` <a href="#/products/${catSlug(oc)}">See every fold</a>` : ''}</h2>` + I.map(p => cardHTML(p)).join(''); }).join('')
+    + (list.some(p => !p.grp) ? `<h2 class="pgrp">More ${esc(cat.toLowerCase())}</h2>` + list.filter(p => !p.grp).map(p => cardHTML(p)).join('') : '');
   app.innerHTML = `<div class="center"><h1>${esc(cat || 'All products')}</h1>${searchBox(q0).replace('class="psearch"', 'class="psearch big"')}</div>
-  <nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All <small>${ix.products.length}</small></a>${CL.map(({ c, n }) => `<a href="#/products/${catSlug(c)}" class="${c === cat ? 'on' : ''}">${esc(c)} <small>${n}</small></a>`).join('')}<a href="#/az">A–Z</a></nav>
-  <div class="grid" id="plist">${list.map(p => cardHTML(p)).join('')}</div>
+  <nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All <small>${ix.shown.length}</small></a>${CL.map(({ c, n }) => `<a href="#/products/${catSlug(c)}" class="${c === cat ? 'on' : ''}">${esc(c)} <small>${n}</small></a>`).join('')}<a href="#/az">A–Z</a></nav>
+  <div class="grid" id="plist">${listHTML()}</div>
   ${soonHTML((ix.soon || []).filter(p => !cat || p.cat === cat))}
   <section class="section">${designTile('home').replace('</div></aside>', '<p class="dt-s" style="margin-top:8px">Pick a product above, then choose “Design it for me”.</p></div></aside>')}</section>`;
-  const show = q => { const L = q.trim() ? search(ix, q).filter(x => !cat || x.p.cat === cat).map(x => cardHTML(x.p, resultHref(x.p, q, x.r))) : list.map(p => cardHTML(p)); $('#plist').innerHTML = L.length ? L.join('') : '<p class="empty-s">No products match that. Try a shorter word, or <a href="#/az">see everything A–Z</a>.</p>'; };
+  const show = q => { const L = q.trim() ? search(ix, q).filter(x => inCat(x.p, cat)).map(x => cardHTML(x.p, resultHref(x.p, q, x.r))) : [listHTML()]; $('#plist').innerHTML = L.length ? L.join('') : '<p class="empty-s">No products match that. Try a shorter word, or <a href="#/az">see everything A–Z</a>.</p>'; };
   wireSearch(ix, show); if (q0) show(q0);
 }
 function viewAZ() {
   const ix = INDEX, by = {};
-  ix.products.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => { const L = /[a-z]/i.test(p.name[0]) ? p.name[0].toUpperCase() : '0–9'; (by[L] = by[L] || []).push(p); });
-  app.innerHTML = `<div class="center"><h1>All products A–Z</h1><p class="lede">${ix.products.length} products in ${catList(ix).length} categories.</p>${searchBox()}</div>
+  ix.shown.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => { const L = /[a-z]/i.test(p.name[0]) ? p.name[0].toUpperCase() : '0–9'; (by[L] = by[L] || []).push(p); });
+  app.innerHTML = `<div class="center"><h1>All products A–Z</h1><p class="lede">${ix.shown.length} products in ${catList(ix).length} categories.</p>${searchBox()}</div>
   <nav class="az-jump" aria-label="Jump to letter">${Object.keys(by).map(l => `<a href="#az-${esc(l)}" onclick="document.getElementById('az-${esc(l)}').scrollIntoView();return false">${esc(l)}</a>`).join('')}</nav>
   <div class="az" id="azl">${Object.entries(by).map(([l, ps]) => `<section id="az-${esc(l)}"><h2>${esc(l)}</h2><ul>${ps.map(p => `<li data-n="${esc(norm(p.name + ' ' + p.cat))}"><a href="#/p/${p.id}">${esc(p.name)}</a> <small>${esc(p.cat)} · from ${money(sell(p.from))}</small></li>`).join('')}</ul></section>`).join('')}</div>`;
   wireSearch(ix, q => { app.querySelectorAll('#azl li').forEach(li => li.hidden = q.trim() && !matches({ name: li.textContent, cat: '', blurb: '' }, q)); app.querySelectorAll('#azl section').forEach(se => se.hidden = !se.querySelector('li:not([hidden])')); });
@@ -389,10 +400,16 @@ function viewAZ() {
 async function viewProduct(id, q = '') {
   { const ix = await index(); const sp = (ix.soon || []).find(x => x.id === id) || (C.server ? null : (ix.held || []).find(x => x.id === id));
     if (sp) { app.innerHTML = `<div class="crumb"><a href="#/products">Products</a> › ${esc(sp.name)}</div><div class="center soon-page"><img ${pimg(sp)} alt="" width="320" height="320"><h1>${esc(sp.name)}</h1><p class="lede">Coming soon. We’re getting this one ready and it isn’t available to order yet.</p><a class="btn" href="#/products">See our other products</a></div>`; return; } }
+  // a size listing opens its base product with the size fixed; the hub itself opens the listing that fits (A5, or what was searched)
+  const LST = lstOf(id), HUB = (INDEX.products.find(x => x.id === (LST ? LST.base : id)) || {}).hub;
+  if (!LST && HUB && famOf(id).length) { const F = famOf(id), s = q && search({ shown: F }, q)[0]; const to = s ? s.p : F.find(x => x.id === HUB.def) || F[0]; location.replace('#/p/' + to.id + (q ? '?q=' + encodeURIComponent(q) : '')); return; }
+  if (LST) id = LST.base;
   let p; try { p = await product(id); } catch (e) { loadFail(INDEX && INDEX.products.some(x => x.id === id)); return; }
   await Promise.all([loadTpl(), loadDesc()]);
-  const keys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
-  const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: null, artMode: 'upload', scene: 0, brief: {} };
+  const allKeys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
+  const FOS = LST ? Object.keys(LST.fix) : [], NAME = LST ? LST.name : p.name, BLURB = LST ? LST.blurb : p.blurb;
+  const keys = allKeys.filter(k => FOS.every(o => LST.fix[o].includes(k[p.opts.indexOf(o)])));
+  const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: ART[id] && ART[id].art && ART[id].art.logo ? LOGO_PROOF() : null, artMode: 'upload', scene: 0, brief: {} };
   if (PENDING_DESIGN === id) { st.artMode = 'design'; PENDING_DESIGN = null; }
   // default selection
   const pref = PREFER_BY[id] || [];
@@ -419,6 +436,9 @@ async function viewProduct(id, q = '') {
       const sc = k => p.opts.reduce((s, oo, i) => s + (k[i] === t[oo] ? (st.picked.has(oo) ? 100 : 1) : 0), 0) + score(k) * .05 + plain(k) * 2;   // untouched options fall back to the plain, usual choice
       return sc(b) - sc(a); })[0];
   };
+  // came here by switching size on another listing: keep the customer's other choices where this size has them
+  if (CARRY && CARRY.pid === id) { const s0 = { ...st.sel }; st.sel = { ...CARRY.sel }; const m = best(CARRY.o, CARRY.sel[CARRY.o]); if (m) { p.opts.forEach((o, i) => st.sel[o] = m[i]); st.picked = new Set([...CARRY.picked, CARRY.o]); st.qty = CARRY.qty; if (CARRY.reproof && st.files) setTimeout(reproof); } else st.sel = s0; }
+  CARRY = null;
   // the change the customer's OWN earlier picks would need for this choice (null when it fits what they've picked)
   function fixFor(o, v) {
     const i0 = oi(o); if (keys.some(k => k[i0] === v && keepsPicked(k, o))) return null;
@@ -433,6 +453,7 @@ async function viewProduct(id, q = '') {
     if (st.files) reproof(); else render();
   }
   async function reproof() {
+    if (isLogo(p.id)) { render(); return; }
     const had = st.proof && st.proof.status === 'approved';
     const A = await makeProof(st.files, p.id, st.sel, p.name);
     if (A) { st.art = A; st.proof = null; ART[p.id] = { art: A, files: st.files }; Proof.spell(A.job, { product: p.name, size: st.sel.Size || st.sel['Flat size'] || '' }, () => { A.job._rerender && A.job._rerender(); if (st.art === A) render(); }); if (had) toast('You changed the options, so we’ve checked your artwork again. Please approve the new proof.'); }
@@ -473,7 +494,18 @@ async function viewProduct(id, q = '') {
     const L = p.opts.map((o, i) => DET[i] >= 0 && !HIDE.test(o) && !PH(st.sel[o]) && new Set(keys.map(k => k[i])).size > 1 ? `${label(o)}: ${shown(st.sel[o])}` : '').filter(Boolean);
     return L.length ? `<p class="optinfo">${esc(L.join(' · '))}</p>` : '';
   }
+  // size / fold switch on a listing: every value in the family (only values some listing sells); one from another listing opens that listing
+  const famTo = (o, v) => famOf(id).filter(L => L.fix[o] && L.fix[o].includes(v)).map(L => ({ L, s: (Object.keys(L.fix).join() === FOS.join() ? 10 : 0) + FOS.filter(oo => oo !== o && L.fix[oo] && L.fix[oo].includes(st.sel[oo])).length * 5 })).sort((a, b) => b.s - a.s).map(x => x.L)[0];
+  function famHTML(o, i) {
+    const cur = st.sel[o], vals = [...new Set(famOf(id).filter(L => L.fix[o]).flatMap(L => L.fix[o]))].filter(v => allKeys.some(k => k[i] === v));
+    const same = v => LST.fix[o].includes(v) || FOS.every(oo => oo === o || ((famTo(o, v) || {}).fix || {})[oo] && famTo(o, v).fix[oo].includes(st.sel[oo]));
+    const opt = v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(shown(v))}</option>`, oth = vals.filter(v => !same(v));
+    const more = FOS[0] === o ? (HUB.more || []).filter(m => INDEX.products.some(x => x.id === m.id)).map(m => `<option value="#${esc(m.id)}">${esc(m.label)} →</option>`).join('') : '';
+    const others = FOS.filter(oo => oo !== o).map(oo => label(oo).toLowerCase()).join(' and ');
+    return `<div class="opt"><label class="ol" for="o-${i}">${esc(label(o))}</label><div class="selw"><select id="o-${i}" class="osel fam" data-f="${esc(o)}">${vals.filter(same).map(opt).join('')}${oth.length ? `<optgroup label="Also available (changes the ${esc(others)})">${oth.map(opt).join('')}</optgroup>` : ''}${more ? `<optgroup label="Other kinds">${more}</optgroup>` : ''}</select></div></div>`;
+  }
   function optHTML(o, i) {
+    if (FOS.includes(o)) return famHTML(o, i);
     const vals = p.values[i].filter(v => keys.some(k => k[i] === v));
     if (HIDE.test(o) || vals.length <= 1 || DET[i] >= 0) return '';
     if (/^(paper|material|card stock|paper type|cover|inner paper|cover stock|inner paper stock|cover paper)$/i.test(o)) { const h = paperHTML(o, i, vals); if (h !== null) return h; }
@@ -531,7 +563,7 @@ async function viewProduct(id, q = '') {
     st.sp = Proof.spec(id, st.sel, mm, p.name, tplFor(id, st.sel));
     const aspect = mm ? mm[0] / mm[1] : 1;
     app.innerHTML = `
-    <div class="crumb"><a href="#/products">Products</a> › <a href="#/products/${encodeURIComponent(p.cat)}">${esc(p.cat)}</a> › ${esc(p.name)}</div>
+    <div class="crumb"><a href="#/products">Products</a> › <a href="#/products/${encodeURIComponent(p.cat)}">${esc(p.cat)}</a> › ${esc(NAME)}</div>
     <div class="pp">
       <div class="gallery">
         <div class="main" id="g-main"></div>
@@ -541,8 +573,8 @@ async function viewProduct(id, q = '') {
           ${st.art && st.art.img ? '<button class="btn small" id="dl-mock" type="button" style="margin-left:6px">Download mock-up</button>' : ''}</div>
       </div>
       <div>
-        <h1>${esc(p.name)}</h1>
-        <p class="lede" style="margin-left:0">${esc(p.blurb)}</p>
+        <h1>${esc(NAME)}</h1>
+        <p class="lede" style="margin-left:0">${esc(BLURB)}</p>
         ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
         ${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
@@ -554,7 +586,7 @@ async function viewProduct(id, q = '') {
         </div>
         ${aboutHTML(p.id)}
         ${artBox()}
-        <div class="buy"><div class="row"><div><div class="price">${cur ? money(capSell(cur, eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(p, st))}${cur && st.qty > 1 ? ' · ' + each(sell(eff(cur).c), st.qty) : ''}</small></div>
+        <div class="buy"><div class="row"><div><div class="price">${cur ? money(capSell(cur, eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(LST ? { id: p.id, name: NAME } : p, st))}${cur && st.qty > 1 ? ' · ' + each(sell(eff(cur).c), st.qty) : ''}</small></div>
           <div class="arrive">Arrives <b>${W ? fmtD(W.arrive) : ''}</b></div></div>
           ${W ? `<div class="deadline" role="note">${countdown(W.deadline)}<b>Order and approve your artwork by ${fmtDeadline(W.deadline)}</b> to get this price and delivery by ${fmtD(W.arrive)}.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(capSell(later, eff(later).c))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ' <span>Dates start once your artwork is approved, so the sooner the better.</span>' : ''}</div>` : ''}
           <button class="btn green" id="add" type="button" ${cur ? '' : 'disabled'}>Add to basket</button>${assure()}</div>
@@ -585,6 +617,11 @@ async function viewProduct(id, q = '') {
         if (!b.dataset.k) { gm.innerHTML = ''; gm.appendChild(stageEl); return; }
         pic.src = 'img/p-' + b.dataset.k + '.webp?v=' + (window.SHOP_BUILD || 1); if (pic !== stageEl && pic.parentNode !== gm) { gm.innerHTML = ''; gm.appendChild(pic); } }); }
     // events
+    app.querySelectorAll('select.fam').forEach(fs => fs.onchange = () => { const v = fs.value, o = fs.dataset.f;
+      if (v[0] === '#') { location.hash = '#/p/' + v.slice(1); return; }
+      if (LST.fix[o].includes(v)) { choose(o, v); return; }
+      const to = famTo(o, v); if (!to) return;
+      CARRY = { pid: id, o, sel: { ...st.sel, [o]: v }, picked: [...st.picked], qty: st.qty, reproof: !!st.files }; location.hash = '#/p/' + to.id; });
     app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => { if (b.classList.contains('psel')) st.picked.add(b.dataset.o + (/w$/.test(b.id) ? '#w' : '#t')); choose(b.dataset.o, b.value); });
     $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
     app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; render(); });
@@ -598,7 +635,7 @@ async function viewProduct(id, q = '') {
       const up = st.artMode === 'upload' && st.art;
       if (up) { ART[lid] = { art: st.art, files: st.files }; await Proof.saveFiles(lid, st.files); }
       if (st.artMode === 'design' && st.briefFiles) await Proof.saveFiles(lid + '-brief', st.briefFiles);
-      basket.push({ id: lid, pid: p.id, name: p.name, img: p.img, sel: { ...st.sel }, qty: st.qty, days: st.days, entries: t[st.qty], artMode: st.artMode === 'upload' && !st.art ? 'later' : st.artMode,
+      basket.push({ id: lid, pid: p.id, ...(LST ? { listing: LST.id } : {}), name: NAME, img: p.img, sel: { ...st.sel }, qty: st.qty, days: st.days, entries: t[st.qty], artMode: st.artMode === 'upload' && !st.art ? 'later' : st.artMode,
         art: up ? { name: st.art.name, type: st.art.type, w: st.art.w, h: st.art.h, dpi: st.art.dpi, thumb: st.art.thumb, hash: st.art.job.hash, issues: Proof.needsDecision(st.art.job).length } : null,
         proof: up ? st.proof : null, brief: st.artMode === 'design' ? { ...st.brief, mode: st.brief.mode || (st.files ? 'improve' : 'new'), current: st.files ? st.files.map(f => f.name) : (st.brief.cur || []) } : null });
       saveBasket();
@@ -607,6 +644,7 @@ async function viewProduct(id, q = '') {
   }
   function artBox() {
     const m = st.artMode, A = st.art;
+    if (isLogo(p.id)) return logoBox(st);
     return `<div class="art-box" id="artbox"><h3>Your artwork</h3>
       <label class="radio ${m === 'upload' ? 'on' : ''}"><input type="radio" name="am" value="upload" ${m === 'upload' ? 'checked' : ''}><div><b>Upload my design now</b><span>PDF, JPG or PNG. We check it straight away and show you a proof, with a free spelling &amp; grammar check.</span></div></label>
       ${m === 'upload' ? `<div class="drop" id="drop"><input type="file" id="art-file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="sr">
@@ -661,6 +699,7 @@ function proofCard(A, pr, where) {
 }
 function busy(t) { let el = $('#busy'); if (t == null) { el && el.remove(); return; } if (!el) { el = document.createElement('div'); el.id = 'busy'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.innerHTML = `<div><span class="spin"></span>${esc(t)}</div>`; }
 async function makeProof(files, pid, sel, name) {
+  if (isLogo(pid)) return logoArt(files);
   const sp = Proof.spec(pid, sel, sizeMM(sel, pid), name);
   busy('Checking your artwork…');
   try {
@@ -698,9 +737,10 @@ function wireArt(p, st, mm, render) {
   if (!fi) return;
   const take = async list => {
     const files = [...list].filter(Boolean); if (!files.length) return;
-    if (files.some(f => !/pdf|jpe?g|png/i.test(f.type + f.name))) { toast('Please choose a PDF, JPG or PNG'); return; }
+    if (isLogo(p.id) ? files.some(f => !LOGO_EXT.test(f.name)) : files.some(f => !/pdf|jpe?g|png/i.test(f.type + f.name))) { toast(isLogo(p.id) ? 'Please choose an AI, EPS, PDF, SVG, PNG or JPG file' : 'Please choose a PDF, JPG or PNG'); return; }
     if (files.reduce((a, f) => a + f.size, 0) > 200 * 1024 * 1024) { toast('That’s over 200 MB. Please send a smaller file.'); return; }
     const A = await makeProof(files, p.id, st.sel, p.name); if (!A) return;
+    if (A.logo) { st.files = files; st.art = A; st.proof = LOGO_PROOF(); ART[p.id] = { art: A, files }; render(); return; }
     st.files = files; st.art = A; st.proof = null; ART[p.id] = { art: A, files }; render();
     Proof.spell(A.job, { product: p.name, size: st.sel.Size || st.sel['Flat size'] || '' }, () => { A.job._rerender && A.job._rerender(); if (st.art === A) render(); });
     openStProof(p, st, render);
@@ -737,15 +777,67 @@ function tplFor(pid, sel) {
   const T = TPL && TPL[pid]; if (!T) return null;
   const v = (sel && (sel.Size || sel['Flat size'])) || '_';
   const round = sel && /round/i.test(sel.Corners || '');
-  return (round && T[v + ' | rounded corners']) || T[v] || null;
+  return (round && T[v + ' | rounded corners']) || (sel && sel.Type && T[v + ' | ' + sel.Type]) || T[v] || null;
 }
 window.tplFor = tplFor;
 const fmm = v => (Math.round(v * 10) / 10).toLocaleString('en-GB');
+/* logo-type promo items (pens, mugs, caps…): no template, the customer sends a logo and we send a proof (owner rule 30 Nov) */
+const LOGO_PIDS = ['promotional-pens', 'usb-sticks', 'power-banks', 'caps-hats', 'printed-umbrellas', 'branded-chairs', 'sunglasses', 'lanyards', 'printed-water-bottles', 'cushions', 'cube-seats', 'wireless-chargers', 'ice-scrapers', 'printed-t-shirts', 'branded-clothing-hoodies-sweatshirts-fle', 'personalised-keyrings', 'printed-mugs-tumblers', 'printed-bags', 'paper-bags'];
+const isLogo = pid => LOGO_PIDS.includes(pid) || !!(TPL && TPL._logo && TPL._logo.includes(pid));
+const LOGO_EXT = /\.(ai|eps|pdf|svg|png|jpe?g)$/i, LOGO_ACCEPT = '.ai,.eps,.pdf,.svg,.png,.jpg,.jpeg,application/pdf,image/svg+xml,image/png,image/jpeg,application/postscript,application/illustrator';
+const LOGO_PROOF = () => ({ status: 'proofFirst', logo: true, at: new Date().toISOString() });
+const LOGO_FACTS = [['Item colour', ['Colour', 'Bag Colour', 'Lid Colour', 'Grip Colour', 'Background Colour']], ['Print colours', ['Number of Spot Colours', 'Colour Type']], ['Print position', ['Print Position', 'Print Sides', 'Orientation', 'Printed sides']], ['Print method', ['Print Style']], ['Print area', ['Print Area']]];
+function logoFacts(p, sel) {
+  const out = [];
+  for (const [label, opts] of LOGO_FACTS) for (const o of opts) {
+    const i = p.opts.indexOf(o); if (i < 0) continue;
+    const ok = x => x && x !== '—' && !/^standard$/i.test(x);
+    const cur = sel && ok(sel[o]) ? [sel[o]] : (p.values[i] || []).filter(ok);
+    if (!cur.length) continue;
+    const lab = o === 'Colour' && p.opts.includes('Bag Colour') ? 'Print colour' : o === 'Colour' || o === 'Print Area' || o === 'Print Style' ? label : o === 'Bag Colour' ? 'Bag colour' : o === 'Lid Colour' ? 'Lid colour' : o === 'Grip Colour' ? 'Grip colour' : label;
+    out.push(`<li><b>${esc(lab)}:</b> ${esc(cur.join(', '))}${cur.length > 1 ? ' (choose above)' : ''}</li>`);
+  }
+  return out;
+}
+function logoGuide(p, sel) {
+  const facts = logoFacts(p, sel);
+  return `<details class="tg" open><summary>Artwork guide · Send us your logo</summary><div class="tg-in">
+    <p>No template needed. Upload your logo and we’ll place it for you.</p>
+    ${facts.length ? `<ul class="tg-l">${facts.join('')}</ul>` : ''}
+    <ul class="tg-l"><li><b>Best file:</b> a vector logo (AI, EPS, PDF or SVG).</li><li><b>Or:</b> a large, high-resolution PNG with a transparent background.</li></ul>
+    <p class="tg-s">We’ll send you a proof before anything is made. Nothing is made until you approve it.</p></div></details>`;
+}
+async function logoArt(files) {
+  const f = files[0]; let thumb = '';
+  if (/\.(png|jpe?g|svg)$/i.test(f.name)) {
+    const url = URL.createObjectURL(f);
+    const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+    if (img && img.naturalWidth) { const c = document.createElement('canvas'), k = 160 / Math.max(img.naturalWidth, img.naturalHeight); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); thumb = c.toDataURL('image/jpeg', .8); }
+    URL.revokeObjectURL(url);
+  }
+  const hash = files.map(x => x.name + ':' + x.size + ':' + x.lastModified).join('|');
+  return { logo: true, name: files.map(x => x.name).join(', '), type: f.type, thumb, w: null, h: null, dpi: null, job: { logo: true, hash, issues: [], spell: { status: 'off', issues: [] } } };
+}
+function logoBox(st) {
+  if (st.artMode === 'design') st.artMode = 'upload';            // no design briefs or free text for logo items
+  const m = st.artMode === 'later' ? 'later' : 'upload', A = st.art;
+  return `<div class="art-box" id="artbox"><h3>Your logo</h3>
+    <label class="radio ${m === 'upload' ? 'on' : ''}"><input type="radio" name="am" value="upload" ${m === 'upload' ? 'checked' : ''}><div><b>Upload my logo now</b><span>AI, EPS, PDF or SVG is best. A large PNG with a transparent background works too.</span></div></label>
+    ${m === 'upload' ? `<div class="drop" id="drop"><input type="file" id="art-file" multiple accept="${LOGO_ACCEPT}" class="sr">
+      ${A && A.logo ? `<div class="pcard send">${A.thumb ? `<img src="${A.thumb}" alt="">` : ''}<div class="pc-b"><b>${esc(A.name)}</b><span class="pc-s">✓ Logo received</span><span class="pc-n">We’ll send you a proof before anything is made.</span><div class="pc-a"><label for="art-file" class="btn small ghost">Change file</label></div></div></div>` : `<label for="art-file" class="btn small">Choose your logo</label><div style="font-size:13px;color:var(--mut);margin-top:6px">or drag it here</div>`}</div>` : ''}
+    <label class="radio ${m === 'later' ? 'on' : ''}"><input type="radio" name="am" value="later" ${m === 'later' ? 'checked' : ''}><div><b>Send my logo after ordering</b><span>We’ll email you a link to upload it. We’ll send you a proof before anything is made.</span></div></label>
+  </div>`;
+}
 const WA_TPL = (p, size) => 'https://wa.me/447931814538?text=' + encodeURIComponent(`Hi SMR, please can you send me the artwork template for ${p.name}${size ? ' (' + size + ')' : ''}?`);
 function tplGuide(p, sel) {
-  const t = tplFor(p.id, sel), size = sel.Size || sel['Flat size'] || '';
+  if (isLogo(p.id)) return logoGuide(p, sel);
+  const t0 = tplFor(p.id, sel), t = t0 && t0.trim_mm ? t0 : null, size = (t && t.title) || sel.Size || sel['Flat size'] || '';
   const tips = '<p class="tg-s">PDF is best. JPG and PNG work at 300 dpi at the printed size. Use CMYK colours where you can. We check your file as soon as you upload it and show you a proof. Nothing is printed until you approve it.</p>';
   const wait = `<p class="tg-wait">Template being checked — message us for the exact template.</p><a class="btn small ghost tg-wa" href="${WA_TPL(p, size)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`;
+  // nothing is pre-selected: until the size (and a door hanger's type) is chosen there is no template to show
+  const TT = TPL && TPL[p.id], so = p.opts.includes('Size') ? 'Size' : p.opts.includes('Flat size') ? 'Flat size' : null;
+  const need = so && !sel[so] ? 'size' : TT && so && !TT[sel[so]] && p.opts.includes('Type') && !sel.Type && Object.keys(TT).some(k => k.startsWith(sel[so] + ' | ')) ? 'type' : '';
+  if (need) return `<details class="tg" open><summary>Artwork guide</summary><div class="tg-in"><p class="tg-s" style="font-size:15px;color:var(--ink2)">Choose your ${need} above to see its artwork template.</p>${tips}</div></details>`;
   if (!t) return `<details class="tg" open><summary>Artwork guide${size ? ' · ' + esc(size) : ''}</summary><div class="tg-in">${size ? `<ul class="tg-l"><li><b>Size:</b> ${esc(size)}</li></ul>` : ''}<div class="tg-act">${wait}</div>${tips}</div></details>`;
   const [W, H] = t.trim_mm, b = t.bleed_mm, sf = t.safe_mm;
   const folded = t.folds && t.folds.length;
@@ -758,13 +850,15 @@ function tplGuide(p, sel) {
   if (t.shape === 'circle') rows.push('<li><b>Shape:</b> round. The cut follows the circle, so keep important parts away from the edge.</li>');
   if (t.corner_radius_mm) rows.push(`<li><b>Corners:</b> rounded, ${fmm(t.corner_radius_mm)} mm radius.</li>`);
   (t.notes || []).filter(n => !/^(folds in half|round shape|rounded corners|hole:)/i.test(n)).forEach(n => rows.push(`<li>${esc(n.charAt(0).toUpperCase() + n.slice(1) + (/[.!?]$/.test(n) ? '' : '.'))}</li>`));
-  const dl = t.verified
-    ? `<a class="btn small tg-dl" href="${esc(t.pdf)}" download>Download template (PDF)</a>`
+  const V = encodeURIComponent(BUILD || '1');
+  const dl = t.verified && t.pdf
+    ? `<a class="btn small tg-dl" href="${esc(t.pdf)}" download>Download template (PDF)</a>${t.psd ? `<a class="btn small ghost tg-dl" href="${esc(t.psd)}" download>Photoshop (PSD)</a>` : ''}${t.overlay ? `<a class="btn small ghost tg-dl" href="${esc(t.overlay)}" download>Canva (PNG)</a>` : ''}`
     : wait;
+  const sheet = t.verified && t.sheet ? `<a class="tg-sh" href="${esc(t.sheet)}?v=${V}" target="_blank" rel="noopener"><img src="${esc(t.sheet)}?v=${V}" alt="How to use the template in Canva, Photoshop and Illustrator" loading="lazy"><span>How to use it: Canva, Photoshop, Illustrator (tap to open)</span></a>` : '';
   return `<details class="tg" open><summary>Artwork guide${size ? ' · ' + esc(size) : ''}</summary>
-    <div class="tg-in">${t.verified && t.png ? `<img class="tg-pic" src="${esc(t.png)}?v=${encodeURIComponent(BUILD || '1')}" alt="Template for ${esc(p.name)}${size ? ', ' + esc(size) : ''}: pink bleed, black cut line, green safe area" loading="lazy">` : ''}
+    <div class="tg-in">${t.verified && t.png ? `<img class="tg-pic" src="${esc(t.png)}?v=${V}" alt="Template for ${esc(p.name)}${size ? ', ' + esc(size) : ''}: pink bleed, black cut line, green safe area" loading="lazy">` : ''}
     <ul class="tg-l">${rows.join('')}</ul>
-    <div class="tg-act">${dl}</div>${tips}</div></details>`;
+    <div class="tg-act">${dl}</div>${sheet}${tips}</div></details>`;
 }
 function productInfo(p, sel, mm) {
   const tg = tplGuide(p, sel);
@@ -793,10 +887,11 @@ async function addSaved(lines, why) {
   let added = 0, gone = [];
   for (const l of lines) {
     try {
-      const p = await product(l.pid); await ensurePrices(p, l.sel);
+      const p = await product(l.pid), LS = lstOf(l.pid); await ensurePrices(p, l.sel);
+      if (LS && Object.entries(LS.fix).some(([o, a]) => !a.includes(l.sel[o]))) { gone.push(l.name); continue; }
       const key = p.opts.map(o => l.sel[o]).join('|'), ent = (p.prices[key] || {})[l.qty];
       if (!ent || !ent.length) { gone.push(l.name); continue; }
-      basket.push({ id: Math.random().toString(36).slice(2, 10), pid: p.id, name: p.name, img: p.img, sel: { ...l.sel }, qty: +l.qty, days: '2999-12-31', entries: ent, artMode: 'later' });
+      basket.push({ id: Math.random().toString(36).slice(2, 10), pid: p.id, ...(LS ? { listing: LS.id } : {}), name: LS ? LS.name : p.name, img: p.img, sel: { ...l.sel }, qty: +l.qty, days: '2999-12-31', entries: ent, artMode: 'later' });
       added++;
     } catch (e) { gone.push(l.name); }
   }
@@ -854,7 +949,7 @@ function viewBasket() {
   app.innerHTML = `<div class="center"><h1>Your basket</h1></div>
   <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img ${l.img ? `src="img/p-${l.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(l.pid)}" data-size="160"`} alt=""><div><b>${esc(l.name)}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · arrives ${fmtD(lineArrive(R, i))} if approved by ${fmtDeadline(when(R.pick[i]).deadline)}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
       <div class="acts"><button type="button" data-edit="${i}">Change</button><button type="button" data-rm="${i}">Remove</button></div></div><div class="lp">${money(lp(i))}${l.qty > 1 ? `<small>${each(lp(i), l.qty)}</small>` : ''}</div></div>`).join('')}</div>
-      ${basket.some(l => l.artMode !== 'design') ? designTile('basket').replace('</div></aside>', `<div class="dt-b">${basket.map((l, i) => l.artMode !== 'design' ? `<button type="button" class="btn small ghost" data-wantdesign="${i}">Design for ${esc(l.name)}</button>` : '').join('')}</div></div></aside>`) : ''}
+      ${basket.some(l => l.artMode !== 'design' && !isLogo(l.pid)) ? designTile('basket').replace('</div></aside>', `<div class="dt-b">${basket.map((l, i) => l.artMode !== 'design' && !isLogo(l.pid) ? `<button type="button" class="btn small ghost" data-wantdesign="${i}">Design for ${esc(l.name)}</button>` : '').join('')}</div></div></aside>`) : ''}
       ${alsoBlock([...new Set(basket.map(l => l.pid))], 'Often ordered with')}
       <p class="center" style="margin-top:16px"><a href="#/products">Continue shopping</a></p></div>
     <aside class="sum"><h2>Order summary</h2>
@@ -876,8 +971,8 @@ function viewBasket() {
   app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const l = basket.splice(+b.dataset.rm, 1)[0]; Proof.dropFiles(l.id); saveBasket(); viewBasket(); });
   app.querySelectorAll('[data-lproof]').forEach(b => b.onclick = () => lineProof(+b.dataset.lproof));
   app.querySelectorAll('[data-lup]').forEach(inp => inp.onchange = () => lineUpload(+inp.dataset.lup, [...inp.files]));
-  app.querySelectorAll('[data-wantdesign]').forEach(b => b.onclick = () => { const l = basket[+b.dataset.wantdesign]; PENDING_DESIGN = l.pid; location.hash = '#/p/' + l.pid; });
-  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const l = basket[+b.dataset.edit]; location.hash = '#/p/' + l.pid; });
+  app.querySelectorAll('[data-wantdesign]').forEach(b => b.onclick = () => { const l = basket[+b.dataset.wantdesign]; PENDING_DESIGN = l.pid; location.hash = '#/p/' + (l.listing || l.pid); });
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const l = basket[+b.dataset.edit]; location.hash = '#/p/' + (l.listing || l.pid); });
   $('#disc').onsubmit = e => {
     e.preventDefault();
     if (disc) { store.set('discount', null); viewBasket(); return; }
@@ -890,6 +985,9 @@ function viewBasket() {
   };
 }
 function lineArt(l, i) {
+  if (isLogo(l.pid) && l.artMode !== 'design') return !l.art || l.artMode === 'later'
+    ? `<div class="la"><div><span class="pc-s send">Logo: send after ordering</span><span class="pc-n">Or add it now. We’ll send you a proof before anything is made.</span><label class="btn small ghost">Upload logo<input type="file" class="sr" multiple accept="${LOGO_ACCEPT}" data-lup="${i}"></label></div></div>`
+    : `<div class="la send">${l.art.thumb ? `<img src="${l.art.thumb}" alt="">` : ''}<div><span class="pc-s send">✓ Logo received</span><span class="pc-n">${esc(l.art.name)} · we’ll send you a proof before anything is made</span></div></div>`;
   if (l.artMode === 'design') return `<div class="la"><div><span class="pc-s send">Design it for me · ${l.brief && l.brief.mode === 'improve' ? 'improve my design' : 'new design'}</span><span class="pc-n">Our designer will be in touch. Your delivery date starts once you approve the design.</span></div></div>`;
   if (l.artMode === 'later' || !l.art) return `<div class="la"><div><span class="pc-s send">Artwork: upload after ordering</span><span class="pc-n">Or add it now and get your proof straight away.</span><label class="btn small ghost">Upload now<input type="file" class="sr" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-lup="${i}"></label></div></div>`;
   const [k, label] = proofState(l.proof);
@@ -905,7 +1003,7 @@ async function lineJob(l) {
   return ART[l.id];
 }
 async function lineProof(i) {
-  const l = basket[i]; const got = await lineJob(l);
+  const l = basket[i]; if (isLogo(l.pid)) return; const got = await lineJob(l);
   if (!got) { toast('Please upload your file again: this browser didn’t keep a copy.'); l.art = null; l.artMode = 'later'; l.proof = null; saveBasket(); routeTo(); return; }
   if (got.art.job.hash !== (l.art && l.art.hash)) l.proof = null;
   Proof.open(got.art.job, { title: l.name + ' · ' + lineSpec(l), onDone: r => { l.proof = r; saveBasket(); routeTo(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
@@ -913,8 +1011,9 @@ async function lineProof(i) {
 }
 async function lineUpload(i, files) {
   if (!files.length) return; const l = basket[i];
-  if (files.some(f => !/pdf|jpe?g|png/i.test(f.type + f.name))) { toast('Please choose a PDF, JPG or PNG'); return; }
+  if (isLogo(l.pid) ? files.some(f => !LOGO_EXT.test(f.name)) : files.some(f => !/pdf|jpe?g|png/i.test(f.type + f.name))) { toast(isLogo(l.pid) ? 'Please choose an AI, EPS, PDF, SVG, PNG or JPG file' : 'Please choose a PDF, JPG or PNG'); return; }
   const A = await makeProof(files, l.pid, l.sel, l.name); if (!A) return;
+  if (A.logo) { ART[l.id] = { art: A, files }; await Proof.saveFiles(l.id, files); l.artMode = 'upload'; l.proof = LOGO_PROOF(); l.art = { name: A.name, type: A.type, thumb: A.thumb, hash: A.job.hash, issues: 0, logo: true }; saveBasket(); routeTo(); return; }
   ART[l.id] = { art: A, files }; await Proof.saveFiles(l.id, files);
   l.artMode = 'upload'; l.proof = null; l.art = { name: A.name, type: A.type, w: A.w, h: A.h, dpi: A.dpi, thumb: A.thumb, hash: A.job.hash, issues: Proof.needsDecision(A.job).length };
   saveBasket(); routeTo();
@@ -1045,7 +1144,7 @@ async function viewServerOrder(token) {
   const fd = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   const st = { art: 'We need your artwork', proof: 'We’re checking your file and will send a proof', design: 'Our designer will be in touch', to_place: 'Going to print', placed: 'Being printed', printing: 'Being printed', dispatched: 'On its way', delivered: 'Delivered', issue: 'We’re looking into the problem you reported and will be in touch', cancelled: 'Cancelled' };
   app.innerHTML = `<div class="center"><span class="eyebrow">Order ${esc(o.no)}</span><h1>${o.status === 'pending' ? 'Payment not finished' : 'Thank you, ' + esc(o.first)}</h1><p class="lede">${o.status === 'pending' ? 'Your card hasn’t been charged. You can go back to your basket and try again.' : 'Here’s where your order is up to. We’ve emailed a copy to ' + esc(o.email) + '.'}</p></div>
-  <div class="two"><div class="panel">${o.lines.map(l => `<div class="oline"><b>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</b><br><span style="font-size:14px">${esc(st[l.status] || l.status_label)}${l.arrive && ['to_place', 'placed', 'printing', 'dispatched'].includes(l.status) ? ' · arriving ' + fd(l.arrive) + (l.delayed ? ' (new date)' : '') : ''}</span>${l.tracking ? `<br><span style="font-size:14px">Tracking: ${/^https?:/.test(l.tracking) ? `<a href="${esc(l.tracking)}" target="_blank" rel="noopener">track your parcel</a>` : esc(l.tracking)}</span>` : ''}${l.proof && l.proof.status === 'approved' ? `<br><span style="font-size:13px;color:var(--ink2)">Proof approved by ${esc(l.proof.by)}. Reference ${esc(l.proof.ref)}.</span>` : ''}${l.status === 'art' ? `<br><label class="btn small green" style="margin-top:6px">Upload your artwork<input type="file" class="sr" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-att="${l.n}"></label>` : ''}
+  <div class="two"><div class="panel">${o.lines.map(l => `<div class="oline"><b>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</b><br><span style="font-size:14px">${esc(st[l.status] || l.status_label)}${l.arrive && ['to_place', 'placed', 'printing', 'dispatched'].includes(l.status) ? ' · arriving ' + fd(l.arrive) + (l.delayed ? ' (new date)' : '') : ''}</span>${l.tracking ? `<br><span style="font-size:14px">Tracking: ${/^https?:/.test(l.tracking) ? `<a href="${esc(l.tracking)}" target="_blank" rel="noopener">track your parcel</a>` : esc(l.tracking)}</span>` : ''}${l.proof && l.proof.status === 'approved' ? `<br><span style="font-size:13px;color:var(--ink2)">Proof approved by ${esc(l.proof.by)}. Reference ${esc(l.proof.ref)}.</span>` : ''}${l.status === 'art' ? `<br><label class="btn small green" style="margin-top:6px">${isLogo(l.pid) ? 'Upload your logo' : 'Upload your artwork'}<input type="file" class="sr" multiple accept="${isLogo(l.pid) ? LOGO_ACCEPT : '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'}" data-att="${l.n}"></label>` : ''}
     <div class="obtn">${l.pid ? `<button class="btn small ghost" type="button" data-re="${l.n}">Order again</button>` : ''}${l.can_report ? `<button class="btn small ghost" type="button" data-rp="${l.n}">Report a problem</button>` : ''}</div></div>`).join('')}
   ${o.invoice ? `<p style="font-size:14px"><a href="${esc(o.invoice)}" target="_blank" rel="noopener">Your invoice</a></p>` : ''}</div>
   <aside class="sum"><h3>Order summary</h3>${o.lines.map(l => `<div class="r"><span>${esc(l.name)} ×${l.qty.toLocaleString('en-GB')}</span><span>${money(l.sell / 100)}</span></div>`).join('')}<div class="r"><span>Delivery</span><span>${o.delivery ? money(o.delivery / 100) : 'Free'}</span></div>${o.discount ? `<div class="r"><span>Discount</span><span>−${money(o.discount / 100)}</span></div>` : ''}<div class="r t"><span>Total</span><span>${money(o.total / 100)}</span></div>
