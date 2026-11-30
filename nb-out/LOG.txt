@@ -1,1 +1,14 @@
-nb-out/cube-seats-person-1.jpg via gemini-3-pro-image-preview
+nb-out/tshirt-person-1.jpg via gemini-3-pro-image-preview
+nb-out/hoodie-person-1.jpg via gemini-3-pro-image-preview
+nb-out/cap-person-1.jpg via gemini-3-pro-image-preview
+nb-out/lanyard-person-1.jpg via gemini-3-pro-image-preview
+nb-out/deckchair-person-1.jpg via gemini-3-pro-image-preview
+nb-out/director-person-1.jpg via gemini-3-pro-image-preview
+nb-out/cushions-person-1.jpg via gemini-3-pro-image-preview
+nb-out/roller-person-1.jpg via gemini-3-pro-image-preview
+nb-out/flags-person-1.jpg via gemini-3-pro-image-preview
+nb-out/exhibition-person-1.jpg via gemini-3-pro-image-preview
+nb-out/umbrella-person-1.jpg via gemini-3-pro-image-preview
+nb-out/mug-person-1.jpg via gemini-3-pro-image-preview
+nb-out/bottle-person-1.jpg via gemini-3-pro-image-preview
+nb-out/pen-person-1.jpg via gemini-3-pro-image-preview
