@@ -515,9 +515,7 @@ function shop_create(array $in, int $now = 0): array {
             'fixed' => array_slice(array_map(function ($x) { return mb_substr(is_string($x) ? $x : '', 0, 200); }, (array) ($pr['fixed'] ?? [])), 0, 20),
             'lowres' => is_array($pr['lowres'] ?? null) ? ['dpi' => (int) ($pr['lowres']['dpi'] ?? 0), 'accepted' => !empty($pr['lowres']['accepted'])] : null,
             'print' => shop_print_plan($pr['print'] ?? null)] : [];
-        $print = [];
-        if (($proof['status'] ?? '') === 'approved' && !empty($l['print_upload']) && ($u = shop_upload_claim((string) $l['print_upload'], $oid, $dir)))
-            $print = $u + ['made' => 'from the approved proof', 'dpi' => max(0, min(1200, (int) ($l['print_dpi'] ?? 0))), 'proof_hash' => $proof['hash'] ?? ''];
+        $print = shop_print_file($l, $proof, $files, $oid, $dir);
         $brief = is_array($l['brief'] ?? null) ? array_map(function ($v) { return is_string($v) ? mb_substr($v, 0, 2000) : (is_array($v) ? array_slice($v, 0, 20) : $v); }, array_slice($l['brief'], 0, 30)) : [];
         $st = $mode === 'design' ? 'design' : ($mode === 'later' ? 'art' : (($proof['status'] ?? '') === 'approved' ? 'to_place' : 'proof'));
         $pdo->prepare('INSERT INTO shop_lines (order_id, n, pid, name, sel, spec, qty, supplier, price_id, days, cutoff, cost, sell, arrive, deadline, art_mode, files, art_hash, proof, brief, status, updated, print_file)
@@ -530,15 +528,32 @@ function shop_create(array $in, int $now = 0): array {
 }
 /* The print plan saved with an approval (proof.js job.print): where the cut is and how the file was placed, so the
    print file can be checked or made again. Numbers only; anything else is dropped. */
+/* What goes to the supplier for an approved line (owner rules 30 Nov): only ever the artwork, cut marked in the PDF boxes.
+   - 'original': the customer's own PDF already matches the approved proof (right size, bleed, no refit): sent untouched.
+   - 'made': the exact-size file made in the browser from the approved proof (vectors and original pictures kept).
+   - 'manual': it couldn't be made there: the owner makes it by hand from the placement, never a soft stand-in. */
+function shop_print_file(array $l, array $proof, array $files, int $oid, string $dir): array {
+    $plan = $proof['print'] ?? null;
+    if (($proof['status'] ?? '') !== 'approved' || !$plan) return [];
+    $eff = $plan['eff'] ?? null; $base = ['dpi' => $eff, 'vector' => $eff === null, 'large' => !empty($plan['large']), 'proof_hash' => $proof['hash'] ?? ''];
+    if (!empty($l['print_orig']) && !empty($plan['orig']) && count($files) === 1 && preg_match('/\.pdf$/i', $files[0]['name']) && hash_equals((string) $files[0]['sha'], (string) ($proof['hash'] ?? '')))
+        return ['kind' => 'original', 'label' => 'Customer\'s file: matches the approved proof'] + $files[0] + $base;
+    if (!empty($l['print_upload']) && empty($plan['orig']) && ($u = shop_upload_claim((string) $l['print_upload'], $oid, $dir)))
+        return ['kind' => 'made', 'label' => 'Made from the approved proof (exact size with bleed)'] + $u + $base;
+    return ['kind' => 'manual', 'label' => 'Make the print file by hand from the customer\'s file', 'why' => mb_substr((string) ($l['print_manual'] ?? ''), 0, 160),
+        'how' => array_values(array_filter(array_map(function ($p) { return $p['how'] ?? ''; }, $plan['pages'])))] + $base;
+}
 function shop_print_plan($p): ?array {
     if (!is_array($p) || !is_array($p['pages'] ?? null) || !is_array($p['mm'] ?? null) || count($p['mm']) !== 2) return null;
     $n4 = function ($a) { $a = array_values(array_slice((array) $a, 0, 4)); return count($a) === 4 ? array_map(function ($v) { return round(max(-5, min(5, (float) $v)), 5); }, $a) : null; };
     $pages = [];
     foreach (array_slice($p['pages'], 0, 64) as $pg) { if (!is_array($pg) || !($a = $n4($pg['a'] ?? null)) || !($t = $n4($pg['t'] ?? null))) continue;
-        $pages[] = ['f' => max(0, (int) ($pg['f'] ?? 0)), 'p' => max(0, (int) ($pg['p'] ?? 0)), 'k' => preg_replace('/[^a-z]/', '', mb_substr((string) ($pg['k'] ?? ''), 0, 8)), 'r' => (int) !empty($pg['r']), 'a' => $a, 't' => $t]; }
+        $pages[] = ['f' => max(0, (int) ($pg['f'] ?? 0)), 'p' => max(0, (int) ($pg['p'] ?? 0)), 'k' => preg_replace('/[^a-z]/', '', mb_substr((string) ($pg['k'] ?? ''), 0, 8)), 'r' => (int) !empty($pg['r']), 'a' => $a, 't' => $t,
+            'd' => isset($pg['d']) && $pg['d'] !== null ? max(1, min(5000, (int) $pg['d'])) : null, 'how' => mb_substr(preg_replace('/[\x00-\x1f<>]/', '', (string) ($pg['how'] ?? '')), 0, 300)]; }
     if (!$pages) return null;
     return ['v' => 1, 'mm' => [round((float) $p['mm'][0], 2), round((float) $p['mm'][1], 2)], 'bleed' => round(max(0, min(60, (float) ($p['bleed'] ?? 3))), 2),
-        'shape' => ($p['shape'] ?? '') === 'circle' ? 'circle' : 'rect', 'dpi' => max(50, min(600, (int) ($p['dpi'] ?? 300))), 'hash' => preg_replace('/[^a-f0-9]/', '', mb_substr((string) ($p['hash'] ?? ''), 0, 64)), 'pages' => $pages];
+        'shape' => ($p['shape'] ?? '') === 'circle' ? 'circle' : 'rect', 'orig' => !empty($p['orig']), 'large' => !empty($p['large']),
+        'eff' => isset($p['eff']) && $p['eff'] !== null ? max(1, min(5000, (int) $p['eff'])) : null, 'hash' => preg_replace('/[^a-f0-9]/', '', mb_substr((string) ($p['hash'] ?? ''), 0, 64)), 'pages' => $pages];
 }
 function shop_quote_public(array $Q): array {
     return ['lines' => array_map(function ($l) { return ['i' => $l['i'], 'name' => $l['name'], 'qty' => $l['qty'], 'sell' => $l['sell'], 'arrive' => $l['arrive'], 'deadline' => $l['deadline'], 'late' => $l['late']]; }, $Q['lines']),

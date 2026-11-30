@@ -71,18 +71,21 @@
             return upload(f, function (p) { overlay('Uploading your artwork for ' + l.name + '… ' + Math.round((done + p * f.size) / total * 100) + '%'); })
               .then(function (id) { done += f.size; ids.push(id); return one(); });
           }
-          // the print file: made here from the approved proof (exact size + bleed) and sent with the order, so the owner
-          // uploads exactly what the customer approved. If it can't be made on this device the order still goes through.
+          // the print file: the customer's own PDF when it already matches (plan.orig: nothing to make), otherwise made here
+          // from the approved proof (exact size + bleed, vectors and original pictures kept) and sent with the order. If it
+          // can't be made on this device the order still goes through and the owner makes it by hand from the placement.
           function print() {
             var plan = l.proof && l.proof.status === 'approved' && l.proof.print;
-            if (!plan || !Proof.printFile) return Promise.resolve();
+            if (!plan) return Promise.resolve();
+            if (plan.orig) { L[k].print_orig = 1; return Promise.resolve(); }
+            if (!Proof.printFile) { L[k].print_manual = 'not made on this device'; return Promise.resolve(); }
             overlay('Making the print file for ' + l.name + '…');
             return Proof.printFile(files, plan, function (n, t) { overlay('Making the print file for ' + l.name + '… ' + (t > 1 ? 'page ' + (n + 1) + ' of ' + t : '')); })
               .then(function (pf) {
                 var f = new File([pf.blob], 'print-file-' + String(plan.hash || '').slice(0, 10) + '.pdf', { type: 'application/pdf' });
-                return upload(f, function (p) { overlay('Sending the print file for ' + l.name + '… ' + Math.round(p * 100) + '%'); }).then(function (id) { L[k].print_upload = id; L[k].print_dpi = pf.dpi; });
+                return upload(f, function (p) { overlay('Sending the print file for ' + l.name + '… ' + Math.round(p * 100) + '%'); }).then(function (id) { L[k].print_upload = id; });
               })
-              .catch(function (e) { console.warn('print file', e); });
+              .catch(function (e) { console.warn('print file', e); L[k].print_manual = String((e && e.message) || 'not made').slice(0, 160); });
           }
           return one().then(print).then(function () { L[k].uploads = ids; return up(); });
         });

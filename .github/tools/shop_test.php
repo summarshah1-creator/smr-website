@@ -302,16 +302,28 @@ $files = json_decode($ls[0]['files'], true);
 ok(count($files) === 1 && is_file(private_dir() . '/shop/' . $o['id'] . '/' . $files[0]['file']), 'artwork moved into the order folder');
 $pr = json_decode($ls[0]['proof'], true);
 ok($pr['by'] === 'Amina Khan' && $pr['files_sha256'][0] === hash('sha256', $pdf), 'proof record keeps name, time and the file hash');
-// print file made from the approved proof (proof.js printFile) travels with the line; the plan and accepted points are kept
+// print file (owner rules 30 Nov): the customer's own PDF when it already matches, else the file made from the approved
+// proof, else "make it by hand" with the placement; the approval keeps the plan and the points they accepted
+$plan = ['v' => 1, 'mm' => [148, 210], 'bleed' => 3, 'hash' => hash('sha256', $pdf), 'eff' => 120, 'pages' => [['f' => 0, 'p' => 0, 'k' => 'grow', 'r' => 0, 'a' => [.02, .02, .96, .96], 't' => [.04, .03, .92, .94], 'd' => 120, 'how' => 'Page 1: from the file take <b>…', 'x' => '<script>']]];
+$mk = function (array $extra, array $pl) use ($lines, $pdf, $cust, $NOW) {
+    $id = shop_up_start('My flyer.pdf', strlen($pdf), 'application/pdf'); shop_up_chunk($id, 0, substr($pdf, 0, SHOP_CHUNK)); $off = min(strlen($pdf), SHOP_CHUNK);
+    while ($off < strlen($pdf)) $off = shop_up_chunk($id, $off, substr($pdf, $off, SHOP_CHUNK)); shop_up_finish($id, hash('sha256', $pdf));
+    $l = $lines; $l[0]['uploads'] = [$id]; $l[0]['proof']['hash'] = hash('sha256', $pdf); $l[0] += $extra;
+    $l[0]['proof'] += ['accepted' => ['Your image may print soft'], 'lowres' => ['dpi' => 120, 'accepted' => true], 'print' => $pl];
+    $Q = shop_quote($l, '', $NOW); $r = shop_create(['customer' => $cust, 'lines' => $l, 'terms' => 1, 'shown_total' => $Q['total']], $NOW);
+    return shop_line_row(shop_lines((int) $r['order']['id'])[0]);
+};
 $pp = "%PDF-1.4\nprint file\n%%EOF"; $pid0 = shop_up_start('print-file-abc.pdf', strlen($pp), 'application/pdf'); shop_up_chunk($pid0, 0, $pp); shop_up_finish($pid0, hash('sha256', $pp));
-$l4 = $lines; $l4[0]['print_upload'] = $pid0; $l4[0]['print_dpi'] = 300;
-$l4[0]['proof'] += ['accepted' => ['Your image may print soft'], 'lowres' => ['dpi' => 120, 'accepted' => true], 'print' => ['v' => 1, 'mm' => [148, 210], 'bleed' => 3, 'dpi' => 300, 'hash' => 'abc', 'pages' => [['f' => 0, 'p' => 0, 'k' => 'grow', 'r' => 0, 'a' => [.02, .02, .96, .96], 't' => [.04, .03, .92, .94], 'x' => '<script>']]]];
-$Qz = shop_quote($l4, '', $NOW); $r4 = shop_create(['customer' => $cust, 'lines' => $l4, 'terms' => 1, 'shown_total' => $Qz['total']], $NOW);
-$ln4 = shop_line_row(shop_lines((int) $r4['order']['id'])[0]); $pr4 = $ln4['proof'];
-ok(!empty($ln4['print_file']['file']) && is_file(private_dir() . '/shop/' . $r4['order']['id'] . '/' . $ln4['print_file']['file']) && $ln4['print_file']['dpi'] === 300, 'print file saved with the order line');
-ok($pr4['lowres']['accepted'] && $pr4['accepted'] === ['Your image may print soft'] && $pr4['print']['pages'][0]['k'] === 'grow' && !isset($pr4['print']['pages'][0]['x']), 'approval keeps the soft-picture choice and a clean print plan');
-$l5 = $lines; $l5[0]['print_upload'] = 'nope-not-an-upload-id-x'; $Q5 = shop_quote($l5, '', $NOW); $r5 = shop_create(['customer' => $cust, 'lines' => $l5, 'terms' => 1, 'shown_total' => $Q5['total']], $NOW);
-ok(shop_line_row(shop_lines((int) $r5['order']['id'])[0])['print_file'] === null, 'no print file: the order still goes through');
+$ln4 = $mk(['print_upload' => $pid0], $plan); $pf = $ln4['print_file'];
+ok($pf['kind'] === 'made' && glob(private_dir() . '/shop/*/' . $pf['file']) && $pf['sha'] === hash('sha256', $pp) && $pf['dpi'] === 120, 'refitted file: the print file made from the approved proof is kept, with its resolution');
+$pr4 = $ln4['proof'];
+ok($pr4['lowres']['accepted'] && $pr4['accepted'] === ['Your image may print soft'] && $pr4['print']['pages'][0]['k'] === 'grow' && !isset($pr4['print']['pages'][0]['x']) && strpos($pr4['print']['pages'][0]['how'], '<') === false, 'approval keeps the soft-picture choice and a clean print plan');
+$ln6 = $mk(['print_orig' => 1], ['orig' => true, 'eff' => null] + $plan); $pf = $ln6['print_file'];
+ok($pf['kind'] === 'original' && $pf['file'] === $ln6['files'][0]['file'] && $pf['label'] === 'Customer\'s file: matches the approved proof' && $pf['vector'], 'matching PDF: the customer\'s own file is the print file, untouched');
+$ln7 = $mk(['print_orig' => 1], $plan);   // the page says "original" but the plan was refitted: never trusted
+ok($ln7['print_file']['kind'] === 'manual', 'a refitted file is never sent as the original');
+$ln5 = $mk(['print_manual' => 'too big for this phone'], $plan); $pf = $ln5['print_file'];
+ok($pf['kind'] === 'manual' && $pf['how'] && strpos($pf['how'][0], 'Page 1') === 0 && $pf['why'] === 'too big for this phone', 'no print file made: the order goes through and the line says to make it by hand, with the placement');
 $url = shop_checkout($o);
 $sess = shop_order((int) $o['id'])['stripe_sess'];
 ok($STRIPE['sessions'][$sess]['amount_total'] === (int) $o['total'], 'Stripe total matches the order total exactly (incl. discount coupon)');

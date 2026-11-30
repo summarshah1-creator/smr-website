@@ -450,6 +450,7 @@ async function analyse(files, sp, onProgress) {
         pdpi = pdf.imgs.length ? Math.min(...pdf.imgs.map(m => m.dpi)) : Infinity;
         if (pdf.thin) add('warn', 'thin', 35, 'Some lines are very thin', 'Lines thinner than 0.25 pt may not show up in print.', 'Make fine lines at least 0.5 pt.', i);
       }
+      p.effDpi = pdpi === Infinity ? null : pdpi;   // what the print file will carry (null = text and shapes only: sharp at any size)
       if (pdpi === Infinity) continue;
       lowest = Math.min(lowest, pdpi);
       const boxes = pdf ? pdf.imgs.filter(m => m.dpi < good).map(m => m.box) : [];
@@ -517,9 +518,23 @@ async function analyse(files, sp, onProgress) {
     job.mock = tc.toDataURL('image/jpeg', .9); job.mockW = cw; job.mockH = ch;
     // the print file plan: exactly what the customer approves, at the finished size plus bleed (printFile() makes it)
     if (sp.mm && !sp.template && !otherShape) {
-      const r5 = v => Math.round(v * 1e5) / 1e5, n = Math.min(pc, sp.pages || pc);
-      job.print = { v: 1, mm: sp.mm.slice(), bleed: sp.bleed, shape: sp.shape, dpi: sp.large ? 150 : 300, hash: job.hash,
-        pages: job.pages.slice(0, n).map(p => ({ f: p.fi, p: p.pi, k: p.fr.kind, r: p.fr.rotated ? 1 : 0, a: p.fr.area.map(r5), t: p.fr.trim.map(r5) })) };
+      const r5 = v => Math.round(v * 1e5) / 1e5, n = Math.min(pc, sp.pages || pc), b = sp.bleed;
+      // The customer's own PDF goes to the supplier untouched when it already matches: one PDF, every page printed, cut read
+      // from its boxes or real size, full bleed, same scale, nothing refitted. Otherwise printFile() makes one from the proof.
+      const isPdf = files.length === 1 && (/pdf/i.test(files[0].type) || /\.pdf$/i.test(files[0].name));
+      const orig = isPdf && n === pc && total === pc && job.pages.every(p => p.fr.kind === 'bleed' && (p.fr.via === 'box' || p.fr.via === 'size') && p.fr.realBleed >= b - .05 && Math.abs(p.printScale - 1) < .01)
+        && !job.issues.some(x => ['grow', 'fit', 'scaled'].includes(x.key));
+      // where the print area sits in the customer's file, in words, for making it by hand if the browser can't
+      const how = (p, i) => {
+        const [W, H] = p.fr.rotated ? [sp.mm[1], sp.mm[0]] : sp.mm, A = p.fr.area, f1 = v => (Math.round(v * 10) / 10).toLocaleString('en-GB');
+        const src = p.pdf ? [p.pdf.mmW, p.pdf.mmH, 'mm'] : [p.srcW, p.srcH, 'px'], u = src[2] === 'mm' ? ' mm' : ' px';
+        const sc = p.pdf ? (W + 2 * b) / (A[2] * src[0]) : null;
+        return `Page ${i + 1}: from the file take ${f1(A[2] * src[0])} × ${f1(A[3] * src[1])}${u} starting ${f1(A[0] * src[0])}${u} from the left and ${f1(A[1] * src[1])}${u} from the top` +
+          `${sc ? `, scale ${f1(sc * 100)}%` : ''}, onto a ${f1(W + 2 * b)} × ${f1(H + 2 * b)} mm page (cut ${W} × ${H} mm, ${b} mm bleed)${A[0] < 0 || A[1] < 0 || A[0] + A[2] > 1 || A[1] + A[3] > 1 ? '; extend the edge colour where it runs short' : ''}.`;
+      };
+      const effs = job.pages.slice(0, n).map(p => p.effDpi).filter(v => v != null);
+      job.print = { v: 1, mm: sp.mm.slice(), bleed: b, shape: sp.shape, large: !!sp.large, hash: job.hash, orig, eff: effs.length ? Math.min(...effs) : null,
+        pages: job.pages.slice(0, n).map((p, i) => ({ f: p.fi, p: p.pi, k: p.fr.kind, r: p.fr.rotated ? 1 : 0, a: p.fr.area.map(r5), t: p.fr.trim.map(r5), d: p.effDpi == null ? null : p.effDpi, how: how(p, i) })) };
     }
   });
   job.issues.sort((a, b) => a.rank - b.rank);
@@ -736,79 +751,62 @@ function open(job, opt) {
   render(); el.querySelector('.pf-x').focus();
   return { close };
 }
-/* ---------- the print file: made from the approved proof, exactly the finished size plus bleed ----------
-   plan = approval.print (job.print). Each page is drawn from the customer's own file with the same placement the
-   customer approved (enlarged / fitted / as it is), at 300 dpi (150 dpi for large format), into a PDF whose page is the
-   bleed size, with TrimBox = the cut and BleedBox = the page. Anything the placement reaches past the file's edge is filled
-   by carrying the file's edge colour out. Supplier gets this file and has nothing left to resize. */
-const IOS = typeof navigator !== 'undefined' && /iP(hone|ad|od)/.test(navigator.userAgent || '');
+/* ---------- the print file (owner rules, 30 Nov) ----------
+   Only the artwork: never a proof line, cut line, safe line, label, note or watermark. The cut is marked only in the PDF's
+   own TrimBox / BleedBox. plan = approval.print (job.print):
+   - plan.orig: the customer's PDF already matches, so it IS the print file, untouched (this function isn't called).
+   - otherwise each page is placed exactly as the customer approved it (enlarged / fitted / scaled) on a page of the finished
+     size plus bleed. PDF pages are embedded as they are (vectors and pictures kept at full quality); pictures are embedded
+     from the original file (their own pixels, never re-drawn). Where the placement reaches past the file's edge, a stretched
+     copy underneath carries the edge colour out. If this can't be done here, it throws {manual:true}: the owner makes it by
+     hand from the placement written in the plan, so a soft file never goes to the supplier. */
+let plP;
+function pdflib() {
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => window.PDFLib ? ok(window.PDFLib) : no(new Error('pdf-lib')); s.onerror = () => { s.remove(); no(new Error('pdf-lib did not load')); }; document.head.appendChild(s); });
+  if (!plP) plP = (window.PDFLib ? Promise.resolve(window.PDFLib) : load('vendor/pdf-lib.min.js')).catch(e => { plP = null; throw e; });
+  return plP;
+}
 async function printFile(files, plan, onProgress) {
   if (!plan || !plan.pages || !plan.pages.length) throw new Error('No print plan');
-  files = [...files]; const docs = {}, imgs = {};
-  const MAXPX = IOS ? 16e6 : 40e6, MAXSIDE = IOS ? 8192 : 16000;
-  const pages = [];
+  const manual = why => Object.assign(new Error(why), { manual: true });
+  let L; try { L = await pdflib(); } catch (e) { throw manual('The PDF tool didn’t load'); }
+  files = [...files];
+  const out = await L.PDFDocument.create(); const src = {}, ims = {};
+  const PT = 72 / 25.4;
   for (const [n, pl] of plan.pages.entries()) {
     onProgress && onProgress(n, plan.pages.length);
-    const f = files[pl.f]; if (!f) throw new Error('A file is missing');
+    const f = files[pl.f]; if (!f) throw manual('A file is missing');
     let [W, H] = plan.mm; if (pl.r) [W, H] = [H, W];
-    const b = plan.bleed, bW = W + 2 * b, bH = H + 2 * b;
-    let dpi = plan.dpi || 300; dpi = Math.min(dpi, Math.sqrt(MAXPX / (bW * bH / 645.16)), MAXSIDE / (Math.max(bW, bH) / 25.4));
-    const ow = Math.round(bW / 25.4 * dpi), oh = Math.round(bH / 25.4 * dpi);
-    const c = document.createElement('canvas'); c.width = ow; c.height = oh; const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, ow, oh);
-    const A = pl.a, isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
-    if (isPdf) {
-      const lib = await pdfjs();
-      if (!docs[pl.f]) docs[pl.f] = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
-      const pg = await docs[pl.f].getPage(pl.p + 1), v1 = pg.getViewport({ scale: 1 });
-      const sc = ow / (A[2] * v1.width);
-      const vp = pg.getViewport({ scale: sc, offsetX: -A[0] * v1.width * sc, offsetY: -A[1] * v1.height * sc });
-      await pg.render({ canvasContext: g, viewport: vp, background: 'rgba(255,255,255,1)' }).promise;
-    } else {
-      if (!imgs[pl.f]) { const url = URL.createObjectURL(f); imgs[pl.f] = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('bad image')); i.src = url; }); }
-      const im = imgs[pl.f], sw = im.naturalWidth, sh = im.naturalHeight;
-      // the part of the picture inside the area, and where it lands on the page
-      const x0 = Math.max(0, A[0]), y0 = Math.max(0, A[1]), x1 = Math.min(1, A[0] + A[2]), y1 = Math.min(1, A[1] + A[3]);
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(im, x0 * sw, y0 * sh, (x1 - x0) * sw, (y1 - y0) * sh, (x0 - A[0]) / A[2] * ow, (y0 - A[1]) / A[3] * oh, (x1 - x0) / A[2] * ow, (y1 - y0) / A[3] * oh);
+    const b = plan.bleed, pw = (W + 2 * b) * PT, ph = (H + 2 * b) * PT, A = pl.a;
+    const page = out.addPage([pw, ph]);
+    let obj, draw;
+    try {
+      if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+        if (!src[pl.f]) src[pl.f] = await L.PDFDocument.load(new Uint8Array(await f.arrayBuffer()), { ignoreEncryption: true, updateMetadata: false });
+        const sp = src[pl.f].getPage(pl.p);
+        if (sp.getRotation().angle % 360) throw manual('The page is turned in the file');
+        const cb = sp.getCropBox();   // pdf.js measured everything on the crop box
+        obj = await out.embedPage(sp, { left: cb.x, bottom: cb.y, right: cb.x + cb.width, top: cb.y + cb.height });
+        draw = (o) => page.drawPage(obj, o);
+      } else {
+        if (!ims[pl.f]) { const by = new Uint8Array(await f.arrayBuffer()); ims[pl.f] = by[0] === 0x89 ? await out.embedPng(by) : await out.embedJpg(by); }
+        obj = ims[pl.f]; draw = (o) => page.drawImage(obj, o);
+      }
+    } catch (e) { throw e.manual ? e : manual('This file couldn’t be placed here: ' + (e.message || e)); }
+    // the whole file at the approved scale: its width/height on the page, and where its bottom-left corner lands
+    const fw = pw / A[2], fh = ph / A[3], x = -A[0] * fw, y = ph + A[1] * fh - fh;
+    const short = A[0] < -1e-4 || A[1] < -1e-4 || A[0] + A[2] > 1 + 1e-4 || A[1] + A[3] > 1 + 1e-4;
+    if (short) {   // carry the edge colour out: a copy stretched over the whole page underneath, white where the real one sits
+      draw({ x: 0, y: 0, width: pw, height: ph });
+      const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(pw, x + fw), y1 = Math.min(ph, y + fh);
+      page.drawRectangle({ x: x0, y: y0, width: x1 - x0, height: y1 - y0, color: L.rgb(1, 1, 1) });
     }
-    // carry the edge out where the area reaches past the file (e.g. a 2 mm bleed file needing 3 mm, or plain edges)
-    const cx0 = Math.max(0, Math.round(-A[0] / A[2] * ow)), cy0 = Math.max(0, Math.round(-A[1] / A[3] * oh));
-    const cx1 = Math.min(ow, Math.round((1 - A[0]) / A[2] * ow)), cy1 = Math.min(oh, Math.round((1 - A[1]) / A[3] * oh));
-    if (cx1 > cx0 + 2 && cy1 > cy0 + 2) {
-      if (cx0 > 0) g.drawImage(c, cx0, cy0, 1, cy1 - cy0, 0, cy0, cx0, cy1 - cy0);
-      if (cx1 < ow) g.drawImage(c, cx1 - 1, cy0, 1, cy1 - cy0, cx1, cy0, ow - cx1, cy1 - cy0);
-      if (cy0 > 0) g.drawImage(c, 0, cy0, ow, 1, 0, 0, ow, cy0);
-      if (cy1 < oh) g.drawImage(c, 0, cy1 - 1, ow, 1, 0, cy1, ow, oh - cy1);
-    }
-    const jpg = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .93));
-    pages.push({ jpg: new Uint8Array(await jpg.arrayBuffer()), pw: ow, ph: oh, wPt: bW / 25.4 * 72, hPt: bH / 25.4 * 72, bPt: b / 25.4 * 72, dpi: Math.round(dpi) });
-    c.width = c.height = 0;
+    draw({ x, y, width: fw, height: fh });
+    page.setMediaBox(0, 0, pw, ph); page.setBleedBox(0, 0, pw, ph); page.setTrimBox(b * PT, b * PT, W * PT, H * PT); page.setCropBox(0, 0, pw, ph);
   }
-  Object.values(imgs).forEach(i => URL.revokeObjectURL(i.src));
-  Object.values(docs).forEach(d => { try { d.destroy(); } catch (e) { } });
-  return { blob: pdfWrite(pages, plan), dpi: Math.min(...pages.map(p => p.dpi)), pages: pages.length };
-}
-// a small PDF writer: one JPEG per page, page = bleed size, TrimBox = the cut
-function pdfWrite(pages, plan) {
-  const enc = new TextEncoder(), parts = [], offs = []; let pos = 0;
-  const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); pos += u.length; };
-  const f2 = v => (Math.round(v * 1000) / 1000).toString();
-  const nObj = 2 + pages.length * 3; const obj = (id, body) => { offs[id] = pos; put(`${id} 0 obj\n`); body(); put('\nendobj\n'); };
-  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
-  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
-  obj(2, () => put(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((p, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`));
-  pages.forEach((p, i) => {
-    const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2, W = f2(p.wPt), H = f2(p.hPt), b = p.bPt;
-    obj(pid, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /BleedBox [0 0 ${W} ${H}] /TrimBox [${f2(b)} ${f2(b)} ${f2(p.wPt - b)} ${f2(p.hPt - b)}] /Resources << /XObject << /Im${i} ${iid} 0 R >> >> /Contents ${cid} 0 R >>`));
-    const cs = `q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
-    obj(cid, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
-    obj(iid, () => { put(`<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`); put(p.jpg); put('\nendstream'); });
-  });
-  const xref = pos;
-  put(`xref\n0 ${nObj + 1}\n0000000000 65535 f \n`); for (let i = 1; i <= nObj; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
-  put(`trailer\n<< /Size ${nObj + 1} /Root 1 0 R /Info << /Producer (SMR print shop proof) /Title (Print file ${String(plan.hash || '').slice(0, 12)}) >> >>\nstartxref\n${xref}\n%%EOF\n`);
-  return new Blob(parts, { type: 'application/pdf' });
+  out.setTitle('Print file ' + String(plan.hash || '').slice(0, 12)); out.setProducer('SMR print shop'); out.setCreator('SMR print shop');
+  const bytes = await out.save();
+  return { blob: new Blob([bytes], { type: 'application/pdf' }), dpi: plan.eff == null ? null : plan.eff, pages: plan.pages.length };
 }
 return { spec, analyse, checker, spell, open, saveFiles, loadFiles, dropFiles, printFile, CHECKS, STATEMENT, needsDecision, score };
 })();
