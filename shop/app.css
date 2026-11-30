@@ -434,3 +434,43 @@ h1[tabindex="-1"]:focus{outline:none}
 .ptab thead th{background:#f1f3f0;font-size:12.5px}.ptab tbody th{white-space:nowrap}
 .fins{list-style:none;padding:0;margin:12px 0 0;font-size:14px;color:var(--ink2)}.fins li{margin:3px 0}
 .papers .hint{font-size:13px;color:var(--mut)}
+/* price bar (owner 30 Nov): a slim bar on phones that opens for the detail; on desktop it never covers the options */
+.buy .bbar{display:flex;align-items:center;gap:12px}
+.bsum{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:8px;background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
+.bsum .price{font:700 1.7rem Poppins}
+.bsum .bq{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsum .bwhen,.bsum .vh{grid-column:1/-1}
+.bsum .bwhen{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px}
+.bsum .bwhen b{color:#065f43}
+.buy .bbar .btn{flex:none;white-space:nowrap}
+.bmore .deadline{margin-top:10px}
+.bchev{display:none}
+.gbuy{display:none}
+.finnote{margin-top:8px}
+.pendnote{max-width:760px;margin:0 auto 16px}
+.onext{margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:14px}
+.onext small{color:var(--ink2);font-size:13px}
+@media (max-width:899px){
+  .buy{position:sticky;bottom:0;z-index:20;margin:18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.10)}
+  .bsum{padding-right:18px}
+  .bsum .price{font-size:1.3rem}
+  .bsum .bq{font-size:12.5px}
+  .bsum .bwhen{font-size:12.5px;line-height:1.35}
+  .bchev{display:block;position:absolute;right:2px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(-135deg);transition:transform .2s}
+  .buy.open .bchev{transform:rotate(45deg);margin-top:-8px}
+  .buy:not(.open) .bmore{display:none}
+  .bmore{max-height:55vh;overflow:auto}
+  .buy .bbar .btn{padding-left:16px;padding-right:16px}
+}
+@media (min-width:900px){
+  .buy{position:static;box-shadow:none}
+  .bsum{cursor:default}
+  .gbuy{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .gbuy:empty{display:none}
+  .gbuy .gp{font:700 1.4rem Poppins}
+  .gbuy span{font-size:13px;color:var(--mut)}
+  .gbuy small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+  .gbuy small b{color:#065f43}
+  .pp .gallery .main>img{max-height:calc(100vh - 250px);object-fit:contain;width:100%;display:block}
+  .pp .gallery:has(.thumbs:not([hidden])) .main>img{max-height:calc(100vh - 345px)}
+}

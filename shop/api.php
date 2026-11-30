@@ -150,6 +150,7 @@ switch ($a) {
         } catch (Throwable $e) { $fail($e->getMessage()); }
     case 'attach':   // artwork uploaded after ordering, from the order page
         $o = shop_order_by_token((string) ($in['k'] ?? '')); if (!$o) $fail('Order not found.', 404);
+        if ($o['status'] === 'pending') $fail('Please finish paying for your order first. You can upload your artwork straight after.');
         $l = shop_line((int) ($in['line'] ?? 0));
         if (!$l || (int) $l['order_id'] !== (int) $o['id'] || !in_array($l['status'], ['art', 'proof'], true)) $fail('This item doesn\'t need artwork now.');
         $files = json_decode($l['files'], true) ?: [];

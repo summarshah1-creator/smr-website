@@ -373,3 +373,31 @@ function shop_issue_pack(int $iid): string {
     $z->close();
     return $zf;
 }
+
+/* ---------------- line names (owner 30 Nov) ----------------
+   Saved quotes and order lines name the category and the listing, e.g. "Flyers & leaflets: A5 Flyers", not the base product
+   ("Flyers & Leaflets"). The basket sends the base product id + options; the listing is the one whose fixed options match. */
+function shop_line_label(string $pid, array $sel): string {
+    static $ix = null;
+    if ($ix === null) { $ix = []; foreach ((shop_read_json('index.json')['products'] ?? []) as $e) $ix[] = $e; }
+    $own = null; $best = null; $bn = -1;
+    foreach ($ix as $e) {
+        if (($e['id'] ?? '') === $pid) $own = $e;
+        if (($e['base'] ?? '') !== $pid || !is_array($e['fix'] ?? null) || ($e['id'] ?? '') === $pid) continue;
+        $okk = true; foreach ($e['fix'] as $o => $a) if (!in_array((string) ($sel[$o] ?? ''), (array) $a, true)) { $okk = false; break; }
+        if ($okk && count($e['fix']) > $bn) { $best = $e; $bn = count($e['fix']); }
+    }
+    $e = $best ?: $own; if (!$e) { $p = shop_product($pid); return (string) ($p['name'] ?? $pid); }
+    $name = (string) $e['name']; $cat = (string) ($e['cat'] ?? '');
+    $n = function ($s) { return preg_replace('/[^a-z0-9]+/', ' ', strtolower(str_replace('&', 'and', $s))); };
+    return $cat !== '' && trim($n($cat)) !== trim($n($name)) ? $cat . ': ' . $name : $name;
+}
+/* The customer's order page: the proof to approve for a line (a /p/<token> proof sent from SMR Admin → Proofs), if any. */
+function shop_line_proof_url(array $l): string {
+    if (($l['status'] ?? '') !== 'proof' || !is_file(__DIR__ . '/proofs.php')) return '';
+    try { require_once __DIR__ . '/proofs.php';
+        $st = proofs_db()->prepare("SELECT s.token FROM proof_sets s JOIN proof_items i ON i.set_id = s.id WHERE s.shop_line = ? AND s.archived = 0 AND i.status = 'waiting' ORDER BY s.id DESC LIMIT 1");
+        $st->execute([(int) $l['id']]); $t = (string) $st->fetchColumn();
+        return $t !== '' ? shop_host() . '/p/' . $t : '';
+    } catch (Throwable $e) { return ''; }
+}
