@@ -1,1 +1,2 @@
-nb-out/cushions-person-v2-1.jpg via gemini-3-pro-image-preview
+nb-out/cap-person-v2-1.jpg via gemini-3-pro-image-preview
+nb-out/flags-person-v2-1.jpg via gemini-3-pro-image-preview
