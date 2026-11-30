@@ -397,3 +397,6 @@ a.pf-alt{display:block;padding-top:12px}
 .pf-pts .pf-grp:first-child{padding-top:0}.pf-pts .pf-grp.bad{color:var(--bad)}.pf-pts .pf-grp.note{color:var(--mut)}
 .pf-pts .pf-grp+.pf-pt{border-top:0;padding-top:4px}
 .art-tpl{background:none;border:0;padding:8px 0 0;color:var(--gd);font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer;min-height:40px}
+
+/* QA 30 Nov: the page heading gets focus on every page change for screen readers; no focus box round it */
+h1[tabindex="-1"]:focus{outline:none}

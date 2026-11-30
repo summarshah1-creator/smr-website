@@ -8,7 +8,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('smrshop-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('smrshop-' + k, JSON.stringify(v)); } catch (e) { } }
 };
-let INDEX = null; const PROD = {}; let PENDING_DESIGN = null; let CARRY = null;
+let INDEX = null; const PROD = {}; let PENDING_DESIGN = null; let CARRY = null; let EDIT = null;
 const ART = {};   // in-memory artwork: lineId or product id -> { art (proof + mock-up picture), files }
 let basket = store.get('basket', []);
 
@@ -332,7 +332,7 @@ function basketCtx(skipId) {
   R.pick.forEach((e, i) => { subs[e[2]] = (subs[e[2]] || 0) + e[1]; (names[e[2]] = names[e[2]] || []).push(L[i].name.toLowerCase()); });
   return { subs, names };
 }
-function lineSpec(l) { return Object.entries(l.sel).map(([k, v]) => v).join(' · '); }
+function lineSpec(l) { let sd = 0; return Object.values(l.sel).filter(v => v !== '—' && !(/^standard$/i.test(v) && sd++)).join(' · '); }   // QA 30 Nov: no '—' or repeated 'Standard' in the spec line
 /* ---------------- views ---------------- */
 const CAT_ORDER = ['Flyers & leaflets', 'Folded leaflets', 'Booklets & brochures', 'Order of service', 'Business cards', 'Stationery', 'Cards & invitations', 'Posters', 'Large format & banners', 'Signs & boards', 'Stickers & labels', 'Menus & hospitality', 'Packaging', 'Event & table', 'Promotional & clothing'];
 function catList(ix) { const n = {}; ix.shown.forEach(p => [p.cat, ...(p.xcat || [])].forEach(c => n[c] = (n[c] || 0) + 1)); return Object.keys(n).sort((a, b) => (CAT_ORDER.indexOf(a) + 1 || 99) - (CAT_ORDER.indexOf(b) + 1 || 99)).map(c => ({ c, n: n[c] })); }
@@ -449,6 +449,7 @@ async function viewProduct(id, q = '') {
   await Promise.all([loadTpl(), loadDesc()]);
   const allKeys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
   const FOS = LST ? Object.keys(LST.fix) : [], NAME = LST ? LST.name : p.name, BLURB = LST ? LST.blurb : p.blurb;
+  const CAT = (LST || INDEX.products.find(x => x.id === p.id) || p).cat;   // QA 30 Nov: the shop index decides the category (crumb)
   // owner's on-hold options (bespoke quotes only): never offered online
   const HOLD = (INDEX.optHold || {})[id] || [], isHeld = k => HOLD.some(h => h.v.includes(k[p.opts.indexOf(h.o)]) && !Object.entries(h.unless || {}).some(([o, vs]) => vs.includes(k[p.opts.indexOf(o)])));
   const keys = allKeys.filter(k => FOS.every(o => LST.fix[o].includes(k[p.opts.indexOf(o)])) && !isHeld(k));
@@ -473,14 +474,23 @@ async function viewProduct(id, q = '') {
   st.picked = new Set(qw.length ? p.opts.filter((o, i) => vhit(def[i]) > 0) : []);
   const oi = o => p.opts.indexOf(o);
   const keepsPicked = (k, o) => [...st.picked].every(po => po === o || k[oi(po)] === st.sel[po]);
+  // cheapest cost of a spec at the current quantity (Infinity when its prices aren't loaded yet)
+  const costOf = k => { const t = p.prices && p.prices[k.join('|')]; if (!t) return Infinity; const q = t[st.qty] ? st.qty : Object.keys(t).map(Number).sort((a, b) => a - b)[0]; return Math.min(...(t[q] || []).map(e => e[1] / (t[st.qty] ? 1 : q)), Infinity); };
+  // how many options nobody picked would go from "none" to a paid extra (QA 30 Nov: never add one that isn't needed)
+  const NOX = v => /^(no\b|none$|not needed$|not required$|standard$|square corners$|—$)/i.test(String(v));
+  const addsExtra = (k, t, o) => p.opts.reduce((s, oo, i) => s + (oo !== o && !st.picked.has(oo) && NOX(t[oo]) && !NOX(k[i]) ? 1 : 0), 0);
   const best = (o, v) => {   // closest valid combination with this choice: keep picked options first, then the rest
     const t = { ...st.sel, [o]: v }, i0 = oi(o);
     return keys.filter(k => k[i0] === v).sort((a, b) => {
-      const sc = k => p.opts.reduce((s, oo, i) => s + (k[i] === t[oo] ? (st.picked.has(oo) ? 100 : 1) : 0), 0) + score(k) * .05 + plain(k) * 2;   // untouched options fall back to the plain, usual choice
-      return sc(b) - sc(a); })[0];
+      const sc = k => p.opts.reduce((s, oo, i) => s + (k[i] === t[oo] ? (st.picked.has(oo) || oo === o ? 100 : .5) : 0), 0) + score(k) * .05 + plain(k) * 2 - addsExtra(k, t, o) * 2;   // untouched options fall back to the plain, usual choice
+      return (sc(b) - sc(a)) || (costOf(a) - costOf(b)); })[0];   // QA 30 Nov: a tie goes to the cheaper spec, never a paid extra nobody picked
   };
   // came here by switching size on another listing: keep the customer's other choices where this size has them
   if (CARRY && CARRY.pid === id) { const s0 = { ...st.sel }; st.sel = { ...CARRY.sel }; const m = best(CARRY.o, CARRY.sel[CARRY.o]); if (m) { p.opts.forEach((o, i) => st.sel[o] = m[i]); st.picked = new Set([...CARRY.picked, CARRY.o]); st.qty = CARRY.qty; if (CARRY.reproof && st.files) setTimeout(reproof); } else st.sel = s0; }
+  // QA 30 Nov: "Change" in the basket reopens the line's own options, and saving replaces that line
+  let ED = (CARRY && CARRY.pid === id && CARRY.edit) || (EDIT && EDIT.pid === id ? EDIT : null); EDIT = null;
+  if (ED && !(CARRY && CARRY.edit) && valid(ED.sel)) { st.sel = { ...ED.sel }; st.picked = new Set(p.opts); st.qty = ED.qty; st.days = ED.days; }
+  if (ED && !basket.some(l => l.id === ED.lid)) ED = null;
   CARRY = null;
   // the change the customer's OWN earlier picks would need for this choice (null when it fits what they've picked)
   function fixFor(o, v) {
@@ -489,8 +499,11 @@ async function viewProduct(id, q = '') {
     const r = {}; p.opts.forEach((oo, i) => r[oo] = m[i]); return r;
   }
   function choose(o, v) {
-    const m = best(o, v);
+    const m = best(o, v), was = { ...st.sel };
     st.sel[o] = v; if (m) p.opts.forEach((oo, i) => st.sel[oo] = m[i]);
+    // QA 30 Nov: tell the customer when their pick needed another option changed (e.g. foil needs lamination)
+    const chg = p.opts.filter(oo => oo !== o && was[oo] !== st.sel[oo] && !HIDE.test(oo) && !(DET[oi(oo)] >= 0));
+    st.changed = chg.length ? `${shown(v)} comes with ${chg.map(oo => label(oo).toLowerCase() + ': ' + shown(st.sel[oo])).join(', ')}, so we’ve changed ${chg.length > 1 ? 'those' : 'that'} for you.` : '';
     st.picked.add(o);
     st.qty = null;
     if (st.files) reproof(); else render();
@@ -544,7 +557,8 @@ async function viewProduct(id, q = '') {
   // size / fold switch on a listing: every value in the family (only values some listing sells); one from another listing opens that listing
   const famTo = (o, v) => famOf(id).filter(L => L.fix[o] && L.fix[o].includes(v)).map(L => ({ L, s: (Object.keys(L.fix).join() === FOS.join() ? 10 : 0) + FOS.filter(oo => oo !== o && L.fix[oo] && L.fix[oo].includes(st.sel[oo])).length * 5 })).sort((a, b) => b.s - a.s).map(x => x.L)[0];
   function famHTML(o, i) {
-    const cur = st.sel[o], vals = [...new Set(famOf(id).filter(L => L.fix[o]).flatMap(L => L.fix[o]))].filter(v => allKeys.some(k => k[i] === v));
+    const cur = st.sel[o], twin = v => String(v).replace(/\s*\(.*\)$/, '').toLowerCase(), vals = [...new Set(famOf(id).filter(L => L.fix[o]).flatMap(L => L.fix[o]))].filter(v => allKeys.some(k => k[i] === v))
+      .filter((v, j, a) => v === cur || !a.some((w, jj) => w !== v && twin(w) === twin(v) && (w === cur || jj < j)));   // QA 30 Nov: no doubles
     const same = v => LST.fix[o].includes(v) || FOS.every(oo => oo === o || ((famTo(o, v) || {}).fix || {})[oo] && famTo(o, v).fix[oo].includes(st.sel[oo]));
     const opt = v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(shown(v))}</option>`, oth = vals.filter(v => !same(v));
     const more = FOS[0] === o ? (HUB.more || []).filter(m => INDEX.products.some(x => x.id === m.id)).map(m => `<option value="#${esc(m.id)}">${esc(m.label)} →</option>`).join('') : '';
@@ -569,7 +583,8 @@ async function viewProduct(id, q = '') {
     const ws = [...new Map(P.map(x => [x.w, x.n])).entries()].sort((a, b) => a[1] - b[1]).map(x => x[0]);
     const ts = [...new Set(P.map(x => x.t))].sort((a, b) => a === 'Standard' ? -1 : b === 'Standard' ? 1 : a.localeCompare(b));
     // weight list: weights that come in the chosen type (and fit the other choices) first
-    const pickW = w => P.find(x => x.w === w && x.t === cur.t && okP(x)) || P.find(x => x.w === w && x.t === cur.t) || P.find(x => x.w === w && okP(x)) || P.find(x => x.w === w);
+    const exact = x => keys.some(k => k[i] === x.v && p.opts.every((oo, j) => j === i || k[j] === st.sel[oo]));   // QA 30 Nov: no other option has to change
+    const pickW = w => P.find(x => x.w === w && x.t === cur.t && okP(x)) || P.find(x => x.w === w && x.t === cur.t) || P.filter(x => x.w === w && okP(x) && exact(x)).sort((a, b) => costOf(p.opts.map((oo, j) => j === i ? a.v : st.sel[oo])) - costOf(p.opts.map((oo, j) => j === i ? b.v : st.sel[oo])))[0] || P.find(x => x.w === w && okP(x)) || P.find(x => x.w === w);
     const pickT = t => P.find(x => x.t === t && x.w === cur.w && okP(x)) || P.find(x => x.t === t && x.w === cur.w) || P.filter(x => x.t === t).sort((a, b) => (okP(b) - okP(a)) || Math.abs(a.n - cur.n) - Math.abs(b.n - cur.n))[0];
     const tName = t => t === 'Standard' ? 'Standard (uncoated)' : t;
     const sel = (id, lab, list, curV, recV, pick, same, otherName, disp) => {
@@ -612,7 +627,7 @@ async function viewProduct(id, q = '') {
     st.sp = Proof.spec(id, st.sel, mm, p.name, tplFor(id, st.sel));
     const aspect = mm ? mm[0] / mm[1] : 1;
     app.innerHTML = `
-    <div class="crumb"><a href="#/products">Products</a> › <a href="#/products/${encodeURIComponent(p.cat)}">${esc(p.cat)}</a> › ${esc(NAME)}</div>
+    <div class="crumb"><a href="#/products">Products</a> › <a href="#/products/${encodeURIComponent(CAT)}">${esc(CAT)}</a> › ${esc(NAME)}</div>
     <div class="pp">
       <div class="gallery">
         <div class="main" id="g-main"></div>
@@ -625,7 +640,7 @@ async function viewProduct(id, q = '') {
         <h1>${esc(NAME)}</h1>
         <p class="lede" style="margin-left:0">${esc(BLURB)}</p>
         ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-        ${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}
+        ${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}${st.changed ? `<p class="note info" id="optchg" role="status">${esc(st.changed)}</p>` : ''}
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
         <div class="opt"><span class="ol">Price and delivery date</span>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => { const dl = dlFor(d); return `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small>${dl ? `<small class="abd">Approve by ${fmtDeadline(dl, true)}</small>` : ''}</th>`; }).join('')}</tr></thead>
@@ -638,7 +653,7 @@ async function viewProduct(id, q = '') {
         <div class="buy"><div class="row"><div><div class="price">${cur ? money(capSell(cur, eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(LST ? { id: p.id, name: NAME } : p, st))}${cur && st.qty > 1 ? ' · ' + each(sell(eff(cur).c), st.qty) : ''}</small></div>
           <div class="arrive">Arrives <b>${W ? fmtD(W.arrive) : ''}</b></div></div>
           ${W ? `<div class="deadline" role="note">${countdown(W.deadline, W.arrive)}<b>Approve by ${fmtDeadline(W.deadline)} to keep this date</b> (delivery ${fmtD(W.arrive)}). Approve later and it moves to the next working day; your order waits.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(capSell(later, eff(later).c))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ` <span>${st.artMode === 'later' ? 'Uploading after you order? ' : ''}Your delivery date counts from when you approve your proof, so the sooner the better.</span>` : ''}</div>` : ''}
-          <button class="btn green" id="add" type="button" ${cur ? '' : 'disabled'}>Add to basket</button>${assure()}</div>
+          <button class="btn green" id="add" type="button" ${cur ? '' : 'disabled'}>${ED ? 'Update basket' : 'Add to basket'}</button>${assure()}</div>
           ${cur && !C.server ? `<details class="costs"><summary>Cost breakdown (preview only)</summary><table><tr><td>Cheapest supplier</td><td>${esc(C.delivery[cur[2]].name)}</td></tr><tr><td>Price ID</td><td>${esc(cur[3])}</td></tr><tr><td>Supplier cut-off</td><td>${fmtT(when(cur).deadline)}${C.cutoffBufferHours ? ' (incl. ' + C.cutoffBufferHours + 'h buffer)' : ''}</td></tr><tr><td>Your cost inc VAT</td><td>£${cur[1].toFixed(2)} + delivery £${(eff(cur).c - cur[1]).toFixed(2)}</td></tr><tr><td>Other suppliers</td><td>${(t[st.qty] || []).filter(e => when(e).key <= st.days && e[2] !== cur[2]).map(e => C.delivery[e[2]].name + ' £' + e[1].toFixed(2)).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'none for this date'}</td></tr></table></details>` : ''}
         </div>
         ${alsoBlock([p.id])}
@@ -676,7 +691,7 @@ async function viewProduct(id, q = '') {
       if (v[0] === '#') { location.hash = '#/p/' + v.slice(1); return; }
       if (LST.fix[o].includes(v)) { choose(o, v); return; }
       const to = famTo(o, v); if (!to) return;
-      CARRY = { pid: id, o, sel: { ...st.sel, [o]: v }, picked: [...st.picked], qty: st.qty, reproof: !!st.files }; location.hash = '#/p/' + to.id; });
+      CARRY = { pid: id, o, sel: { ...st.sel, [o]: v }, picked: [...st.picked], qty: st.qty, reproof: !!st.files, edit: ED }; location.hash = '#/p/' + to.id; });
     app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => { if (b.classList.contains('psel')) st.picked.add(b.dataset.o + (/w$/.test(b.id) ? '#w' : '#t')); choose(b.dataset.o, b.value); });
     $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
     app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; render(); });
@@ -690,11 +705,18 @@ async function viewProduct(id, q = '') {
       const up = st.artMode === 'upload' && st.art;
       if (up) { ART[lid] = { art: st.art, files: st.files }; await Proof.saveFiles(lid, st.files); }
       if (st.artMode === 'design' && st.briefFiles) await Proof.saveFiles(lid + '-brief', st.briefFiles);
-      basket.push({ id: lid, pid: p.id, ...(LST ? { listing: LST.id } : {}), name: NAME, img: p.img, sel: { ...st.sel }, qty: st.qty, days: st.days, entries: t[st.qty], artMode: st.artMode === 'upload' && !st.art ? 'later' : st.artMode,
+      const NL = ({ id: lid, pid: p.id, ...(LST ? { listing: LST.id } : {}), name: NAME, img: p.img, sel: { ...st.sel }, qty: st.qty, days: st.days, entries: t[st.qty], artMode: st.artMode === 'upload' && !st.art ? 'later' : st.artMode,
         art: up ? { name: st.art.name, type: st.art.type, w: st.art.w, h: st.art.h, dpi: st.art.dpi, thumb: st.art.thumb, hash: st.art.job.hash, issues: Proof.needsDecision(st.art.job).length } : null,
         proof: up ? st.proof : null, brief: st.artMode === 'design' ? { ...st.brief, mode: st.brief.mode || (st.files ? 'improve' : 'new'), current: st.files ? st.files.map(f => f.name) : (st.brief.cur || []) } : null });
+      const ei = ED ? basket.findIndex(l => l.id === ED.lid) : -1;
+      if (ei >= 0) { const old = basket[ei];
+        // no new file or brief on this visit: keep the line's artwork; a different spec needs the proof approving again
+        if (!up && st.artMode !== 'design' && old.art) { const same = JSON.stringify(old.sel) === JSON.stringify(NL.sel); Object.assign(NL, { id: old.id, artMode: old.artMode, art: old.art, proof: same ? old.proof : null }); }
+        else if (st.artMode === 'design' && old.artMode === 'design' && !st.brief.purpose && old.brief) Object.assign(NL, { id: old.id, brief: old.brief });
+        if (NL.id !== old.id) Proof.dropFiles(old.id);
+        basket[ei] = NL; } else basket.push(NL);
       saveBasket();
-      toast(up && !st.proof ? 'Added. Please approve your proof before you check out.' : 'Added to your basket'); location.hash = '#/basket';
+      toast(ei >= 0 ? 'Basket updated' : up && !st.proof ? 'Added. Please approve your proof before you check out.' : 'Added to your basket'); location.hash = '#/basket';
     };
   }
   function artBox() {
@@ -1031,7 +1053,7 @@ function viewBasket() {
   app.querySelectorAll('[data-lproof]').forEach(b => b.onclick = () => lineProof(+b.dataset.lproof));
   app.querySelectorAll('[data-lup]').forEach(inp => inp.onchange = () => lineUpload(+inp.dataset.lup, [...inp.files]));
   app.querySelectorAll('[data-wantdesign]').forEach(b => b.onclick = () => { const l = basket[+b.dataset.wantdesign]; PENDING_DESIGN = l.pid; location.hash = '#/p/' + (l.listing || l.pid); });
-  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const l = basket[+b.dataset.edit]; location.hash = '#/p/' + (l.listing || l.pid); });
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const l = basket[+b.dataset.edit]; EDIT = { lid: l.id, pid: l.pid, sel: { ...l.sel }, qty: l.qty, days: l.days }; location.hash = '#/p/' + (l.listing || l.pid); });
   $('#disc').onsubmit = e => {
     e.preventDefault();
     if (disc) { store.set('discount', null); viewBasket(); return; }
@@ -1142,6 +1164,7 @@ function review(f) {
   <label class="radio"><input type="checkbox" id="t1"><div><b>I agree to the terms</b><span>Nothing is printed until I approve a proof. I’m responsible for checking spelling, numbers, sizes and colours on my proof.</span></div></label>
   <label class="radio"><input type="checkbox" id="t2"><div><b>Keep me updated by email and WhatsApp about this order</b><span>Order updates only, no marketing.</span></div></label>
   ${C.checkoutEnabled && (C.markup || C.served) ? '<button class="btn green" id="pay" type="button" style="width:100%">Pay securely by card</button>' + trust()
+    : C.server ? `<div class="lock"><b>Online payment isn’t open yet.</b> Send us your basket on WhatsApp and we’ll confirm your order and how to pay.</div><a class="btn green" style="width:100%" target="_blank" rel="noopener" href="https://wa.me/447931814538?text=${encodeURIComponent('Hi SMR, I’d like to order:\n' + basket.map(l => '• ' + l.name + ' (' + lineSpec(l) + ') × ' + l.qty.toLocaleString('en-GB')).join('\n'))}">Send my order on WhatsApp</a>`   // QA 30 Nov: no "test order" on the live site
     : `<div class="lock"><b>Checkout is locked.</b> This is a preview: payments switch on once SMR turns checkout on in SMR Admin and Stripe is connected.</div>${trust()}<button class="btn ghost" id="test" type="button" style="width:100%;margin-top:10px">Place a test order (preview only)</button>`}`;
 }
 function wireReview(f) { //LIVE pay
@@ -1297,6 +1320,7 @@ function viewHelp(k) {
   box.addEventListener('click', e => { if (e.target.closest('a')) { close(); i.blur(); } });
   document.addEventListener('click', e => { if (!f.contains(e.target)) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('hashchange', close);   // QA 30 Nov: results never stay open over the next page
 })();
 /* ---------------- router ---------------- */
 addEventListener('hashchange', () => document.querySelectorAll('.modal').forEach(m => m.remove()));
