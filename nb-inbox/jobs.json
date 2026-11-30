@@ -1,10 +1,18 @@
 [
  {
-  "name": "cushions-person-v2",
+  "name": "cap-person-v2",
   "n": 1,
   "images": [
-   "nb-inbox/cushions-render.png"
+   "nb-inbox/cap-render.png"
   ],
-  "prompt": "Photorealistic product photo for a UK print shop, square 1:1. Use the attached render as the exact design reference and keep the two printed cushions exactly as shown (same SMR Graphics & Print logo, colours, text and layout; do not invent other text or logos; no watermarks). Show one adult sitting naturally upright on a light sofa in a bright living room, both feet on the floor and both legs fully visible and anatomically correct, hands resting naturally, the two cushions beside them on the sofa clearly visible and the main focus. Natural daylight, realistic fabric."
+  "prompt": "Photorealistic product photo for a UK print shop, square 1:1. Use the attached render as the exact design reference and keep the SMR Graphics & Print branding exactly as shown on the product only (same logo, colours, text and layout). Do NOT add any other text, signs, shop names, logos or watermarks anywhere in the scene. Show one smiling adult wearing the black baseball cap normally (peak above the eyes, face fully visible), head and shoulders, three-quarter view, plain light grey studio background, the embroidered front logo clearly readable. Natural, anatomically correct face and ears."
+ },
+ {
+  "name": "flags-person-v2",
+  "n": 1,
+  "images": [
+   "nb-inbox/flags-render.png"
+  ],
+  "prompt": "Photorealistic product photo for a UK print shop, square 1:1. Use the attached render as the exact design reference and keep the SMR Graphics & Print branding exactly as shown on the product only (same logo, colours, text and layout). Do NOT add any other text, signs, shop names, logos or watermarks anywhere in the scene. Show the three printed feather flags exactly as shown (green, black and white, on cross bases) standing on a paved area outside a plain unbranded modern shop front with blank windows, one adult walking past for scale, daylight. The flags are the only printed items in the image."
  }
 ]
