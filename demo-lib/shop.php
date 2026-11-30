@@ -40,6 +40,25 @@ const SHOP_LINE_ST = ['art' => 'Waiting for artwork', 'proof' => 'Waiting for pr
     'placed' => 'Placed with supplier', 'printing' => 'Printing', 'dispatched' => 'Dispatched', 'delivered' => 'Delivered', 'issue' => 'Problem', 'cancelled' => 'Cancelled'];
 const SHOP_ORDER_ST = ['pending' => 'Waiting for payment', 'paid' => 'Paid', 'done' => 'Completed', 'cancelled' => 'Cancelled', 'refunded' => 'Refunded'];
 
+/* ---------------- proof sign-off (owner rule 30 Nov) ----------------
+   Nothing goes to print until the customer has reviewed a proof and signed it off with the PROOF_STATEMENT wording:
+   either at checkout (the instant proof) or later on a /p/<token> proof from SMR Admin → Proofs, which is linked to the
+   order line (proof_sets.shop_line) and moves the line on by itself once every item in it is signed off. */
+const SHOP_PRINT_ST = ['to_place', 'placed', 'printing', 'dispatched', 'delivered'];
+function shop_line_signed(array $l): bool { $p = json_decode((string) ($l['proof'] ?? ''), true) ?: []; return ($p['status'] ?? '') === 'approved' && trim((string) ($p['by'] ?? '')) !== ''; }
+// called by proofs/api.php after a client signs off a proof set that belongs to a shop line
+function shop_proof_signed(array $set, string $name, string $hash): void {
+    $lid = (int) ($set['shop_line'] ?? 0); if (!$lid) return;
+    $st = shop_db()->prepare('SELECT * FROM shop_lines WHERE id = ?'); $st->execute([$lid]); $l = $st->fetch(); if (!$l) return;
+    foreach (proof_items((int) $set['id']) as $it) if ($it['status'] !== 'approved') return;   // wait for every item
+    $now = now();
+    $proof = ['status' => 'approved', 'by' => mb_substr($name, 0, 80), 'at' => date('c', $now), 'hash' => $hash, 'checks' => PROOF_CHECKS, 'statement' => PROOF_STATEMENT,
+        'via' => 'smr-proof', 'proof_set' => $set['token'], 'files_sha256' => array_filter(explode(',', (string) $l['art_hash'])), 'received' => $now];
+    $to = in_array($l['status'], ['art', 'proof', 'design'], true) ? 'to_place' : $l['status'];
+    shop_db()->prepare('UPDATE shop_lines SET proof = ?, status = ?, updated = ? WHERE id = ?')->execute([json_encode($proof), $to, $now, $lid]);
+    shop_ev((int) $l['order_id'], $l['name'] . ': proof signed off by ' . $proof['by'] . ' (ref ' . strtoupper(substr($hash, 0, 10)) . ')', $lid, 'customer');
+}
+
 /* ---------------- database ---------------- */
 function shop_db(): PDO {
     static $done = false;
@@ -436,6 +455,7 @@ function shop_create(array $in, int $now = 0): array {
         $proof = $pr ? ['status' => mb_substr((string) ($pr['status'] ?? ''), 0, 20), 'by' => mb_substr(trim((string) ($pr['by'] ?? '')), 0, 80), 'at' => mb_substr((string) ($pr['at'] ?? ''), 0, 40),
             'hash' => mb_substr((string) ($pr['hash'] ?? ''), 0, 80), 'fixes' => array_slice(array_map(function ($x) { return mb_substr(is_string($x) ? $x : json_encode($x), 0, 300); }, (array) ($pr['fixes'] ?? [])), 0, 20),
             'checks' => array_slice((array) ($pr['checks'] ?? []), 0, 10), 'statement' => mb_substr((string) ($pr['statement'] ?? ''), 0, 1200),
+            'options' => is_array($pr['options'] ?? null) ? array_map(function ($v) { return mb_substr(is_scalar($v) ? (string) $v : '', 0, 120); }, array_slice($pr['options'], 0, 20, true)) : [],
             'files_sha256' => $hashes, 'ip' => client_ip(), 'received' => $now] : [];
         $brief = is_array($l['brief'] ?? null) ? array_map(function ($v) { return is_string($v) ? mb_substr($v, 0, 2000) : (is_array($v) ? array_slice($v, 0, 20) : $v); }, array_slice($l['brief'], 0, 30)) : [];
         $st = $mode === 'design' ? 'design' : ($mode === 'later' ? 'art' : (($proof['status'] ?? '') === 'approved' ? 'to_place' : 'proof'));

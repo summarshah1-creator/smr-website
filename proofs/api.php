@@ -32,6 +32,7 @@ if ($a === 'approve') {
     }
     if (!$done) json_out(['error' => 'Nothing to sign off.'], 400);
     $pdo->prepare('UPDATE proof_sets SET updated = ? WHERE id = ?')->execute([$now, (int) $s['id']]);
+    if ((int) ($s['shop_line'] ?? 0)) { try { require_once dirname(__DIR__) . '/demo-lib/shop.php'; shop_proof_signed($s, $name, $hash); } catch (Throwable $e) {} }
     $left = 0; foreach (proof_items((int) $s['id']) as $it) if ($it['status'] !== 'approved') $left++;
     json_out_then(['ok' => true], function () use ($s, $done, $name, $left, $now) {
         proof_push('✅ ' . $s['client'] . ' signed off', implode(', ', array_map(function ($d) { return preg_replace('/ \(.*/', '', $d); }, $done)) . ($left ? ' · ' . $left . ' still to sign off' : ' · all signed off, good to go'), 'proof-ok-' . $s['id']);

@@ -37,6 +37,7 @@ function proofs_db(): PDO {
         id INTEGER PRIMARY KEY, set_id INTEGER NOT NULL, item_id INTEGER DEFAULT 0, ver_id INTEGER DEFAULT 0, kind TEXT NOT NULL, name TEXT DEFAULT '', text TEXT DEFAULT '',
         ip TEXT DEFAULT '', ua TEXT DEFAULT '', hash TEXT DEFAULT '', at INTEGER)");
     add_col($pdo, 'proof_vers', 'checks', "TEXT DEFAULT ''");   // {auto:[..], ai:{at, issues, text, err}}
+    add_col($pdo, 'proof_sets', 'shop_line', 'INTEGER DEFAULT 0');   // print shop: the shop_lines row this proof is for
     $pdo->exec("CREATE INDEX IF NOT EXISTS proof_items_s ON proof_items(set_id)");
     $pdo->exec("CREATE INDEX IF NOT EXISTS proof_vers_i ON proof_vers(item_id)");
     $pdo->exec("CREATE INDEX IF NOT EXISTS proof_acts_s ON proof_acts(set_id)");

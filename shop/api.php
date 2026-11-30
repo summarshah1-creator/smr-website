@@ -187,6 +187,8 @@ switch ($a) {
         if (isset($in['tracking'])) { $f['tracking'] = $str('tracking', 300); if ($f['tracking'] !== $l['tracking']) $log[] = 'tracking ' . ($f['tracking'] ?: '(cleared)'); }
         if (isset($in['notes'])) $f['notes'] = $str('notes', 2000);
         if (isset($in['status']) && isset(SHOP_LINE_ST[$in['status']]) && $in['status'] !== $l['status']) {
+            if (in_array($in['status'], SHOP_PRINT_ST, true) && !in_array($l['status'], SHOP_PRINT_ST, true) && !shop_line_signed($l))
+                $fail('This item has no signed-off proof yet. Send them a proof from SMR Admin → Proofs (Make a proof) first: nothing goes to print until they approve it.');
             $f['status'] = $in['status']; $log[] = SHOP_LINE_ST[$in['status']];
             if ($in['status'] === 'placed' && !(int) $l['sup_at']) $f['sup_at'] = now();
         }
@@ -197,6 +199,22 @@ switch ($a) {
         $open = (int) $pdo->query("SELECT COUNT(*) FROM shop_lines WHERE order_id = " . (int) $o['id'] . " AND status NOT IN ('delivered','cancelled')")->fetchColumn();
         if (!$open && $o['status'] === 'paid') { $pdo->prepare("UPDATE shop_orders SET status = 'done', updated = ? WHERE id = ?")->execute([now(), (int) $o['id']]); shop_ev((int) $o['id'], 'Order completed', 0, 'owner'); }
         $detail((int) $o['id']);
+    case 'adm_line_proof':   // make (or open) the SMR Admin → Proofs set for this line, so the customer signs off there
+        require_once dirname(__DIR__) . '/demo-lib/proofs.php';
+        $l = $line(); $o = shop_order((int) $l['order_id']); $pp = proofs_db();
+        $st = $pp->prepare('SELECT * FROM proof_sets WHERE shop_line = ? AND archived = 0 ORDER BY id DESC LIMIT 1'); $st->execute([(int) $l['id']]); $s = $st->fetch();
+        if (!$s) {
+            do { $tok = rand_token(12); } while (proof_by_token($tok));
+            $name = trim($o['first'] . ' ' . $o['last']); $now = now();
+            $pp->prepare("INSERT INTO proof_sets (token, client, person, phone, email, area, title, note, shop_line, created, updated) VALUES (?,?,?,?,?,'graphics',?,?,?,?,?)")
+                ->execute([$tok, $o['company'] !== '' ? $o['company'] : $name, $name, $o['phone'], strtolower($o['email']), $o['no'] . ' · ' . $l['name'], 'Print shop order ' . $o['no'], (int) $l['id'], $now, $now]);
+            $sid = (int) $pp->lastInsertId();
+            $pp->prepare("INSERT INTO proof_items (set_id, n, name, kind, status, created, updated) VALUES (?, 1, ?, '', 'draft', ?, ?)")->execute([$sid, $l['name'], $now, $now]);
+            proof_ev($sid, 'note', 'Proof created for print shop order ' . $o['no']);
+            shop_ev((int) $o['id'], $l['name'] . ': proof started in SMR Admin → Proofs', (int) $l['id'], 'owner');
+            $s = proof_set($sid);
+        }
+        json_out(['ok' => true, 'set' => (int) $s['id'], 'token' => $s['token'], 'open' => '/demo-admin/#proofs']);
     case 'adm_delay':   // new arrival date + ready message (optionally emailed now)
         $l = $line(); $o = shop_order((int) $l['order_id']);
         $d = $str('date', 10); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $fail('Pick the new date.');

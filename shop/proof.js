@@ -5,7 +5,8 @@ window.Proof = (() => {
 const C = window.SHOP_CONFIG || {};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHECKS = ['Spelling and grammar, every word', 'Names, phone numbers, emails, website and social handles', 'Prices, dates, times and addresses', 'Logo, colours and photos', 'Size, shape and layout (what goes where)'];
-const STATEMENT = 'I have checked this proof carefully, including spelling, grammar, names, numbers, contact details, prices, dates, colours, size and layout. I approve it exactly as shown for printing. I understand that once I approve it, SMR is not responsible for any mistakes in it, and any changes after this point may be charged as extra work.';
+// same words as SMR Admin → Proofs (demo-lib/proofs.php PROOF_CHECKS / PROOF_STATEMENT): keep them identical
+const STATEMENT = 'I have checked this proof carefully, including spelling, grammar, names, numbers, contact details, prices, dates, colours, size and layout. I approve it exactly as shown for printing / production / publishing. I understand that once I sign it off, SMR is not responsible for any mistakes in it, and any changes after this point may be charged as extra work.';
 const DISPLAY = 1600;      // long side of the proof pictures
 const STOCK = /shutterstock|stock\.adobe|adobe ?stock|istockphoto|\bistock\b|gettyimages|getty images|dreamstime|123rf|depositphotos|alamy|freepik|vecteezy|bigstock/i;
 
@@ -61,19 +62,39 @@ function a85(bytes) { // ASCII85Decode, used by some PDF makers before Flate
 async function inflate(bytes) {
   try { const ds = new DecompressionStream('deflate'); const r = new Response(new Blob([bytes]).stream().pipeThrough(ds)); return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }
 }
-// Small text set in four-colour black (rich black) prints slightly blurry. Look at the PDF's own colour operators.
-async function richBlack(raw) {
-  const { s, buf } = raw; const re = /\/FlateDecode[^>]{0,400}?>>\s*stream\r?\n/g; let m, n = 0, found = false;
-  const look = t => { if (!/\bBT\b/.test(t)) return false; const k = /([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+k\b([\s\S]{0,300})/g; let q; while ((q = k.exec(t))) { const [c, mg, y, kk] = [+q[1], +q[2], +q[3], +q[4]]; if (kk >= .8 && c + mg + y >= .6 && /T[jJ']|BT/.test(q[5])) return true; } return false; };
-  if (look(s.slice(0, 4e6))) return true; // uncompressed files
-  while ((m = re.exec(s)) && n < 300 && !found) {
+// Colours in a PDF: which colour model the artwork uses (screen RGB or print CMYK), and whether small text is set in
+// four-colour "rich" black (prints slightly blurry). Reads the PDF's own drawing instructions.
+async function pdfColours(raw) {
+  const { s, buf } = raw; const re = /\/FlateDecode[^>]{0,400}?>>\s*stream\r?\n/g; let m, n = 0;
+  const out = { rich: false, rgb: /\/DeviceRGB\b|\/CalRGB\b|\/sRGB/.test(s), cmyk: /\/DeviceCMYK\b/.test(s) };
+  const look = t => {
+    if (/(^|\s)[\d.]+\s+[\d.]+\s+[\d.]+\s+(rg|RG)\b/.test(t)) out.rgb = true;
+    if (/(^|\s)[\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+(k|K)\b/.test(t)) out.cmyk = true;
+    if (!out.rich && /\bBT\b/.test(t)) { const k = /([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+k\b([\s\S]{0,300})/g; let q; while ((q = k.exec(t))) { const [c, mg, y, kk] = [+q[1], +q[2], +q[3], +q[4]]; if (kk >= .8 && c + mg + y >= .6 && /T[jJ']|BT/.test(q[5])) { out.rich = true; break; } } }
+  };
+  look(s.slice(0, 4e6)); // uncompressed files
+  while ((m = re.exec(s)) && n < 300) {
     n++; const st = m.index + m[0].length, en = s.indexOf('endstream', st); if (en < 0 || en - st > 3e6) continue;
     let bytes = buf.subarray(st, en); if (/ASCII85Decode/.test(s.slice(Math.max(0, m.index - 200), m.index + 30))) bytes = a85(bytes);
-    const out = await inflate(bytes); if (!out || out.length > 8e6) continue;
-    let t = ''; for (let i = 0; i < out.length; i += 65536) t += String.fromCharCode.apply(null, out.subarray(i, i + 65536));
-    if (look(t)) found = true;
+    const o = await inflate(bytes); if (!o || o.length > 8e6) continue;
+    let t = ''; for (let i = 0; i < o.length; i += 65536) t += String.fromCharCode.apply(null, o.subarray(i, i + 65536));
+    look(t); if (out.rich && out.rgb && out.cmyk) break;
   }
-  return found;
+  return out;
+}
+// A JPEG says how many colour channels it has in its frame header: 4 = CMYK, 3 = RGB, 1 = greyscale. PNGs are always RGB/grey.
+function imageColours(raw, file) {
+  const b = raw.buf;
+  if (b[0] === 0xFF && b[1] === 0xD8) {
+    for (let i = 2; i < b.length - 9;) {
+      if (b[i] !== 0xFF) { i++; continue; } const mk = b[i + 1];
+      if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) { const nc = b[i + 9]; return nc === 4 ? 'cmyk' : nc === 1 ? 'grey' : 'rgb'; }
+      i += 2 + (b[i + 2] << 8 | b[i + 3]);
+    }
+    return 'rgb';
+  }
+  if (b[0] === 0x89 && b[1] === 0x50) return b[25] === 0 || b[25] === 4 ? 'grey' : 'rgb';
+  return /png|jpe?g/i.test(file.type + file.name) ? 'rgb' : null;
 }
 
 /* ---------- geometry: where the cut and safe lines sit on a page picture ---------- */
@@ -121,7 +142,7 @@ function pixelChecks(c, fr, sp, isPdfWithText) {
   if (!isPdfWithText) {
     const cs = Math.max(5, Math.round(Math.min(fr.safe[0] - tx, fr.safe[1] - ty) * w * .9)) || 6;
     const strong = (x, y) => { const i = (y * w + x) * 4; return Math.abs(lumOf(d, i) - lumOf(d, i + 4)) + Math.abs(lumOf(d, i) - lumOf(d, i + w * 4)) > 110; };
-    const dens = (x0, y0) => { let n = 0, t = 0; for (let y = y0; y < Math.min(h - 1, y0 + cs); y++) for (let x = x0; x < Math.min(w - 1, x0 + cs); x++) { t++; if (strong(x, y)) n++; } return t ? n / t : 0; };
+    const dens = (x0, y0, ww = cs, hh = cs) => { let n = 0, t = 0; if (x0 < 0) { ww += x0; x0 = 0; } if (y0 < 0) { hh += y0; y0 = 0; } for (let y = y0; y < Math.min(h - 1, y0 + hh); y++) for (let x = x0; x < Math.min(w - 1, x0 + ww); x++) { t++; if (strong(x, y)) n++; } return t ? n / t : 0; };
     const X0 = Math.round(tx * w), Y0 = Math.round(ty * h), X1 = Math.round((tx + tw) * w), Y1 = Math.round((ty + th) * h);
     const SX0 = Math.round(fr.safe[0] * w), SY0 = Math.round(fr.safe[1] * h), SX1 = Math.round((fr.safe[0] + fr.safe[2]) * w), SY1 = Math.round((fr.safe[1] + fr.safe[3]) * h);
     const inner = []; for (let y = SY0; y < SY1 - cs; y += cs * 2) for (let x = SX0; x < SX1 - cs; x += cs * 2) inner.push(dens(x, y));
@@ -129,7 +150,13 @@ function pixelChecks(c, fr, sp, isPdfWithText) {
     const lim = Math.max(.06, base * 2.5); const hits = [];
     for (let y = Y0; y < Y1 - 1; y += cs) for (let x = X0; x < X1 - 1; x += cs) {
       const inBand = x < SX0 || x + cs > SX1 || y < SY0 || y + cs > SY1; if (!inBand) continue;
-      if (dens(x, y) > lim) hits.push([x / w, y / h, cs / w, cs / h]);
+      if (dens(x, y) <= lim) continue;
+      // a shape that carries on over the cut line (a photo, a pattern, a background) is meant to run off the edge: only
+      // detail that stops short of the cut (words, a logo) counts as "too close". Look at the strip between it and the cut.
+      const dl = x - X0, dr = X1 - (x + cs), dt = y - Y0, db = Y1 - (y + cs), m = Math.min(dl, dr, dt, db), ext = cs;
+      const strip = m === dl ? dens(X0 - ext, y, dl + ext, cs) : m === dr ? dens(x + cs, y, dr + ext, cs) : m === dt ? dens(x, Y0 - ext, cs, dt + ext) : dens(x, y + cs, cs, db + ext);
+      if (strip > lim * .45) continue;
+      hits.push([x / w, y / h, cs / w, cs / h]);
     }
     out.near = merge(hits);
   }
@@ -202,114 +229,170 @@ async function readPdf(file, onPage) {
   return { pages, total: doc.numPages };
 }
 
-/* ---------- the checks ---------- */
+/* ---------- the checks ----------
+   They run in stages, one after another, so the customer can watch each one happen (STEPS). Every stage does real work on
+   the file; MIN_STEP only stops a fast stage flashing past too quickly to read. */
+const STEPS = [['open', 'Opening your file'], ['size', 'Size and bleed'], ['quality', 'Image quality'], ['colour', 'Colours'], ['edge', 'Text near the edge'], ['proof', 'Making your proof']];
+const MIN_STEP = 480;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const plural = (n, one, many) => n === 1 ? one : many;
+// levels, after the established printers (PROOF-FLOW-RESEARCH.md: Helloprint's Auto-applied / Check this, MOO's red / yellow):
+//   'bad' = Can't print yet (blocks approval), 'warn' = Please check (never blocks), 'fixed' = Fixed for you (we do it, no action), 'note' = full check only
+// rank: lower comes first in the result card
 async function analyse(files, sp, onProgress) {
   files = [...files];
-  const job = { id: 'J' + Date.now().toString(36), files: files.map(f => ({ name: f.name, type: f.type, size: f.size })), sp, pages: [], issues: [], passed: [], spell: { status: 'waiting', issues: [], unclear: [] }, decisions: {} };
+  const job = { id: 'J' + Date.now().toString(36), files: files.map(f => ({ name: f.name, type: f.type, size: f.size })), sp, pages: [], issues: [], passed: [], log: {}, spell: { status: 'waiting', issues: [], unclear: [] }, decisions: {} };
   const GROUP = /^(dpi|near|tiny|fonts|thin|bright|white|blank|flip|shape)$/;
-  const add = (lvl, key, title, detail, page, boxes, design) => {
+  const add = (lvl, key, rank, title, detail, todo, page, boxes, design) => {
     const g = GROUP.test(key) && job.issues.find(x => x.key === key && x.lvl === lvl);
     if (g) { if (page != null) g.where.push({ page, boxes: boxes || [] }); return; }
-    job.issues.push({ id: key + '-' + lvl, key, lvl, title, detail, where: page != null ? [{ page, boxes: boxes || [] }] : [], design });
+    job.issues.push({ id: key + '-' + lvl, key, lvl, rank, title, detail, todo: todo || '', where: page != null ? [{ page, boxes: boxes || [] }] : [], design });
   };
-  const pass = t => job.passed.push(t);
-  job.hash = await sha(files);
-  let total = 0, pdfRaw = [];
-  for (const f of files) {
-    const isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
-    const raw = await textOfBytes(f);
-    if (STOCK.test(raw.s)) add('warn', 'stock', 'This may include a stock photo watermark or a photo that needs a licence', `We found a stock photo name (${esc((raw.s.match(STOCK) || [''])[0])}) inside ${esc(f.name)}. If a picture still has its preview watermark it will print with it. Please make sure you have the licence for any photos and logos you use.`, null, [], 'Use licensed, full-quality photos');
-    if (isPdf) {
-      pdfRaw.push(raw);
-      const r = await readPdf(f, (i, n) => onProgress && onProgress(`Reading page ${i} of ${n}…`));
-      total += r.total; r.pages.forEach(p => job.pages.push(p));
-      if (r.total > r.pages.length) add('warn', 'many', `Your PDF has ${r.total} pages`, `We’ve shown the first ${r.pages.length}. Please check you uploaded the right file.`, null);
-    } else { onProgress && onProgress('Reading your picture…'); job.pages.push(await readImage(f)); total++; }
-  }
-  if (!job.pages.length) throw new Error('No pages');
-  onProgress && onProgress('Checking your artwork…');
-  const pc = job.pages.length;
-  // page count
-  if (sp.pages && pc < sp.pages) {
-    if (sp.sides === 2 && pc === 1) add('warn', 'pages', 'We only have the front', 'This is printed on both sides. Add the back too, or go ahead and the back will be left blank.', null, [], null);
-    else add('warn', 'pages', `We expected ${sp.pages} pages and found ${pc}`, `Please check the file. If you go ahead, we’ll only print the pages you’ve sent and the rest will be blank.`, null);
-  } else if (sp.pages && pc > sp.pages) add('warn', 'pages', `We expected ${sp.pages} pages and found ${pc}`, `Only the first ${sp.pages} will be printed. If you need more pages, change the page count above.`, null);
-  else if (sp.pages) pass(sp.pages === 1 ? 'One page, as expected' : `${sp.pages} pages, as expected`);
-  if (sp.template) add('warn', 'template', 'This product is printed on a special template', 'We’ll place your design on the template and check it fits the folds and cuts. If anything needs moving we’ll do it and show you.', null, [], null);
+  const pass = (step, t) => { job.passed.push(t); (job.log[step] = job.log[step] || []).push(t); };
+  // one stage: tell the screen it started, do the work, keep it on screen for at least MIN_STEP, tell the screen it finished
+  const stage = async (key, fn) => { const t0 = Date.now(); onProgress && onProgress(key, 'run'); await fn(); const left = MIN_STEP - (Date.now() - t0); if (left > 0) await wait(left); onProgress && onProgress(key, 'done'); };
+  const prodName = (sp.label || '').trim();
+  const sizeText = fr => `${fr.W} × ${fr.H} mm`;
+  let total = 0; const raws = [];
 
-  let lowest = Infinity, okSize = 0, noBleed = 0, otherShape = 0, scaled = null;
-  for (let i = 0; i < pc; i++) {
-    const p = job.pages[i], n = i + 1, pdf = p.pdf;
-    const fr = p.fr = sp.mm ? frame(p.canvas.width, p.canvas.height, sp, pdf ? [pdf.mmW, pdf.mmH] : null) : { kind: 'bleed', trim: [0, 0, 1, 1], safe: [.03, .03, .94, .94], crop: [0, 0, 1, 1], pxPerMM: 0 };
-    if (!sp.mm || sp.template) { p.checks = pixelChecks(p.canvas, fr, sp, true); if (p.checks.blank && pc > 1) add('warn', 'blank', `A page looks blank`, 'Is that right? If not, please upload the right file.', i); continue; }
-    if (fr.kind === 'bleed') okSize++; else if (fr.kind === 'trim') noBleed++; else otherShape++;
-    if (fr.rotated && i === 0) pass('Landscape design: we’ll print it the right way round');
-    // scale: printed size compared with the PDF's own size
-    let printScale = 1; // printed mm per PDF mm
-    if (pdf) { const pageTrimMM = fr.kind === 'trim' ? pdf.mmW : pdf.mmW * fr.trim[2]; printScale = fr.W / pageTrimMM; if (Math.abs(printScale - 1) > .04 && scaled == null) scaled = [Math.round(pdf.mmW), Math.round(pdf.mmH), printScale]; }
-    if (fr.kind === 'other') {
-      const box = []; const c = fr.crop; if (c[0] > 0) { box.push([0, 0, c[0], 1], [c[0] + c[2], 0, 1 - c[0] - c[2], 1]); } if (c[1] > 0) { box.push([0, 0, 1, c[1]], [0, c[1] + c[3], 1, 1 - c[1] - c[3]]); }
-      add('warn', 'shape', `Your design is a different shape from ${esc(sp.label.trim())}`, `Your page is ${pdf ? Math.round(pdf.mmW) + ' × ' + Math.round(pdf.mmH) + ' mm' : p.srcW + ' × ' + p.srcH + ' px'}; it needs to be ${fr.W} × ${fr.H} mm (${fr.W + 2 * sp.bleed} × ${fr.H + 2 * sp.bleed} mm with bleed). To print it we’d trim off the shaded parts. We can resize the design properly for you instead.`, i, box, 'Set the design up at the right size');
+  /* 1. open every file and draw each page at full proof quality */
+  await stage('open', async () => {
+    job.hash = await sha(files);
+    for (const f of files) {
+      const isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+      const raw = await textOfBytes(f); raws.push({ raw, isPdf, f });
+      if (STOCK.test(raw.s)) add('warn', 'stock', 40, 'A photo may still have a stock-photo watermark', `We found a stock-photo site’s name (${esc((raw.s.match(STOCK) || [''])[0])}) inside ${esc(f.name)}. A preview watermark prints exactly as it looks.`, 'Make sure every photo is the full, licensed version.', null, [], 'Use licensed, full-quality photos');
+      if (isPdf) {
+        const r = await readPdf(f, (i, n) => onProgress && onProgress('open', 'run', n > 1 ? `Page ${i} of ${n}` : ''));
+        total += r.total; r.pages.forEach(p => job.pages.push(p));
+        if (r.total > r.pages.length) add('note', 'many', 60, `Your PDF has ${r.total} pages`, `We’ve shown the first ${r.pages.length}.`, 'Check you’ve uploaded the right file.', null);
+      } else { job.pages.push(await readImage(f)); total++; }
     }
-    // resolution
-    if (!pdf) {
-      const usableW = p.srcW * (fr.kind === 'other' ? fr.crop[2] : 1), usableH = p.srcH * (fr.kind === 'other' ? fr.crop[3] : 1);
-      const mmW = fr.kind === 'trim' ? fr.W : fr.W + 2 * sp.bleed, mmH = fr.kind === 'trim' ? fr.H : fr.H + 2 * sp.bleed;
-      const dpi = Math.round(Math.min(usableW / (mmW / 25.4), usableH / (mmH / 25.4))); p.dpi = dpi; lowest = Math.min(lowest, dpi);
-    } else for (const im of pdf.imgs) {
-      const dpi = Math.round(Math.min(im.pw / (im.wPt / 72 * printScale), im.ph / (im.hPt / 72 * printScale)));
-      im.dpi = dpi; lowest = Math.min(lowest, dpi);
+    if (!job.pages.length) throw new Error('No pages');
+    pass('open', job.pages.length === 1 ? 'Your file opened and was read in full' : `All ${job.pages.length} pages opened and were read in full`);
+  });
+  const pc = job.pages.length;
+  const pageName = i => pc === 2 && sp.sides === 2 ? (i ? 'the back' : 'the front') : 'page ' + (i + 1);
+  let okSize = 0, noBleed = 0, otherShape = 0, scaled = null;
+
+  /* 2. size, shape, bleed and page count */
+  await stage('size', async () => {
+    if (sp.pages && pc < sp.pages) {
+      if (sp.sides === 2 && pc === 1) add('warn', 'pages', 20, 'We only have the front', 'This is printed on both sides, but your file has one page.', 'Add the back as a second page (or a second file). If you go ahead, the back will be left blank.');
+      else add(sp.pages > 2 ? 'bad' : 'warn', 'pages', sp.pages > 2 ? 3 : 20, `Your file has ${pc} ${plural(pc, 'page', 'pages')}; we need ${sp.pages}`, sp.pages > 2 ? 'A booklet needs every page in the right order.' : 'Anything missing would be printed blank.', `Upload all ${sp.pages} pages, or change the page count above.`);
+    } else if (sp.pages && pc > sp.pages && sp.pages > 2) {
+      add('bad', 'pages', 3, `Your file has ${pc} pages; this booklet has ${sp.pages}`, 'A booklet needs exactly the pages you’ve ordered.', `Upload a ${sp.pages}-page file, or change the page count above.`);
+    } else if (sp.pages && pc > sp.pages) {
+      add('warn', 'pages', 20, `Your file has ${pc} pages; we only print ${sp.pages === 1 ? 'one' : sp.pages}`, sp.pages === 1 ? 'This is printed on one side, so only page 1 will be printed.' : sp.sides === 2 && sp.pages === 2 ? 'This is printed on both sides, so only pages 1 and 2 will be printed (front and back).' : `Only the first ${sp.pages} pages will be printed.`, sp.pages <= 2 ? 'If the other pages matter, upload the right file or choose double-sided / more pages above.' : 'If you need more pages, change the page count above.');
+    } else if (sp.pages) pass('size', sp.pages === 1 ? 'One page, as expected' : sp.sides === 2 && sp.pages === 2 ? 'Front and back, as expected' : `${sp.pages} pages, as expected`);
+    if (sp.template) add('note', 'template', 70, 'This product is printed on a shaped template', 'We place your design on the template and check it fits the folds and cuts.', 'Nothing to do: if anything needs moving we’ll do it and show you first.');
+    for (let i = 0; i < pc; i++) {
+      const p = job.pages[i], pdf = p.pdf;
+      const fr = p.fr = sp.mm ? frame(p.canvas.width, p.canvas.height, sp, pdf ? [pdf.mmW, pdf.mmH] : null) : { kind: 'bleed', trim: [0, 0, 1, 1], safe: [.03, .03, .94, .94], crop: [0, 0, 1, 1], pxPerMM: 0 };
+      p.printScale = 1;
+      if (!sp.mm || sp.template) continue;
+      if (fr.kind === 'bleed') okSize++; else if (fr.kind === 'trim') noBleed++; else otherShape++;
+      if (pdf) { const pageTrimMM = fr.kind === 'trim' ? pdf.mmW : pdf.mmW * fr.trim[2]; p.printScale = fr.W / pageTrimMM; if (fr.kind !== 'other' && Math.abs(p.printScale - 1) > .04 && scaled == null) scaled = [Math.round(pdf.mmW), Math.round(pdf.mmH)]; }
+      if (fr.kind === 'other') {
+        const box = []; const c = fr.crop; if (c[0] > 0) box.push([0, 0, c[0], 1], [c[0] + c[2], 0, 1 - c[0] - c[2], 1]); if (c[1] > 0) box.push([0, 0, 1, c[1]], [0, c[1] + c[3], 1, 1 - c[1] - c[3]]);
+        const yours = pdf ? `${Math.round(pdf.mmW)} × ${Math.round(pdf.mmH)} mm` : `${p.srcW} × ${p.srcH} pixels`;
+        add('bad', 'shape', 1, 'Your design is the wrong shape', `Your file is ${yours}, but it needs to be ${sizeText(fr)}. Printed as it is, the shaded parts would be cut off.`, `Upload a file set up at ${fr.W + 2 * sp.bleed} × ${fr.H + 2 * sp.bleed} mm (${sizeText(fr)} plus ${sp.bleed} mm bleed on each edge), or ask us to resize it for you.`, i, box, 'Set the design up at the right size');
+      }
+      if (fr.rotated && i === 0 && fr.kind !== 'other') add('fixed', 'rotate', 80, 'Landscape design turned the right way round', '', '');
+      const px = p.checks = pixelChecks(p.canvas, fr, sp, !!(pdf && pdf.text.length));
+      if (px.blank) { if (pc > 1) add('warn', 'blank', 15, 'A page looks blank', 'Is that right?', 'If not, upload the right file.', i); continue; }
+      if (fr.kind === 'bleed' && px.white.length) add('warn', 'white', 12, 'The background stops at the cut line', `On the ${px.white.map(x => x.edge).join(' and ')} edge${px.white.length > 1 ? 's' : ''} your colour stops exactly where we cut, so a thin white line can show after trimming.`, `Stretch the background ${sp.bleed} mm past the cut line, or ask us to do it.`, i, px.white.map(x => x.box), 'Extend the background into the bleed');
     }
-    const good = sp.large ? 100 : 250, poor = sp.large ? 60 : 150;
-    const lowBoxes = pdf ? pdf.imgs.filter(m => m.dpi < good).map(m => m.box) : [];
-    const pdpi = pdf ? Math.min(...pdf.imgs.map(m => m.dpi), Infinity) : p.dpi;
-    if (pdpi < poor) add('bad', 'dpi', pdf ? `A picture is too low quality to print sharply` : `Your picture is too low quality to print sharply`, `It works out at about ${pdpi} dpi at the printed size, so it will look blurry or blocky. We need at least ${good} dpi. Please send a larger original, or let us rebuild it for you.`, i, pdf ? lowBoxes : [], 'Use sharper, higher-resolution images');
-    else if (pdpi < good) add('warn', 'dpi', pdf ? `A picture may look slightly soft` : `Your picture may look slightly soft`, `It works out at about ${pdpi} dpi at the printed size. It will print, but a larger file would be sharper.`, i, pdf ? lowBoxes : []);
-    // pixel checks
-    const textBoxes = pdf ? pdf.text : [];
-    const px = p.checks = pixelChecks(p.canvas, fr, sp, pdf && textBoxes.length > 0);
-    if (px.blank) { add('warn', 'blank', `A page looks blank`, 'Is that right? If not, please upload the right file.', i); continue; }
-    if (px.white.length) add('warn', 'white', `The background stops at the cut line`, `On the ${px.white.map(x => x.edge).join(' and ')} edge${px.white.length > 1 ? 's' : ''} your colour stops exactly where we cut, so a thin white line can show after trimming. The background should carry on ${sp.bleed} mm past the cut line.`, i, px.white.map(x => x.box), 'Extend the background into the bleed');
-    let near = px.near;
-    if (pdf && textBoxes.length) {
-      const [sx, sy, sw, sh] = fr.safe; near = merge(textBoxes.filter(t => t.box[0] < sx || t.box[1] < sy || t.box[0] + t.box[2] > sx + sw || t.box[1] + t.box[3] > sy + sh).filter(t => t.box[0] + t.box[2] > fr.crop[0] && t.box[0] < fr.crop[0] + fr.crop[2]).map(t => t.box));
+    if (sp.mm && !sp.template) {
+      if (okSize === pc) pass('size', `Right size: ${sp.mm[0]} × ${sp.mm[1]} mm with ${sp.bleed} mm bleed`);
+      if (noBleed && !otherShape) add('warn', 'bleed', 10, noBleed === pc ? 'Your design has no bleed' : `${noBleed} ${plural(noBleed, 'page has', 'pages have')} no bleed`, `It’s the right shape, but there’s no extra ${sp.bleed} mm round the edge. If colour or a photo runs to the edge, a thin white line can show after trimming.`, `Add ${sp.bleed} mm bleed on every edge, or ask us to extend the edges for you. If nothing runs to the edge, it’s fine as it is.`, null, [], `Add ${sp.bleed} mm bleed`);
+      if (scaled) add('fixed', 'scaled', 81, `Scaled from ${scaled[0]} × ${scaled[1]} mm to ${sp.mm[0]} × ${sp.mm[1]} mm`, `It’s the right shape, so everything gets ${scaled[0] > sp.mm[0] && scaled[0] > sp.mm[1] ? 'smaller' : 'bigger'} in proportion. Check small text is still easy to read on the proof.`, '');
     }
-    if (near.length) add('warn', 'near', `${pdf && textBoxes.length ? 'Text' : 'Text or a logo'} is close to the edge`, `Anything outside the green dashed line could be trimmed or look cramped. Keep words and logos at least ${sp.safe} mm inside the cut.`, i, near, 'Give the text more room from the edges');
-    if (pdf) {
-      const tiny = textBoxes.filter(t => t.pt * printScale < 6 && t.str.trim().length > 1);
-      if (tiny.length) add('warn', 'tiny', `Some text is very small`, `Some text prints smaller than 6 pt, which is hard to read and can break up. 7 pt or bigger is safer.`, i, merge(tiny.map(t => t.box)), 'Make small text easier to read');
-      const flips = textBoxes.filter(t => t.flip).length; if (textBoxes.length > 3 && flips > textBoxes.length / 2) add('warn', 'flip', `A page looks upside down`, 'Most of the text on this page is upside down. If that’s not on purpose, we can turn it round.', i);
-      if (pdf.missing.length) add('warn', 'fonts', `A font isn’t included in the PDF`, `${esc([...new Set(pdf.missing)].slice(0, 3).join(', '))} ${new Set(pdf.missing).size > 1 ? 'aren’t' : 'isn’t'} embedded, so the printer would use a similar font instead and the text could move. Export the PDF with fonts embedded, or we can fix it.`, i);
-      if (pdf.thin) add('warn', 'thin', `Some lines are very thin`, 'Lines thinner than 0.25 pt may not show up when printed. 0.5 pt or thicker is safer.', i);
+    if (!sp.mm) pass('size', 'This product has no standard print size, so our team checks your file against it by hand before anything is made');
+  });
+
+  /* 3. image quality: effective resolution of every picture at its printed size, and hairlines */
+  let lowest = Infinity;
+  await stage('quality', async () => {
+    const good = sp.large ? 100 : 240, poor = sp.large ? 60 : 150, want = sp.large ? 150 : 300;
+    for (let i = 0; i < pc; i++) {
+      const p = job.pages[i], pdf = p.pdf, fr = p.fr; if (!sp.mm || sp.template || (p.checks && p.checks.blank)) continue;
+      let pdpi;
+      if (!pdf) {
+        const usableW = p.srcW * (fr.kind === 'other' ? fr.crop[2] : 1), usableH = p.srcH * (fr.kind === 'other' ? fr.crop[3] : 1);
+        const mmW = fr.kind === 'trim' ? fr.W : fr.W + 2 * sp.bleed, mmH = fr.kind === 'trim' ? fr.H : fr.H + 2 * sp.bleed;
+        pdpi = p.dpi = Math.round(Math.min(usableW / (mmW / 25.4), usableH / (mmH / 25.4)));
+      } else {
+        for (const im of pdf.imgs) im.dpi = Math.round(Math.min(im.pw / (im.wPt / 72 * p.printScale), im.ph / (im.hPt / 72 * p.printScale)));
+        pdpi = pdf.imgs.length ? Math.min(...pdf.imgs.map(m => m.dpi)) : Infinity;
+        if (pdf.thin) add('warn', 'thin', 35, 'Some lines are very thin', 'Lines thinner than 0.25 pt may not show up in print.', 'Make fine lines at least 0.5 pt.', i);
+      }
+      if (pdpi === Infinity) continue;
+      lowest = Math.min(lowest, pdpi);
+      const boxes = pdf ? pdf.imgs.filter(m => m.dpi < good).map(m => m.box) : [];
+      const what = pdf ? 'A picture in your file' : 'Your image';
+      if (pdpi < poor) add('warn', 'dpi', 2, pdf ? 'A picture is too low quality to print sharply' : 'Your image is too low quality to print sharply', `${what} is ${pdpi} dpi at this size; we need ${want} for sharp print, so it will look blurry or blocky.`, pdf ? 'Swap in a larger original of that picture, or ask us to rebuild it.' : 'Upload a larger original (the file straight from the camera or designer), or ask us to rebuild it. You can still approve it as it is.', i, boxes, 'Use sharper, higher-resolution images');
+      else if (pdpi < good) add('warn', 'dpi', 25, pdf ? 'A picture may print slightly soft' : 'Your image may print slightly soft', `${what} is ${pdpi} dpi at this size; ${want} is ideal. It will print, but fine detail may look a little soft.`, 'If you have a larger original, upload that instead.', i, boxes);
     }
-    if (px.bright) add('warn', 'bright', `Some colours are very bright`, 'Very bright screen colours (like neon greens, blues and pinks) can print a little duller, because print mixes colours from four inks. If an exact colour matters, tell us and we’ll match it as closely as we can.', i, [px.bright]);
-  }
-  if (sp.mm && !sp.template) {
-    if (okSize === pc) pass(`Right size: ${sp.mm[0]} × ${sp.mm[1]} mm with ${sp.bleed} mm bleed`);
-    if (noBleed) add('warn', 'bleed', noBleed === pc ? 'Your design has no bleed' : `${noBleed} page${noBleed > 1 ? 's have' : ' has'} no bleed`, 'It’s the right shape, but there’s no extra ${sp.bleed} mm around the edge. If colour or a photo runs to the edge, a thin white line can show after trimming. We can extend the edges for you, or print it as it is.', null, [], `Add ${sp.bleed} mm bleed`);
-    if (scaled) pass(`Your file is ${scaled[0]} × ${scaled[1]} mm: we’ll scale it to fit ${sp.mm[0]} × ${sp.mm[1]} mm`);
-    if (lowest !== Infinity && lowest >= (sp.large ? 100 : 250)) pass(`Pictures are sharp enough to print (about ${lowest} dpi)`);
-  }
-  if (pdfRaw.length && job.pages.some(p => p.pdf && p.pdf.text.length)) {
-    let rb = false; for (const r of pdfRaw) if (await richBlack(r)) { rb = true; break; }
-    if (rb) add('warn', 'richblack', 'Some text uses four-colour black', 'Text set in a mix of all four inks (rich black) can look slightly blurry when it’s small. For body text, plain black (K 100) prints crisper. We can change it for you.', null);
-  }
-  if (!job.issues.some(x => x.id.startsWith('fonts')) && job.pages.some(p => p.pdf && p.pdf.text.length)) pass('Fonts are included in the PDF');
-  if (!job.issues.some(x => /^(near|tiny)/.test(x.id)) && sp.mm) pass('Text sits safely inside the edges');
-  if (!sp.mm) pass('This product has no standard print size, so our team checks your file against it by hand before anything is made');
-  // say which pages each grouped problem is on
-  if (job.pages.length > 1) job.issues.forEach(x => { const ps = [...new Set(x.where.map(w => w.page + 1))]; if (ps.length) x.title += ps.length === job.pages.length ? (ps.length === 2 && sp.pages === 2 ? ' (both sides)' : ps.length === 2 ? ' (pages 1 and 2)' : ' (every page)') : ps.length === 1 ? ` (page ${ps[0]})` : ` (pages ${ps.slice(0, -1).join(', ')} and ${ps[ps.length - 1]})`; });
-  job.pages.forEach(p => { p.src = p.canvas.toDataURL('image/jpeg', .88); });
-  // picture of page 1 cut to the finished size, for the mock-up
-  const p0 = job.pages[0], t = p0.fr ? p0.fr.trim : [0, 0, 1, 1];
-  const cw = Math.round(p0.canvas.width * t[2]), ch = Math.round(p0.canvas.height * t[3]);
-  const tc = document.createElement('canvas'); tc.width = cw; tc.height = ch; tc.getContext('2d').drawImage(p0.canvas, p0.canvas.width * t[0], p0.canvas.height * t[1], cw, ch, 0, 0, cw, ch);
-  job.mock = tc.toDataURL('image/jpeg', .9); job.mockW = cw; job.mockH = ch;
+    if (lowest !== Infinity && lowest >= good) pass('quality', `Pictures are sharp enough to print (${lowest >= want ? want + ' dpi or more' : 'about ' + lowest + ' dpi'})`);
+    else if (lowest === Infinity && job.pages.some(p => p.pdf)) pass('quality', 'No photos to check: text and shapes print sharp at any size');
+  });
+
+  /* 4. colours: colour model of the file, very bright colours four-colour print can’t reach, rich-black text */
+  await stage('colour', async () => {
+    const model = new Set(); let rich = false;
+    for (const { raw, isPdf, f } of raws) {
+      if (isPdf) { const c = await pdfColours(raw); if (c.rgb) model.add('rgb'); if (c.cmyk) model.add('cmyk'); if (c.rich && job.pages.some(p => p.pdf && p.pdf.text.length)) rich = true; }
+      else { const c = imageColours(raw, f); if (c) model.add(c); }
+    }
+    job.colour = model.has('rgb') && model.has('cmyk') ? 'mixed' : model.has('rgb') ? 'rgb' : model.has('cmyk') ? 'cmyk' : model.has('grey') ? 'grey' : null;
+    let bright = 0;
+    for (let i = 0; i < pc; i++) { const px = job.pages[i].checks || pixelChecks(job.pages[i].canvas, job.pages[i].fr, sp, true); job.pages[i].checks = px; if (px.bright && !px.blank) { bright++; } }
+    if (job.colour === 'cmyk') pass('colour', 'Colours are set up for print (CMYK)');
+    else if (job.colour === 'rgb' || job.colour === 'mixed') add('fixed', 'colour', 82, bright ? 'Screen colours (RGB) converted to print colours (CMYK): very bright ones will print a little duller' : 'Screen colours (RGB) converted to print colours (CMYK)', bright ? 'Very bright colours (neon greens, pinks and blues) will print a little duller, because print mixes colours from four inks. If an exact colour matters, tell us.' : 'Nothing in your file is too bright for print to match.', '');
+    if (bright && job.colour !== 'rgb' && job.colour !== 'mixed') add('note', 'bright', 30, 'Some colours are brighter than print can match', 'Very bright colours (neon greens, pinks and blues) print a little duller, because print mixes colours from four inks.', 'If an exact colour matters, tell us and we’ll match it as closely as we can.');
+    else if (job.colour === 'grey') pass('colour', 'Black and grey only: prints true');
+    if (rich) add('note', 'richblack', 45, 'Some text uses four-colour black', 'Small text made from all four inks (rich black) can look slightly blurry.', 'For body text, plain black (K 100) prints crisper. We can change it for you.', null);
+  });
+
+  /* 5. text near the edge, tiny text, fonts, upside-down pages */
+  await stage('edge', async () => {
+    for (let i = 0; i < pc; i++) {
+      const p = job.pages[i], pdf = p.pdf, fr = p.fr, px = p.checks; if (!sp.mm || sp.template || !px || px.blank || fr.kind === 'other') continue;
+      const textBoxes = pdf ? pdf.text : [];
+      let near = px.near;
+      if (pdf && textBoxes.length) { const [sx, sy, sw, sh] = fr.safe; near = merge(textBoxes.filter(t => t.box[0] < sx || t.box[1] < sy || t.box[0] + t.box[2] > sx + sw || t.box[1] + t.box[3] > sy + sh).map(t => t.box)); }
+      else if (pdf) near = [];
+      if (near.length) add('warn', 'near', 11, pdf ? 'Some text is very close to the edge' : 'Text or a logo looks close to the edge', `Anything outside the green dashed line could be trimmed off or look cramped.`, `Keep words and logos at least ${sp.safe} mm inside the cut, or ask us to move them in.`, i, near, 'Give the text more room from the edges');
+      if (pdf) {
+        const tiny = textBoxes.filter(t => t.pt * p.printScale < 6 && t.str.trim().length > 1);
+        if (tiny.length) add('warn', 'tiny', 32, 'Some text is very small', 'Text under 6 pt is hard to read and can break up in print.', 'Make it 7 pt or bigger.', i, merge(tiny.map(t => t.box)), 'Make small text easier to read');
+        const flips = textBoxes.filter(t => t.flip).length; if (textBoxes.length > 3 && flips > textBoxes.length / 2) add('warn', 'flip', 14, `${pageName(i)[0].toUpperCase() + pageName(i).slice(1)} looks upside down`, 'Most of the text on it is upside down.', 'If that’s not on purpose, ask us to turn it round.', i);
+        if (pdf.missing.length) add('warn', 'fonts', 13, 'A font isn’t included in your PDF', `${esc([...new Set(pdf.missing)].slice(0, 3).join(', '))} ${new Set(pdf.missing).size > 1 ? 'aren’t' : 'isn’t'} embedded, so the text could print in a different font.`, 'Export the PDF with fonts embedded (or outlined), or ask us to fix it.', i);
+      }
+    }
+    const anyText = job.pages.some(p => p.pdf && p.pdf.text.length);
+    if (anyText && !job.issues.some(x => x.key === 'fonts')) pass('edge', 'Fonts are included in your PDF');
+    if (sp.mm && !sp.template && !otherShape && !job.issues.some(x => x.key === 'near')) pass('edge', 'Text sits safely inside the edges');
+    if (otherShape) (job.log.edge = job.log.edge || []).push({ t: 'We’ll check this once the file is the right shape', note: true });
+    if (anyText && !job.issues.some(x => x.key === 'tiny')) pass('edge', 'Text is big enough to read');
+  });
+
+  /* 6. the proof pictures (and page 1 cut to the finished size, for the basket thumbnail) */
+  await stage('proof', async () => {
+    if (pc > 1) job.issues.forEach(x => { const ps = [...new Set(x.where.map(w => w.page + 1))]; if (ps.length && pc > 1) x.title += ps.length === pc ? (pc === 2 && sp.sides === 2 ? ' (both sides)' : pc === 2 ? ' (both pages)' : ' (every page)') : ps.length === 1 ? ` (${pageName(ps[0] - 1)})` : ` (pages ${ps.slice(0, -1).join(', ')} and ${ps[ps.length - 1]})`; });
+    job.pages.forEach(p => { p.src = p.canvas.toDataURL('image/jpeg', .88); });
+    const p0 = job.pages[0], t = p0.fr ? p0.fr.trim : [0, 0, 1, 1];
+    const cw = Math.round(p0.canvas.width * t[2]), ch = Math.round(p0.canvas.height * t[3]);
+    const tc = document.createElement('canvas'); tc.width = cw; tc.height = ch; tc.getContext('2d').drawImage(p0.canvas, p0.canvas.width * t[0], p0.canvas.height * t[1], cw, ch, 0, 0, cw, ch);
+    job.mock = tc.toDataURL('image/jpeg', .9); job.mockW = cw; job.mockH = ch;
+  });
+  job.issues.sort((a, b) => a.rank - b.rank);
   job.lowestDpi = lowest === Infinity ? null : lowest;
   return job;
 }
 function score(job) { return job.issues.reduce((a, x) => a + (x.lvl === 'bad' ? 2 : x.design ? 1 : 0), 0) + job.spell.issues.length * .5; }
-const needsDecision = job => [...job.issues.filter(x => x.lvl !== 'ok'), ...job.spell.issues];
+const needsDecision = job => [...job.issues.filter(x => x.lvl === 'bad' || x.lvl === 'warn'), ...job.spell.issues];
 
 /* ---------- free spelling & grammar check ---------- */
 async function tilesFor(p) {
@@ -324,6 +407,7 @@ async function tilesFor(p) {
   return { full: shot(0, 0, 1, 1, 1568), tiles };
 }
 async function spell(job, meta, onUpdate) {
+  if (job.logo) return;                // a logo for a promo item: no page or spelling checks, we send a proof
   const S = job.spell;
   if (!C.spellCheckLive) { S.status = 'preview'; onUpdate && onUpdate(); return; }
   S.status = 'running'; onUpdate && onUpdate();
@@ -347,8 +431,41 @@ async function saveFiles(key, files) { try { const db = await DB(); await new Pr
 async function loadFiles(key) { try { const db = await DB(); return await new Promise((ok, no) => { const r = db.transaction('files').objectStore('files').get(key); r.onsuccess = () => ok(r.result || null); r.onerror = () => no(r.error); }); } catch (e) { return null; } }
 async function dropFiles(key) { try { const db = await DB(); db.transaction('files', 'readwrite').objectStore('files').delete(key); } catch (e) { } }
 
+/* ---------- the checking screen ----------
+   Shown while analyse() runs: the six stages tick through one after another as each one really finishes.
+   When the proof opens straight afterwards it takes over the same window, so nothing flashes. */
+const STEP_OF = { stock: 'open', many: 'open', pages: 'size', template: 'size', shape: 'size', blank: 'size', white: 'size', bleed: 'size', scaled: 'size', rotate: 'size', colour: 'colour', dpi: 'quality', thin: 'quality', bright: 'colour', richblack: 'colour', near: 'edge', tiny: 'edge', flip: 'edge', fonts: 'edge' };
+let pending = null;   // a checking window waiting to be turned into the proof
+function wrapEl(label) {
+  const el = document.createElement('div'); el.className = 'pf-wrap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
+  document.body.appendChild(el); document.body.classList.add('pf-open'); return el;
+}
+function checker(title, files) {
+  const el = wrapEl('Checking your file'); const st = {}; let sub = '', fresh = '';
+  const name = files && files.length ? files.map(f => f.name).join(', ') : '';
+  el.innerHTML = `<div class="pf pf-chk"><div class="pfc-in">
+      <div class="pfc-h"><b>Checking your file</b>${name ? `<span>${esc(name)}</span>` : ''}</div>
+      <ol class="pfc-steps"></ol>
+      <p class="pfc-f">${esc(title || '')}${title ? ' · ' : ''}Usually takes a few seconds</p></div></div>`;
+  const ol = el.querySelector('.pfc-steps');
+  const draw = () => {   // only the list changes, so the window itself stays still
+    ol.innerHTML = STEPS.map(([k, t]) => { const s = st[k] || 'wait'; return `<li class="${s}${k === fresh ? ' pop' : ''}"><i aria-hidden="true"></i><span>${esc(t)}${s === 'run' && sub && k === 'open' ? `<small>${esc(sub)}</small>` : ''}</span><em class="sr">${/done/.test(s) ? 'done' : s === 'run' ? 'checking' : 'waiting'}</em></li>`; }).join('');
+  };
+  draw();
+  return {
+    progress(step, state, text) { if (typeof step !== 'string' || !STEPS.some(x => x[0] === step)) return; st[step] = state; sub = text || ''; fresh = state === 'done' ? step : ''; draw(); },
+    // all done: mark each stage with what it found, then hand the window to open() (or close it if nobody wants it)
+    done(job) {
+      STEPS.forEach(([k]) => { const f = job.issues.filter(x => STEP_OF[x.key] === k); st[k] = f.some(x => x.lvl === 'bad') ? 'done bad' : f.some(x => x.lvl === 'warn') ? 'done warn' : 'done'; }); fresh = ''; draw();
+      pending = { el, at: Date.now() };
+      setTimeout(() => { if (pending && pending.el === el) { pending = null; el.classList.add('out'); setTimeout(() => { el.remove(); if (!document.querySelector('.pf-wrap')) document.body.classList.remove('pf-open'); }, 200); } }, 700);
+    },
+    fail() { el.remove(); if (!document.querySelector('.pf-wrap')) document.body.classList.remove('pf-open'); }
+  };
+}
+
 /* ---------- the proof screen ---------- */
-function marks(job, i, guides) {
+function marks(job, i, guides, list) {
   const p = job.pages[i], fr = p.fr; let h = '';
   const pct = b => `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%`;
   if (guides && fr && job.sp.mm && !job.sp.template) {
@@ -356,78 +473,105 @@ function marks(job, i, guides) {
     h += `<div class="pf-shade" style="${pct([0, 0, 1, t[1]])}"></div><div class="pf-shade" style="${pct([0, t[1] + t[3], 1, 1 - t[1] - t[3]])}"></div><div class="pf-shade" style="${pct([0, t[1], t[0], t[3]])}"></div><div class="pf-shade" style="${pct([t[0] + t[2], t[1], 1 - t[0] - t[2], t[3]])}"></div>`;
     h += `<div class="pf-trim" style="${pct(t)}"></div><div class="pf-safe" style="${pct(fr.safe)}"></div>`;
   }
-  let n = 0;
-  const list = [...job.issues, ...job.spell.issues];
   const used = [];
   list.forEach((x, k) => x.where.filter(w => w.page === i).forEach(w => w.boxes.forEach(b => {
     const clash = used.filter(u => Math.abs(u[0] - b[0]) < .05 && Math.abs(u[1] - b[1]) < .04).length; used.push(b); // numbers on the same corner sit side by side
     h += `<div class="pf-box ${x.lvl}" style="${pct(b)}"><span style="margin-left:${clash * 30}px">${k + 1}</span></div>`;
   })));
   job.spell.unclear.filter(u => u.page === i && u.box).forEach(u => { const clash = used.filter(q => Math.abs(q[0] - u.box[0]) < .05 && Math.abs(q[1] - u.box[1]) < .04).length; used.push(u.box); h += `<div class="pf-box unclear" style="${pct(u.box)}"><span style="margin-left:${clash * 30}px">?</span></div>`; });
-
   return h;
 }
+const BAD_BLOCKS = true;   // "Needs fixing" problems can't be approved as they are: upload a new file or let us fix it
 function open(job, opt) {
-  // opt: { title, product, size, onDone(result), onRedesign(), onSpell }
+  // opt: { title, onDone(result), onRedesign(ideas), onReplace() }
   const prev = document.activeElement;
-  const el = document.createElement('div'); el.className = 'pf-wrap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your proof');
-  document.body.appendChild(el); document.body.classList.add('pf-open');
-  const st = { guides: true, ticks: {}, name: '', proofFirst: false };
-  const close = () => { el.remove(); document.body.classList.remove('pf-open'); document.removeEventListener('keydown', key); prev && prev.focus && prev.focus(); };
+  let el;
+  if (pending && document.body.contains(pending.el)) { el = pending.el; pending = null; el.setAttribute('aria-label', 'Your proof'); }
+  else el = wrapEl('Your proof');
+  const st = { guides: true, ticks: {}, name: '', mode: null, full: false };
+  const close = () => { el.remove(); if (!document.querySelector('.pf-wrap')) document.body.classList.remove('pf-open'); document.removeEventListener('keydown', key); prev && prev.focus && prev.focus(); };
   const key = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
-  function issueHTML(x, k) {
-    const d = job.decisions[x.id];
-    const w0 = x.where.find(w => w.boxes.length) || x.where[0];
-    const where = w0 && job.pages.length > 1 ? ` <a href="#pf-p${w0.page}" class="pf-go">See it on ${job.sp.pages === 2 && job.pages.length === 2 ? (w0.page ? 'the back' : 'the front') : 'page ' + (w0.page + 1)}</a>` : '';
-    const body = x.lvl === 'spell' ? `<b>${esc(x.why)}: “${esc(x.found)}”</b><span>Should it be “${esc(x.fix)}”?</span>` : `<b>${x.title}</b><span>${x.detail}</span>`;
-    return `<li class="pf-i ${x.lvl}" id="pf-i-${esc(x.id)}"><i>${k + 1}</i><div>${body}${where}
-      <div class="pf-dec" role="group" aria-label="What should we do?"><button type="button" data-dec="fix" data-id="${esc(x.id)}" aria-pressed="${d === 'fix'}" class="${d === 'fix' ? 'on' : ''}">Fix it for me</button><button type="button" data-dec="keep" data-id="${esc(x.id)}" aria-pressed="${d === 'keep'}" class="${d === 'keep' ? 'on' : ''}">${x.lvl === 'spell' ? 'It’s correct' : 'Print as it is'}</button></div></div></li>`;
-  }
+  const where = (x) => { const w0 = x.where.find(w => w.boxes.length) || x.where[0]; return w0 && job.pages.length > 1 ? ` <a href="#pf-p${w0.page}" class="pf-go">See it on ${job.sp.sides === 2 && job.pages.length === 2 ? (w0.page ? 'the back' : 'the front') : 'page ' + (w0.page + 1)}</a>` : ''; };
+  const pointHTML = (x, k) => x.lvl === 'spell'
+    ? `<li class="pf-pt spell"><i>${k + 1}</i><div><b>Check the spelling: “${esc(x.found)}”</b><span>${esc(x.why)}. Should it be “${esc(x.fix)}”?</span>${where(x)}</div></li>`
+    : `<li class="pf-pt ${x.lvl}"><i>${k < 0 ? 'i' : k + 1}</i><div><b>${x.title}</b><span>${x.detail}</span>${x.todo ? `<span class="pf-todo">${x.todo}</span>` : ''}${where(x)}</div></li>`;
   function render() {
-    const list = [...job.issues, ...job.spell.issues];
-    const undecided = needsDecision(job).filter(x => !job.decisions[x.id]).length;
-    const fixes = needsDecision(job).filter(x => job.decisions[x.id] === 'fix');
     const S = job.spell;
-    const spellLine = { waiting: 'Starting…', running: 'Reading every word on your design…', done: S.issues.length ? `${S.issues.length} thing${S.issues.length > 1 ? 's' : ''} to look at` : 'We didn’t spot any spelling or grammar mistakes.', preview: 'The free spelling & grammar check runs on the live site. It isn’t switched on in this preview.', error: 'The spelling & grammar check couldn’t run just now. You can still approve, but please read every word carefully.' }[S.status];
+    const list = needsDecision(job);                                       // bad + warn + spelling, most important first
+    const bad = job.issues.filter(x => x.lvl === 'bad');
+    const notes = job.issues.filter(x => x.lvl === 'note'), fixed = job.issues.filter(x => x.lvl === 'fixed');
+    const verdict = bad.length ? 'bad' : list.length ? 'warn' : 'ok';
+    const head = { ok: 'Ready to print', warn: `Ready, with ${list.length === 1 ? '1 thing' : list.length + ' things'} to check`, bad: 'Can’t print yet' }[verdict];
+    const sub = { ok: 'We checked the size, bleed, image quality, colours and text. We print your text exactly as it is in your file, so please read it carefully before you approve it.', warn: `It will print. Please check ${list.length === 1 ? 'the point' : 'the points'} below before you approve it.`, bad: `Don’t approve it yet. ${bad.length === 1 ? 'One thing needs' : bad.length + ' things need'} fixing first: upload a new file, or ask us to fix it.` }[verdict];
+    const top = list.slice(0, 3), tips = notes.slice(0, Math.max(0, 3 - top.length));   // good-to-know notes fill any space left
+    const spellLine = { waiting: 'Checking spelling and grammar…', running: 'Checking spelling and grammar…', done: S.issues.length ? `Spelling and grammar: ${S.issues.length === 1 ? '1 word' : S.issues.length + ' words'} to check (shown above)` : 'Spelling and grammar: no mistakes spotted', preview: 'Spelling and grammar check: runs on the live site', error: 'The spelling check couldn’t run just now. Please read every word carefully.' }[S.status];
     const allTicked = CHECKS.every((c, i) => st.ticks[i]);
     const nameOK = st.name.trim().split(/\s+/).length >= 2;
-    const redesign = score(job) >= 3;
     const ideas = [...new Set(job.issues.map(x => x.design).filter(Boolean))];
+    const mode = st.mode || (verdict === 'bad' && BAD_BLOCKS ? null : 'approve');
+    const full = STEPS.slice(0, 5).map(([k, t]) => {
+      const iss = job.issues.filter(x => STEP_OF[x.key] === k), ok = job.log[k] || [];
+      const tag = { bad: 'Can’t print yet', warn: 'Please check', fixed: 'Fixed for you', note: 'Good to know' };
+      const rows = [...iss.map(x => { const n = list.indexOf(x); return `<li class="${x.lvl}"><b>${n >= 0 ? `<i>${n + 1}</i>` : ''}${x.title}</b><small>${tag[x.lvl]}</small>${x.detail || x.todo ? `<span>${x.detail}${x.todo ? ' ' + x.todo : ''}</span>` : ''}</li>`; }), ...ok.map(t => typeof t === 'string' ? `<li class="ok"><b>${esc(t)}</b></li>` : `<li class="note"><b>${esc(t.t)}</b></li>`)];
+      return `<section><h4>${esc(t)}</h4><ul>${rows.join('') || '<li class="ok"><b>Nothing to report</b></li>'}</ul></section>`;
+    }).join('') + `<section><h4>Spelling and grammar</h4><ul><li class="${S.status === 'done' && !S.issues.length ? 'ok' : S.issues.length ? 'warn' : 'note'}"><b>${esc(spellLine)}</b>${S.unclear.length ? `<span>We couldn’t read ${S.unclear.length === 1 ? 'one part' : S.unclear.length + ' parts'} clearly (marked “?”), so please check those yourself.</span>` : ''}<span>This check is automatic. It’s very good, but not perfect, so please read every word yourself.</span></li></ul></section>`;
     el.innerHTML = `<div class="pf">
       <header class="pf-h"><div><b>Your proof</b><span>${esc(opt.title || '')}</span></div><button type="button" class="pf-x" aria-label="Close">×</button></header>
-      <div class="pf-body">
-        <div class="pf-sum ${list.length ? 'warn' : 'ok'}">${list.length ? `<b>${list.length} thing${list.length > 1 ? 's' : ''} to look at.</b> None of them stop your order: choose what you’d like us to do with each one.` : '<b>Your artwork looks good.</b> Please still read it carefully before you approve it.'}</div>
-        <div class="pf-cols"><div class="pf-pages">
-          <div class="pf-leg">${job.sp.mm && !job.sp.template ? `<label><input type="checkbox" id="pf-guides" ${st.guides ? 'checked' : ''}> Show cut lines</label><span class="t">Cut line</span><span class="s">Keep text inside</span><span class="b">Trimmed off</span>` : ''}</div>
-          ${job.pages.map((p, i) => `<figure class="pf-pg" id="pf-p${i}"><div class="pf-img"><img src="${p.src}" alt="Page ${i + 1} of your design" width="${p.canvas.width}" height="${p.canvas.height}">${marks(job, i, st.guides)}</div><figcaption>${job.pages.length > 1 ? (job.sp.pages === 2 && job.pages.length === 2 ? (i ? 'Back' : 'Front') : 'Page ' + (i + 1)) : ''}${p.fr && p.fr.kind === 'bleed' && job.sp.mm ? '' : ''}</figcaption></figure>`).join('')}
+      <div class="pf-body"><div class="pf-cols">
+        <div class="pf-pages">
+          <div class="pf-verdict ${verdict}" role="status"><i aria-hidden="true"></i><div><b>${head}</b><span>${sub}</span></div></div>
+          ${job.sp.mm && !job.sp.template ? `<div class="pf-leg"><label><input type="checkbox" id="pf-guides" ${st.guides ? 'checked' : ''}> Show cut lines</label>${st.guides ? '<span class="t">Cut line</span><span class="s">Keep text inside</span><span class="b">Trimmed off</span>' : ''}</div>` : ''}
+          ${job.pages.map((p, i) => `<figure class="pf-pg" id="pf-p${i}"><div class="pf-img"><img src="${p.src}" alt="${job.pages.length > 1 ? 'Page ' + (i + 1) + ' of your' : 'Your'} design" width="${p.canvas.width}" height="${p.canvas.height}">${marks(job, i, st.guides, list)}</div>${job.pages.length > 1 ? `<figcaption>${job.sp.sides === 2 && job.pages.length === 2 ? (i ? 'Back' : 'Front') : 'Page ' + (i + 1)}</figcaption>` : ''}</figure>`).join('')}
         </div>
         <div class="pf-side">
-          ${list.length ? `<h3>Things to look at</h3><ol class="pf-list">${list.map(issueHTML).join('')}</ol>` : ''}
-          <section class="pf-spell"><h3>Free spelling &amp; grammar check</h3><p class="${S.status}">${spellLine}</p>${S.unclear.length ? `<p class="pf-small">We couldn’t read ${S.unclear.length === 1 ? 'one part' : S.unclear.length + ' parts'} clearly (marked “?”), so please check those yourself.</p>` : ''}<p class="pf-small">This check is done automatically. It’s very good, but not perfect, so please read every word yourself.</p></section>
-          ${job.passed.length ? `<details class="pf-pass"><summary>What passed (${job.passed.length})</summary><ul>${job.passed.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
-          ${redesign ? `<section class="pf-design"><h3>Want it to look its best?</h3><p>Your design will print, but a few changes would make it work much harder for you:</p><ul>${ideas.slice(0, 4).map(t => `<li>${esc(t)}</li>`).join('')}</ul><button type="button" class="btn small" id="pf-redesign">Ask our designers to improve it</button><p class="pf-small">We’ll use your file as the starting point and agree the price with you before any work starts.</p></section>` : ''}
-          <section class="pf-ok"><h3>${fixes.length ? 'Send it to us to fix' : 'Approve your proof'}</h3>
-          ${undecided ? `<p class="pf-small warn">Choose what you’d like us to do for ${undecided === 1 ? 'the one thing' : 'all ' + undecided + ' things'} above first.</p>` : ''}
-          ${fixes.length ? `<p>We’ll fix ${fixes.length === 1 ? 'that' : 'those ' + fixes.length + ' things'} and send you a new proof to approve. Nothing is printed until you approve it, and your delivery date starts from then.</p><button class="btn green" type="button" id="pf-send" ${undecided ? 'disabled' : ''}>Send it to us to fix</button>` : `
-            <p class="pf-small">Please tick each one once you’ve checked it:</p>
+          ${top.length || tips.length ? `<ol class="pf-pts">${top.map((x, k) => (k === 0 || (top[k - 1].lvl === 'bad') !== (x.lvl === 'bad') ? `<li class="pf-grp ${x.lvl === 'bad' ? 'bad' : 'warn'}">${x.lvl === 'bad' ? 'Can’t print yet' : 'Please check'}</li>` : '') + pointHTML(x, k)).join('')}${tips.length ? '<li class="pf-grp note">Good to know</li>' + tips.map(x => pointHTML(x, -1)).join('') : ''}</ol>` : ''}
+          ${list.length > 3 ? `<p class="pf-more">And ${list.length - 3} more in the full check below.</p>` : ''}
+          ${fixed.length ? `<div class="pf-fixed"><b>Fixed for you</b><ul>${fixed.map(x => `<li>${x.title}</li>`).join('')}</ul></div>` : ''}
+          <p class="pf-spl ${S.status}">${esc(spellLine)}</p>
+          <details class="pf-full" ${st.full ? 'open' : ''}><summary>See the full check</summary><div class="pf-full-in">${full}
+            ${score(job) >= 3 && opt.onRedesign ? `<div class="pf-design"><b>Want it to look its best?</b><p>Our designers can use your file as the starting point. We agree the price with you before any work starts.</p><button type="button" class="btn small ghost" id="pf-redesign">Ask our designers to improve it</button></div>` : ''}
+          </div></details>
+          <section class="pf-ok">
+          ${mode === 'approve' ? `
+            <h3>Approve your proof</h3>
+            <p class="pf-small">Nothing is printed until you approve it. We print your text exactly as it is in your file. Please tick each one once you’ve checked it:</p>
             ${CHECKS.map((c, i) => `<label class="pf-tick"><input type="checkbox" data-tick="${i}" ${st.ticks[i] ? 'checked' : ''}> ${esc(c)}</label>`).join('')}
             <div class="field"><label for="pf-name">Your full name</label><input id="pf-name" autocomplete="name" value="${esc(st.name)}" placeholder="First and last name"></div>
             <p class="pf-stmt">${esc(STATEMENT)}</p>
-            <button class="btn green" type="button" id="pf-approve" ${undecided || !allTicked || !nameOK ? 'disabled' : ''}>Approve and print it</button>
-            ${!allTicked || !nameOK ? `<p class="pf-small">${!allTicked ? 'Tick all five checks' : ''}${!allTicked && !nameOK ? ' and type' : !nameOK ? 'Type' : ''}${!nameOK ? ' your full name' : ''} to approve.</p>` : ''}`}
+            <button class="btn green" type="button" id="pf-approve" ${!allTicked || !nameOK ? 'disabled' : ''}>${esc(opt.approveLabel || 'Approve my proof')}</button>
+            <p class="pf-small">Once approved, this exact file and these options are what we print. Changing either means a new proof to approve.</p>
+            ${!allTicked || !nameOK ? `<p class="pf-small">${!allTicked ? 'Tick all five checks' : ''}${!allTicked && !nameOK ? ' and type' : !nameOK ? 'Type' : ''}${!nameOK ? ' your full name' : ''} to approve.</p>` : ''}
+            ${list.length ? `<button type="button" class="pf-alt" data-mode="fix">Ask us to fix ${list.length === 1 ? 'it' : 'these'} first instead</button>` : ''}`
+          : mode === 'fix' ? `
+            <h3>We’ll fix it for you</h3>
+            <p>We’ll sort out ${list.length === 1 ? 'the point above' : 'the points above'} and send you a new proof to approve. Nothing is printed until you approve it, and your delivery date starts from then.</p>
+            <button class="btn green" type="button" id="pf-send">Send it to us to fix</button>
+            ${verdict !== 'bad' || !BAD_BLOCKS ? '<button type="button" class="pf-alt" data-mode="approve">No thanks, I’ll approve it as it is</button>' : ''}`
+          : `
+            <h3>Don’t approve it yet</h3>
+            ${opt.onReplace ? '<button class="btn green" type="button" id="pf-replace">Upload a new file</button>' : ''}
+            <button class="btn ${opt.onReplace ? 'ghost' : 'green'}" type="button" data-mode="fix">Ask us to fix it</button>
+            <a class="pf-alt" href="https://wa.me/447931814538?text=${encodeURIComponent('Hi SMR, I’ve a question about my artwork for ' + (opt.title || 'my order') + '.')}" target="_blank" rel="noopener">Ask us on WhatsApp</a>`}
+          ${opt.onReplace && mode !== null ? '<button type="button" class="pf-alt" id="pf-replace2">Upload a different file</button>' : ''}
           <button type="button" class="pf-alt" id="pf-first">I’d rather you check it and send me a proof first</button>
-          <p class="pf-small">If you choose that, we check your file and send you a proof link. Your delivery date starts once you approve it.</p></section>
+          </section>
         </div></div>
       </div></div>`;
+    const keep = fn => () => { const b = el.querySelector('.pf-body'), y = b ? b.scrollTop : 0; fn(); render(); const b2 = el.querySelector('.pf-body'); if (b2) b2.scrollTop = y; };
     el.querySelector('.pf-x').onclick = close;
-    const g = el.querySelector('#pf-guides'); if (g) g.onchange = () => { st.guides = g.checked; render(); };
-    el.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const y = el.querySelector('.pf-body').scrollTop; job.decisions[b.dataset.id] = b.dataset.dec; render(); el.querySelector('.pf-body').scrollTop = y; });
-    el.querySelectorAll('[data-tick]').forEach(c => c.onchange = () => { const y = el.querySelector('.pf-body').scrollTop; st.ticks[c.dataset.tick] = c.checked; render(); el.querySelector('.pf-body').scrollTop = y; });
-    const nm = el.querySelector('#pf-name'); if (nm) nm.oninput = () => { st.name = nm.value; const ok = st.name.trim().split(/\s+/).length >= 2; const b = el.querySelector('#pf-approve'); const und = needsDecision(job).some(x => !job.decisions[x.id]); b.disabled = und || !CHECKS.every((c, i) => st.ticks[i]) || !ok; if (ok !== nameOK) { const y = el.querySelector('.pf-body').scrollTop; render(); el.querySelector('.pf-body').scrollTop = y; const n2 = el.querySelector('#pf-name'); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); } };
+    const g = el.querySelector('#pf-guides'); if (g) g.onchange = keep(() => { st.guides = g.checked; });
+    const fd = el.querySelector('.pf-full'); fd.ontoggle = () => { st.full = fd.open; };
+    el.querySelectorAll('[data-mode]').forEach(b => b.onclick = keep(() => { st.mode = b.dataset.mode; }));
+    el.querySelectorAll('[data-tick]').forEach(c => c.onchange = keep(() => { st.ticks[c.dataset.tick] = c.checked; }));
+    const nm = el.querySelector('#pf-name'); if (nm) nm.oninput = () => { st.name = nm.value; const ok = st.name.trim().split(/\s+/).length >= 2; const b = el.querySelector('#pf-approve'); b.disabled = !CHECKS.every((c, i) => st.ticks[i]) || !ok; if (ok !== nameOK) { keep(() => {})(); const n2 = el.querySelector('#pf-name'); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); } };
     el.querySelectorAll('.pf-go').forEach(a => a.onclick = e => { e.preventDefault(); const t = el.querySelector(a.getAttribute('href')); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const rd = el.querySelector('#pf-redesign'); if (rd) rd.onclick = () => { close(); opt.onRedesign && opt.onRedesign(ideas); };
-    const result = status => ({ status, at: new Date().toISOString(), by: st.name.trim(), hash: job.hash, version: job.files.map(f => f.name).join(', '), checks: status === 'approved' ? CHECKS.slice() : [], statement: status === 'approved' ? STATEMENT : '', decisions: { ...job.decisions }, fixes: needsDecision(job).filter(x => job.decisions[x.id] === 'fix').map(x => x.lvl === 'spell' ? `${x.why}: “${x.found}” → “${x.fix}”` : x.title.replace(/<[^>]+>/g, '')), spell: job.spell.status });
+    el.querySelectorAll('#pf-replace, #pf-replace2').forEach(b => b.onclick = () => { close(); opt.onReplace && opt.onReplace(); });
+    const result = status => {
+      list.forEach(x => { job.decisions[x.id] = status === 'fix' ? 'fix' : 'keep'; });
+      return { status, at: new Date().toISOString(), by: st.name.trim(), hash: job.hash, options: opt.options || null, version: job.files.map(f => f.name).join(', '), checks: status === 'approved' ? CHECKS.slice() : [], statement: status === 'approved' ? STATEMENT : '', decisions: { ...job.decisions }, fixes: status === 'fix' ? list.map(x => x.lvl === 'spell' ? `${x.why}: “${x.found}” → “${x.fix}”` : x.title.replace(/<[^>]+>/g, '')) : [], spell: job.spell.status };
+    };
     const ap = el.querySelector('#pf-approve'); if (ap) ap.onclick = () => { close(); opt.onDone && opt.onDone(result('approved')); };
     const sd = el.querySelector('#pf-send'); if (sd) sd.onclick = () => { close(); opt.onDone && opt.onDone(result('fix')); };
     el.querySelector('#pf-first').onclick = () => { close(); opt.onDone && opt.onDone(result('proofFirst')); };
@@ -436,5 +580,5 @@ function open(job, opt) {
   render(); el.querySelector('.pf-x').focus();
   return { close };
 }
-return { spec, analyse, spell, open, saveFiles, loadFiles, dropFiles, CHECKS, STATEMENT, needsDecision, score };
+return { spec, analyse, checker, spell, open, saveFiles, loadFiles, dropFiles, CHECKS, STATEMENT, needsDecision, score };
 })();

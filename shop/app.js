@@ -604,7 +604,7 @@ async function viewProduct(id, q = '') {
       <div class="gallery">
         <div class="main" id="g-main"></div>
         <div class="thumbs" id="g-thumbs"></div>
-        <div class="see">${MOCKUP_ON && (SCENES_FOR[id] || p.scene) ? '<b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>' : '<b>Check your design</b><p>Upload your design below. We check it straight away and make your instant proof.</p>'}
+        <div class="see">${MOCKUP_ON && (SCENES_FOR[id] || p.scene) ? '<b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>' : '<b>Check your design</b><p>Upload your design below. We check it in a few seconds and show you a proof to approve.</p>'}
           <button class="btn small ghost" id="go-upload" type="button">Upload my design</button>
           ${MOCKUP_ON && st.art && st.art.img ? '<button class="btn small" id="dl-mock" type="button" style="margin-left:6px">Download mock-up</button>' : ''}</div>
       </div>
@@ -688,9 +688,9 @@ async function viewProduct(id, q = '') {
     const m = st.artMode, A = st.art;
     if (isLogo(p.id)) return logoBox(st);
     return `<div class="art-box" id="artbox"><h3>Your artwork</h3>
-      <label class="radio ${m === 'upload' ? 'on' : ''}"><input type="radio" name="am" value="upload" ${m === 'upload' ? 'checked' : ''}><div><b>Upload my design now</b><span>PDF, JPG or PNG. We check it straight away and show you a proof, with a free spelling &amp; grammar check.</span></div></label>
+      <label class="radio ${m === 'upload' ? 'on' : ''}"><input type="radio" name="am" value="upload" ${m === 'upload' ? 'checked' : ''}><div><b>Upload my design now</b><span>PDF, JPG or PNG. We check it in a few seconds and show you a proof to approve, with a free spelling &amp; grammar check.</span></div></label>
       ${m === 'upload' ? `<div class="drop" id="drop"><input type="file" id="art-file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="sr">
-        ${A ? proofCard(A, st.proof, 'pp') : `<label for="art-file" class="btn small">Choose file</label><div style="font-size:13px;color:var(--mut);margin-top:6px">or drag it here${st.sp && st.sp.sides === 2 ? '. Printed both sides? Choose the front and back together, or one PDF with both pages.' : ''}</div>`}</div>` : ''}
+        ${A ? proofCard(A, st.proof, 'pp') : `<label for="art-file" class="btn small">Choose file</label><div style="font-size:13px;color:var(--mut);margin-top:6px">or drag it here${st.sp && st.sp.sides === 2 ? '. Printed both sides? Choose the front and back together, or one PDF with both pages.' : ''}</div><button type="button" class="art-tpl" data-tpl>No file yet? Use our template</button>`}</div>` : ''}
       <label class="radio ${m === 'later' ? 'on' : ''}"><input type="radio" name="am" value="later" ${m === 'later' ? 'checked' : ''}><div><b>Upload after ordering</b><span>We’ll email you a link to send your file. Your delivery date starts once you approve the proof.</span></div></label>
       <label class="radio ${m === 'design' ? 'on' : ''}"><input type="radio" name="am" value="design" ${m === 'design' ? 'checked' : ''}><div><b>Design it for me</b><span>${esc(C.designService.note)}</span></div></label>
       ${m === 'design' ? briefForm() : ''}
@@ -743,14 +743,13 @@ function busy(t) { let el = $('#busy'); if (t == null) { el && el.remove(); retu
 async function makeProof(files, pid, sel, name) {
   if (isLogo(pid)) return logoArt(files);
   const sp = Proof.spec(pid, sel, sizeMM(sel, pid), name);
-  busy('Checking your artwork…');
+  const ui = Proof.checker(name + (sel.Size || sel['Flat size'] ? ' · ' + (sel.Size || sel['Flat size']) : ''), files);   // "Checking your file…" with the checks ticking through
   try {
-    const job = await Proof.analyse(files, sp, t => busy(t));
+    const job = await Proof.analyse(files, sp, ui.progress); ui.done(job);
     const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = job.mock; });
     const tn = document.createElement('canvas'), k = 160 / Math.max(job.mockW, job.mockH); tn.width = Math.round(job.mockW * k); tn.height = Math.round(job.mockH * k); img && tn.getContext('2d').drawImage(img, 0, 0, tn.width, tn.height);
     return { name: files.map(f => f.name).join(', '), type: files[0].type, url: job.mock, img, w: job.mockW, h: job.mockH, dpi: job.lowestDpi, thumb: tn.toDataURL('image/jpeg', .8), job, specKey: JSON.stringify(sp) };
-  } catch (e) { console.warn(e); toast('We couldn’t read that file. Please try a PDF, JPG or PNG.'); return null; }
-  finally { busy(null); }
+  } catch (e) { console.warn(e); ui.fail(); toast('We couldn’t read that file. Please try a PDF, JPG or PNG.'); return null; }
 }
 const _logo = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'img/smr-graphics-print.svg'; });
 const _sampleCache = {};
@@ -775,6 +774,7 @@ function wireArt(p, st, mm, render) {
   const bc = $('#b-cur'); if (bc) bc.onchange = () => { st.brief.cur = [...bc.files].map(f => f.name); st.briefFiles = [...bc.files]; render(); };
   app.querySelectorAll('[data-design]').forEach(b => b.onclick = () => { st.artMode = 'design'; st.brief.mode = st.files ? 'improve' : 'new'; render(); setTimeout(() => { const e = $('#artbox'); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); });
   const pb = app.querySelector('[data-proof=pp]'); if (pb) pb.onclick = () => openStProof(p, st, render);
+  const tb = app.querySelector('[data-tpl]'); if (tb) tb.onclick = () => { const d = app.querySelector('details.tg') || [...app.querySelectorAll('details')].find(x => /Artwork guide/.test(x.textContent)); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
   const fi = $('#art-file'), dr = $('#drop');
   if (!fi) return;
   const take = async list => {
@@ -785,7 +785,7 @@ function wireArt(p, st, mm, render) {
     if (A.logo) { st.files = files; st.art = A; st.proof = LOGO_PROOF(); ART[p.id] = { art: A, files }; render(); return; }
     st.files = files; st.art = A; st.proof = null; ART[p.id] = { art: A, files }; render();
     Proof.spell(A.job, { product: p.name, size: st.sel.Size || st.sel['Flat size'] || '' }, () => { A.job._rerender && A.job._rerender(); if (st.art === A) render(); });
-    openStProof(p, st, render);
+    if ((C.proofAt || 'upload') === 'upload') openStProof(p, st, render);
   };
   fi.onchange = () => take(fi.files);
   ['dragenter', 'dragover'].forEach(e => dr.addEventListener(e, ev => { ev.preventDefault(); dr.classList.add('over'); }));
@@ -796,6 +796,7 @@ function openStProof(p, st, render) {
   if (!st.art || !st.art.job) return;
   Proof.open(st.art.job, { title: p.name + (st.sel.Size || st.sel['Flat size'] ? ' · ' + (st.sel.Size || st.sel['Flat size']) : ''),
     onDone: r => { st.proof = r; render(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
+    onReplace: () => { const f = $('#art-file'); if (f) { f.value = ''; f.click(); } }, options: { ...st.sel, Quantity: st.qty },
     onRedesign: ideas => { st.artMode = 'design'; st.brief.mode = 'improve'; st.brief.ideas = ideas; render(); setTimeout(() => { const e = $('#brief'); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); } });
 }
 function designTile(where) {
@@ -1031,7 +1032,7 @@ function lineArt(l, i) {
     ? `<div class="la"><div><span class="pc-s send">Logo: send after ordering</span><span class="pc-n">Or add it now. We’ll send you a proof before anything is made.</span><label class="btn small ghost">Upload logo<input type="file" class="sr" multiple accept="${LOGO_ACCEPT}" data-lup="${i}"></label></div></div>`
     : `<div class="la send">${l.art.thumb ? `<img src="${l.art.thumb}" alt="">` : ''}<div><span class="pc-s send">✓ Logo received</span><span class="pc-n">${esc(l.art.name)} · we’ll send you a proof before anything is made</span></div></div>`;
   if (l.artMode === 'design') return `<div class="la"><div><span class="pc-s send">Design it for me · ${l.brief && l.brief.mode === 'improve' ? 'improve my design' : 'new design'}</span><span class="pc-n">Our designer will be in touch. Your delivery date starts once you approve the design.</span></div></div>`;
-  if (l.artMode === 'later' || !l.art) return `<div class="la"><div><span class="pc-s send">Artwork: upload after ordering</span><span class="pc-n">Or add it now and get your proof straight away.</span><label class="btn small ghost">Upload now<input type="file" class="sr" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-lup="${i}"></label></div></div>`;
+  if (l.artMode === 'later' || !l.art) return `<div class="la"><div><span class="pc-s send">Artwork: upload after ordering</span><span class="pc-n">Or add it now and see your proof in a few seconds.</span><label class="btn small ghost">Upload now<input type="file" class="sr" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-lup="${i}"></label></div></div>`;
   const [k, label] = proofState(l.proof);
   return `<div class="la ${k}">${l.art.thumb ? `<img src="${l.art.thumb}" alt="">` : ''}<div><span class="pc-s ${k}">${k === 'ok' ? '✓ ' : ''}${esc(label)}</span><span class="pc-n">${esc(l.art.name)}</span>
     <button type="button" class="btn small ${k === 'todo' ? 'green' : 'ghost'}" data-lproof="${i}">${k === 'todo' ? 'Check and approve your proof' : 'See your proof'}</button></div></div>`;
@@ -1048,8 +1049,9 @@ async function lineProof(i) {
   const l = basket[i]; if (isLogo(l.pid)) return; const got = await lineJob(l);
   if (!got) { toast('Please upload your file again: this browser didn’t keep a copy.'); l.art = null; l.artMode = 'later'; l.proof = null; saveBasket(); routeTo(); return; }
   if (got.art.job.hash !== (l.art && l.art.hash)) l.proof = null;
-  Proof.open(got.art.job, { title: l.name + ' · ' + lineSpec(l), onDone: r => { l.proof = r; saveBasket(); routeTo(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
-    onRedesign: ideas => { l.artMode = 'design'; l.brief = { mode: 'improve', ideas, current: got.files.map(f => f.name) }; l.proof = null; saveBasket(); routeTo(); toast('Our designer will contact you about improving it'); } });
+  Proof.open(got.art.job, { title: l.name + ' · ' + lineSpec(l), options: { ...l.sel, Quantity: l.qty }, onDone: r => { l.proof = r; saveBasket(); routeTo(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
+    onRedesign: ideas => { l.artMode = 'design'; l.brief = { mode: 'improve', ideas, current: got.files.map(f => f.name) }; l.proof = null; saveBasket(); routeTo(); toast('Our designer will contact you about improving it'); },
+    onReplace: () => { const f = document.createElement('input'); f.type = 'file'; f.multiple = true; f.accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'; f.onchange = () => lineUpload(i, [...f.files]); f.click(); } });
 }
 async function lineUpload(i, files) {
   if (!files.length) return; const l = basket[i];
