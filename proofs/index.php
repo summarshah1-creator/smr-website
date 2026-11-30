@@ -21,6 +21,8 @@ if ($s && !$owner) {
 $area = $s && in_array($s['area'], ['digital', 'graphics', 'marketing', 'plates'], true) ? $s['area'] : 'graphics';
 $logo = preg_replace('/<svg /', '<svg aria-hidden="true" ', (string) @file_get_contents(SITE_ROOT . '/assets/brand/smr-' . $area . '.svg'), 1);
 $data = $s ? proof_public($s, false) + ['owner' => $owner, 'url' => proof_url($s), 'area' => $area] : null;
+// print shop order line: the delivery date note (approve by … to keep this date; approving late moves it on) and the person-check line
+if ($s && (int) ($s['shop_line'] ?? 0)) { try { require_once dirname(__DIR__) . '/demo-lib/shop.php'; $sl = shop_line((int) $s['shop_line']); if ($sl) $data['ship'] = shop_approval_note($sl) + ['team' => 'One of our team checks every file before it goes to print.']; } catch (Throwable $e) {} }
 $og = '';
 if ($s) foreach ($data['items'] as $it) if ($it['vers']) { $og = proof_host() . end($it['vers'])['pages'][0]['src']; break; }
 ?><!doctype html>
@@ -86,6 +88,7 @@ main{position:relative;max-width:760px;margin:0 auto;padding:18px 14px calc(110p
 .sheet h2{font:800 20px Sora,sans-serif;margin-bottom:4px}.sheet p.sub{font-size:13.5px;color:var(--muted)}
 .sheet .its{display:flex;gap:8px;overflow-x:auto;margin:12px 0}.sheet .its div{flex:none;width:86px;text-align:center;font-size:11.5px;font-weight:700;color:var(--muted)}.sheet .its img{width:86px;height:64px;object-fit:contain;background:#efebe3;border-radius:10px;display:block;margin-bottom:4px}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}.ck:first-of-type{border-top:0}.ck input{width:22px;height:22px;flex:none;accent-color:#14a46c;margin-top:1px}
+.ship{margin:12px 0;padding:10px 14px;border-radius:14px;background:#fff8e6;border:1px solid #f4d58d;font-size:13.5px;color:#3c3a48}.ship.mv{background:#fff1ec;border-color:#f6b79f}.ship b{display:block;margin-bottom:3px}.ship span{display:block}
 .stmt{margin:12px 0;padding:12px 14px;border-radius:14px;background:#f2efe7;border:1px solid var(--line);font-size:13px;color:#3c3a48}
 label.f{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:12px 0 6px}
 .sheet input[type=text],.sheet textarea{width:100%;border-radius:14px;border:1.5px solid #d9d2c3;padding:12px 14px;font:600 16px Manrope,sans-serif;color:var(--ink);background:#fff;outline:0}
@@ -168,6 +171,7 @@ var signOff=function(ids){
   open('<h2>Sign off '+(its.length>1?its.length+' items':esc(its[0].name))+'</h2><p class="sub">Tick each one once you\'ve checked it.</p>'
    +'<div class="its">'+its.map(function(it){var p=(it.vers[it.vers.length-1].pages[0]||{}).src||'';return '<div><img src="'+esc(p)+'" alt="">'+esc(it.name)+' · v'+it.vers[it.vers.length-1].v+'</div>'}).join('')+'</div>'
    +D.checks.map(function(c,i){return '<label class="ck"><input type="checkbox" class="cb"><span>I\'ve checked: '+esc(c.charAt(0).toLowerCase()+c.slice(1))+'</span></label>'}).join('')
+   +(D.ship?'<div class="ship'+(D.ship.moved?' mv':'')+'">'+(D.ship.text?'<b>'+esc(D.ship.text)+'</b>':'')+'<span>'+esc(D.ship.team)+'</span></div>':'')
    +'<div class="stmt">'+esc(D.statement)+'</div>'
    +'<label class="f" for="pn">Your full name</label><input type="text" id="pn" autocomplete="name" placeholder="First and last name" maxlength="80">'
    +'<label class="ck" style="border-top:0"><input type="checkbox" id="pa"><span>I agree with the statement above and sign this off.</span></label>'

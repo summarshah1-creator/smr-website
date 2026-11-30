@@ -155,6 +155,7 @@ switch ($a) {
         $files = json_decode($l['files'], true) ?: [];
         foreach (array_slice((array) ($in['uploads'] ?? []), 0, 10) as $uid) if ($u = shop_upload_claim((string) $uid, (int) $o['id'], private_dir() . '/shop/' . (int) $o['id'])) $files[] = $u;
         shop_db()->prepare("UPDATE shop_lines SET files = ?, art_mode = 'upload', status = 'proof', updated = ? WHERE id = ?")->execute([json_encode($files), now(), (int) $l['id']]);
+        shop_kv_set('aphold-' . $l['id'], '');   // no longer on hold: their file is in
         shop_ev((int) $o['id'], 'Customer uploaded artwork: ' . implode(', ', array_column($files, 'name')), (int) $l['id'], 'customer');
         shop_push('📎 Artwork in: ' . $o['no'], $l['name'] . ': make their proof', 'shop-art-' . $l['id']);
         json_out(['ok' => true]);
@@ -225,10 +226,11 @@ switch ($a) {
         $detail((int) $o['id'], ['msg' => $txt, 'wa' => shop_wa($o, $txt), 'emailed' => $sent]);
     case 'adm_notify':   // send one of the ready messages by email (WhatsApp links are made in the page)
         $o = $order(); $kind = $str('kind', 20);
-        if (!in_array($kind, ['received', 'proof', 'dispatched', 'delayed', 'custom'], true)) $fail('Unknown message.');
+        if (!in_array($kind, ['received', 'proof', 'remind', 'dispatched', 'delayed', 'custom'], true)) $fail('Unknown message.');
         $l = !empty($in['line']) ? shop_line((int) $in['line']) : null;
         if ($kind === 'custom') { $sub = $str('subject', 160) ?: 'Your SMR print order ' . $o['no']; $txt = mb_substr((string) ($in['text'] ?? ''), 0, 6000); }
-        else [$sub, $txt] = shop_msg($o, $kind, ['line' => $l, 'tracking' => $l['tracking'] ?? '', 'date' => $l['new_arrive'] ?? '']);
+        else { if ($kind === 'remind' && !$l) foreach (shop_lines((int) $o['id']) as $x) if (in_array($x['status'], ['art', 'proof'], true)) { $l = $x; break; }
+            [$sub, $txt] = shop_msg($o, $kind, ['line' => $l, 'tracking' => $l['tracking'] ?? '', 'date' => $l['new_arrive'] ?? '']); }
         if (trim($txt) === '') $fail('The message is empty.');
         if (!shop_email($o, $sub, $txt)) $fail('The email didn\'t send. Check SMR Admin → Email is set up.');
         $detail((int) $o['id'], ['emailed' => true]);
@@ -289,6 +291,12 @@ switch ($a) {
         if (isset($in['checkout'])) { if ((int) $in['checkout'] && !shop_markup_ok($c['markup'])) $fail('Set your markup first: checkout can\'t open at cost price.'); $c['checkout'] = (int) !empty($in['checkout']); }
         if (isset($in['issue_days'])) $c['issue_days'] = max(1, min(60, (int) $in['issue_days']));
         if (isset($in['buffer'])) $c['buffer'] = max(0, min(12, round((float) $in['buffer'], 2)));
+        if (isset($in['buffer'])) $c['buffer_v'] = 1;
+        if (isset($in['buffer_sup']) && is_array($in['buffer_sup'])) foreach ($in['buffer_sup'] as $k => $v) if (isset(SHOP_SUPPLIERS[$k])) {   // blank = use the shop-wide buffer
+            if ($v === null || trim((string) $v) === '') unset($c['buffer_sup'][$k]); else $c['buffer_sup'][$k] = max(0, min(12, round((float) $v, 2)));
+        }
+        if (isset($in['remind_days'])) { $rd = array_values(array_unique(array_filter(array_map('intval', preg_split('/[^0-9]+/', (string) $in['remind_days'])), function ($x) { return $x >= 1 && $x <= 60; }))); sort($rd); $c['remind_days'] = $rd; }
+        if (isset($in['hold_days'])) $c['hold_days'] = max(1, min(90, (int) $in['hold_days']));
         if (isset($in['extra_day'])) $c['extra_day'] = max(0, min(5, (int) $in['extra_day']));
         if (isset($in['proof_cap'])) $c['proof_cap'] = max(0, min(500, round((float) $in['proof_cap'], 2)));
         if (isset($in['push'])) $c['push'] = (int) !empty($in['push']);
