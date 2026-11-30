@@ -133,7 +133,7 @@ const layoutOf = id => (store.get('pagelayout', {})[id]) || (L.approved.find(a =
 const brandCol = o => (o.col && o.col[0]) || '#4545D6';
 const unlocked = id => L.isVerified(id) || (id === myId() && pct(id) === 100);
 const hoursHTML = h => h ? `<dl class="pg-hours">${Object.entries(h).map(([d, v]) => `<dt>${d}</dt><dd>${v.x ? 'Closed' : v.o && v.c ? `${v.o} to ${v.c}` : '<span class="note">Not given</span>'}</dd>`).join('')}</dl>` : '';
-const accHTML = (a, own) => `<ul class="acclist">${ACC.map(([k, t]) => { const v = a?.[k]; return `<li class="${v === 'Yes' ? 'y' : v === 'No' ? 'n' : 'u'}"><span>${t}</span><b>${v && v !== 'Not sure' ? v : 'Not yet confirmed'}</b></li>`; }).join('')}</ul>${a?.note ? `<p class="note">${esc(a.note)}</p>` : ''}${own ? '' : '<p class="note">Details come from the organisation. We don’t copy them from map sites.</p>'}`;
+const accHTML = (a, own) => { const yes = ACC.filter(([k]) => a?.[k] === 'Yes'); if (!yes.length && !a?.note) return ''; return `${yes.length ? `<ul class="acclist acc-yes">${yes.map(([k, t]) => `<li class="y"><span>${t}</span></li>`).join('')}</ul>` : ''}${a?.note ? `<p class="note">${esc(a.note)}</p>` : ''}`; };
 const orgPageHTML = (o, d, opts = {}) => { const c = brandCol(o), lay = opts.layout || layoutOf(o.id), demo = !!opts.demo, own = o.id === myId();
   const roles = demo ? [] : (window.NGSVOL || []).filter(v => (v.org || '').trim().toLowerCase() === o.n.toLowerCase()).slice(0, 3);
   const evs = demo ? [] : H.EV.filter(e => (e.org || '').trim().toLowerCase() === o.n.toLowerCase() && (e.e || e.s || '') >= ISO(TODAY)).slice(0, 3);
@@ -154,7 +154,7 @@ const orgPageHTML = (o, d, opts = {}) => { const c = brandCol(o), lay = opts.lay
   </div><aside class="pg-side">
   ${sec('Opening hours', d.hours ? hoursHTML(d.hours) + (d.hnote ? `<p class="note">${esc(d.hnote)}</p>` : '') : demo ? '<div class="pg-ph">Opening hours show here.</div>' : '<p class="note">Not given yet.</p>')}
   ${sec('Find us', `${o.a ? `<p>${esc(o.a)}</p><a class="btn s sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.n + ' ' + o.a)}">${ic('map')} Directions</a>` : ''}`)}
-  ${sec('Accessibility', accHTML(d.access, own))}
+  ${sec('Accessibility', accHTML({ ...(o.acc || {}), ...(d.access || {}) }, own))}
   ${sec('Contact', `${d.phone || o.ph ? `<p><a href="tel:${esc((d.phone || o.ph).replace(/\s/g, ''))}">${esc(d.phone || o.ph)}</a></p>` : ''}${d.email ? `<p><a href="mailto:${esc(d.email)}">${esc(d.email)}</a></p>` : ''}<div class="row">${socials}${!socials && okUrl(o.web) ? `<a class="btn s sm" href="${esc(okUrl(o.web))}" target="_blank" rel="noopener">Website</a>` : ''}</div><button class="btn p sm" data-xq="enquiry" data-pre='${esc(JSON.stringify({ orgId: o.id }))}' style="margin-top:8px">Message us through the hub</button>`)}
   </aside></div>
   <footer class="pg-foot"><span>Page by Luton Community Hub</span><span class="pow2">Powered by ${L.SMRL}</span></footer></article>`; };
@@ -596,7 +596,7 @@ L.after.push(r => {
   if (r.v === 'directory') { $$('a.card.link[href^="#org-"]', main).forEach(a => { if (a.dataset.bd) return; a.dataset.bd = 1; const id = a.getAttribute('href').slice(5), { html, act } = badgeRow(id); if (html || act) a.insertAdjacentHTML('beforeend', `<div class="bdgrow">${html}${act ? `<span class="upd">Updated ${ago(act)}</span>` : ''}</div>`); }); const h = $('#main .sec-h p'); if (h && !$('[data-aboutbadges]', main)) h.insertAdjacentHTML('beforeend', ` <button class="linkbtn" data-aboutbadges>About badges</button>`); if (!$('.langbar', main)) $('#main .back')?.insertAdjacentHTML('afterend', langBar()); }
   // org listing: badges, accessibility, page link, language
   if (r.v === 'org') { const id = r.id, o = H.DIR.find(x => x.id === id); if (o && !$('#accPanel')) { const { html, act } = badgeRow(id), meta = $('#main .meta'); if (meta) meta.insertAdjacentHTML('beforeend', `${html}${act ? `<span class="upd">Updated ${ago(act)}</span>` : ''}<button class="linkbtn" data-aboutbadges>About badges</button>`);
-    const d = orgData(id), card = $('#main .two > .card'); if (card) card.insertAdjacentHTML('beforeend', `<div class="dlbox" id="accPanel" style="margin-top:14px"><h3>Accessibility</h3>${accHTML(d.access)}${id === myId() ? '<a class="btn s sm" href="#setup">Add or update these</a>' : '<p class="note">Is this your organisation? Add these details when you set up your profile.</p>'}</div>`);
+    const d = orgData(id), card = $('#main .two > .card'); const accB = accHTML({ ...(o.acc || {}), ...(d.access || {}) }); if (card && (accB || id === myId())) card.insertAdjacentHTML('beforeend', `<div class="dlbox" id="accPanel" style="margin-top:14px"><h3>Accessibility</h3>${accB}${id === myId() ? '<a class="btn s sm" href="#setup">Add or update these</a>' : '<p class="note">Is this your organisation? Add these details when you set up your profile.</p>'}</div>`);
     if (unlocked(id) || id === DEMO_ID) $('#main .row')?.insertAdjacentHTML('afterbegin', `<a class="btn p sm" href="#page-${esc(unlocked(id) ? id : 'demo')}">${unlocked(id) ? 'Their page' : 'Example page'}</a>`);
     if (!$('.langbar', main)) $('#main .back')?.insertAdjacentHTML('afterend', langBar()); } }
   // community support: cold weather for organisations + language + signposting tone

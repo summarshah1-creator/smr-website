@@ -220,3 +220,5 @@ body.ls-tint .ftabs{background:color-mix(in oklab,var(--sec) var(--secw2),var(--
 #main .ctsrc.ctsrc-b{margin:22px 0 0;text-align:center;font-size:.78rem;color:var(--mute)}
 #main .ctsrc.ctsrc-b+.hsrc{margin-top:2px!important;padding-top:0!important}
 .addbar .abp{font-weight:800;font-size:1.15em;line-height:1;margin-right:2px}
+/* confirmed accessibility features only (owner 30 Nov): a wrapping row of ticks */
+.acclist.acc-yes{display:flex;flex-wrap:wrap;gap:6px 8px;border:0}.acclist.acc-yes li{border:0;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--grn) 12%,transparent);color:var(--ink);font-weight:600;font-size:.8235rem;justify-content:flex-start}.acclist.acc-yes li::before{content:"✓";color:var(--grn);margin-right:6px;font-weight:800}
