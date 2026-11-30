@@ -1,53 +1,6 @@
 [
  {
-  "name": "backing-cards-v2",
-  "n": 1,
-  "images": [
-   "nb-inbox/backing-cards/0.jpg",
-   "nb-inbox/backing-cards/1.jpg",
-   "nb-inbox/backing-cards/2.jpg",
-   "nb-inbox/r/logo-onlight.png",
-   "nb-inbox/r/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed jewellery backing cards (display cards). Images 1-2 are the supplier's real product (use only for shape and how they are used; ignore their artwork). Image 3 is our own render with our artwork to copy. Show, on a light oak table at a craft-stall / small boutique with a softly blurred background: three cards side by side: a portrait 85 x 55 mm card in 400gsm brown kraft with two small punched holes near the top holding one pair of small plain silver stud earrings, printed with the SMR Graphics & Print logo small in black below the earrings;  a portrait 85 x 55 mm white card with the same the same two small earring holes (empty), no other holes, the logo near the bottom;  a 55 x 55 mm square white card with square corners and the SMR logo in the middle. Cards are flat, thin 350-400gsm card with crisp square corners, true small size (about the size of a business card). Close-up, cards sharp. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions). Absolutely no labels, letters or captions under or beside the cards."
- },
- {
-  "name": "boxes-with-handles-v2",
-  "n": 1,
-  "images": [
-   "nb-inbox/boxes-with-handles/0.jpg",
-   "nb-inbox/boxes-with-handles/1.jpg",
-   "nb-inbox/r/logo-onlight.png",
-   "nb-inbox/r/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed card boxes with handles, the classic GABLE box. Image 1 is the supplier's real product: copy its construction EXACTLY: a small rectangular card box, closed on all sides, whose top is a gable: two sloping roof panels rising from the long front and back walls to meet at the top in a flat upright handle panel with an oval hand-hole cut through it; small triangular end flaps under the roof slopes at each end. Image 2 is our render of the same shape with our artwork. Show three of these boxes (sizes 125 x 105 x 75 mm, 100 x 80 x 55 mm and 80 x 65 x 45 mm, height incl. handle; small hand-held boxes) standing CLOSED on a caf\u00e9 counter with a soft blurred background: one charcoal black, one mint-to-green gradient, one white, each printed on the long front wall with the complete SMR Graphics & Print logo, sized to fit WELL INSIDE the front wall with clear margins so none of it runs off the edge or round the corner (dark-background version on the black box). Matt laminated card, crisp folds. The boxes are fully closed: no open lids, no food or contents visible, no hands. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds: black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green gradient letters; version for dark backgrounds: the same with a white SMR mark). Reproduce it exactly, never retyped. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions). No mugs, cups or other props."
- },
- {
-  "name": "foil-bags-v2",
-  "n": 1,
-  "images": [
-   "nb-inbox/foil-lined-paper-food-bags/0.jpg",
-   "nb-inbox/foil-lined-paper-food-bags/1.jpg",
-   "nb-inbox/r/logo-onlight.png",
-   "nb-inbox/r/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: foil-lined paper food bags, 175 x 280 mm: a flat paper bag with no gusset, white paper outside laminated to a thin silver foil lining on the inside, a serrated zig-zag cut edge at the open top. Images 1-2 are the supplier's real product (use for construction only; ignore the food and artwork). Show two bags lying on a clean light worktop in a takeaway kitchen, softly blurred background: one bag lying flat with the front printed with the SMR Graphics & Print logo in black, reading the right way up; the second bag lying beside it with its mouth gently opened into an oval, so you look into the bag and see the smooth shiny silver foil lining bonded to the inside of the paper walls (the foil is part of the bag, not a loose crumpled sheet, nothing sticking out). The bags are EMPTY: no food anywhere. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds and version for dark backgrounds). Reproduce it exactly on ONE line as given (SMR mark, then 'Graphics & Print' beside it), never retyped, never stacked, never cut off. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
- },
- {
-  "name": "tent-cards-v2",
-  "n": 1,
-  "images": [
-   "nb-inbox/tent-cards2/0.jpg",
-   "nb-inbox/tent-cards2/1.jpg",
-   "nb-inbox/tent-cards2/2.jpg",
-   "nb-inbox/tent-cards2/3.jpg",
-   "nb-inbox/r/logo-onlight.png",
-   "nb-inbox/r/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed card tent cards for tables. Images 1-4 are the supplier's own photos of the product: copy their shape EXACTLY (ignore their artwork and any text or badges on them): a tall PORTRAIT card tent: a printed front panel and a back panel leaning together and meeting in a crisp fold at the top, with a flat card base panel underneath joining their bottom edges, so the side view is a CLOSED triangle (three sides, base panel visible at the sides), standing firmly upright. Show two of them (A5 and A6 sizes) on a light wooden caf\u00e9 table, softly blurred caf\u00e9 background as in the supplier shots, one angled so its closed triangular side with the base is clearly visible. Front panels printed: one charcoal black with the SMR Graphics & Print logo (dark-background version) near the top and a mint-green stripe lower down; one mint-to-green gradient with the logo (light version). No food, cups or drinks. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds and version for dark backgrounds). Reproduce it exactly on ONE line as given (SMR mark, then 'Graphics & Print' beside it), never retyped, never stacked, never cut off. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
- },
- {
-  "name": "table-talkers",
+  "name": "table-talkers-v2",
   "n": 1,
   "images": [
    "nb-inbox/table-talkers/0.jpg",
@@ -56,6 +9,6 @@
    "nb-inbox/r/logo-onlight.png",
    "nb-inbox/r/logo-ondark.png"
   ],
-  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed card table talkers. Images 1-3 are the supplier's own photos of the product: copy their shape EXACTLY (ignore their artwork and any text): a tall free-standing three-sided card PRISM standing upright on its end on a table: three equal tall printed rectangular card faces folded into a triangular tube, the top end open showing thin card edges, sharp vertical folds, card not acrylic, no stand, no holder. Show two of them on a light wooden caf\u00e9 table, softly blurred caf\u00e9 background as in the supplier shots: a taller DL one (99 x 210 mm faces) and a shorter A6 one (105 x 148 mm faces). Faces printed: one charcoal black with the SMR Graphics & Print logo (dark-background version) and a mint-green band; the other mint-to-green gradient with the logo (light version) running across the face. No food, cups or drinks. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds and version for dark backgrounds). Reproduce it exactly on ONE line as given (SMR mark, then 'Graphics & Print' beside it), never retyped, never stacked, never cut off. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
+  "prompt": "Photorealistic product photograph for SMR Graphics & Print, a print shop in Luton, UK. Square 1:1, shot on a good camera with natural light, shallow depth of field, real photo, not a render or illustration. Product: printed card table talkers. Images 1-3 are the supplier's own photos of the product: copy their shape EXACTLY (ignore their artwork and any text): a tall free-standing three-sided card PRISM standing upright on its end on a table: three equal tall printed rectangular card faces folded into a triangular tube, the top end open showing thin card edges, sharp vertical folds, card not acrylic, no stand, no holder. Show two of them on a light wooden caf\u00e9 table, BOTH the same construction: each one is a closed triangular tube with THREE faces (seen from above its outline is an equilateral triangle), two faces visible at a time with the third behind; neither is a folded greeting card, an open V or a tent card, softly blurred caf\u00e9 background as in the supplier shots: a taller DL one (99 x 210 mm faces) and a shorter A6 one (105 x 148 mm faces). Faces printed: one charcoal black with the SMR Graphics & Print logo (dark-background version) and a mint-green band; the other mint-to-green gradient with the logo (light version) running across the face. No food, cups or drinks. The logo images given are the exact SMR Graphics & Print logo (version for light backgrounds and version for dark backgrounds). Reproduce it exactly on ONE line as given (SMR mark, then 'Graphics & Print' beside it), never retyped, never stacked, never cut off. Do NOT: add any words, numbers, slogans or text other than the SMR logo given; add any other brand, logo, shop name, watermark, caption or readable label; show any people, faces, hands or skin; add any product or prop that is not described; stretch, squash, mirror, warp, recolour or re-letter the logo (keep its exact letter shapes and proportions)."
  }
 ]
