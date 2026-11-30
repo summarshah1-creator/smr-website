@@ -690,7 +690,7 @@ async function viewProduct(id, q = '') {
   const STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z" fill="currentColor"/></svg>';
   function recHTML() {
     const R = recNow; if (!R) return '';
-    if (st.rec) return `<div class="recspec on" role="status">${STAR}<div><b>${st.rec.edited ? 'Based on our recommended spec' : 'Recommended spec added'}</b><p>${esc(recSummary(R))}${R.c.qty ? ', ' + R.c.qty.toLocaleString('en-GB') + ' ' + esc(unitName(LST ? { id: p.id, name: NAME } : p, { ...st, qty: R.c.qty })) : ''}. ${esc(R.c.why || '')}</p><p class="rs-s">${st.rec.edited ? 'You’ve changed some options since.' : 'You can still change anything below.'} <button type="button" class="rs-undo" id="recundo">Undo</button></p></div></div>`;
+    if (st.rec) return `<div class="recspec on" role="status">${STAR}<div><b>${st.rec.edited ? 'Based on our recommended spec' : 'Recommended spec added'}</b><p>${esc(recSummary(R))}. ${esc(R.c.why || '')}</p><p class="rs-s">${st.rec.edited ? 'You’ve changed some options since.' : 'You can still change anything below.'} <button type="button" class="rs-undo" id="recundo">Undo</button></p></div></div>`;
     return `<button type="button" class="recbtn" id="recbtn">${STAR}<span><b>Recommended specification</b><small>Not sure which paper? Tap and we’ll fill in what we’d choose.</small></span></button>`;
   }
   function applyRec() {
@@ -698,7 +698,7 @@ async function viewProduct(id, q = '') {
     st.rec = { undo: { sel: { ...st.sel }, picked: [...st.picked], qty: st.qty, days: st.days }, edited: false };
     p.opts.forEach((o, i) => st.sel[o] = R.k[i]);
     [...Object.keys(R.c.sel), ...Object.keys(R.c.if || {})].forEach(o => { st.picked.add(o); st.picked.add(o + '#w'); st.picked.add(o + '#t'); });
-    st.qty = R.c.qty || null; st.days = null; st.changed = '';
+    st.qty = null; st.days = null; st.changed = '';   // owner 30 Nov: customers choose the quantity themselves
     if (st.files) reproof(); else render();
   }
   function undoRec() {
