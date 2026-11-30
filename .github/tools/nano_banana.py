@@ -10,7 +10,8 @@ def call(model, parts):
     req = urllib.request.Request(url, json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-goog-api-key': KEY})
     with urllib.request.urlopen(req, timeout=300) as r:
         return json.load(r)
-for job in jobs:
+def run(job):
+    log = []
     parts = [{'text': job['prompt']}]
     for p in job.get('images', []):
         mt = mimetypes.guess_type(p)[0] or 'image/png'
@@ -33,5 +34,9 @@ for job in jobs:
                         open(fn, 'wb').write(base64.b64decode(d['data'])); log.append(f'{fn} via {m}'); done = True
             if done: break
             log.append(f"{job['name']}#{i} {m}: no image {json.dumps(res)[:300]}")
-        time.sleep(2)
-open('nb-out/LOG.txt', 'w').write('\n'.join(log) + '\n'); print('\n'.join(log))
+        time.sleep(1)
+    return log
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(int(os.environ.get('NB_THREADS', '6'))) as ex:
+    for l in ex.map(run, jobs): log += l
+open(f"nb-out/LOG-{os.environ.get('GITHUB_RUN_ID', 'x')}.txt", 'w').write('\n'.join(log) + '\n'); print('\n'.join(log))
