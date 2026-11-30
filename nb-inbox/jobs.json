@@ -1,82 +1,26 @@
 [
  {
-  "name": "ph-stickers-labels",
+  "name": "fix30-folded-leaflets",
   "n": 1,
   "images": [
-   "nb-inbox/ref/stickers-labels.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
+   "nb-inbox/fix30/folded-ref.jpg"
   ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the stickers and labels from the render: labels on small jars and a sheet of stickers on a craft workbench. Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of our A4 tri-fold (roll fold) leaflets: reproduce these leaflets EXACTLY - same A4 tri-fold format (three equal panels, 99 mm wide each), same paper, same design: charcoal black cover panel with the SMR logo and the words 'Folded Leaflets', mint-to-green gradient blocks, white inside panels with 'What we do' and 'Our prices' headings. Scene: zoomed in close on a light oak desk: one leaflet folded and standing upright, slightly opened in a Z so its cover panel faces the camera, and one leaflet lying fully opened flat in front showing its three inside panels; crisp real folds with a soft crease highlight, uncoated 170gsm silk paper with a soft sheen. Camera low and close so the two leaflets fill about 80% of the frame. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
  },
  {
-  "name": "ph-fridge-magnets",
+  "name": "fix30-a-boards",
   "n": 1,
   "images": [
-   "nb-inbox/ref/fridge-magnets.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
+   "nb-inbox/fix30/aboard-ref.jpg"
   ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the fridge magnets from the render on a white fridge door in a UK kitchen beside a child's drawing (no text). Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of the A-board we sell: reproduce it EXACTLY - a silver anodised aluminium snap-frame A-board (A-frame pavement sign): narrow rounded silver snap-frame profile round the poster with mitred corners, two straight silver legs on each side that splay out at the bottom with small black rubber feet, a thin silver cross bar near the bottom between the legs, the two sides hinged at the top; same proportions as the render (A1 poster in portrait). The poster under its clear PVC cover is exactly the render's poster: charcoal black, the SMR Graphics & Print logo at the top, the big white word 'A-Boards' and a mint-to-green band across the lower part - copy it exactly, no other words. Scene: standing on a clean UK paved pavement outside a shop with a blurred plain shopfront behind, daylight. Zoomed in: the A-board fills most of the frame from feet to top, seen from the front at a slight three-quarter angle. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
  },
  {
-  "name": "ph-wrapping-paper",
+  "name": "fix30-cushions",
   "n": 1,
   "images": [
-   "nb-inbox/ref/wrapping-paper.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
+   "nb-inbox/fix30/cushions-ref.jpg"
   ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the printed wrapping paper from the render wrapping a gift box on a table, the roll partly unrolled beside it with scissors and tape. Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
- },
- {
-  "name": "ph-paper-bags",
-  "n": 1,
-  "images": [
-   "nb-inbox/ref/paper-bags.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the printed paper bags from the render with twisted handles standing on a boutique counter, clothes rail blurred behind. Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
- },
- {
-  "name": "ph-printed-bags",
-  "n": 1,
-  "images": [
-   "nb-inbox/ref/printed-bags.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the printed tote bags from the render hanging on a hook by a front door, the logo clearly visible. Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
- },
- {
-  "name": "ph-light-boxes",
-  "n": 1,
-  "images": [
-   "nb-inbox/ref/light-boxes.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the illuminated light box from the render mounted on a shopping centre wall, the graphic glowing evenly. Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
- },
- {
-  "name": "ph-fabric-displays",
-  "n": 1,
-  "images": [
-   "nb-inbox/ref/fabric-displays.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the fabric display from the render standing at an exhibition stand in a UK conference hall, carpet floor, lights. Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
- },
- {
-  "name": "ph-wire-bound-booklets",
-  "n": 1,
-  "images": [
-   "nb-inbox/ref/wire-bound-booklets.jpg",
-   "nb-inbox/ref/logo-onlight.png",
-   "nb-inbox/ref/logo-ondark.png"
-  ],
-  "prompt": "Photorealistic lifestyle photo for a UK print shop's website, square 1:1, looking like a real photo taken on a good camera with natural light and shallow depth of field. Image 1 is our 3D render of the product: reproduce the product EXACTLY as rendered - same shape, proportions, size relative to everyday objects, colours (charcoal black, white and the mint-to-green gradient) and the same printed layout and headline words. Images 2 and 3 are the exact SMR Graphics & Print logo (bold SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo is printed, copy it exactly, crisp and undistorted, printed flat the way that product is really printed. Scene: the wire-bound booklets from the render on a meeting table, one open lying flat thanks to its wire binding. Rules: real, natural UK setting; the product is the clear hero, sharp and well lit; no other brands, logos, signs or readable text anywhere except what is on the render; small text on the product may be soft rather than invented words; no watermarks, no captions; nobody sitting on any chair; if any hand or person appears it must be anatomically correct (five fingers per hand)."
+  "prompt": "Edit this photograph. Remove the woman completely - no person, no legs, no feet, no skin anywhere in the picture. Fill the space where she sat with the empty beige sofa seat cushion, the sofa arm and the wooden floor, matching the existing sofa fabric, lighting and perspective exactly. Keep EVERYTHING else identical: the two printed cushions (green gradient cushion and black cushion) with exactly the same logo, the word 'Cushions', the same colours, size, position and the same printed design, the sofa, the window, the plants, the shelves, the light. Then crop in slightly so the two cushions are bigger and are the clear hero, centred. No new text, no new objects, no watermarks."
  }
 ]
