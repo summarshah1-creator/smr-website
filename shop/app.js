@@ -133,16 +133,21 @@ async function product(id) {
 // product picture: the photo for hand-built products, a drawn sample for the rest
 // second pictures: our 3D render beside the real-life photo (img/p-<id>-3d.webp)
 const ALT_IMG = Object.fromEntries(['printed-t-shirts', 'branded-clothing-hoodies-sweatshirts-fle', 'caps-hats', 'lanyards', 'cushions', 'cube-seats', 'roller-banners', 'flags', 'exhibition-stands', 'printed-umbrellas', 'printed-mugs-tumblers', 'printed-water-bottles', 'promotional-pens',
-  'compliment-slips', 'presentation-folders', 'letterheads', 'perfect-bound-booklets', 'caf-barrier-banners', 'crowd-barrier-covers', 'diaries', 'heras-fence-covers', 'magnetic-signs', 'new-address-cards', 'canvas-prints', 'usb-sticks', 'partition-screens', 'snap-frames', 'printed-parasols', 'parasol-bases', 'wireless-chargers', 'desk-planners', 'ice-scrapers', 'bag-toppers', 'bottle-neck-tags', 'boxes-with-handles', 'belly-bands', 'box-sleeves', 'foil-lined-paper-food-bags', 'pillow-boxes', 'coffee-cup-sleeves', 'magnetic-calendars', 'flyers', 'business-cards', 'postcards', 'greeting-cards', 'posters', 'pvc-banners', 'menus', 'swing-tags-gift-tags', 'perforated-leaflets-sheets', 'loyalty-cards', 'bookmarks', 'button-badges', 'christmas-cards', 'door-hangers', 'gift-vouchers', 'invitations', 'mouse-mats', 'notepads', 'rsvp-cards', 'save-the-date-cards', 'place-cards', 'selfie-frames', 'strut-cards', 'wall-calendars', 'desk-calendars', 'wall-planners', 'envelopes', 'rigid-signs-foamex-foam-board-correx-alu', 'a-boards', 'correx-a-boards', 'light-boxes', 'printed-bags', 'bollard-covers'].map(k => [k, [k + '-3d']]));
+  'compliment-slips', 'presentation-folders', 'letterheads', 'perfect-bound-booklets', 'caf-barrier-banners', 'crowd-barrier-covers', 'diaries', 'heras-fence-covers', 'magnetic-signs', 'usb-sticks', 'partition-screens', 'snap-frames', 'printed-parasols', 'parasol-bases', 'wireless-chargers', 'desk-planners', 'ice-scrapers', 'bag-toppers', 'bottle-neck-tags', 'boxes-with-handles', 'belly-bands', 'box-sleeves', 'foil-lined-paper-food-bags', 'pillow-boxes', 'coffee-cup-sleeves', 'magnetic-calendars', 'flyers', 'business-cards', 'postcards', 'greeting-cards', 'posters', 'pvc-banners', 'menus', 'swing-tags-gift-tags', 'perforated-leaflets-sheets', 'loyalty-cards', 'bookmarks', 'button-badges', 'christmas-cards', 'door-hangers', 'gift-vouchers', 'invitations', 'mouse-mats', 'notepads', 'rsvp-cards', 'save-the-date-cards', 'place-cards', 'selfie-frames', 'strut-cards', 'wall-calendars', 'desk-calendars', 'wall-planners', 'envelopes', 'rigid-signs-foamex-foam-board-correx-alu', 'a-boards', 'correx-a-boards', 'light-boxes', 'printed-bags', 'bollard-covers', 'backing-cards'].map(k => [k, [k + '-3d']]));
 // branded chairs: the four chair styles as extra pictures (owner: never a person sitting in a chair)
 ALT_IMG['branded-chairs'] = ['branded-chairs-deck', 'branded-chairs-deck-arms', 'branded-chairs-alu', 'branded-chairs-director'];
-ALT_IMG['power-banks'] = ['power-banks-all', 'power-banks-4000-red', 'power-banks-2200-black', 'power-banks-2200-red', 'power-banks-1200-red', 'power-banks-wheat-straw', 'power-banks-biodegradable'];
+ALT_IMG['power-banks'] = ['power-banks-all', 'power-banks-4000-red', 'power-banks-2200-red', 'power-banks-1200-red', 'power-banks-wheat-straw', 'power-banks-biodegradable'];
 // one picture per fabric colour (owner 30 Nov): img/p-<id>-c-<colour-slug>.webp, made from the owner's own photos;
 // the main picture follows the colour the customer picks
 const COLOUR_IMG = {"fitted-tablecloths":{"o":"Background Colour","c":["black","blush-pink","burgundy","green","light-grey","lilac","mustard-gold","navy-blue","pink","purple","red","royal-blue","sage-green","sky-blue","white","yellow"]},"flat-tablecloths":{"o":"Background Colour","c":["black","blush-pink","burgundy","green","light-grey","lilac","mustard-gold","navy-blue","pink","purple","red","royal-blue","sage-green","sky-blue","white","yellow"]},"stretch-tablecloths":{"o":"Background Colour","c":["black","white"]},"table-runners":{"o":"Background Colour","c":["black","burgundy","hot-pink","navy-blue","purple","red","royal-blue","white"]}};
 const colourImg = (id, sel) => { const m = COLOUR_IMG[id]; if (!m || !sel) return null; const v = String(sel[m.o] || '').toLowerCase().replace(/\s+/g, '-'); return m.c.includes(v) ? id + '-c-' + v : null; };
-const pimg = (p, size = 400) => p.img ? `src="img/p-${p.img}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
-function fillThumbs(root) { if (window.Thumb && INDEX) Thumb.fill(root || app, id => INDEX.products.find(x => x.id === id)); }
+// size listings (A5 Flyers, A4 Tri-Fold Leaflets…) show their base product's photo/render, not a drawn flat sheet (owner 30 Nov)
+const imgOf = p => p.img || (p.base && INDEX && (INDEX.products.find(x => x.id === p.base) || {}).img) || null;
+const pimg = (p, size = 400) => imgOf(p) ? `src="img/p-${imgOf(p)}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
+// owner 30 Nov: no drawn placeholder (a flat sheet with the product name) anywhere; a product with no photo/render yet
+// shows a plain blank tile instead (thumbs.js is no longer used for product pictures)
+const NOPIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#f1efea"/></svg>');
+function fillThumbs(root) { (root || app).querySelectorAll('img[data-thumb]').forEach(im => { im.removeAttribute('data-thumb'); im.src = NOPIC; }); }
 // big products keep their prices in smaller files (per size, or size + pages); load the one we need
 // price lines that failed the price check (index.json hidePid) are never shown or sold
 const stripHidden = pr => { const H = INDEX && INDEX._hid || (INDEX && (INDEX._hid = new Set(INDEX.hidePid || []))); if (!H || !H.size || !pr) return pr; for (const k in pr) { const r = pr[k]; for (const q in r) { r[q] = (r[q] || []).filter(e => !H.has(String(e[3]))); if (!r[q].length) delete r[q]; } if (!Object.keys(r).length) delete pr[k]; } return pr; };
@@ -154,12 +159,14 @@ async function ensurePrices(p, sel) {
   try { await p._got[f]; } catch (e) { delete p._got[f]; throw e; }
 }
 // One photo per product, chosen to match the selected size. 'wall'/'table' are drawn to real scale.
+// Owner 30 Nov: the live mock-up ("see your design on the product") is switched off for now; all the code stays so it can be tuned and turned back on.
+const MOCKUP_ON = false;
 const SCENES_FOR = {
   'flyers': s => s.Size === 'DL' ? 'dl' : /^(A5|A6|A7)$/.test(s.Size) ? 'a5' : /^(A4|A3)$/.test(s.Size) ? 'a4' : 'table',
   'business-cards': () => 'bc',
   'posters': () => 'wall',
   'roller-banners': () => 'roll',
-  'pvc-banners': s => { const m = sizeMM(s, 'pvc-banners'); const r = m ? m[0] / m[1] : 2; return r > 1.85 && r < 2.45 ? 'pvc' : 'wall'; }, 'stickers': () => 'sticker', 'table-talkers': s => s.Size === 'A6' ? 'talker' : 'table',
+  'pvc-banners': s => { const m = sizeMM(s, 'pvc-banners'); const r = m ? m[0] / m[1] : 2; return r > 1.85 && r < 2.45 ? 'pvc' : 'wall'; }, 'stickers': () => 'sticker', 'table-talkers': () => 'table',   // owner 30 Nov: card prism only, never the acrylic stand scene
   'folded-leaflets': () => 'table', 'booklets': () => 'table', 'postcards': () => 'table', 'letterheads': () => 'table',
   'compliment-slips': () => 'table', 'ncr-pads': () => 'table', 'menus': () => 'table', 'greeting-cards': () => 'table',
   'presentation-folders': () => 'table'
@@ -362,7 +369,7 @@ async function viewHome() {
   <section class="hero">
     <span class="eyebrow" style="color:#bff59a;-webkit-text-fill-color:#bff59a">SMR Graphics &amp; Print</span>
     <h1>Print for your business, done properly</h1>
-    <p>Pick your product, upload your design and see it on the real thing before you pay. Your file is checked straight away, with a free spelling and grammar check, and nothing is printed until you approve your proof.</p>
+    <p>Pick your product, upload your design and get an instant proof before you pay. Your file is checked straight away, with a free spelling and grammar check, and nothing is printed until you approve your proof.</p>
     <a class="btn" href="#/products">Browse products</a>
     <ul class="ticks"><li>See your design in action</li><li>Instant proof</li><li>Free spelling &amp; grammar check</li></ul>
   </section>
@@ -593,9 +600,9 @@ async function viewProduct(id, q = '') {
       <div class="gallery">
         <div class="main" id="g-main"></div>
         <div class="thumbs" id="g-thumbs"></div>
-        <div class="see">${SCENES_FOR[id] || p.scene ? '<b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>' : '<b>Check your design</b><p>Upload your design below. We check it straight away and make your instant proof.</p>'}
+        <div class="see">${MOCKUP_ON && (SCENES_FOR[id] || p.scene) ? '<b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>' : '<b>Check your design</b><p>Upload your design below. We check it straight away and make your instant proof.</p>'}
           <button class="btn small ghost" id="go-upload" type="button">Upload my design</button>
-          ${st.art && st.art.img ? '<button class="btn small" id="dl-mock" type="button" style="margin-left:6px">Download mock-up</button>' : ''}</div>
+          ${MOCKUP_ON && st.art && st.art.img ? '<button class="btn small" id="dl-mock" type="button" style="margin-left:6px">Download mock-up</button>' : ''}</div>
       </div>
       <div>
         <h1>${esc(NAME)}</h1>
@@ -623,7 +630,11 @@ async function viewProduct(id, q = '') {
     </div>`;
     // gallery: one scene that matches the selection
     const gm = $('#g-main'), th = $('#g-thumbs'); th.hidden = true;
-    const scene = (SCENES_FOR[id] || (() => p.scene || null))(st.sel);
+    let scene = (SCENES_FOR[id] || (() => p.scene || null))(st.sel);
+    // owner 30 Nov: the live mock-up scenes show a flat sheet with the product name on it until a design is uploaded; with no design
+    // yet, show the product's real photo/render instead (the live mock-up of their own design comes back once they upload it)
+    if (scene && p.img && !st.art) scene = null;
+    if (!MOCKUP_ON) scene = null;
     const artSrc = st.art && st.art.url ? st.art.url : await sampleArt(p, st.sel, mm || [210, 297]);
     if (!document.body.contains(gm)) return;
     let stageEl;
@@ -631,7 +642,8 @@ async function viewProduct(id, q = '') {
     else if (scene) stageEl = await Mockup.stage(scene, artSrc, aspect);
     else if (colourImg(id, st.sel)) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + colourImg(id, st.sel) + '.webp?v=' + (window.SHOP_BUILD || 1), alt: p.name + ' in ' + st.sel[COLOUR_IMG[id].o] });
     else if (p.img) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + p.img + '.webp', alt: p.name });
-    else { stageEl = Object.assign(document.createElement('img'), { alt: p.name, width: 800, height: 800 }); stageEl.style.cssText = 'width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block'; Thumb.get({ ...p, mm: p.mm }, 800).then(u => stageEl.src = u); }
+    else if (imgOf(p)) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + imgOf(p) + '.webp?v=' + (window.SHOP_BUILD || 1), alt: p.name });
+    else { stageEl = Object.assign(document.createElement('img'), { alt: p.name, width: 800, height: 800, src: NOPIC }); stageEl.style.cssText = 'width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block'; }
     gm.innerHTML = ''; gm.appendChild(stageEl);
     // extra pictures (owner: show our 3D render next to the real-life photo)
     // with a live mock-up (scene) the first thumbnail goes back to the customer's design
