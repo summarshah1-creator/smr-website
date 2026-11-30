@@ -1,0 +1,103 @@
+nb-out/ph-compliment-slips-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-ncr-pads-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-presentation-folders-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-letterheads-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-table-talkers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-perfect-bound-booklets-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-caf-barrier-banners-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-crowd-barrier-covers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-diaries-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-exhibition-replacement-graphics-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-heras-fence-covers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-bollard-covers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-magnetic-signs-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-new-address-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-canvas-prints-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-paper-cups-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-sweets-sachets-1.jpg via gemini-3-pro-image-preview
+ph-usb-sticks#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede'
+nb-out/ph-usb-sticks-1.png via gemini-2.5-flash-image
+nb-out/ph-power-banks-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-sunglasses-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-floor-stickers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-partition-screens-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-snap-frames-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-printed-parasols-1.jpg via gemini-3-pro-image-preview
+ph-parasol-bases#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede'
+nb-out/ph-parasol-bases-1.png via gemini-2.5-flash-image
+nb-out/ph-wireless-chargers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-desk-planners-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-ice-scrapers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-tickets-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-backing-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-bag-toppers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-bottle-neck-tags-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-boxes-with-handles-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-belly-bands-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-box-sleeves-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-custom-packaging-boxes-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-foil-lined-paper-food-bags-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-pillow-boxes-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-pizza-boxes-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-coffee-cup-sleeves-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-personalised-keyrings-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-3d-pop-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-magnetic-calendars-1.jpg via gemini-3-pro-image-preview
+ph-flyers#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede'
+nb-out/ph-flyers-1.png via gemini-2.5-flash-image
+nb-out/ph-folded-leaflets-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-booklets-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-business-cards-1.jpg via gemini-3-pro-image-preview
+ph-postcards#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede'
+nb-out/ph-postcards-1.png via gemini-2.5-flash-image
+nb-out/ph-greeting-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-posters-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-pvc-banners-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-menus-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-swing-tags-gift-tags-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-perforated-leaflets-sheets-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-appointment-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-loyalty-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-bookmarks-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-button-badges-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-certificates-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-christmas-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-door-hangers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-gift-vouchers-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-invitations-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-mouse-mats-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-notebooks-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-notepads-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-rsvp-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-save-the-date-cards-1.jpg via gemini-3-pro-image-preview
+ph-place-cards#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede'
+nb-out/ph-place-cards-1.png via gemini-2.5-flash-image
+nb-out/ph-selfie-frames-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-strut-cards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-tent-cards-1.jpg via gemini-3-pro-image-preview
+ph-wall-calendars#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede'
+nb-out/ph-wall-calendars-1.png via gemini-2.5-flash-image
+nb-out/ph-desk-calendars-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-wall-planners-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-coasters-beer-mats-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-placemats-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-envelopes-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-rigid-signs-foamex-foam-board-correx-alu-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-a-boards-1.jpg via gemini-3-pro-image-preview
+nb-out/ph-window-clings-stickers-1.jpg via gemini-3-pro-image-preview
+ph-stickers-labels#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-stickers-labels#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-fridge-magnets#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-fridge-magnets#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-wrapping-paper#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-wrapping-paper#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-paper-bags#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-paper-bags#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-printed-bags#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-printed-bags#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-light-boxes#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-light-boxes#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-fabric-displays#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-fabric-displays#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-wire-bound-booklets#0 gemini-3-pro-image-preview: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
+ph-wire-bound-booklets#0 gemini-2.5-flash-image: HTTP 429 b'{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your spend-based rate limit. Your spending rate has exceeded the allowed limit for your account\'s billing history and tier. Please reduce the rate of your requests or wait before retrying. For more information, head to: https://ai.google.d'
