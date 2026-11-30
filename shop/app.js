@@ -108,7 +108,7 @@ const speedName = d => { const t = new Date(); t.setHours(0,0,0,0); let n = 0, x
 /* ---------------- toast ---------------- */
 let tt; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
 /* ---------------- data ---------------- */
-async function index(fresh) { if (!INDEX || fresh) { const j = await getJSON('index.json', fresh); j.soon = j.products.filter(p => p.soon); j.products = j.products.filter(p => !p.soon); INDEX = j; } return INDEX; }
+async function index(fresh) { if (!INDEX || fresh) { const j = await getJSON('index.json', fresh); j.held = j.products.filter(p => p.hold); j.soon = j.products.filter(p => p.soon && !p.hold); j.products = j.products.filter(p => !p.soon && !p.hold); INDEX = j; } return INDEX; }
 const BUNDLES = {};
 async function loadProduct(id, fresh) {
   const ix = await index(fresh), e = ix.products.find(x => x.id === id);
@@ -348,11 +348,17 @@ async function viewHome() {
     <p style="margin-top:14px"><a href="#/az">All ${ix.products.length} products A–Z</a></p></section>
   <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.filter(p => p.img).map(p => cardHTML(p)).join('')}</div></section>
   ${soonHTML(ix.soon || [])}
+  ${heldHTML(ix.held || [])}
   <section class="section">${designTile('home').replace('</div></aside>', '<a class="btn" href="#/products">Choose a product to start</a></div></aside>')}</section>`;
   wireSearch(ix, q => { const L = q.trim().length > 1 ? search(ix, q).slice(0, 12) : []; $('#hsr').innerHTML = q.trim().length > 1 ? (L.length ? `<div class="grid">${L.map(x => cardHTML(x.p, resultHref(x.p, q, x.r))).join('')}</div>` : '<p class="empty-s">No products match that. <a href="#/az">See everything A–Z</a>.</p>') : ''; });
 }
 function cardHTML(p, href) {
   return `<a class="card" href="${href || '#/p/' + p.id}"><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">From <b>${money(sell(p.from))}</b></div></div></a>`;
+}
+// Owner (30 Nov): products put aside for him to look at again later. Never shown on the live site; preview only.
+function heldHTML(list) {
+  if (C.server || !list.length) return '';
+  return `<section class="section soon held"><h2 class="center">On hold · for you to review</h2><p class="center lede">Only you can see this (preview). Customers can't see or order these.</p><div class="grid">${list.map(p => `<a class="card soon-c" href="#/p/${p.id}"><span class="soon-tag">On hold</span><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">On hold</div></div></a>`).join('')}</div></section>`;
 }
 function soonHTML(list) {
   if (!list.length) return '';
@@ -380,7 +386,7 @@ function viewAZ() {
 }
 /* ---------- product page ---------- */
 async function viewProduct(id, q = '') {
-  { const ix = await index(); const sp = (ix.soon || []).find(x => x.id === id);
+  { const ix = await index(); const sp = (ix.soon || []).find(x => x.id === id) || (C.server ? null : (ix.held || []).find(x => x.id === id));
     if (sp) { app.innerHTML = `<div class="crumb"><a href="#/products">Products</a> › ${esc(sp.name)}</div><div class="center soon-page"><img ${pimg(sp)} alt="" width="320" height="320"><h1>${esc(sp.name)}</h1><p class="lede">Coming soon. We’re getting this one ready and it isn’t available to order yet.</p><a class="btn" href="#/products">See our other products</a></div>`; return; } }
   let p; try { p = await product(id); } catch (e) { loadFail(INDEX && INDEX.products.some(x => x.id === id)); return; }
   await Promise.all([loadTpl(), loadDesc()]);
