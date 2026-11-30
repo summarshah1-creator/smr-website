@@ -21,14 +21,20 @@ function pdfjs() {
 
 /* ---------- product rules ---------- */
 // spec: { mm:[W,H], bleed, safe, pages (expected), large, template, label }
-function spec(pid, sel, mm, name) {
+function spec(pid, sel, mm, name, tpl) {
+  // a checked template (tpl/index.json, verified against the supplier's own file) sets trim, bleed and safe area
+  if (tpl === undefined && typeof window !== 'undefined' && window.tplFor) tpl = window.tplFor(pid, sel);
+  const T = tpl && tpl.verified && tpl.trim_mm ? tpl : null;
+  if (T) mm = T.trim_mm.slice();
   const large = !!mm && Math.max(mm[0], mm[1]) > 600;
   const sides = /double/i.test(sel['Printed sides'] || sel.Type || '') ? 2 : 1;
   let pages = sides;
   if (pid === 'booklets') pages = parseInt(sel.Pages) || null;
   if ((pid === 'folded-leaflets' || pid === 'menus') && !/no fold/i.test(sel.Fold || 'x')) pages = 2;
-  const safe = pid === 'pvc-banners' ? 30 : pid === 'roller-banners' ? 25 : large ? 15 : 3;
-  return { mm, bleed: 3, safe, pages, large, template: pid === 'presentation-folders' || pid === 'ncr-pads', label: (sel.Size || sel['Flat size'] || '') + ' ' + name, sides };
+  let safe = pid === 'pvc-banners' ? 30 : pid === 'roller-banners' ? 25 : large ? 15 : 3;
+  let bleed = 3;
+  if (T) { if (T.bleed_mm != null) bleed = T.bleed_mm; if (T.safe_mm != null) safe = Math.max(T.safe_mm, pid === 'pvc-banners' || pid === 'roller-banners' ? safe : 0); }
+  return { mm, bleed, safe, pages, tpl: T ? { folds: T.folds || [], shape: T.shape, corner: T.corner_radius_mm || 0 } : null, large, template: pid === 'presentation-folders' || pid === 'ncr-pads', label: (sel.Size || sel['Flat size'] || '') + ' ' + name, sides };
 }
 
 /* ---------- small helpers ---------- */
@@ -243,12 +249,12 @@ async function analyse(files, sp, onProgress) {
     if (pdf) { const pageTrimMM = fr.kind === 'trim' ? pdf.mmW : pdf.mmW * fr.trim[2]; printScale = fr.W / pageTrimMM; if (Math.abs(printScale - 1) > .04 && scaled == null) scaled = [Math.round(pdf.mmW), Math.round(pdf.mmH), printScale]; }
     if (fr.kind === 'other') {
       const box = []; const c = fr.crop; if (c[0] > 0) { box.push([0, 0, c[0], 1], [c[0] + c[2], 0, 1 - c[0] - c[2], 1]); } if (c[1] > 0) { box.push([0, 0, 1, c[1]], [0, c[1] + c[3], 1, 1 - c[1] - c[3]]); }
-      add('warn', 'shape', `Your design is a different shape from ${esc(sp.label.trim())}`, `Your page is ${pdf ? Math.round(pdf.mmW) + ' × ' + Math.round(pdf.mmH) + ' mm' : p.srcW + ' × ' + p.srcH + ' px'}; it needs to be ${fr.W} × ${fr.H} mm (${fr.W + 6} × ${fr.H + 6} mm with bleed). To print it we’d trim off the shaded parts. We can resize the design properly for you instead.`, i, box, 'Set the design up at the right size');
+      add('warn', 'shape', `Your design is a different shape from ${esc(sp.label.trim())}`, `Your page is ${pdf ? Math.round(pdf.mmW) + ' × ' + Math.round(pdf.mmH) + ' mm' : p.srcW + ' × ' + p.srcH + ' px'}; it needs to be ${fr.W} × ${fr.H} mm (${fr.W + 2 * sp.bleed} × ${fr.H + 2 * sp.bleed} mm with bleed). To print it we’d trim off the shaded parts. We can resize the design properly for you instead.`, i, box, 'Set the design up at the right size');
     }
     // resolution
     if (!pdf) {
       const usableW = p.srcW * (fr.kind === 'other' ? fr.crop[2] : 1), usableH = p.srcH * (fr.kind === 'other' ? fr.crop[3] : 1);
-      const mmW = fr.kind === 'trim' ? fr.W : fr.W + 6, mmH = fr.kind === 'trim' ? fr.H : fr.H + 6;
+      const mmW = fr.kind === 'trim' ? fr.W : fr.W + 2 * sp.bleed, mmH = fr.kind === 'trim' ? fr.H : fr.H + 2 * sp.bleed;
       const dpi = Math.round(Math.min(usableW / (mmW / 25.4), usableH / (mmH / 25.4))); p.dpi = dpi; lowest = Math.min(lowest, dpi);
     } else for (const im of pdf.imgs) {
       const dpi = Math.round(Math.min(im.pw / (im.wPt / 72 * printScale), im.ph / (im.hPt / 72 * printScale)));
@@ -263,7 +269,7 @@ async function analyse(files, sp, onProgress) {
     const textBoxes = pdf ? pdf.text : [];
     const px = p.checks = pixelChecks(p.canvas, fr, sp, pdf && textBoxes.length > 0);
     if (px.blank) { add('warn', 'blank', `A page looks blank`, 'Is that right? If not, please upload the right file.', i); continue; }
-    if (px.white.length) add('warn', 'white', `The background stops at the cut line`, `On the ${px.white.map(x => x.edge).join(' and ')} edge${px.white.length > 1 ? 's' : ''} your colour stops exactly where we cut, so a thin white line can show after trimming. The background should carry on 3 mm past the cut line.`, i, px.white.map(x => x.box), 'Extend the background into the bleed');
+    if (px.white.length) add('warn', 'white', `The background stops at the cut line`, `On the ${px.white.map(x => x.edge).join(' and ')} edge${px.white.length > 1 ? 's' : ''} your colour stops exactly where we cut, so a thin white line can show after trimming. The background should carry on ${sp.bleed} mm past the cut line.`, i, px.white.map(x => x.box), 'Extend the background into the bleed');
     let near = px.near;
     if (pdf && textBoxes.length) {
       const [sx, sy, sw, sh] = fr.safe; near = merge(textBoxes.filter(t => t.box[0] < sx || t.box[1] < sy || t.box[0] + t.box[2] > sx + sw || t.box[1] + t.box[3] > sy + sh).filter(t => t.box[0] + t.box[2] > fr.crop[0] && t.box[0] < fr.crop[0] + fr.crop[2]).map(t => t.box));
@@ -279,8 +285,8 @@ async function analyse(files, sp, onProgress) {
     if (px.bright) add('warn', 'bright', `Some colours are very bright`, 'Very bright screen colours (like neon greens, blues and pinks) can print a little duller, because print mixes colours from four inks. If an exact colour matters, tell us and we’ll match it as closely as we can.', i, [px.bright]);
   }
   if (sp.mm && !sp.template) {
-    if (okSize === pc) pass(`Right size: ${sp.mm[0]} × ${sp.mm[1]} mm with 3 mm bleed`);
-    if (noBleed) add('warn', 'bleed', noBleed === pc ? 'Your design has no bleed' : `${noBleed} page${noBleed > 1 ? 's have' : ' has'} no bleed`, 'It’s the right shape, but there’s no extra 3 mm around the edge. If colour or a photo runs to the edge, a thin white line can show after trimming. We can extend the edges for you, or print it as it is.', null, [], 'Add 3 mm bleed');
+    if (okSize === pc) pass(`Right size: ${sp.mm[0]} × ${sp.mm[1]} mm with ${sp.bleed} mm bleed`);
+    if (noBleed) add('warn', 'bleed', noBleed === pc ? 'Your design has no bleed' : `${noBleed} page${noBleed > 1 ? 's have' : ' has'} no bleed`, 'It’s the right shape, but there’s no extra ${sp.bleed} mm around the edge. If colour or a photo runs to the edge, a thin white line can show after trimming. We can extend the edges for you, or print it as it is.', null, [], `Add ${sp.bleed} mm bleed`);
     if (scaled) pass(`Your file is ${scaled[0]} × ${scaled[1]} mm: we’ll scale it to fit ${sp.mm[0]} × ${sp.mm[1]} mm`);
     if (lowest !== Infinity && lowest >= (sp.large ? 100 : 250)) pass(`Pictures are sharp enough to print (about ${lowest} dpi)`);
   }

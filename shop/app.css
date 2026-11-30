@@ -318,6 +318,16 @@ textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10
 
 .optinfo{font-size:13px;color:var(--mut);margin:-2px 0 12px;line-height:1.45}
 /* product picture thumbnails (photo + 3D render) */
+/* artwork guide per size (tpl/index.json) */
+.tg-in{display:grid;gap:12px;margin-top:8px}
+.tg-pic{display:block;width:100%;max-width:340px;height:auto;max-height:340px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
+.tg-l{margin:0;padding-left:1.1em;color:var(--ink2);font-size:15px}
+.tg-l li{margin:0 0 6px}
+.tg-l b{color:var(--ink)}
+.tg-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tg-wait{margin:0;width:100%;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:var(--warn);font-weight:600;font-size:14px}
+.tg-s{margin:0;color:var(--mut);font-size:13px}
+@media (min-width:760px){.tg-in:has(.tg-pic){grid-template-columns:minmax(0,260px) 1fr;align-items:start}.tg-in:has(.tg-pic)>:not(.tg-pic){grid-column:2}.tg-pic{grid-row:1/span 3}}
 #g-thumbs{display:flex;gap:8px;margin-top:10px}
 #g-thumbs[hidden]{display:none}
 #g-thumbs .g-th{position:static;top:auto;right:auto;border:2px solid transparent;border-radius:10px;padding:0;background:#fff;color:inherit;line-height:normal;cursor:pointer;overflow:hidden;width:64px;height:64px;flex:none}

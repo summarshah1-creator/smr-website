@@ -380,6 +380,7 @@ async function viewProduct(id, q = '') {
   { const ix = await index(); const sp = (ix.soon || []).find(x => x.id === id);
     if (sp) { app.innerHTML = `<div class="crumb"><a href="#/products">Products</a> › ${esc(sp.name)}</div><div class="center soon-page"><img ${pimg(sp)} alt="" width="320" height="320"><h1>${esc(sp.name)}</h1><p class="lede">Coming soon. We’re getting this one ready and it isn’t available to order yet.</p><a class="btn" href="#/products">See our other products</a></div>`; return; } }
   let p; try { p = await product(id); } catch (e) { loadFail(INDEX && INDEX.products.some(x => x.id === id)); return; }
+  await loadTpl();
   const keys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
   const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: null, artMode: 'upload', scene: 0, brief: {} };
   if (PENDING_DESIGN === id) { st.artMode = 'design'; PENDING_DESIGN = null; }
@@ -397,16 +398,27 @@ async function viewProduct(id, q = '') {
   const recK = keys.slice().sort((a, b) => score(b) - score(a))[0]; const REC = {}; p.opts.forEach((o, i) => REC[o] = recK[i]);
   p.opts.forEach((o, i) => st.sel[o] = def[i]);
   const valid = (sel) => keys.some(k => p.opts.every((o, i) => k[i] === sel[o]));
-  // the closest valid combination that keeps this choice (null when it already works)
+  // Owner (30 Nov): nothing counts as chosen until the customer picks it. The page opens on a starting spec so it can
+  // show a price, but greying only reacts to options the customer has picked (st.picked); untouched options just follow.
+  st.picked = new Set(qw.length ? p.opts.filter((o, i) => vhit(def[i]) > 0) : []);
+  const oi = o => p.opts.indexOf(o);
+  const keepsPicked = (k, o) => [...st.picked].every(po => po === o || k[oi(po)] === st.sel[po]);
+  const best = (o, v) => {   // closest valid combination with this choice: keep picked options first, then the rest
+    const t = { ...st.sel, [o]: v }, i0 = oi(o);
+    return keys.filter(k => k[i0] === v).sort((a, b) => {
+      const sc = k => p.opts.reduce((s, oo, i) => s + (k[i] === t[oo] ? (st.picked.has(oo) ? 100 : 1) : 0), 0) + score(k) * .05 + plain(k) * 2;   // untouched options fall back to the plain, usual choice
+      return sc(b) - sc(a); })[0];
+  };
+  // the change the customer's OWN earlier picks would need for this choice (null when it fits what they've picked)
   function fixFor(o, v) {
-    const t = { ...st.sel, [o]: v }; if (valid(t)) return null;
-    const i0 = p.opts.indexOf(o);
-    const m = keys.filter(k => k[i0] === v).sort((a, b) => p.opts.filter((oo, i) => b[i] === t[oo]).length - p.opts.filter((oo, i) => a[i] === t[oo]).length)[0];
+    const i0 = oi(o); if (keys.some(k => k[i0] === v && keepsPicked(k, o))) return null;
+    const m = best(o, v); if (!m) return null;
     const r = {}; p.opts.forEach((oo, i) => r[oo] = m[i]); return r;
   }
   function choose(o, v) {
-    const fx = fixFor(o, v);
-    st.sel[o] = v; if (fx) Object.assign(st.sel, fx);
+    const m = best(o, v);
+    st.sel[o] = v; if (m) p.opts.forEach((oo, i) => st.sel[oo] = m[i]);
+    st.picked.add(o);
     st.qty = null;
     if (st.files) reproof(); else render();
   }
@@ -430,7 +442,7 @@ async function viewProduct(id, q = '') {
   const label = o => NICE[o] || o;
   const shown = v => v === '—' ? 'Not needed' : /^standard$/i.test(v) ? 'None' : v;
   const fits = (o, v) => !fixFor(o, v);
-  const changedBy = (o, v) => { const f = fixFor(o, v); return f ? p.opts.filter(oo => oo !== o && f[oo] !== st.sel[oo]) : []; };
+  const changedBy = (o, v) => { const f = fixFor(o, v); return f ? p.opts.filter(oo => oo !== o && st.picked.has(oo) && f[oo] !== st.sel[oo]) : []; };
   // an add-on that only means something once another add-on is switched on (e.g. foil colour needs foiling)
   function dependent(o, vals) {
     const fv = vals.filter(v => fits(o, v)); if (!fv.every(PH)) return false;
@@ -438,7 +450,7 @@ async function viewProduct(id, q = '') {
     return others.every(v => changedBy(o, v).some(oo => PH(st.sel[oo]) && !PRIMARY.test(oo)));
   }
   // what has to change for value v of option o, as a short note, e.g. "needs Paper type: Kraft"
-  function needs(o, v) { const f = fixFor(o, v); if (!f) return ''; return p.opts.filter(oo => oo !== o && f[oo] !== st.sel[oo] && !HIDE.test(oo)).map(oo => `${label(oo).toLowerCase()} ${shown(f[oo])}`).join(', '); }
+  function needs(o, v) { const f = fixFor(o, v); if (!f) return ''; return p.opts.filter(oo => oo !== o && st.picked.has(oo) && f[oo] !== st.sel[oo] && !HIDE.test(oo)).map(oo => `${label(oo).toLowerCase()} ${shown(f[oo])}`).join(', '); }
   function groupsHTML(o, vals, rec, disp = shown) {
     const ok = vals.filter(v => fits(o, v)), other = vals.filter(v => !fits(o, v));
     const opt = v => `<option value="${esc(v)}"${st.sel[o] === v ? ' selected' : ''}>${esc(disp(v))}${vals.length > 1 ? recT(v, rec) : ''}</option>`;
@@ -477,8 +489,8 @@ async function viewProduct(id, q = '') {
       const off = v => { const alts = P.filter(x => (x.w === v || x.t === v)); const in_ = [...new Set(alts.map(x => otherName.endsWith('weight') ? x.w : tName(x.t)))].slice(0, 4).join(', '); const x = pick(v); const nd = x && x.w === cur.w && x.t === cur.t ? '' : (x ? needs(o, x.v) : ''); return `<option value="${esc(x ? x.v : '')}" disabled>${esc(disp(v))} – ${in_ && !(x && same(x)) ? 'only in ' + esc(in_) : 'needs ' + esc(nd || 'other choices')}</option>`; };
       return `<div class="opt"><label class="ol" for="${id}">${lab}</label><div class="selw"><select id="${id}" class="osel psel" data-o="${esc(o)}">${good.map(opt).join('')}${rest.length ? `<optgroup label="Not available in this ${otherName}">${rest.map(off).join('')}</optgroup>` : ''}</select></div></div>`;
     };
-    const tOut = ts.length > 1 ? sel('o-' + i + 't', base + ' type', ts, cur.t, rec.t, pickT, x => x.w === cur.w, base.toLowerCase() + ' weight', tName) : '';
-    const wOut = ws.length > 1 ? sel('o-' + i + 'w', base + ' weight (thickness)', ws, cur.w, rec.w, pickW, x => x.t === cur.t, base.toLowerCase() + ' type', w => w === 'Other' ? 'Other' : w) : '';
+    const tOut = ts.length > 1 ? sel('o-' + i + 't', base + ' type', ts, cur.t, rec.t, pickT, x => !st.picked.has(o + '#w') || x.w === cur.w, base.toLowerCase() + ' weight', tName) : '';
+    const wOut = ws.length > 1 ? sel('o-' + i + 'w', base + ' weight (thickness)', ws, cur.w, rec.w, pickW, x => !st.picked.has(o + '#t') || x.t === cur.t, base.toLowerCase() + ' type', w => w === 'Other' ? 'Other' : w) : '';
     return wOut + tOut;
   }
   let rid = 0;
@@ -506,7 +518,7 @@ async function viewProduct(id, q = '') {
     let later = null; if (cur) for (const e of t[st.qty]) { const w = when(e); if (w.key <= st.days && w.deadline > W.deadline && (!later || eff(e).c < eff(later).c)) later = e; }
     const dt = k => new Date(k + 'T12:00:00');
     const mm = sizeMM(st.sel, id);
-    st.sp = Proof.spec(id, st.sel, mm, p.name);
+    st.sp = Proof.spec(id, st.sel, mm, p.name, tplFor(id, st.sel));
     const aspect = mm ? mm[0] / mm[1] : 1;
     app.innerHTML = `
     <div class="crumb"><a href="#/products">Products</a> › <a href="#/products/${encodeURIComponent(p.cat)}">${esc(p.cat)}</a> › ${esc(p.name)}</div>
@@ -558,7 +570,7 @@ async function viewProduct(id, q = '') {
       th.innerHTML = all.map((k, i) => `<button type="button" class="g-th${i ? '' : ' on'}" data-k="${esc(k)}" aria-label="Picture ${i + 1}"><img src="img/p-${esc(k)}.webp?v=${window.SHOP_BUILD || 1}" alt="" width="64" height="64"></button>`).join('');
       th.querySelectorAll('.g-th').forEach(b => b.onclick = () => { th.querySelectorAll('.g-th').forEach(x => x.classList.toggle('on', x === b)); stageEl.src = 'img/p-' + b.dataset.k + '.webp?v=' + (window.SHOP_BUILD || 1); }); }
     // events
-    app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => choose(b.dataset.o, b.value));
+    app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => { if (b.classList.contains('psel')) st.picked.add(b.dataset.o + (/w$/.test(b.id) ? '#w' : '#t')); choose(b.dataset.o, b.value); });
     $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
     app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; render(); });
     $('#go-upload').onclick = () => { st.artMode = 'upload'; render(); setTimeout(() => { const f = $('#art-file'); f && f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
@@ -693,9 +705,46 @@ function designTile(where) {
   return `<aside class="dtile ${where}"><div><span class="eyebrow">Professional design</span><h3>Great print starts with great design</h3>
     <p>Already have a design? We’ll make it look its best.<br>No design yet? We’ll create it for you.</p><p class="dt-s">You’re paying for the print. Make sure the design earns it.</p></div>${btn}</aside>`;
 }
+/* ---------- artwork templates (tpl/index.json, made by shop/tpl/make_templates.py) ---------- */
+let TPL = null, TPLP = null;
+function loadTpl() { if (!TPLP) TPLP = fetch('tpl/index.json?v=' + encodeURIComponent(BUILD || '1')).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (TPL = window.SHOP_TPL = j || {})); return TPLP; }
+function tplFor(pid, sel) {
+  const T = TPL && TPL[pid]; if (!T) return null;
+  const v = (sel && (sel.Size || sel['Flat size'])) || '_';
+  const round = sel && /round/i.test(sel.Corners || '');
+  return (round && T[v + ' | rounded corners']) || T[v] || null;
+}
+window.tplFor = tplFor;
+const fmm = v => (Math.round(v * 10) / 10).toLocaleString('en-GB');
+const WA_TPL = (p, size) => 'https://wa.me/447931814538?text=' + encodeURIComponent(`Hi SMR, please can you send me the artwork template for ${p.name}${size ? ' (' + size + ')' : ''}?`);
+function tplGuide(p, sel) {
+  const t = tplFor(p.id, sel), size = sel.Size || sel['Flat size'] || '';
+  const tips = '<p class="tg-s">PDF is best. JPG and PNG work at 300 dpi at the printed size. Use CMYK colours where you can. We check your file as soon as you upload it and show you a proof. Nothing is printed until you approve it.</p>';
+  const wait = `<p class="tg-wait">Template being checked — message us for the exact template.</p><a class="btn small ghost tg-wa" href="${WA_TPL(p, size)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`;
+  if (!t) return `<details class="tg" open><summary>Artwork guide${size ? ' · ' + esc(size) : ''}</summary><div class="tg-in">${size ? `<ul class="tg-l"><li><b>Size:</b> ${esc(size)}</li></ul>` : ''}<div class="tg-act">${wait}</div>${tips}</div></details>`;
+  const [W, H] = t.trim_mm, b = t.bleed_mm, sf = t.safe_mm;
+  const folded = t.folds && t.folds.length;
+  const rows = [];
+  rows.push(`<li><b>${folded ? 'Flat size (before folding)' : t.shape === 'circle' ? 'Diameter' : 'Finished size'}:</b> ${t.shape === 'circle' ? fmm(W) + ' mm' : fmm(W) + ' × ' + fmm(H) + ' mm'}</li>`);
+  rows.push(b ? `<li><b>Bleed:</b> ${fmm(b)} mm on every edge, so your artwork is ${fmm(W + 2 * b)} × ${fmm(H + 2 * b)} mm. Run background colours and photos right to the outer edge.</li>` : '<li><b>Bleed:</b> not confirmed yet for this size. Message us before you start.</li>');
+  rows.push(sf ? `<li><b>Safe area:</b> keep text and logos at least ${fmm(sf)} mm inside the cut.</li>` : '<li><b>Safe area:</b> not confirmed yet. Keep text and logos well inside the cut.</li>');
+  if (folded) t.folds.forEach((f, i) => rows.push(`<li><b>Fold${t.folds.length > 1 ? ' ' + (i + 1) : ''}:</b> ${f.axis === 'x' ? 'upright line ' + fmm(f.at_mm) + ' mm from the left edge' : 'across, ' + fmm(f.at_mm) + ' mm from the top edge'} of the flat sheet. Keep text away from the fold.</li>`));
+  (t.holes || []).forEach(h => rows.push(`<li><b>Hole:</b> ${fmm(h.diameter_mm)} mm, ${esc(h.position)}${h.drawn ? '' : ' (exact position not marked on the template)'}. Keep this area clear.</li>`));
+  if (t.shape === 'circle') rows.push('<li><b>Shape:</b> round. The cut follows the circle, so keep important parts away from the edge.</li>');
+  if (t.corner_radius_mm) rows.push(`<li><b>Corners:</b> rounded, ${fmm(t.corner_radius_mm)} mm radius.</li>`);
+  (t.notes || []).filter(n => !/^(folds in half|round shape|rounded corners|hole:)/i.test(n)).forEach(n => rows.push(`<li>${esc(n.charAt(0).toUpperCase() + n.slice(1) + (/[.!?]$/.test(n) ? '' : '.'))}</li>`));
+  const dl = t.verified
+    ? `<a class="btn small tg-dl" href="${esc(t.pdf)}" download>Download template (PDF)</a>`
+    : wait;
+  return `<details class="tg" open><summary>Artwork guide${size ? ' · ' + esc(size) : ''}</summary>
+    <div class="tg-in">${t.verified && t.png ? `<img class="tg-pic" src="${esc(t.png)}?v=${encodeURIComponent(BUILD || '1')}" alt="Template for ${esc(p.name)}${size ? ', ' + esc(size) : ''}: pink bleed, black cut line, green safe area" loading="lazy">` : ''}
+    <ul class="tg-l">${rows.join('')}</ul>
+    <div class="tg-act">${dl}</div>${tips}</div></details>`;
+}
 function productInfo(p, sel, mm) {
-  return `<details open><summary>About this product</summary><p>${esc(p.blurb)}</p>${mm ? `<p>Finished size: <b>${mm[0]} × ${mm[1]} mm</b>. Please supply artwork at ${mm[0] + 6} × ${mm[1] + 6} mm (3 mm bleed on each side) with text at least 3 mm inside the edge.</p>` : ''}</details>
-  <details><summary>Artwork guide</summary><ul><li>PDF is best. JPG and PNG work if they are large enough (300 dpi at print size).</li><li>Add 3 mm bleed on every edge and keep text 3 mm inside the trim.</li><li>Use CMYK colours where you can. Bright RGB colours can print slightly duller.</li><li>We check your file as soon as you upload it and show you a proof, including a free spelling and grammar check. Nothing is printed until you approve it.</li></ul></details>
+  const tg = tplGuide(p, sel);
+  return `<details open><summary>About this product</summary><p>${esc(p.blurb)}</p>${mm && !tg ? `<p>Finished size: <b>${mm[0]} × ${mm[1]} mm</b>. Please supply artwork at ${mm[0] + 6} × ${mm[1] + 6} mm (3 mm bleed on each side) with text at least 3 mm inside the edge.</p>` : ''}</details>
+  ${tg || `<details><summary>Artwork guide</summary><ul><li>PDF is best. JPG and PNG work if they are large enough (300 dpi at print size).</li><li>Add 3 mm bleed on every edge and keep text 3 mm inside the trim.</li><li>Use CMYK colours where you can. Bright RGB colours can print slightly duller.</li><li>We check your file as soon as you upload it and show you a proof, including a free spelling and grammar check. Nothing is printed until you approve it.</li></ul></details>`}
   <details><summary>Delivery</summary><p>Free delivery to mainland UK addresses. Choose your arrival date in the table above: dates depend on your artwork being approved by the time shown. We can’t deliver to Northern Ireland, the Highlands and Islands, the Isle of Man, the Channel Islands or the Isles of Scilly yet.</p></details>`;
 }
 /* ---------- postcodes: mainland UK only ---------- */
