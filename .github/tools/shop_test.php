@@ -96,10 +96,21 @@ $h = shop_harmonise([[5, 10, 'CPO', 'x5', 12], [2, 20, 'CPO', 'y2', 12]], $ents)
 ok($h[0][3] === 'x2' && $h[1][3] === 'y2', 'Cheapest Print Online lines moved to one turnaround (the faster one)');
 $arr = shop_arrivals([[1, 10, 'BP', 'a', 14], [4, 14, 'BP', 'b', 24], [1, 5, 'SP', 's', 17]], $R0, strtotime('2026-12-01 10:00'));
 ok($arr[0] === $arr[1] && $arr[0] > $arr[2], 'Banana items arrive together on the slowest date; Solopress on its own');
-$bsel = ['Paper' => '400gsm Silk', 'Printed sides' => 'Double sided', 'Finish' => 'No lamination', 'Corners' => 'Square corners'];
+// merged products have extra options (other suppliers' specs); fill the rest from a real combination, preferring "Standard"
+function fullsel(string $pid, array $part): array {
+    $p = shop_product($pid); $best = null; $bs = -1;
+    foreach (($p['keys'] ?? array_keys($p['prices'])) as $k) {
+        $m = array_combine($p['opts'], explode('|', $k));
+        foreach ($part as $o => $v) if (($m[$o] ?? null) !== $v) continue 2;
+        $sc = count(array_filter($m, function ($v) { return $v === 'Standard'; }));
+        if ($sc > $bs) { $bs = $sc; $best = $m; }
+    }
+    return $best ?: $part;
+}
+$bsel = fullsel('business-cards', ['Paper' => '400gsm Silk', 'Printed sides' => 'Double sided', 'Finish' => 'No lamination', 'Corners' => 'Square corners', 'Size' => '85 x 55 mm']);
 $bent = shop_entries('business-cards', $bsel, 100);
 ok($bent && count(array_filter($bent, function ($e) { return $e[2] === 'BP'; })) > 0, 'Banana Print prices are in the business cards data');
-$fl = shop_entries('flyers', ['Size' => 'A6', 'Paper' => '170gsm Silk', 'Printed sides' => 'Single sided', 'Finish' => 'No lamination'], 100);
+$fl = shop_entries('flyers', fullsel('flyers', ['Size' => 'A6', 'Paper' => '170gsm Silk', 'Printed sides' => 'Single sided', 'Finish' => 'No lamination']), 100);
 ok($fl && count(array_filter($fl, function ($e) { return $e[2] === 'BP'; })) > 0, 'Banana Print prices are in the flyers data');
 $Qb = shop_quote([['pid' => 'business-cards', 'sel' => $bsel, 'qty' => 100]], '', $NOW);
 $e0 = $Qb['lines'][0];

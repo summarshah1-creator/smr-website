@@ -144,8 +144,15 @@ function shop_product(string $pid): ?array {
     if (!preg_match('/^[a-z0-9-]{2,40}$/', $pid)) return null;
     if (isset($cache[$pid])) return $cache[$pid];
     $f = SHOP_DATA . '/' . $pid . '.json';
-    if (!is_file($f)) return null;
-    $p = json_decode((string) file_get_contents($f), true);
+    if (is_file($f)) $p = json_decode((string) file_get_contents($f), true);
+    else { // small products share one file per category (index.json says which)
+        static $ix = null, $bund = [];
+        if ($ix === null) { $ix = []; $j = json_decode((string) @file_get_contents(SHOP_DATA . '/index.json'), true); foreach (($j['products'] ?? []) as $e) if (!empty($e['f'])) $ix[$e['id']] = $e['f']; }
+        $bf = $ix[$pid] ?? '';
+        if ($bf === '' || !preg_match('/^c-[a-z0-9-]+\.json$/', $bf) || !is_file(SHOP_DATA . '/' . $bf)) return null;
+        if (!isset($bund[$bf])) $bund[$bf] = json_decode((string) file_get_contents(SHOP_DATA . '/' . $bf), true) ?: [];
+        $p = $bund[$bf][$pid] ?? null;
+    }
     if (!is_array($p) || empty($p['opts'])) return null;
     $p['prices'] = $p['prices'] ?? [];
     return $cache[$pid] = $p;

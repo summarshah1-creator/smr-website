@@ -47,7 +47,18 @@ const speedName = d => { const t = new Date(); t.setHours(0,0,0,0); let n = 0, x
 let tt; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
 /* ---------------- data ---------------- */
 async function index() { if (!INDEX) INDEX = await fetch('data/index.json').then(r => r.json()); return INDEX; }
-async function product(id) { if (!PROD[id]) PROD[id] = await fetch('data/' + id + '.json').then(r => { if (!r.ok) throw new Error('missing'); return r.json(); }); return PROD[id]; }
+const BUNDLES = {};
+async function product(id) {
+  if (!PROD[id]) {
+    const ix = await index(), e = ix.products.find(x => x.id === id);
+    if (e && e.f) { BUNDLES[e.f] = BUNDLES[e.f] || fetch('data/' + e.f).then(r => { if (!r.ok) throw new Error('missing'); return r.json(); }); const b = await BUNDLES[e.f]; if (!b[id]) throw new Error('missing'); PROD[id] = b[id]; }
+    else PROD[id] = await fetch('data/' + id + '.json').then(r => { if (!r.ok) throw new Error('missing'); return r.json(); });
+  }
+  return PROD[id];
+}
+// product picture: the photo for hand-built products, a drawn sample for the rest
+const pimg = (p, size = 400) => p.img ? `src="img/p-${p.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
+function fillThumbs(root) { if (window.Thumb && INDEX) Thumb.fill(root || app, id => INDEX.products.find(x => x.id === id)); }
 // big products keep their prices in smaller files (per size, or size + pages); load the one we need
 async function ensurePrices(p, sel) {
   if (!p.chunks) return;
@@ -67,15 +78,16 @@ const SCENES_FOR = {
   'compliment-slips': () => 'table', 'ncr-pads': () => 'table', 'menus': () => 'table', 'greeting-cards': () => 'table',
   'presentation-folders': () => 'table'
 };
-const PREFER = ['A5', '85 x 55 mm', 'A2', 'Standard', '800 x 2000 mm', '150gsm Silk', '400gsm Silk', '170gsm Gloss', 'Double sided', 'No lamination', 'Square corners', 'Half fold', '130gsm Silk', '8 pages', 'Self cover', '120gsm', '2-part', '50 sets per pad', '350gsm Silk', '2 x 1 m', '440gsm PVC', 'Hemmed with eyelets', 'Glued', 'Matt lamination'];
+const PREFER = ['A5', '85 x 55 mm', 'A2', 'Standard', '800 x 2000 mm', '150gsm Silk', '400gsm Silk', '170gsm Gloss', 'Double sided', 'No lamination', 'Square corners', 'Half fold', '130gsm Silk', '8 pages', 'Self cover', '120gsm', '2-part', '200 pages per pad', '350gsm Silk', '2 x 1 m', '440gsm PVC', 'Hemmed with eyelets', 'Glued', 'Matt lamination'];
 function unitName(p, st) {
   if (p.id === 'ncr-pads' && st && st.sel && /^Loose/.test(st.sel['Sets per pad'] || '')) return 'NCR sets';
   return p.name.replace(/\b(?!NCR|PVC)([A-Z])([a-z]+)/g, (m, a, b) => a.toLowerCase() + b);
 }
-const PREFER_BY = { postcards: ['A6', '350gsm Silk', 'Double sided'], 'greeting-cards': ['A6', '350gsm Silk', 'Single sided'], 'presentation-folders': ['A4', 'Glued', 'Single sided'], 'ncr-pads': ['A4', '50 sets per pad'], menus: ['A4', 'Half fold', '250gsm Silk', 'Double sided'], 'folded-leaflets': ['A4', 'C-fold (roll fold)', '130gsm Silk'], booklets: ['A5', '8 pages', '130gsm Silk', 'Self cover'], letterheads: ['120gsm', 'Single sided'], 'compliment-slips': ['120gsm', 'Single sided'], 'pvc-banners': ['2 x 1 m', '440gsm PVC', 'Hemmed with eyelets'], 'table-talkers': ['A6'] };
+const PREFER_BY = { postcards: ['A6', '350gsm Silk', 'Double sided'], 'greeting-cards': ['A6', '350gsm Silk', 'Single sided'], 'presentation-folders': ['A4', 'Glued', 'Single sided'], 'ncr-pads': ['A4', '200 pages per pad'], menus: ['A4', 'Half fold', '250gsm Silk', 'Double sided'], 'folded-leaflets': ['A4', 'C-fold (roll fold)', '130gsm Silk'], booklets: ['A5', '8 pages', '130gsm Silk', 'Self cover'], letterheads: ['120gsm', 'Single sided'], 'compliment-slips': ['120gsm', 'Single sided'], 'pvc-banners': ['2 x 1 m', '440gsm PVC', 'Hemmed with eyelets'], 'table-talkers': ['A6'] };
 /* ---------------- size maths ---------------- */
 const ISO = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297], A5: [148, 210], A6: [105, 148], A7: [74, 105], DL: [99, 210], B0: [1000, 1400], B1: [707, 1000], B2: [500, 707], 'A4 Slim': [99, 297], 'A5 Slim': [74, 210] };
 function sizeMM(sel, pid) {
+  const GP = PROD[pid]; if (GP && GP.kind) { if (GP.mmOpt && GP.mm && GP.mm[sel[GP.mmOpt]]) return GP.mm[sel[GP.mmOpt]]; return GP.fixedMM || null; }
   const FIXED = { 'business-cards': '85 x 55 mm', letterheads: 'A4', 'compliment-slips': 'DL' };
   const s = sel.Size || sel['Flat size'] || FIXED[pid] || '';
   if (pid === 'presentation-folders') return { A4: [220, 310], A5: [153, 215], DL: [104, 215] }[s] || null;
@@ -175,6 +187,49 @@ function basketCtx(skipId) {
 }
 function lineSpec(l) { return Object.entries(l.sel).map(([k, v]) => v).join(' · '); }
 /* ---------------- views ---------------- */
+const CAT_ORDER = ['Flyers & leaflets', 'Folded leaflets', 'Booklets & brochures', 'Order of service', 'Business cards', 'Stationery', 'Cards & invitations', 'Posters', 'Large format & banners', 'Signs & boards', 'Stickers & labels', 'Menus & hospitality', 'Packaging', 'Event & table', 'Promotional & clothing'];
+function catList(ix) { const n = {}; ix.products.forEach(p => n[p.cat] = (n[p.cat] || 0) + 1); return Object.keys(n).sort((a, b) => (CAT_ORDER.indexOf(a) + 1 || 99) - (CAT_ORDER.indexOf(b) + 1 || 99)).map(c => ({ c, n: n[c] })); }
+const catSlug = c => encodeURIComponent(c);
+function searchBox(v = '') { return `<form class="psearch" role="search" onsubmit="return false"><label for="psq" class="vh">Search products</label><input id="psq" type="search" placeholder="Search ${INDEX ? INDEX.products.length : ''} products" value="${esc(v)}" autocomplete="off"></form>`; }
+/* ---------- search: names, synonyms and spec tags ---------- */
+// phrases people use → the words our products use (applied to the query before matching)
+const SYN = [
+  [/\b(roll ?ups?|pull ?ups?|pop ?ups? banners?|roller ?banners?|banner stands?)\b/g, 'roller banner'],
+  [/\b(visiting|calling|contact) cards?\b/g, 'business card'], [/\bbiz cards?\b/g, 'business card'],
+  [/\b(carbonless|ncr|invoice books?|receipt books?|duplicate books?|triplicate books?|order pads?)\b/g, 'ncr pad'],
+  [/\b(table covers?|table cloths?)\b/g, 'tablecloth'], [/\bflyers?\b/g, 'flyer leaflet'], [/\bleaflets?\b/g, 'flyer leaflet'],
+  [/\b(labels?)\b/g, 'sticker label'], [/\bstickers?\b/g, 'sticker label'], [/\b(brochures?|booklets?|catalogues?|magazines?)\b/g, 'booklet'],
+  [/\b(vinyl banners?|outdoor banners?)\b/g, 'pvc banner'], [/\b(pavement signs?|sandwich boards?|a ?frames?|a boards?)\b/g, 'a-board'],
+  [/\b(compliments? slips?)\b/g, 'compliment slip'], [/\b(headed paper|letter ?heads?)\b/g, 'letterhead'], [/\b(xmas)\b/g, 'christmas'],
+  [/\b(takeaway|take away) menus?\b/g, 'menu'], [/\b(mugs?|cups?) printing\b/g, 'mug'], [/\btote bags?\b/g, 'bag tote'],
+  [/\b(gift cards?|gift certificates?)\b/g, 'gift voucher'], [/\b(wedding stationery)\b/g, 'wedding'], [/\b(signage|signs)\b/g, 'sign'],
+  [/\bfoamex\b/g, 'foamex foam'], [/\bsoft ?touch\b/g, 'soft touch'], [/\bmatt?e?\b/g, 'matt'], [/\blaminated\b/g, 'lamination'],
+  [/\b(round|rounded) corners?\b/g, 'rounded corners'], [/\bspot ?uv\b/g, 'spot uv'], [/\bdouble[- ]sided\b/g, 'double sided'], [/\bsingle[- ]sided\b/g, 'single sided'],
+];
+const STOP = new Set(['a', 'an', 'the', 'and', 'for', 'of', 'with', 'my', 'me', 'i', 'some', 'printing', 'printed', 'print', 'custom', 'personalised', 'cheap', 'buy', 'x', 'mm', 'in', 'on', 'to']);
+const norm = t => t.toLowerCase().replace(/&/g, 'and').replace(/(\d)\s*x\s*(\d)/g, '$1 x $2').replace(/(\d+)\s*gsm/g, '$1gsm').replace(/[^a-z0-9 ]/g, ' ');
+const stem = w => w.length > 3 ? w.replace(/(ies)$/, 'y').replace(/([^s])s$/, '$1') : w;
+function qWords(q) { let n = ' ' + norm(q) + ' '; for (const [rx, to] of SYN) n = n.replace(rx, ' ' + to + ' '); n = norm(n); return [...new Set(n.split(/\s+/).filter(w => w && !STOP.has(w)).map(stem))]; }
+const hasW = (hay, w) => (' ' + hay + ' ').includes(' ' + w + ' ') || (w.length > 3 && hay.includes(w));
+function scoreP(p, q) {
+  const words = qWords(q); if (!words.length) return null;
+  const name = norm(p.name).split(/\s+/).map(stem).join(' '), cat = norm(p.cat).split(/\s+/).map(stem).join(' '), tags = norm(p.t || '').split(/\s+/).map(stem).join(' ');
+  let s = 0, spec = [];
+  if (norm(p.name).trim() === norm(q).trim()) s += 1000;
+  for (const w of words) {
+    if (hasW(name, w)) s += 40;
+    else if (hasW(cat, w)) s += 12;
+    else if (hasW(tags, w)) { s += 6; spec.push(w); }
+    else return null;
+  }
+  if (words.every(w => hasW(name, w))) s += 200;
+  if (name.startsWith(words[0])) s += 30;
+  return { s, spec };
+}
+function search(ix, q) { return ix.products.map(p => ({ p, r: scoreP(p, q) })).filter(x => x.r).sort((a, b) => b.r.s - a.r.s || a.p.name.localeCompare(b.p.name)); }
+function matches(p, q) { return !!scoreP(p, q); }
+const resultHref = (p, q, r) => '#/p/' + p.id + (r && r.spec.length ? '?q=' + encodeURIComponent(q) : '');
+function wireSearch(ix, onq) { const i = $('#psq'); if (!i) return; i.oninput = () => onq(i.value); }
 async function viewHome() {
   const ix = await index();
   const cats = [...new Set(ix.products.map(p => p.cat))];
@@ -186,25 +241,37 @@ async function viewHome() {
     <a class="btn" href="#/products">Browse products</a>
     <ul class="ticks"><li>See your design in action</li><li>Instant proof</li><li>Free spelling &amp; grammar check</li></ul>
   </section>
-  <section class="section center"><h2>Shop by category</h2>
-    <nav class="cat-row" aria-label="Categories">${cats.map(c => `<a href="#/products/${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}</nav></section>
-  <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.map(cardHTML).join('')}</div></section>
+  <section class="section center"><h2>Shop by category</h2>${searchBox()}<div id="hsr"></div>
+    <div class="cat-tiles">${catList(ix).map(({ c, n }) => { const first = ix.products.find(p => p.cat === c && p.img) || ix.products.find(p => p.cat === c); return `<a class="ctile" href="#/products/${catSlug(c)}"><img ${pimg(first, 240)} alt="" loading="lazy" width="120" height="120"><b>${esc(c)}</b><span>${n} product${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>
+    <p style="margin-top:14px"><a href="#/az">All ${ix.products.length} products A–Z</a></p></section>
+  <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.filter(p => p.img).map(cardHTML).join('')}</div></section>
   <section class="section">${designTile('home').replace('</div></aside>', '<a class="btn" href="#/products">Choose a product to start</a></div></aside>')}</section>`;
+  wireSearch(ix, q => { const L = q.trim().length > 1 ? search(ix, q).slice(0, 12) : []; $('#hsr').innerHTML = q.trim().length > 1 ? (L.length ? `<div class="grid">${L.map(x => cardHTML(x.p, resultHref(x.p, q, x.r))).join('')}</div>` : '<p class="empty-s">No products match that. <a href="#/az">See everything A–Z</a>.</p>') : ''; });
 }
-function cardHTML(p) {
-  return `<a class="card" href="#/p/${p.id}"><img src="img/p-${p.img}.webp" alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">From <b>${money(sell(p.from))}</b></div></div></a>`;
+function cardHTML(p, href) {
+  return `<a class="card" href="${href || '#/p/' + p.id}"><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">From <b>${money(sell(p.from))}</b></div></div></a>`;
 }
-async function viewProducts(cat) {
+async function viewProducts(cat, q0 = '') {
   const ix = await index(); cat = cat ? decodeURIComponent(cat) : '';
-  const cats = [...new Set(ix.products.map(p => p.cat))];
-  const list = ix.products.filter(p => !cat || p.cat === cat);
-  app.innerHTML = `<div class="center"><h1>${esc(cat || 'All products')}</h1></div>
-  <nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All</a>${cats.map(c => `<a href="#/products/${encodeURIComponent(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</a>`).join('')}</nav>
-  <div class="grid">${list.map(cardHTML).join('')}</div>
+  const list = ix.products.filter(p => !cat || p.cat === cat).sort((a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0) || a.name.localeCompare(b.name));
+  const CL = catList(ix);
+  app.innerHTML = `<div class="center"><h1>${esc(cat || 'All products')}</h1>${searchBox(q0).replace('class="psearch"', 'class="psearch big"')}</div>
+  <nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All <small>${ix.products.length}</small></a>${CL.map(({ c, n }) => `<a href="#/products/${catSlug(c)}" class="${c === cat ? 'on' : ''}">${esc(c)} <small>${n}</small></a>`).join('')}<a href="#/az">A–Z</a></nav>
+  <div class="grid" id="plist">${list.map(cardHTML).join('')}</div>
   <section class="section">${designTile('home').replace('</div></aside>', '<p class="dt-s" style="margin-top:8px">Pick a product above, then choose “Design it for me”.</p></div></aside>')}</section>`;
+  const show = q => { const L = q.trim() ? search(ix, q).filter(x => !cat || x.p.cat === cat).map(x => cardHTML(x.p, resultHref(x.p, q, x.r))) : list.map(p => cardHTML(p)); $('#plist').innerHTML = L.length ? L.join('') : '<p class="empty-s">No products match that. Try a shorter word, or <a href="#/az">see everything A–Z</a>.</p>'; };
+  wireSearch(ix, show); if (q0) show(q0);
+}
+function viewAZ() {
+  const ix = INDEX, by = {};
+  ix.products.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => { const L = /[a-z]/i.test(p.name[0]) ? p.name[0].toUpperCase() : '0–9'; (by[L] = by[L] || []).push(p); });
+  app.innerHTML = `<div class="center"><h1>All products A–Z</h1><p class="lede">${ix.products.length} products in ${catList(ix).length} categories.</p>${searchBox()}</div>
+  <nav class="az-jump" aria-label="Jump to letter">${Object.keys(by).map(l => `<a href="#az-${esc(l)}" onclick="document.getElementById('az-${esc(l)}').scrollIntoView();return false">${esc(l)}</a>`).join('')}</nav>
+  <div class="az" id="azl">${Object.entries(by).map(([l, ps]) => `<section id="az-${esc(l)}"><h2>${esc(l)}</h2><ul>${ps.map(p => `<li data-n="${esc(norm(p.name + ' ' + p.cat))}"><a href="#/p/${p.id}">${esc(p.name)}</a> <small>${esc(p.cat)} · from ${money(sell(p.from))}</small></li>`).join('')}</ul></section>`).join('')}</div>`;
+  wireSearch(ix, q => { app.querySelectorAll('#azl li').forEach(li => li.hidden = q.trim() && !matches({ name: li.textContent, cat: '', blurb: '' }, q)); app.querySelectorAll('#azl section').forEach(se => se.hidden = !se.querySelector('li:not([hidden])')); });
 }
 /* ---------- product page ---------- */
-async function viewProduct(id) {
+async function viewProduct(id, q = '') {
   let p; try { p = await product(id); } catch (e) { app.innerHTML = '<div class="empty"><h1>Product not found</h1><a href="#/products">See all products</a></div>'; return; }
   const keys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
   const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: null, artMode: 'upload', scene: 0, brief: {} };
@@ -212,17 +279,23 @@ async function viewProduct(id) {
   // default selection
   const pref = PREFER_BY[id] || [];
   const score = k => k.reduce((a, v) => a + (pref.includes(v) ? 3 : 0) + (PREFER.includes(v) ? 1 : 0), 0);
-  const def = keys.slice().sort((a, b) => score(b) - score(a))[0];
+  // a search like "A5 flyers 350gsm" opens with those options picked
+  const qw = q ? qWords(q) : [];
+  const vhit = v => qw.reduce((a, w) => a + (hasW(norm(v).split(/\s+/).map(stem).join(' '), w) ? (/\d/.test(w) ? 3 : 2) : 0), 0);
+  const qscore = k => qw.length ? k.reduce((a, v) => a + vhit(v), 0) * 100 : 0;
+  const def = keys.slice().sort((a, b) => (qscore(b) + score(b)) - (qscore(a) + score(a)))[0];
   p.opts.forEach((o, i) => st.sel[o] = def[i]);
   const valid = (sel) => keys.some(k => p.opts.every((o, i) => k[i] === sel[o]));
+  // the closest valid combination that keeps this choice (null when it already works)
+  function fixFor(o, v) {
+    const t = { ...st.sel, [o]: v }; if (valid(t)) return null;
+    const i0 = p.opts.indexOf(o);
+    const m = keys.filter(k => k[i0] === v).sort((a, b) => p.opts.filter((oo, i) => b[i] === t[oo]).length - p.opts.filter((oo, i) => a[i] === t[oo]).length)[0];
+    const r = {}; p.opts.forEach((oo, i) => r[oo] = m[i]); return r;
+  }
   function choose(o, v) {
-    st.sel[o] = v;
-    if (!valid(st.sel)) {
-      // keep this choice, fix the others to the closest valid combination
-      const i0 = p.opts.indexOf(o);
-      const m = keys.filter(k => k[i0] === v).sort((a, b) => p.opts.filter((oo, i) => a[i] === st.sel[oo]).length > p.opts.filter((oo, i) => b[i] === st.sel[oo]).length ? -1 : 1)[0];
-      p.opts.forEach((oo, i) => st.sel[oo] = m[i]);
-    }
+    const fx = fixFor(o, v);
+    st.sel[o] = v; if (fx) Object.assign(st.sel, fx);
     st.qty = null;
     if (st.files) reproof(); else render();
   }
@@ -242,7 +315,7 @@ async function viewProduct(id) {
     const my = ++rid; await ensurePrices(p, st.sel); if (my !== rid) return;
     const t = table(); const qs = Object.keys(t).map(Number).sort((a, b) => a - b);
     const ds = [...new Set(qs.flatMap(q => t[q].map(e => when(e).key)))].sort();
-    if (!st.qty || !t[st.qty]) st.qty = qs.find(q => q >= (id === 'roller-banners' || id === 'posters' ? 1 : 250)) || qs[0];
+    if (!st.qty || !t[st.qty]) st.qty = qs.find(q => q >= (id === 'roller-banners' || id === 'posters' ? 1 : p.dq || 250)) || qs[0];
     if (!st.days || !ds.includes(st.days)) st.days = ds[ds.length - 1];
     const cur = cell(t, st.qty, st.days);
     const W = cur ? when(cur) : null;
@@ -258,18 +331,21 @@ async function viewProduct(id) {
       <div class="gallery">
         <div class="main" id="g-main"></div>
         <div class="thumbs" id="g-thumbs"></div>
-        <div class="see"><b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>
+        <div class="see">${SCENES_FOR[id] || p.scene ? '<b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>' : '<b>Check your design</b><p>Upload your design below. We check it straight away and make your instant proof.</p>'}
           <button class="btn small ghost" id="go-upload" type="button">Upload my design</button>
           ${st.art && st.art.img ? '<button class="btn small" id="dl-mock" type="button" style="margin-left:6px">Download mock-up</button>' : ''}</div>
       </div>
       <div>
         <h1>${esc(p.name)}</h1>
         <p class="lede" style="margin-left:0">${esc(p.blurb)}</p>
-        ${p.opts.map((o, i) => `<div class="opt"><span class="ol">${esc(o)}</span><div class="chips" role="group" aria-label="${esc(o)}">${p.values[i].map(v => {
-          const test = { ...st.sel, [o]: v }; const ok = valid(test);
-          return `<button type="button" data-o="${esc(o)}" data-v="${esc(v)}" class="${st.sel[o] === v ? 'on' : ''}" ${ok ? '' : 'data-x="1" title="Not available with your other choices: picking it changes them"'} aria-pressed="${st.sel[o] === v}">${esc(v)}</button>`;
-        }).join('')}</div></div>`).join('')}
-        <div class="opt"><span class="ol">Quantity and delivery</span>
+        ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+        ${p.opts.map((o, i) => o === 'Option' && p.values[i].length === 1 ? '' : `<div class="opt"><label class="ol" for="o-${i}">${esc(o)}</label><div class="selw"><select id="o-${i}" class="osel" data-o="${esc(o)}">${p.values[i].map(v => {
+          const fix = fixFor(o, v);
+          const ch = fix ? p.opts.filter(oo => oo !== o && fix[oo] !== st.sel[oo]) : [];
+          return `<option value="${esc(v)}"${st.sel[o] === v ? ' selected' : ''}>${esc(v === '—' ? 'Not needed' : v)}${ch.length ? ' (changes ' + esc(ch.map(c => c.toLowerCase()).join(' and ')) + ')' : ''}</option>`;
+        }).join('')}</select></div></div>`).join('')}
+        <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
+        <div class="opt"><span class="ol">Price and delivery date</span>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small></th>`).join('')}</tr></thead>
           <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}</th>${ds.map(d => { const e = cell(t, q, d); if (!e) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(sell(x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(sell(x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${C.markup ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
@@ -287,16 +363,18 @@ async function viewProduct(id) {
     </div>`;
     // gallery: one scene that matches the selection
     const gm = $('#g-main'), th = $('#g-thumbs'); th.hidden = true;
-    const scene = (SCENES_FOR[id] || (() => null))(st.sel);
+    const scene = (SCENES_FOR[id] || (() => p.scene || null))(st.sel);
     const artSrc = st.art && st.art.url ? st.art.url : await sampleArt(p, st.sel, mm || [210, 297]);
     if (!document.body.contains(gm)) return;
     let stageEl;
     if (scene && Mockup.FLAT[scene]) stageEl = await Mockup.flatStage(scene, artSrc, (mm || [210, 297])[0], (mm || [210, 297])[1]);
     else if (scene) stageEl = await Mockup.stage(scene, artSrc, aspect);
-    else stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + p.img + '.webp', alt: p.name });
+    else if (p.img) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + p.img + '.webp', alt: p.name });
+    else { stageEl = Object.assign(document.createElement('img'), { alt: p.name, width: 800, height: 800 }); stageEl.style.cssText = 'width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block'; Thumb.get({ ...p, mm: p.mm }, 800).then(u => stageEl.src = u); }
     gm.innerHTML = ''; gm.appendChild(stageEl);
     // events
-    app.querySelectorAll('.chips button').forEach(b => b.onclick = () => choose(b.dataset.o, b.dataset.v));
+    app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => choose(b.dataset.o, b.value));
+    $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
     app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; render(); });
     $('#go-upload').onclick = () => { st.artMode = 'upload'; render(); setTimeout(() => { const f = $('#art-file'); f && f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
     const dm = $('#dl-mock'); if (dm) dm.onclick = () => { if (stageEl._canvas) Mockup.flatDownload(stageEl, 'my-' + p.id + '-mock-up.jpg'); else Mockup.download(scene, st.art.img, aspect, 'my-' + p.id + '-mock-up.jpg'); };
@@ -382,35 +460,17 @@ async function makeProof(files, pid, sel, name) {
 }
 const _logo = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'img/smr-graphics-print.svg'; });
 const _sampleCache = {};
+// Sample artwork for the mock-ups: the product's own name (never a size), in the product's fixed layout, at the true shape.
+const artLabel = p => p.name.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[:–].*$/, '').replace(/ & Leaflets$/, '').trim();
+const artVariant = p => { const e = INDEX && INDEX.products.find(x => x.id === p.id); return e && e.v != null ? e.v : 0; };
 async function sampleArt(p, sel, mm) {
-  const SZ = sel.Size || sel['Flat size'] || ({ letterheads: 'A4', 'compliment-slips': 'DL' })[p.id] || ''; const sq = SZ.match(/Square (\d+)/), dims = SZ.match(/^(\d+) x (\d+) mm$/);
-  const label = sq ? sq[1] + ' × ' + sq[1] : dims ? dims[1] + ' × ' + dims[2] : SZ && SZ.length <= 12 ? SZ : (p.id === 'business-cards' ? '85 × 55' : p.name.split(' ')[0]);
-  const ck = p.id + '|' + label + '|' + mm.join('x'); if (_sampleCache[ck]) return _sampleCache[ck];
+  const label = artLabel(p), v = artVariant(p);
+  const ck = p.id + '|' + v + '|' + mm.join('x'); if (_sampleCache[ck]) return _sampleCache[ck];
   await document.fonts.load('700 40px Poppins'); await document.fonts.load('600 20px Manrope');
-  const logo = await _logo;
-  const W = 1200, H = Math.round(1200 * mm[1] / mm[0]), u = Math.min(W, H) / 100, land = W > H;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  g.fillStyle = '#111114'; g.fillRect(0, 0, W, H);
-  if (W / H > 3) { // long banner layout: logo on the left, size + name on a band to the right
-    const gb = g.createLinearGradient(0, 0, W, H); gb.addColorStop(0, '#7bdc3c'); gb.addColorStop(1, '#10b981'); g.fillStyle = gb;
-    const x0 = W * .42; g.beginPath(); g.moveTo(x0 + H * .25, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(x0, H); g.fill();
-    if (logo) { let lh = H * .42, lw = lh * logo.naturalWidth / logo.naturalHeight; if (lw > W * .34) { lw = W * .34; lh = lw * logo.naturalHeight / logo.naturalWidth; } g.drawImage(logo, W * .04, (H - lh) / 2, lw, lh); }
-    g.fillStyle = '#0d1f14'; let f2 = H * .42; g.font = `700 ${f2}px Poppins`; while (g.measureText(label).width > W * .3) { f2 *= .9; g.font = `700 ${f2}px Poppins`; }
-    g.fillText(label, x0 + H * .35, H * .55);
-    g.font = `500 ${f2 * .34}px Poppins`; g.fillText(p.name.replace(/s$/, ''), x0 + H * .37, H * .55 + f2 * .5);
-    g.textAlign = 'right'; g.fillStyle = '#0d1f14'; g.font = `600 ${H * .1}px Manrope`; g.fillText('smrstudios.co.uk', W * .97, H * .9);
-    return (_sampleCache[ck] = c.toDataURL('image/jpeg', .9));
-  }
-  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#7bdc3c'); gr.addColorStop(1, '#10b981'); g.fillStyle = gr;
-  const t0 = H * (land ? .26 : .24), t1 = H * (land ? .78 : .74), sk = H * .045;
-  g.beginPath(); g.moveTo(0, t0 + sk); g.lineTo(W, t0); g.lineTo(W, t1 - sk); g.lineTo(0, t1); g.fill();
-  if (logo) { const lw = W * (land ? .44 : .62), lh = lw * logo.naturalHeight / logo.naturalWidth; g.drawImage(logo, W * .08, H * .07, lw, lh); }
-  g.fillStyle = '#9a9aa3'; g.font = `600 ${u * 1.6}px Manrope`; g.textAlign = 'right'; g.fillText('SAMPLE MOCK-UP', W * .92, H * .08 + u * 1.6); g.textAlign = 'left';
-  g.fillStyle = '#0d1f14'; let fs = u * 20; g.font = `700 ${fs}px Poppins`; while (g.measureText(label).width > W * .84) { fs *= .9; g.font = `700 ${fs}px Poppins`; }
-  g.fillText(label, W * .08, t0 + sk + (t1 - t0) * .42);
-  g.font = `500 ${u * 6.2}px Poppins`; g.fillText(p.name.replace(/s$/, '').replace(' & Leaflet', ''), W * .085, t0 + sk + (t1 - t0) * .42 + u * 11);
-  g.fillStyle = '#9a9aa3'; g.font = `400 ${u * 1.8}px Manrope`; g.fillText('Your artwork goes here.', W * .08, H - H * .055);
-  g.textAlign = 'right'; g.fillStyle = '#f4f4f2'; g.font = `600 ${u * 1.8}px Manrope`; g.fillText('smrstudios.co.uk', W * .92, H - H * .055);
+  const logos = await SMRArt.logos();
+  const W = mm[0] >= mm[1] ? 1600 : Math.round(1600 * mm[0] / mm[1]), H = Math.round(W * mm[1] / mm[0]);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  SMRArt.draw(c.getContext('2d'), 0, 0, W, H, v, logos, label, false);
   return (_sampleCache[ck] = c.toDataURL('image/jpeg', .9));
 }
 function wireArt(p, st, mm, render) {
@@ -476,7 +536,7 @@ function viewBasket() {
   const arrive = new Date(Math.max(...P.map(p => p.arrive)));
   const deadline = new Date(Math.min(...basket.map((l, i) => when(R.pick[i]).deadline)));
   app.innerHTML = `<div class="center"><h1>Your basket</h1></div>
-  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img src="img/p-${l.img}.webp" alt=""><div><b>${esc(l.name)}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · arrives ${fmtD(lineArrive(R, i))} if approved by ${fmtDeadline(when(R.pick[i]).deadline)}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
+  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img ${l.img ? `src="img/p-${l.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(l.pid)}" data-size="160"`} alt=""><div><b>${esc(l.name)}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · arrives ${fmtD(lineArrive(R, i))} if approved by ${fmtDeadline(when(R.pick[i]).deadline)}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
       <div class="acts"><button type="button" data-edit="${i}">Change</button><button type="button" data-rm="${i}">Remove</button></div></div><div class="lp">${money(lp(i))}</div></div>`).join('')}</div>
       ${basket.some(l => l.artMode !== 'design') ? designTile('basket').replace('</div></aside>', `<div class="dt-b">${basket.map((l, i) => l.artMode !== 'design' ? `<button type="button" class="btn small ghost" data-wantdesign="${i}">Design for ${esc(l.name)}</button>` : '').join('')}</div></div></aside>`) : ''}
       <p class="center" style="margin-top:16px"><a href="#/products">Continue shopping</a></p></div>
@@ -679,15 +739,37 @@ function viewHelp(k) {
   }[k] || ['Help', ''];
   app.innerHTML = `<div class="panel" style="max-width:760px;margin:0 auto"><h1 class="center">${H[0]}</h1>${H[1]}</div>`;
 }
+/* ---------------- header search (every page) ---------------- */
+(function () {
+  const f = $('#hsearch'), i = $('#hq'), box = $('#hres'); if (!f) return;
+  let t = 0;
+  const close = () => { box.hidden = true; i.setAttribute('aria-expanded', 'false'); };
+  async function run() {
+    const q = i.value; if (q.trim().length < 2) { close(); return; }
+    const ix = await index(); const L = search(ix, q).slice(0, 8);
+    box.innerHTML = L.length ? L.map(x => `<a role="option" class="hr" href="${resultHref(x.p, q, x.r)}"><img ${pimg(x.p, 120)} alt="" width="48" height="48"><span><b>${esc(x.p.name)}</b><small>${esc(x.p.cat)} · from ${money(sell(x.p.from))}</small></span></a>`).join('') + `<a class="hr all" href="#/search/${encodeURIComponent(q)}">See all results for “${esc(q)}”</a>`
+      : `<div class="hr none">No products match “${esc(q)}”. <a href="#/az">See everything A–Z</a></div>`;
+    box.hidden = false; i.setAttribute('aria-expanded', 'true'); fillThumbs(box);
+  }
+  i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 80); });
+  i.addEventListener('focus', () => { if (i.value.trim().length > 1) run(); });
+  f.addEventListener('submit', e => { e.preventDefault(); const q = i.value.trim(); if (!q) return; const first = box.querySelector('a.hr:not(.all)'); location.hash = '#/search/' + encodeURIComponent(q); close(); i.blur(); });
+  box.addEventListener('click', e => { if (e.target.closest('a')) { close(); i.blur(); } });
+  document.addEventListener('click', e => { if (!f.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
 /* ---------------- router ---------------- */
 async function routeTo() {
   try { await Promise.all([document.fonts.load('700 40px Poppins'), document.fonts.load('500 20px Poppins'), document.fonts.load('600 20px Manrope')]); } catch (e) { }
   const h = location.hash.replace(/^#\/?/, '').split('/');
   window.scrollTo(0, 0);
   try {
+    await index();
     if (!h[0]) await viewHome();
+    else if (h[0] === 'az') viewAZ();
     else if (h[0] === 'products') await viewProducts(h[1]);
-    else if (h[0] === 'p') await viewProduct(h[1]);
+    else if (h[0] === 'p') { const [pid, qs] = (h[1] || '').split('?'); await viewProduct(pid, qs ? new URLSearchParams(qs).get('q') || '' : ''); }
+    else if (h[0] === 'search') await viewProducts('', decodeURIComponent(h[1] || ''));
     else if (h[0] === 'basket') viewBasket();
     else if (h[0] === 'checkout') viewCheckout(h[1]);
     else if (h[0] === 'order') viewOrder(h[1]);
@@ -697,7 +779,10 @@ async function routeTo() {
   const h1 = app.querySelector('h1'); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
 }
 window.addEventListener('hashchange', routeTo);
+new MutationObserver(() => { if (app.querySelector('img[data-thumb]')) fillThumbs(); }).observe(app, { childList: true, subtree: true });
 // lines saved without entries can't be priced: drop them
 basket = basket.filter(l => l.entries && l.entries.length);
 badge(); routeTo();
+// read-only hooks for the automated checks
+window.__shopTest = { when, index, product, sizeMM, lineFee, C, search };
 })();

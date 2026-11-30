@@ -17,7 +17,7 @@ window.SHOP_CONFIG = {
     CPO: { name: 'Cheapest Print Online', fee: 0, bundle: false, together: true, note: 'Delivery included. Items in one order must share one turnaround and arrive together.' },
     BP:  { name: 'Banana Print', fee: 4.95, bundle: true, together: true, note: '£4.95 per complete order, any number of items (their FAQ). Multiple items dispatch with the slowest item.' },
     EE:  { name: 'Elegant Event Essentials', fee: 5, freeOverIncVat: 100, bundle: true, together: true, note: '£5 per order, free over £100 inc VAT' },
-    // Not used by any product yet. Their page data lists delivery at £9.99, or £14.99 next day: the higher figure is used until the owner confirms from an invoice.
+    // Vinyl Banners Printing: not used by any product yet (size calculator only). Their page data lists delivery at £9.99, or £14.99 next day: the higher figure is used until the owner confirms from an invoice.
     VB:  { name: 'Vinyl Banners Printing', fee: 14.99, bundle: false, note: 'Delivery £9.99 standard / £14.99 next day (their page data). £14.99 used until confirmed.' }
   },
   freeDelivery: true,

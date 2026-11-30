@@ -290,6 +290,7 @@ async function analyse(files, sp, onProgress) {
   }
   if (!job.issues.some(x => x.id.startsWith('fonts')) && job.pages.some(p => p.pdf && p.pdf.text.length)) pass('Fonts are included in the PDF');
   if (!job.issues.some(x => /^(near|tiny)/.test(x.id)) && sp.mm) pass('Text sits safely inside the edges');
+  if (!sp.mm) pass('This product has no standard print size, so our team checks your file against it by hand before anything is made');
   // say which pages each grouped problem is on
   if (job.pages.length > 1) job.issues.forEach(x => { const ps = [...new Set(x.where.map(w => w.page + 1))]; if (ps.length) x.title += ps.length === job.pages.length ? (ps.length === 2 && sp.pages === 2 ? ' (both sides)' : ps.length === 2 ? ' (pages 1 and 2)' : ' (every page)') : ps.length === 1 ? ` (page ${ps[0]})` : ` (pages ${ps.slice(0, -1).join(', ')} and ${ps[ps.length - 1]})`; });
   job.pages.forEach(p => { p.src = p.canvas.toDataURL('image/jpeg', .88); });
