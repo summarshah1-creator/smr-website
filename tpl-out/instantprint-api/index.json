@@ -1,0 +1,2885 @@
+{
+ "flyers-leaflets/148-square": {
+  "a3-2": {
+   "pid": "209",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "209",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "209",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "209",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "a7": {
+   "pid": "209",
+   "size": "A7 (74 x 105mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "209",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "209",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "209",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "wire-bound-booklets/148-square": {
+  "148-x-148mm-2": {
+   "pid": "155",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  }
+ },
+ "stapled-booklets/148-square": {
+  "148-x-148mm-2": {
+   "pid": "130",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  }
+ },
+ "posters/20x30": {
+  "30in-x-20in": {
+   "pid": "293",
+   "size": "30in x 20in",
+   "files": []
+  }
+ },
+ "perfect-bound-booklets/148-square": {
+  "148-x-148mm-2": {
+   "pid": "147",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  }
+ },
+ "stapled-booklets/210-square": {
+  "210-x-210mm": {
+   "pid": "131",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "posters/60x40": {
+  "60in-x-40in": {
+   "pid": "274",
+   "size": "60in x 40in",
+   "files": []
+  }
+ },
+ "posters/a0": {
+  "a0": {
+   "pid": "278",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  }
+ },
+ "perfect-bound-booklets/210-square": {
+  "210-x-210mm": {
+   "pid": "148",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "posters/a1": {
+  "a1-2": {
+   "pid": "292",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  }
+ },
+ "posters/40x30": {
+  "40in-x-30in": {
+   "pid": "271",
+   "size": "40in x 30in",
+   "files": []
+  }
+ },
+ "wire-bound-booklets/210-square": {
+  "210-x-210mm": {
+   "pid": "156",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "posters/a2": {
+  "a2-2": {
+   "pid": "291",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  }
+ },
+ "notepads/glued-deskpads": {
+  "a3-2": {
+   "pid": "174",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  }
+ },
+ "posters/a3": {
+  "a3-2": {
+   "pid": "289",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  }
+ },
+ "perfect-bound-booklets/a4": {
+  "a4": {
+   "pid": "141",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "flyers-leaflets/a4-slim": {
+  "a4-slim": {
+   "pid": "213",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  },
+  "a5-slim": {
+   "pid": "213",
+   "size": "A5 Slim (74 x 210mm)",
+   "files": []
+  }
+ },
+ "wire-bound-booklets/a4": {
+  "a4": {
+   "pid": "157",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "stapled-booklets/a4": {
+  "a4": {
+   "pid": "127",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "stapled-booklets/a5": {
+  "a5": {
+   "pid": "128",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "perfect-bound-booklets/a5": {
+  "a5": {
+   "pid": "144",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "wire-bound-booklets/a5": {
+  "a5": {
+   "pid": "158",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "display-accessories/a-frames": {
+  "574-x-400-2": {
+   "pid": "284",
+   "size": "A2",
+   "files": []
+  },
+  "820-x-574-2": {
+   "pid": "284",
+   "size": "A1",
+   "files": []
+  }
+ },
+ "perfect-bound-booklets/a6": {
+  "a6-2": {
+   "pid": "145",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "stapled-booklets/a6": {
+  "a6-2": {
+   "pid": "129",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "posters/backlit-posters": {
+  "a0": {
+   "pid": "286",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "286",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "286",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "30in-x-20in": {
+   "pid": "286",
+   "size": "30in x 20in",
+   "files": []
+  },
+  "40in-x-30in": {
+   "pid": "286",
+   "size": "40in x 30in",
+   "files": []
+  },
+  "60in-x-40in": {
+   "pid": "286",
+   "size": "60in x 40in",
+   "files": []
+  }
+ },
+ "wire-bound-booklets/a6": {
+  "a6-2": {
+   "pid": "159",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "business-stationery/bookmarks": {
+  "bookmark": {
+   "pid": "248",
+   "size": "Bookmark",
+   "files": []
+  }
+ },
+ "banners/cafe-barrier": {
+  "standard-1m-cafe-barrier-2": {
+   "pid": "124",
+   "size": "Standard Black 1m Cafe Barrier",
+   "files": [
+    {
+     "name": "1M_Standard_Cafe_Barrier.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/124/template/ea8cb2cf-47a5-496b-8093-64ba878caf67.pdf"
+    },
+    {
+     "name": "1M_Standard_Cafe_Barrier.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/124/template/221df736-0fc0-46e4-849f-9f27f1208a01.ai"
+    },
+    {
+     "name": "1M_Standard_Cafe_Barrier.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/124/template/9cc056dc-641d-4979-a5b2-c8bc5b72fe82.indd"
+    },
+    {
+     "name": "1M_Standard_Cafe_Barrier.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/124/template/12ef6b42-1762-4a94-85c2-a799a68a0935.pdf"
+    }
+   ]
+  }
+ },
+ "business-stationery/certificates": {
+  "a4": {
+   "pid": "249",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "perforation/centre-perforation": {
+  "a4": {
+   "pid": "275",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "275",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "275",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "menu-printing/c-fold-menus": {
+  "a4": {
+   "pid": "303",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "303",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "303",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "303",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "303",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "303",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "christmas-print/christmas-catalogues": {
+  "a4": {
+   "pid": "313",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "313",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "313",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "313",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "perforation/c-fold-perforation": {
+  "dl-2": {
+   "pid": "276",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "cards-and-invites/christmas-cards": {
+  "a5": {
+   "pid": "294",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "294",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "294",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "business-stationery/compliment-slips": {
+  "dl-2": {
+   "pid": "250",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "folded-leaflets/concertina-fold": {
+  "a5": {
+   "pid": "228",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "228",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "a4-slim": {
+   "pid": "228",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "228",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "christmas-print/christmas-gift-tags": {
+  "swing-tag": {
+   "pid": "314",
+   "size": "Swing Tag",
+   "files": []
+  },
+  "parcel-tag": {
+   "pid": "314",
+   "size": "Parcel Tag",
+   "files": []
+  }
+ },
+ "business-stationery/ncr-pads": {
+  "a3-2": {
+   "pid": "327",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "327",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "327",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "327",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "327",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "largeformat/crowd-barriers": {
+  "met-police-barrier-1500-x-1840": {
+   "pid": "104",
+   "size": "Met Police Barrier",
+   "files": [
+    {
+     "name": "Met_Police_Crowd_Barrier_Cover_Artwork_Template.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/104/template/cedb6f1c-5dd5-40e9-b1dd-3583639f7616.pdf"
+    },
+    {
+     "name": "Met_Police_Crowd_Barrier_Cover_Artwork_Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/104/template/1c0d26f0-b571-4ead-b0a4-671e011ec85c.ai"
+    },
+    {
+     "name": "Met_Police_Crowd_Barrier_Cover_Artwork_Template.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/104/template/6192562d-b412-48f0-8d7a-f4f7d0fb4f26.indd"
+    },
+    {
+     "name": "Met_Police_Crowd_Barrier_Cover_Artwork_Template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/104/template/4e390d35-414e-4b48-a641-d40dff966fc9.pdf"
+    }
+   ]
+  },
+  "standard-crowd-barrier-2220-x-1860": {
+   "pid": "104",
+   "size": "Standard Crowd Barrier",
+   "files": [
+    {
+     "name": "Standard_Crowd_Barrier_Cover_Artwork_Template.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/104/template/2aa931ae-4eeb-4f27-b334-ab880cc70b0c.pdf"
+    },
+    {
+     "name": "Standard_Crowd_Barrier_Cover_Artwork_Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/104/template/257a73c7-ef6f-45c3-bbaf-d30150a751e3.ai"
+    },
+    {
+     "name": "Standard_Crowd_Barrier_Cover_Artwork_Template.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/104/template/57453f15-f1b1-4c0a-b88e-9dbf232edf39.indd"
+    },
+    {
+     "name": "Standard_Crowd_Barrier_Cover_Artwork_Template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/104/template/bb4e22c7-0dc3-4dd6-a543-cb29188a9b43.pdf"
+    }
+   ]
+  },
+  "premium-crowd-barrier-2270-x-1940": {
+   "pid": "104",
+   "size": "Premium Crowd Barrier",
+   "files": [
+    {
+     "name": "Premium_Crowd_Barrier_Cover_Artwork_Template.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/104/template/a761eef8-904e-4b32-a529-96f054648842.pdf"
+    },
+    {
+     "name": "Premium_Crowd_Barrier_Cover_Artwork_Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/104/template/469927be-d75d-472f-91d3-d1c40ad7be34.ai"
+    },
+    {
+     "name": "Premium_Crowd_Barrier_Cover_Artwork_Template.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/104/template/c4a91800-49d9-4c7e-b934-8da13288f8cf.indd"
+    },
+    {
+     "name": "Premium_Crowd_Barrier_Cover_Artwork_Template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/104/template/ceadac75-03f8-45ef-9e68-70de2ee62d4d.pdf"
+    }
+   ]
+  }
+ },
+ "notepads/glued-notepads": {
+  "a4": {
+   "pid": "175",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "175",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "175",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "175",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "a7": {
+   "pid": "175",
+   "size": "A7 (74 x 105mm)",
+   "files": []
+  }
+ },
+ "presentation-folders/all": {
+  "oversized-a4-glued": {
+   "pid": "364",
+   "size": "Oversized A4 - Glued",
+   "files": []
+  },
+  "oversized-a5-glued": {
+   "pid": "364",
+   "size": "Oversized A5 - Glued",
+   "files": []
+  },
+  "oversized-a4-interlocking": {
+   "pid": "364",
+   "size": "Oversized A4 - Interlocking",
+   "files": []
+  },
+  "oversized-a4-interlocking-7mm-spine": {
+   "pid": "364",
+   "size": "Oversized A4 - Interlocking - 7mm Spine",
+   "files": []
+  },
+  "oversized-a5-interlocking-7mm-spine": {
+   "pid": "364",
+   "size": "Oversized A5 - Interlocking - 7mm Spine",
+   "files": []
+  },
+  "oversized-a4-interlocking-rounded-tabs-5mm": {
+   "pid": "364",
+   "size": "Oversized A4 - Interlocking - Rounded Tabs - 5mm",
+   "files": []
+  },
+  "oversized-a5-interlocking": {
+   "pid": "364",
+   "size": "Oversized A5 - Interlocking",
+   "files": []
+  },
+  "oversized-a4-interlocking-rounded-tabs-10mm": {
+   "pid": "364",
+   "size": "Oversized A4 - Interlocking - Rounded Tabs - 10mm",
+   "files": []
+  }
+ },
+ "folded-leaflets/cross-fold": {
+  "a4": {
+   "pid": "222",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "222",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "222",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "merchandise/mugs": {
+  "205-x-90mm": {
+   "pid": "347",
+   "size": "205 x 90mm",
+   "files": []
+  }
+ },
+ "diaries/diary-printing": {
+  "a4": {
+   "pid": "168",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "168",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "stapled-booklets/dl": {
+  "dl-2": {
+   "pid": "132",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "largeformat/double-sided-roller-banners": {
+  "2000-x-800mm-2": {
+   "pid": "201",
+   "size": "2000 x 800mm",
+   "files": []
+  }
+ },
+ "wire-bound-booklets/dl": {
+  "dl-2": {
+   "pid": "160",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "largeformat/exhibition-replacement-graphics": {
+  "2x3-exhibition-2692-x-2230": {
+   "pid": "345",
+   "size": "2x3 Graphic Replacement",
+   "files": [
+    {
+     "name": "Exhibition Display Stand 2x3 - IP.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/345/template/acf9b746-96bf-4160-9919-bb05542b3ed3.pdf"
+    },
+    {
+     "name": "Exhibition Display Stand 2x3 - IP.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/345/template/7094a8cd-5803-40c8-89d5-7a76a3316943.ai"
+    },
+    {
+     "name": "Exhibition Display Stand 2x3 - IP.idml",
+     "type": "INDD",
+     "key": "instantprint/product-pages/345/template/b6407be1-6c43-47e1-9e77-6507f84fdd82.idml"
+    },
+    {
+     "name": "Exhibition Display Stand 2x3 - IP.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/345/template/3c866b01-e276-4481-8dc3-1f686f2d5b47.pdf"
+    }
+   ]
+  },
+  "3x3-exhibition-3365-x-2230": {
+   "pid": "345",
+   "size": "3x3 Graphic Replacement",
+   "files": [
+    {
+     "name": "Exhibition Display Stand 3x3 - IP.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/345/template/08ce9ef7-affd-4cc7-a930-2c85cf9dd924.pdf"
+    },
+    {
+     "name": "Exhibition Display Stand 3x3 - IP.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/345/template/67849f18-85e2-42c1-8225-d3e4adda35fa.ai"
+    },
+    {
+     "name": "Exhibition Display Stand 3x3 - IP.idml",
+     "type": "INDD",
+     "key": "instantprint/product-pages/345/template/3d24bb03-d441-4c3e-963e-d6d40bba0583.idml"
+    },
+    {
+     "name": "Exhibition Display Stand 3x3 - IP.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/345/template/202bc3ac-07bf-4833-afe5-3e0603cb009c.pdf"
+    }
+   ]
+  },
+  "4x3-exhibition-4038-x-2230": {
+   "pid": "345",
+   "size": "4x3 Graphic Replacement",
+   "files": [
+    {
+     "name": "Exhibition Display Stand 4x3 - IP.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/345/template/638a402e-7a87-49a2-91d4-ef0987cf72bf.pdf"
+    },
+    {
+     "name": "Exhibition Display Stand 4x3 - IP.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/345/template/02b6a99b-96bf-4e7c-8bf1-80de997ce0b9.ai"
+    },
+    {
+     "name": "Exhibition Display Stand 4x3 - IP.idml",
+     "type": "INDD",
+     "key": "instantprint/product-pages/345/template/615aad52-6c18-4ce4-80b4-33cda1d06976.idml"
+    },
+    {
+     "name": "Exhibition Display Stand 4x3 - IP.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/345/template/1caa1025-bbbf-45c6-8789-feec3a77aae3.pdf"
+    }
+   ]
+  },
+  "podium-graphic-1810-x-785": {
+   "pid": "345",
+   "size": "Podium Graphic Replacement",
+   "files": [
+    {
+     "name": "Podium - IP.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/345/template/cdb1a70a-546d-4e10-abfe-9d51f82b5dfc.psd"
+    },
+    {
+     "name": "Podium - IP.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/345/template/dd4e9892-8274-467e-97e5-7b87ddda2fea.ai"
+    },
+    {
+     "name": "Podium - IP.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/345/template/3eafbadd-3a21-41a0-8555-9608a19dce31.indd"
+    },
+    {
+     "name": "Podium - IP.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/345/template/45fa9306-ed10-4fd3-9a41-2b366655937c.pdf"
+    }
+   ]
+  }
+ },
+ "packaging/paper-bags/flat-handle": {
+  "small-bag-twist": {
+   "pid": "189",
+   "size": "Small",
+   "files": []
+  },
+  "medium-bag-twist": {
+   "pid": "189",
+   "size": "Medium",
+   "files": []
+  },
+  "large-bag-twist": {
+   "pid": "189",
+   "size": "Large",
+   "files": []
+  },
+  "extra-large-flat-handle-bag-450x320x170-2": {
+   "pid": "189",
+   "size": "XLarge",
+   "files": []
+  }
+ },
+ "menu-printing/flat-menus": {
+  "a3-2": {
+   "pid": "264",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "264",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "264",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "264",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "cards-and-invites/foil-invitations": {
+  "a5": {
+   "pid": "257",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "257",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "257",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "flyers-leaflets/foil": {
+  "a4": {
+   "pid": "215",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "215",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "215",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "a7": {
+   "pid": "215",
+   "size": "A7 (74 x 105mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "215",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "215",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "215",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  },
+  "a4-slim": {
+   "pid": "215",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  },
+  "a5-slim": {
+   "pid": "215",
+   "size": "A5 Slim (74 x 210mm)",
+   "files": []
+  }
+ },
+ "folded-leaflets/all-folded": {
+  "a3-2": {
+   "pid": "227",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "227",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "227",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "227",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "227",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "227",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "227",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  },
+  "a4-slim": {
+   "pid": "227",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  }
+ },
+ "cards-and-invites/foil-postcards": {
+  "a5": {
+   "pid": "263",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "263",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "business-cards/folded": {
+  "bc": {
+   "pid": "267",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "calendars/folded-wall-planners": {
+  "a4": {
+   "pid": "188",
+   "size": "A4 (210 x 297mm)",
+   "files": [
+    {
+     "name": "a2-template (2).psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/188/template/063a17a3-b6ed-442f-beb6-f3091244055a.psd"
+    },
+    {
+     "name": "a2-ip.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/188/template/7c29c289-ce4c-4eb0-9b8e-8650a45293ce.ai"
+    },
+    {
+     "name": "a2-blank-template (3).indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/188/template/639cf960-8f59-4d4e-8704-05b62f3be3d6.indd"
+    },
+    {
+     "name": "a2-blank-template_landscape.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/188/template/b9f45fa5-5d6a-45fa-b339-35b3d5719883.pdf"
+    }
+   ]
+  },
+  "a5": {
+   "pid": "188",
+   "size": "A5 (148 x 210mm)",
+   "files": [
+    {
+     "name": "a3-blank-template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/188/template/eefa1434-46da-47c7-b756-9694326be4e8.psd"
+    },
+    {
+     "name": "a3-blank-template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/188/template/7a5c08bd-1666-4e21-b85e-e45baa10aea4.ai"
+    },
+    {
+     "name": "a3-blank-template.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/188/template/adc52f55-8d7a-4287-8d8c-d798288aaacc.indd"
+    },
+    {
+     "name": "a3-blank-template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/188/template/9b077bb1-c7b0-4d8b-8874-60064794bc8f.pdf"
+    }
+   ]
+  }
+ },
+ "gifting/folded-wrapping-paper": {
+  "a4": {
+   "pid": "268",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "268",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "orders-of-service/funerals": {
+  "a4": {
+   "pid": "171",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "171",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "packaging/paper-bags/handleless": {
+  "small-bag-twist": {
+   "pid": "197",
+   "size": "Small",
+   "files": []
+  },
+  "large-bag-twist": {
+   "pid": "197",
+   "size": "Large",
+   "files": []
+  }
+ },
+ "largeformat/heras-fence-cover": {
+  "3375-x-1780-2": {
+   "pid": "116",
+   "size": "3375 x 1780 Heras Fence Cover",
+   "files": []
+  },
+  "2050-x-1780-2": {
+   "pid": "116",
+   "size": "2050 x 1780 Heras Fence Vehicle Gate Cover",
+   "files": []
+  },
+  "1050-x-1780": {
+   "pid": "116",
+   "size": "1050 x 1780 Heras Fence Pedestrian Gate Cover",
+   "files": []
+  }
+ },
+ "cards-and-invites/invitations": {
+  "a5": {
+   "pid": "256",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "256",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "256",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "business-stationery/letterheads": {
+  "a4": {
+   "pid": "251",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "laser-engraved-bottles-test": {
+  "110-x-45mm-2": {
+   "pid": "371",
+   "size": "110 x 45mm",
+   "files": [
+    {
+     "name": "cove-500ml-bottle-45x110mm-template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/371/template/f5c23f4b-d196-4002-94f4-57afc2e8cbbc.psd"
+    },
+    {
+     "name": "cove-500ml-bottle-45x110mm-template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/371/template/c339ae87-3d4f-4478-81b9-e24ae4665fe2.ai"
+    },
+    {
+     "name": "cove-500ml-bottle-45x110mm-template.idml",
+     "type": "INDD",
+     "key": "instantprint/product-pages/371/template/7ca1dbe9-9295-4fc5-8458-587e8a4ca7db.idml"
+    },
+    {
+     "name": "cove-500ml-bottle-45x110mm-template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/371/template/582243db-d70f-491e-950e-2fbfc6e700db.pdf"
+    }
+   ]
+  }
+ },
+ "magazines/magazine-printing": {
+  "a4": {
+   "pid": "172",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "172",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "172",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "next-day-printing/correx-signage": {
+  "a0": {
+   "pid": "237",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "237",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "237",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "237",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "237",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "next-day-printing/roller-banners": {
+  "2000-x-800mm-2": {
+   "pid": "204",
+   "size": "2000 x 800mm",
+   "files": []
+  }
+ },
+ "next-day-printing/half-fold-leaflets": {
+  "a4": {
+   "pid": "230",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "230",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "next-day-printing/posters": {
+  "a0": {
+   "pid": "283",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "283",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "283",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "283",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "283",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "next-day-printing/stapled-booklets": {
+  "a6-2": {
+   "pid": "151",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "151",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "151",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  }
+ },
+ "next-day-printing/c-fold-leaflets": {
+  "dl-2": {
+   "pid": "232",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "next-day-printing/flyers-leaflets": {
+  "a3-2": {
+   "pid": "217",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "217",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "217",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "217",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "business-stationery/note-cards": {
+  "a6-2": {
+   "pid": "252",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "paper-bags/all": {
+  "small-bag-twist": {
+   "pid": "342",
+   "size": "Small",
+   "files": []
+  },
+  "medium-bag-twist": {
+   "pid": "342",
+   "size": "Medium",
+   "files": []
+  },
+  "large-bag-twist": {
+   "pid": "342",
+   "size": "Large",
+   "files": []
+  },
+  "bottle-bag-twist-2": {
+   "pid": "342",
+   "size": "Bottle",
+   "files": []
+  }
+ },
+ "perforation/ticket-perforation": {
+  "dl-2": {
+   "pid": "277",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "notebooks/notebook-printing": {
+  "a4": {
+   "pid": "173",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "173",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "next-day-printing/z-fold-leaflets": {
+  "dl-2": {
+   "pid": "233",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "largeformat/pvc-banners": {
+  "3m-x-1m": {
+   "pid": "71",
+   "size": "3m x 1m",
+   "files": []
+  },
+  "2m-x-1m-2": {
+   "pid": "71",
+   "size": "2m x 1m",
+   "files": []
+  },
+  "2-5m-x-1m": {
+   "pid": "71",
+   "size": "2.5m x 1m",
+   "files": []
+  }
+ },
+ "folded-leaflets/roll-fold": {
+  "a5": {
+   "pid": "225",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "225",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "225",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "a4-slim": {
+   "pid": "225",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  }
+ },
+ "cards-and-invites/postcards": {
+  "a5": {
+   "pid": "260",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "260",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "gifting/wrapping-paper": {
+  "a1-2": {
+   "pid": "254",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "254",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  }
+ },
+ "largeformat/premium-roller-banners": {
+  "2000-x-1000mm-2": {
+   "pid": "202",
+   "size": "1m Wide (1000 x 2000mm)",
+   "files": []
+  }
+ },
+ "largeformat/strut-cards": {
+  "a4": {
+   "pid": "192",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "192",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "banners/stretch-fabric-displays": {
+  "2m-straight": {
+   "pid": "86",
+   "size": "Straight - M - 2280 \u00d7 2000mm",
+   "files": [
+    {
+     "name": "2000mm_x_2280mm_Stretch_Fabric_Display Stand_Artwork_Template.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/86/template/4e31c852-1485-4684-84ba-30ab693137f8.pdf"
+    },
+    {
+     "name": "2000mm_x_2280mm_Stretch_Fabric_Display Stand_Artwork_Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/86/template/85d9d4c2-a751-4778-bfae-9d4f6c0a68df.ai"
+    },
+    {
+     "name": "2000mm_x_2280mm_Stretch_Fabric_Display Stand_Artwork_Template.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/86/template/06b7d85c-8309-46b3-8939-59af93f13488.indd"
+    },
+    {
+     "name": "2000mm_x_2280mm_Stretch_Fabric_Display Stand_Artwork_Template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/86/template/287bc813-88bf-4f97-8b05-21430a4e57fd.pdf"
+    }
+   ]
+  }
+ },
+ "banners/stretch-banner": {
+  "0-8m-fabric-banner-800-x-2280-2": {
+   "pid": "103",
+   "size": "Stretch Banner - 2280 \u00d7 800mm",
+   "files": [
+    {
+     "name": "800x2280mm Stretch Banner Standard.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/103/template/ed2eb393-1185-4878-bd24-6e7aa65b7608.ai"
+    },
+    {
+     "name": "800x2280mm Stretch Banner Standard.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/103/template/5d8d3968-245e-4f6f-9bdf-0c88730d9db1.indd"
+    },
+    {
+     "name": "800x2280mm Stretch Banner Standard.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/103/template/f69d64ee-d545-431a-bbf6-94b3d16a92f5.pdf"
+    }
+   ]
+  }
+ },
+ "largeformat/table-talkers": {
+  "a6-2": {
+   "pid": "193",
+   "size": "A6 (105 x 148mm)",
+   "files": [
+    {
+     "name": "A6 Table Talker template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/193/template/4cc4c0be-1ee6-4eed-816c-ff981388b0c2.psd"
+    },
+    {
+     "name": "A6 Table Talker template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/193/template/46152069-cd6f-45d7-b5fb-16751d574a16.ai"
+    },
+    {
+     "name": "A6 Table Talker template blank.pdf",
+     "type": "INDD",
+     "key": "instantprint/product-pages/193/template/a5fc9df2-20af-4138-970f-1741320fb3d4.pdf"
+    },
+    {
+     "name": "A6 Table Talker template blank.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/193/template/003c749e-71da-457b-9676-8e4b371cb5de.pdf"
+    }
+   ]
+  },
+  "dl-2": {
+   "pid": "193",
+   "size": "DL (99 x 210mm)",
+   "files": [
+    {
+     "name": "DL Table Talker template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/193/template/338e9174-7206-4c4b-b2b3-537f69ced0de.psd"
+    },
+    {
+     "name": "DL Table Talker template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/193/template/7c79551f-8f8b-4b38-b3ba-bc0268fcb1b8.ai"
+    },
+    {
+     "name": "DL Table Talker template.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/193/template/317d8102-6f16-4b30-a7ba-5b3620b98a2e.indd"
+    },
+    {
+     "name": "DL Table Talker template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/193/template/8a09beb8-8bd5-4180-a230-2459d377a737.pdf"
+    }
+   ]
+  }
+ },
+ "largeformat/tent-cards": {
+  "540-x-148": {
+   "pid": "194",
+   "size": "A5",
+   "files": [
+    {
+     "name": "540 x 148 (A5).pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/194/template/8579ca02-4e47-45ed-922d-ed17bda17ee4.pdf"
+    },
+    {
+     "name": "540 x 148 (A5).pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/194/template/1ccfb66e-1fdf-4b86-bfe9-018f673e1b34.pdf"
+    },
+    {
+     "name": "540 x 148 (A5).pdf",
+     "type": "AI",
+     "key": "instantprint/product-pages/194/template/73dca703-5800-4dfc-ac12-feef82741c21.pdf"
+    },
+    {
+     "name": "540 x 148 (A5).pdf",
+     "type": "INDD",
+     "key": "instantprint/product-pages/194/template/a96c3c4f-7fdd-42b2-8433-147da9083501.pdf"
+    }
+   ]
+  },
+  "416-x-105": {
+   "pid": "194",
+   "size": "A6",
+   "files": [
+    {
+     "name": "416 x 105 (A6).pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/194/template/88bcab3c-e90f-4a89-b449-55bbe4f0e073.pdf"
+    },
+    {
+     "name": "416 x 105 (A6).pdf",
+     "type": "AI",
+     "key": "instantprint/product-pages/194/template/0aa8ab8c-c2a3-4ceb-a449-4a3888554c90.pdf"
+    },
+    {
+     "name": "416 x 105 (A6).pdf",
+     "type": "INDD",
+     "key": "instantprint/product-pages/194/template/e41362ab-30ec-4857-98be-b575fa5d1d51.pdf"
+    },
+    {
+     "name": "416 x 105 (A6).pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/194/template/28a2a8f1-ebc0-4bce-a1c5-2a3a4bf1bf28.pdf"
+    }
+   ]
+  }
+ },
+ "calendars/wall-calendar-printing": {
+  "a3-2": {
+   "pid": "185",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "185",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "185",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "stickers-and-labels/window-stickers": {
+  "600x450mm": {
+   "pid": "80",
+   "size": "450 x 600mm",
+   "files": []
+  },
+  "900x600mm": {
+   "pid": "80",
+   "size": "600 x 900mm",
+   "files": []
+  },
+  "1200x1000mm": {
+   "pid": "80",
+   "size": "1000 x 1200mm",
+   "files": []
+  },
+  "2000-x-1000mm-2": {
+   "pid": "80",
+   "size": "1m Wide (1000 x 2000mm)",
+   "files": []
+  }
+ },
+ "stickers-and-labels/window-clings": {
+  "600x450mm": {
+   "pid": "79",
+   "size": "450 x 600mm",
+   "files": []
+  },
+  "900x600mm": {
+   "pid": "79",
+   "size": "600 x 900mm",
+   "files": []
+  },
+  "1200x1000mm": {
+   "pid": "79",
+   "size": "1000 x 1200mm",
+   "files": []
+  },
+  "2000-x-1000mm-2": {
+   "pid": "79",
+   "size": "1m Wide (1000 x 2000mm)",
+   "files": []
+  }
+ },
+ "signage/selfie-frames": {
+  "a1-2": {
+   "pid": "239",
+   "size": "A1 (594 x 841mm)",
+   "files": [
+    {
+     "name": "Selfie_Frame A1 rad corners.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/239/template/c112aae4-00c9-49a6-bdf1-3b62988b17f4.psd"
+    },
+    {
+     "name": "Selfie_Frame A1 rad corners.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/239/template/61539fb3-64a9-4c81-a479-2526444cb89c.ai"
+    },
+    {
+     "name": "Selfie_Frame A1 rad corners.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/239/template/68c7c886-e4fa-412c-9598-ca0951e08f08.indd"
+    },
+    {
+     "name": "Selfie_Frame A1 rad corners.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/239/template/b59e7f9c-cec2-46a4-a0cf-1feeb0c99e91.pdf"
+    }
+   ]
+  }
+ },
+ "flyers-leaflets/spot-uv": {
+  "a4": {
+   "pid": "216",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "216",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "216",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "a7": {
+   "pid": "216",
+   "size": "A7 (74 x 105mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "216",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "216",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "216",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  },
+  "a4-slim": {
+   "pid": "216",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  },
+  "a5-slim": {
+   "pid": "216",
+   "size": "A5 Slim (74 x 210mm)",
+   "files": []
+  }
+ },
+ "largeformat/wide-roller-banner": {
+  "2000-x-1000mm-2": {
+   "pid": "203",
+   "size": "1m Wide (1000 x 2000mm)",
+   "files": []
+  }
+ },
+ "folded-leaflets/z-fold": {
+  "a4": {
+   "pid": "221",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "221",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "221",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "221",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "221",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "221",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "flyers-leaflets/210-square": {
+  "a3-2": {
+   "pid": "210",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "210",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "210",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "210",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "a7": {
+   "pid": "210",
+   "size": "A7 (74 x 105mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "210",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "210",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "210",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "flyers-leaflets/a3": {
+  "a3-2": {
+   "pid": "212",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  }
+ },
+ "flyers-leaflets/a4": {
+  "a3-2": {
+   "pid": "205",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "205",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "205",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "205",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "a7": {
+   "pid": "205",
+   "size": "A7 (74 x 105mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "205",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "205",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "205",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "posters/a4": {
+  "a4": {
+   "pid": "290",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "flyers-leaflets/a5": {
+  "a4-slim": {
+   "pid": "206",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  },
+  "a5-slim": {
+   "pid": "206",
+   "size": "A5 Slim (74 x 210mm)",
+   "files": []
+  }
+ },
+ "signage/aluminium-signs": {
+  "a0": {
+   "pid": "234",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "234",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "234",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "234",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  }
+ },
+ "largeformat/bollard-covers": {
+  "1185-x-1122mm": {
+   "pid": "198",
+   "size": "1185 x 1122mm",
+   "files": [
+    {
+     "name": "ip_bollard-cover.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/198/template/357f8fef-4451-4e28-9f37-ffa1e6f8e9a4.pdf"
+    },
+    {
+     "name": "ip_bollard-cover.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/198/template/48aec4c0-e71a-463b-ab6b-e964dec3a01c.ai"
+    },
+    {
+     "name": "ip_bollard-cover.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/198/template/db0d0112-66ce-4ef1-8483-01c574417017.indd"
+    },
+    {
+     "name": "ip_bollard-cover.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/198/template/de9f9bf6-d2a2-450c-8504-681456473cf1.pdf"
+    }
+   ]
+  }
+ },
+ "stickers-and-labels/bottles-cans": {
+  "37-square-2": {
+   "pid": "20",
+   "size": "37 Square",
+   "files": []
+  },
+  "45-square": {
+   "pid": "20",
+   "size": "45 Square",
+   "files": []
+  },
+  "80-x-45-rectangle-2": {
+   "pid": "20",
+   "size": "80 x 45 Rectangle",
+   "files": []
+  },
+  "88-x-63-rectangle-2": {
+   "pid": "20",
+   "size": "88 x 63 Rectangle",
+   "files": []
+  },
+  "110-x-75-rectangle-2": {
+   "pid": "20",
+   "size": "110 x 75 Rectangle",
+   "files": []
+  },
+  "140-x-94-rectangle-2": {
+   "pid": "20",
+   "size": "140 x 94 Rectangle",
+   "files": []
+  },
+  "37-circle": {
+   "pid": "20",
+   "size": "37 Circle",
+   "files": []
+  },
+  "50-circle": {
+   "pid": "20",
+   "size": "50 Circle",
+   "files": []
+  },
+  "51-circle": {
+   "pid": "20",
+   "size": "51 Circle",
+   "files": []
+  },
+  "76-circle": {
+   "pid": "20",
+   "size": "76 Circle",
+   "files": []
+  },
+  "88-circle": {
+   "pid": "20",
+   "size": "88 Circle",
+   "files": []
+  }
+ },
+ "signage/cardboard-signs": {
+  "a0": {
+   "pid": "235",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "235",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "235",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "235",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "235",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "folded-leaflets/c-fold": {
+  "a4": {
+   "pid": "220",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "220",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "220",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "220",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "220",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "220",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "christmas-print/christmas-gift-vouchers": {
+  "dl-2": {
+   "pid": "311",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "stickers-and-labels/circle": {
+  "37-circle": {
+   "pid": "21",
+   "size": "37 Circle",
+   "files": [
+    {
+     "name": "37mm Circle Sticker Blank Template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/21/template/e5689ef8-7f1a-4bec-a5a9-48c688c8369d.psd"
+    },
+    {
+     "name": "37mm Circle Sticker Blank Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/21/template/55b3b50f-97aa-4e8a-8051-33728f9519a4.ai"
+    },
+    {
+     "name": "37mm Circle Sticker Blank Template.idml",
+     "type": "INDD",
+     "key": "instantprint/product-pages/21/template/0c2baf63-fdf9-4b87-919f-c34654908a3a.idml"
+    },
+    {
+     "name": "37mm Circle Sticker Blank Template (2).pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/21/template/131a6847-ef2b-4403-8230-a360b1a0f551.pdf"
+    }
+   ]
+  },
+  "50-circle": {
+   "pid": "21",
+   "size": "50 Circle",
+   "files": [
+    {
+     "name": "50mm Circle Sticker (1).psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/21/template/f07ed6e9-7611-4839-8ebe-d5fc5f827529.psd"
+    },
+    {
+     "name": "50mm Circle Sticker (2).ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/21/template/9888e61d-6181-437f-968e-43308348c8d4.ai"
+    },
+    {
+     "name": "50mm Circle Sticker.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/21/template/47e1c462-f6fe-4f91-b725-4bce16a54549.indd"
+    },
+    {
+     "name": "50mm Circle Sticker (1).pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/21/template/2441f7ac-4a5e-496b-ba4c-de7c628ec53c.pdf"
+    }
+   ]
+  },
+  "76-circle": {
+   "pid": "21",
+   "size": "76 Circle",
+   "files": [
+    {
+     "name": "76mm Circle Sticker Blank Template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/21/template/67c60f28-d371-42fd-ac47-59a95395e3c4.psd"
+    },
+    {
+     "name": "76mm Circle Sticker Blank Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/21/template/4571f6b9-d276-463c-89ba-983a43531fbf.ai"
+    },
+    {
+     "name": "76mm Circle Sticker Blank Template.idml",
+     "type": "INDD",
+     "key": "instantprint/product-pages/21/template/d5a859d7-b71a-4c14-af77-6573f2ecd7a4.idml"
+    },
+    {
+     "name": "76mm Circle Sticker Blank Template (1).pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/21/template/9cdfb60c-44ac-4228-84fe-d3966aeeffd0.pdf"
+    }
+   ]
+  },
+  "88-circle": {
+   "pid": "21",
+   "size": "88 Circle",
+   "files": [
+    {
+     "name": "88mm Circle Sticker (1).ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/21/template/3a60f454-0c34-4f18-b0b6-b498dde8bfd2.ai"
+    },
+    {
+     "name": "88mm Circle Sticker (1).indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/21/template/53eff6ae-f235-4a08-ac30-c2fdc5a84a86.indd"
+    },
+    {
+     "name": "88mm Circle Sticker (1).pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/21/template/05c8cd83-84f6-4033-8a7f-e27a10e653cd.pdf"
+    },
+    {
+     "name": "88mm Circle Sticker.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/21/template/a8d1170d-24b1-43eb-9c3b-5d3faa145679.psd"
+    }
+   ]
+  }
+ },
+ "stickers-and-labels/transparent": {
+  "45-square": {
+   "pid": "26",
+   "size": "45 Square",
+   "files": []
+  },
+  "37-square-2": {
+   "pid": "26",
+   "size": "37 Square",
+   "files": []
+  },
+  "37-circle": {
+   "pid": "26",
+   "size": "37 Circle",
+   "files": []
+  },
+  "50-circle": {
+   "pid": "26",
+   "size": "50 Circle",
+   "files": []
+  },
+  "51-circle": {
+   "pid": "26",
+   "size": "51 Circle",
+   "files": []
+  },
+  "76-circle": {
+   "pid": "26",
+   "size": "76 Circle",
+   "files": []
+  },
+  "80-x-45-rectangle-2": {
+   "pid": "26",
+   "size": "80 x 45 Rectangle",
+   "files": []
+  },
+  "88-circle": {
+   "pid": "26",
+   "size": "88 Circle",
+   "files": []
+  },
+  "88-x-63-rectangle-2": {
+   "pid": "26",
+   "size": "88 x 63 Rectangle",
+   "files": []
+  },
+  "110-x-75-rectangle-2": {
+   "pid": "26",
+   "size": "110 x 75 Rectangle",
+   "files": []
+  },
+  "140-x-94-rectangle-2": {
+   "pid": "26",
+   "size": "140 x 94 Rectangle",
+   "files": []
+  }
+ },
+ "signage/correx-signs": {
+  "a0": {
+   "pid": "236",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "236",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "236",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "236",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "236",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "calendars/desk-calendar-printing": {
+  "a5": {
+   "pid": "181",
+   "size": "A5 (148 x 210mm)",
+   "files": [
+    {
+     "name": "2027 A5 Desk Calendar.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/181/template/3d628eb5-f70d-4b6a-84b1-84c4aa89b270.pdf"
+    },
+    {
+     "name": "2027 A5 Desk Calendar.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/181/template/1543236b-bdab-4e11-b115-a6f267524ca9.ai"
+    },
+    {
+     "name": "2027 A5 Desk Calendar.idml",
+     "type": "INDD",
+     "key": "instantprint/product-pages/181/template/5fea0d13-0b52-4ce9-b711-861c77a425a5.idml"
+    },
+    {
+     "name": "2027 A5 Desk Calendar.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/181/template/b5ee1e5c-cf34-4b8d-9edb-e57432e0cf74.pdf"
+    }
+   ]
+  },
+  "dl-2": {
+   "pid": "181",
+   "size": "DL (99 x 210mm)",
+   "files": [
+    {
+     "name": "2027 DL Desk Calendar.pdf",
+     "type": "PSD",
+     "key": "instantprint/product-pages/181/template/53bc719b-73e9-4621-9a2d-a8b95bef7aed.pdf"
+    },
+    {
+     "name": "2027 DL Desk Calendar.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/181/template/5d4be6d8-c678-4bac-ac5f-aa446435c9cc.ai"
+    },
+    {
+     "name": "2027 DL Desk Calendar.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/181/template/9e013ae3-4dd9-4833-ac46-dc8379ff43b6.indd"
+    },
+    {
+     "name": "2027 DL Desk Calendar.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/181/template/0d75f804-5b68-4a3c-8525-8fa1e188a87e.pdf"
+    }
+   ]
+  }
+ },
+ "largeformat/desktop-roller-banners": {
+  "a3-2": {
+   "pid": "200",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  }
+ },
+ "stickers-and-labels/decals": {
+  "60x60mm": {
+   "pid": "153",
+   "size": "Small (60mm)",
+   "files": []
+  },
+  "100-x-100": {
+   "pid": "153",
+   "size": "Medium (100mm)",
+   "files": []
+  },
+  "150x150mm": {
+   "pid": "153",
+   "size": "Large (150mm)",
+   "files": []
+  },
+  "60-x-40-2": {
+   "pid": "153",
+   "size": "Small (60 x 40mm)",
+   "files": []
+  },
+  "100-x-60": {
+   "pid": "153",
+   "size": "Medium (100 x 60mm)",
+   "files": []
+  },
+  "150-x-100": {
+   "pid": "153",
+   "size": "Large (150 x 100mm)",
+   "files": []
+  }
+ },
+ "business-cards/economy": {
+  "bc": {
+   "pid": "243",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "feather-flags/feather-flag-printing": {
+  "small-teardrop-1515-x-687": {
+   "pid": "105",
+   "size": "Small Flag",
+   "files": []
+  }
+ },
+ "calendars/wall-planners": {
+  "a1-2": {
+   "pid": "187",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "187",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  }
+ },
+ "signage/foam-signs": {
+  "a0": {
+   "pid": "238",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "238",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "238",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "238",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "238",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "business-cards/foil": {
+  "bc": {
+   "pid": "245",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "cards-and-invites/foil-greetings-cards": {
+  "a5": {
+   "pid": "262",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "262",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "262",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  }
+ },
+ "stickers-and-labels/food-hospitality": {
+  "80-x-45-rectangle-2": {
+   "pid": "14",
+   "size": "80 x 45 Rectangle",
+   "files": []
+  },
+  "88-x-63-rectangle-2": {
+   "pid": "14",
+   "size": "88 x 63 Rectangle",
+   "files": []
+  },
+  "110-x-75-rectangle-2": {
+   "pid": "14",
+   "size": "110 x 75 Rectangle",
+   "files": []
+  },
+  "140-x-94-rectangle-2": {
+   "pid": "14",
+   "size": "140 x 94 Rectangle",
+   "files": []
+  },
+  "37-square-2": {
+   "pid": "14",
+   "size": "37 Square",
+   "files": []
+  },
+  "45-square": {
+   "pid": "14",
+   "size": "45 Square",
+   "files": []
+  },
+  "37-circle": {
+   "pid": "14",
+   "size": "37 Circle",
+   "files": []
+  },
+  "50-circle": {
+   "pid": "14",
+   "size": "50 Circle",
+   "files": []
+  },
+  "51-circle": {
+   "pid": "14",
+   "size": "51 Circle",
+   "files": []
+  },
+  "76-circle": {
+   "pid": "14",
+   "size": "76 Circle",
+   "files": []
+  },
+  "88-circle": {
+   "pid": "14",
+   "size": "88 Circle",
+   "files": []
+  }
+ },
+ "menu-printing/half-fold-menus": {
+  "a3-2": {
+   "pid": "266",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "266",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "266",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "266",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "266",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "266",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "266",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  },
+  "a4-slim": {
+   "pid": "266",
+   "size": "A4 Slim (105 x 297mm)",
+   "files": []
+  }
+ },
+ "cards-and-invites/greeting-cards": {
+  "a5": {
+   "pid": "259",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "259",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "259",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  }
+ },
+ "flyers-leaflets/vouchers": {
+  "dl-2": {
+   "pid": "219",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "business-cards/loyalty-cards": {
+  "bc": {
+   "pid": "247",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "signage/magnetic-signs": {
+  "a1-2": {
+   "pid": "241",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "241",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "241",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a4": {
+   "pid": "241",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "stickers-and-labels/metallic": {
+  "80-x-45-rectangle-2": {
+   "pid": "24",
+   "size": "80 x 45 Rectangle",
+   "files": []
+  },
+  "88-x-63-rectangle-2": {
+   "pid": "24",
+   "size": "88 x 63 Rectangle",
+   "files": []
+  },
+  "110-x-75-rectangle-2": {
+   "pid": "24",
+   "size": "110 x 75 Rectangle",
+   "files": []
+  },
+  "140-x-94-rectangle-2": {
+   "pid": "24",
+   "size": "140 x 94 Rectangle",
+   "files": []
+  },
+  "37-square-2": {
+   "pid": "24",
+   "size": "37 Square",
+   "files": []
+  },
+  "45-square": {
+   "pid": "24",
+   "size": "45 Square",
+   "files": []
+  },
+  "37-circle": {
+   "pid": "24",
+   "size": "37 Circle",
+   "files": []
+  },
+  "50-circle": {
+   "pid": "24",
+   "size": "50 Circle",
+   "files": []
+  },
+  "51-circle": {
+   "pid": "24",
+   "size": "51 Circle",
+   "files": []
+  },
+  "88-circle": {
+   "pid": "24",
+   "size": "88 Circle",
+   "files": []
+  },
+  "76-circle": {
+   "pid": "24",
+   "size": "76 Circle",
+   "files": []
+  }
+ },
+ "next-day-printing/letterheads": {
+  "a4": {
+   "pid": "255",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "laser-engraved-pens-test": {
+  "52-x-7mm": {
+   "pid": "372",
+   "size": "52 x 7mm",
+   "files": []
+  }
+ },
+ "next-day-printing/business-cards": {
+  "bc": {
+   "pid": "244",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "next-day-printing/invitations": {
+  "a5": {
+   "pid": "258",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "258",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ },
+ "stickers-and-labels/packaging": {
+  "80-x-45-rectangle-2": {
+   "pid": "4",
+   "size": "80 x 45 Rectangle",
+   "files": []
+  },
+  "88-x-63-rectangle-2": {
+   "pid": "4",
+   "size": "88 x 63 Rectangle",
+   "files": []
+  },
+  "110-x-75-rectangle-2": {
+   "pid": "4",
+   "size": "110 x 75 Rectangle",
+   "files": []
+  },
+  "140-x-94-rectangle-2": {
+   "pid": "4",
+   "size": "140 x 94 Rectangle",
+   "files": []
+  },
+  "37-square-2": {
+   "pid": "4",
+   "size": "37 Square",
+   "files": []
+  },
+  "45-square": {
+   "pid": "4",
+   "size": "45 Square",
+   "files": []
+  },
+  "37-circle": {
+   "pid": "4",
+   "size": "37 Circle",
+   "files": []
+  },
+  "50-circle": {
+   "pid": "4",
+   "size": "50 Circle",
+   "files": []
+  },
+  "51-circle": {
+   "pid": "4",
+   "size": "51 Circle",
+   "files": []
+  },
+  "76-circle": {
+   "pid": "4",
+   "size": "76 Circle",
+   "files": []
+  },
+  "88-circle": {
+   "pid": "4",
+   "size": "88 Circle",
+   "files": []
+  }
+ },
+ "posters/test": {
+  "a4": {
+   "pid": "359",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a3-2": {
+   "pid": "359",
+   "size": "A3 (297 x 420mm)",
+   "files": []
+  },
+  "a2-2": {
+   "pid": "359",
+   "size": "A2 (420 x 594mm)",
+   "files": []
+  },
+  "a1-2": {
+   "pid": "359",
+   "size": "A1 (594 x 841mm)",
+   "files": []
+  },
+  "a0": {
+   "pid": "359",
+   "size": "A0 (841 x 1189mm)",
+   "files": []
+  },
+  "60in-x-40in": {
+   "pid": "359",
+   "size": "60in x 40in",
+   "files": []
+  },
+  "30in-x-20in": {
+   "pid": "359",
+   "size": "30in x 20in",
+   "files": []
+  },
+  "40in-x-30in": {
+   "pid": "359",
+   "size": "40in x 30in",
+   "files": []
+  }
+ },
+ "business-cards/premium": {
+  "bc": {
+   "pid": "242",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "largeformat/rollerbanners": {
+  "2000-x-800mm-2": {
+   "pid": "199",
+   "size": "2000 x 800mm",
+   "files": []
+  }
+ },
+ "stickers-and-labels/rectangle": {
+  "80-x-45-rectangle-2": {
+   "pid": "41",
+   "size": "80 x 45 Rectangle",
+   "files": []
+  },
+  "88-x-63-rectangle-2": {
+   "pid": "41",
+   "size": "88 x 63 Rectangle",
+   "files": []
+  },
+  "110-x-75-rectangle-2": {
+   "pid": "41",
+   "size": "110 x 75 Rectangle",
+   "files": []
+  },
+  "140-x-94-rectangle-2": {
+   "pid": "41",
+   "size": "140 x 94 Rectangle",
+   "files": []
+  }
+ },
+ "stickers-and-labels/square": {
+  "37-square-2": {
+   "pid": "23",
+   "size": "37 Square",
+   "files": [
+    {
+     "name": "37mm Square Sticker Blank Template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/23/template/82b7d6ff-2ee5-4f60-9fcd-4903f2f84d1c.psd"
+    },
+    {
+     "name": "37mm Square Sticker Blank Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/23/template/13007b8a-2914-46e3-8551-d7c07444ecf6.ai"
+    },
+    {
+     "name": "37mm Square Sticker.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/23/template/ae2cb439-58ae-479e-a160-36c9da7337fe.indd"
+    },
+    {
+     "name": "37mm Square Sticker.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/23/template/c31d8b2e-dc1b-44a7-9495-2b31b83eb37f.pdf"
+    }
+   ]
+  },
+  "45-square": {
+   "pid": "23",
+   "size": "45 Square",
+   "files": [
+    {
+     "name": "45mm Square Sticker Blank Template.psd",
+     "type": "PSD",
+     "key": "instantprint/product-pages/23/template/19c744de-97f3-4cbe-978c-832fad9046cc.psd"
+    },
+    {
+     "name": "45mm Square Sticker Blank Template.ai",
+     "type": "AI",
+     "key": "instantprint/product-pages/23/template/46faf8d6-e661-4f8c-9b34-4b6d37068367.ai"
+    },
+    {
+     "name": "45mm Square Sticker Blank Template.indd",
+     "type": "INDD",
+     "key": "instantprint/product-pages/23/template/e2de0fbe-2394-4d1c-9321-1621a5788b54.indd"
+    },
+    {
+     "name": "45mm Square Sticker Blank Template.pdf",
+     "type": "PDF",
+     "key": "instantprint/product-pages/23/template/b7a5a7cf-002e-4d69-b1e1-1ba8388807e2.pdf"
+    }
+   ]
+  }
+ },
+ "business-cards/spot-uv": {
+  "bc": {
+   "pid": "246",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "teardrop-flags/teardrop-flag-printing": {
+  "small-teardrop-1515-x-687": {
+   "pid": "107",
+   "size": "Small Flag",
+   "files": []
+  }
+ },
+ "weddings/wedding-menus": {
+  "a5": {
+   "pid": "309",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "309",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "309",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  }
+ },
+ "weddings/place-names": {
+  "bc": {
+   "pid": "305",
+   "size": "BC",
+   "files": []
+  }
+ },
+ "menu-printing/z-fold-menus": {
+  "a4": {
+   "pid": "302",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  },
+  "a5": {
+   "pid": "302",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  },
+  "a6-2": {
+   "pid": "302",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  },
+  "dl-2": {
+   "pid": "302",
+   "size": "DL (99 x 210mm)",
+   "files": []
+  },
+  "148-x-148mm-2": {
+   "pid": "302",
+   "size": "Square (148 x 148mm)",
+   "files": []
+  },
+  "210-x-210mm": {
+   "pid": "302",
+   "size": "Square (210 x 210mm)",
+   "files": []
+  }
+ },
+ "notepads/memo-pads": {
+  "a5": {
+   "pid": "176",
+   "size": "A5 (148 x 210mm)",
+   "files": []
+  }
+ },
+ "orders-of-service/order-of-service-printing": {
+  "a4": {
+   "pid": "169",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "notepads/to-do-lists": {
+  "a4": {
+   "pid": "177",
+   "size": "A4 (210 x 297mm)",
+   "files": []
+  }
+ },
+ "weddings/save-the-dates": {
+  "a6-2": {
+   "pid": "306",
+   "size": "A6 (105 x 148mm)",
+   "files": []
+  }
+ }
+}
