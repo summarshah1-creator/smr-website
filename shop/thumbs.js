@@ -68,9 +68,7 @@
       lines.forEach((l, i) => g.fillText(l, tx, first + i * fs * 1.12));
       if (!small && !long && h > 120) {
         const f2 = Math.max(7, u * 2.4); g.font = `600 ${f2}px Manrope, sans-serif`; g.fillStyle = v === 3 ? '#6b716a' : sub;
-        g.textAlign = 'left'; g.fillText('Your artwork goes here.', x + w * .08, y + h - h * .05);
-        g.textAlign = 'right'; g.fillText('smrstudios.co.uk', x + w * .92, y + h - h * .05);
-        g.fillText('SAMPLE MOCK-UP', x + w * .92, y + h * .045 + f2);
+        g.textAlign = 'right'; g.fillText('smrgraphics.co.uk', x + w * .92, y + h - h * .05);
       }
     }
     g.restore();
