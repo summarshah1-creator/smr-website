@@ -23,7 +23,7 @@ for pid, urls in pages.items():
             if len(b) < 15000: continue
             ext = 'png' if b[:4] == b'\x89PNG' else 'webp' if b[8:12] == b'WEBP' else 'jpg'
             slug = re.sub(r'[^a-z0-9]+', '-', urllib.parse.urlparse(u).path.lower()).strip('-')[-40:]
-            open(f'ref-out/{pid}/{slug}-{hashlib.md5(c.encode()).hexdigest()[:6]}.{ext}', 'wb').write(b); n += 1
-            if n >= 6: break
+            os.makedirs(f'ref-out/{pid}/{slug}', exist_ok=True); open(f'ref-out/{pid}/{slug}/{hashlib.md5(c.encode()).hexdigest()[:6]}.{ext}', 'wb').write(b); n += 1
+            if n >= 8: break
         log.append(f'{pid} {u} -> {n} images')
 open('ref-out/LOG.txt', 'w').write('\n'.join(log) + '\n'); print('\n'.join(log))

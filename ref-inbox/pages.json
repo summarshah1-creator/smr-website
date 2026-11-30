@@ -1,137 +1,888 @@
 {
- "caf-barrier-banners": [
-  "https://www.instantprint.co.uk/banners/cafe-barrier"
- ],
- "crowd-barrier-covers": [
-  "https://www.instantprint.co.uk/largeformat/crowd-barriers"
- ],
- "printed-mugs-tumblers": [
-  "https://www.banana-print.co.uk/personalised-mugs/",
-  "https://www.instantprint.co.uk/merchandise/mugs",
-  "https://www.solopress.com/cups-mugs/300ml-plastic/",
-  "https://www.solopress.com/cups-mugs/330ml-ceramic-colour-pop/",
-  "https://www.solopress.com/cups-mugs/330ml-ceramic/",
-  "https://www.solopress.com/cups-mugs/340ml-ceramic/",
-  "https://www.solopress.com/cups-mugs/350ml-ceramic/",
-  "https://www.solopress.com/cups-mugs/350ml-plastic/",
-  "https://www.solopress.com/cups-mugs/400ml-insulated/",
-  "https://www.solopress.com/cups-mugs/410ml-insulated/",
-  "https://www.solopress.com/cups-mugs/plastic-tumblers/"
- ],
- "exhibition-replacement-graphics": [
-  "https://www.instantprint.co.uk/largeformat/exhibition-replacement-graphics"
- ],
- "light-boxes": [
-  "https://www.instantprint.co.uk/banners/light-box",
-  "https://www.solopress.com/light-boxes/backlit-posters/",
-  "https://www.solopress.com/light-boxes/counters/",
-  "https://www.solopress.com/light-boxes/display-graphics/",
-  "https://www.solopress.com/light-boxes/economy-displays/",
-  "https://www.solopress.com/light-boxes/frames-with-backlit-posters/",
-  "https://www.solopress.com/light-boxes/frames/",
-  "https://www.solopress.com/light-boxes/premium-displays/"
- ],
- "fabric-displays": [
-  "https://www.instantprint.co.uk/banners/stretch-banner",
-  "https://www.instantprint.co.uk/banners/stretch-fabric-displays",
-  "https://www.solopress.com/fabric-displays/bannerbows/",
-  "https://www.solopress.com/fabric-displays/snake-banners/",
-  "https://www.solopress.com/fabric-displays/stretch-fabric-displays/",
-  "https://www.solopress.com/fabric-displays/wave-banners/"
- ],
- "bollard-covers": [
-  "https://www.instantprint.co.uk/largeformat/bollard-covers"
- ],
- "flags": [
-  "https://www.instantprint.co.uk/feather-flags/feather-flag-printing",
-  "https://www.instantprint.co.uk/teardrop-flags/teardrop-flag-printing",
-  "https://www.solopress.com/flags/crest/",
-  "https://www.solopress.com/flags/desktop/",
-  "https://www.solopress.com/flags/edge/",
-  "https://www.solopress.com/flags/feather/",
-  "https://www.solopress.com/flags/hand-waving/",
-  "https://www.solopress.com/flags/teardrop/"
- ],
- "exhibition-stands": [
-  "https://www.solopress.com/exhibition-stands/literature-stands/",
-  "https://www.solopress.com/exhibition-stands/pop-up-displays/"
- ],
- "promotional-pens": [
-  "https://www.solopress.com/corporate-pens/economy/",
-  "https://www.solopress.com/corporate-pens/premium/",
-  "https://www.solopress.com/eco-friendly-pens/cardboard-pen-hyde/",
-  "https://www.solopress.com/metal-pens/ball-pen-amble/",
-  "https://www.solopress.com/metal-pens/ball-pen-stone/",
-  "https://www.solopress.com/metal-pens/parker-jotter/",
-  "https://www.solopress.com/promotional-pens/holt/",
-  "https://www.solopress.com/promotional-pens/leek/",
-  "https://www.solopress.com/promotional-pens/looe/",
-  "https://www.solopress.com/promotional-pens/prescot/",
-  "https://www.solopress.com/promotional-pens/sandy/",
-  "https://www.solopress.com/stylus-pens/ball-pen-wigan/"
- ],
- "usb-sticks": [
-  "https://www.solopress.com/usb-sticks/metal-usb-stick/",
-  "https://www.solopress.com/usb-sticks/usb-doming/",
-  "https://www.solopress.com/usb-sticks/usb-key/"
- ],
- "power-banks": [
-  "https://www.solopress.com/power-banks/1200-mah/",
-  "https://www.solopress.com/power-banks/2200-mah/",
-  "https://www.solopress.com/power-banks/4000-mah/",
-  "https://www.solopress.com/power-banks/biodegradable/",
-  "https://www.solopress.com/power-banks/wheat-straw/"
- ],
- "sunglasses": [
-  "https://www.solopress.com/sunglasses/kids/",
-  "https://www.solopress.com/sunglasses/microfibre-pouches/",
-  "https://www.solopress.com/sunglasses/recycled-plastic-wood/",
-  "https://www.solopress.com/sunglasses/recycled-plastic/",
-  "https://www.solopress.com/sunglasses/round/",
-  "https://www.solopress.com/sunglasses/solid-colour/",
-  "https://www.solopress.com/sunglasses/sport/",
-  "https://www.solopress.com/sunglasses/white-temple/"
- ],
- "partition-screens": [
-  "https://www.solopress.com/roller-banners/partition-screens/"
- ],
- "printed-water-bottles": [
-  "https://www.solopress.com/water-bottles/400ml-stainless-steel/",
-  "https://www.solopress.com/water-bottles/500ml-insulated/",
-  "https://www.solopress.com/water-bottles/500ml-shaker/",
-  "https://www.solopress.com/water-bottles/500ml-sport-dome-lid/",
-  "https://www.solopress.com/water-bottles/500ml-sport/",
-  "https://www.solopress.com/water-bottles/650ml-recycled-dome-lid/",
-  "https://www.solopress.com/water-bottles/650ml-recycled-flip-lid/",
-  "https://www.solopress.com/water-bottles/650ml-recycled-screw-cap/",
-  "https://www.solopress.com/water-bottles/650ml-recycled-spout-lid/",
-  "https://www.solopress.com/water-bottles/650ml-shaker/",
-  "https://www.solopress.com/water-bottles/650ml-sport-flip-lid/",
-  "https://www.solopress.com/water-bottles/650ml-sport/",
-  "https://www.solopress.com/water-bottles/650ml-tritan/",
-  "https://www.solopress.com/water-bottles/740ml-infuser/",
-  "https://www.solopress.com/water-bottles/770ml-stainless-steel/"
- ],
- "cushions": [
-  "https://www.solopress.com/seating/cushions/"
- ],
- "cube-seats": [
-  "https://www.solopress.com/seating/cube-seats/"
- ],
- "wireless-chargers": [
-  "https://www.solopress.com/wireless-chargers/bamboo-fabric/",
-  "https://www.solopress.com/wireless-chargers/large/",
-  "https://www.solopress.com/wireless-chargers/small/"
- ],
- "ice-scrapers": [
-  "https://www.solopress.com/ice-scrapers/credit-card/",
-  "https://www.solopress.com/ice-scrapers/recycled/",
-  "https://www.solopress.com/ice-scrapers/triangular/"
- ],
- "magnetic-calendars": [
-  "https://www.banana-print.co.uk/magnetic-calendars/"
- ],
- "personalised-keyrings": [
-  "https://www.banana-print.co.uk/personalised-keyrings/"
- ]
+"flyers": [
+"https://www.cheapestprintonline.co.uk/A3-DS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A3-DS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A3-DS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A3-DS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/A3-SS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A3-SS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A3-SS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A3-SS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/A4-DS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A4-DS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A4-DS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A4-DS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/A4-DS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/A4-SS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A4-SS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A4-SS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A4-SS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/A4-SS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/A5-DS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A5-DS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A5-DS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A5-DS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/A5-DS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/A5-SS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A5-SS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A5-SS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A5-SS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/A5-SS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/A6-DS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A6-DS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A6-DS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A6-DS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/A6-DS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/A6-SS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/A6-SS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/A6-SS-FLYERS-170",
+"https://www.cheapestprintonline.co.uk/A6-SS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/A6-SS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/DL-DS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/DL-DS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/DL-DS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/DL-DS-FLYERS-300U",
+"https://www.cheapestprintonline.co.uk/DL-SS-FLYERS-120U",
+"https://www.cheapestprintonline.co.uk/DL-SS-FLYERS-130",
+"https://www.cheapestprintonline.co.uk/DL-SS-FLYERS-300",
+"https://www.cheapestprintonline.co.uk/DL-SS-FLYERS-300U",
+"https://www.instantprint.co.uk/flyers-leaflets/148-square",
+"https://www.instantprint.co.uk/flyers-leaflets/210-square",
+"https://www.instantprint.co.uk/flyers-leaflets/a3",
+"https://www.instantprint.co.uk/flyers-leaflets/a4",
+"https://www.instantprint.co.uk/flyers-leaflets/a4-slim",
+"https://www.instantprint.co.uk/flyers-leaflets/a5",
+"https://www.instantprint.co.uk/flyers-leaflets/foil",
+"https://www.instantprint.co.uk/flyers-leaflets/spot-uv",
+"https://www.solopress.com/flyers-leaflets/a3/",
+"https://www.solopress.com/flyers-leaflets/a4/",
+"https://www.solopress.com/flyers-leaflets/a5/",
+"https://www.solopress.com/flyers-leaflets/a6/",
+"https://www.solopress.com/flyers-leaflets/a7/",
+"https://www.solopress.com/flyers-leaflets/bond/",
+"https://www.solopress.com/flyers-leaflets/dl/",
+"https://www.solopress.com/flyers-leaflets/foil/",
+"https://www.solopress.com/flyers-leaflets/gloss/",
+"https://www.solopress.com/flyers-leaflets/kraft/",
+"https://www.solopress.com/flyers-leaflets/pulp/",
+"https://www.solopress.com/flyers-leaflets/spot-uv/",
+"https://www.solopress.com/flyers-leaflets/square/",
+"https://www.solopress.com/green/eco-friendly-flyers-leaflets/"
+],
+"wire-bound-booklets": [
+"https://www.banana-print.co.uk/wirobound-booklets/",
+"https://www.instantprint.co.uk/wire-bound-booklets/148-square",
+"https://www.instantprint.co.uk/wire-bound-booklets/210-square",
+"https://www.instantprint.co.uk/wire-bound-booklets/a4",
+"https://www.instantprint.co.uk/wire-bound-booklets/a5",
+"https://www.instantprint.co.uk/wire-bound-booklets/a6",
+"https://www.instantprint.co.uk/wire-bound-booklets/dl"
+],
+"booklets": [
+"https://www.cheapestprintonline.co.uk/products/booklets/a4",
+"https://www.cheapestprintonline.co.uk/products/booklets/a5",
+"https://www.cheapestprintonline.co.uk/products/booklets/a6",
+"https://www.cheapestprintonline.co.uk/products/booklets/dl",
+"https://www.cheapestprintonline.co.uk/products/booklets/sq148",
+"https://www.cheapestprintonline.co.uk/products/booklets/sq210",
+"https://www.instantprint.co.uk/christmas-print/christmas-catalogues",
+"https://www.instantprint.co.uk/magazines/magazine-printing",
+"https://www.instantprint.co.uk/next-day-printing/stapled-booklets",
+"https://www.instantprint.co.uk/stapled-booklets/148-square",
+"https://www.instantprint.co.uk/stapled-booklets/210-square",
+"https://www.instantprint.co.uk/stapled-booklets/a4",
+"https://www.instantprint.co.uk/stapled-booklets/a5",
+"https://www.instantprint.co.uk/stapled-booklets/a6",
+"https://www.instantprint.co.uk/stapled-booklets/dl",
+"https://www.solopress.com/green-stapled-brochures/a4/",
+"https://www.solopress.com/green-stapled-brochures/a5/",
+"https://www.solopress.com/green-stapled-brochures/a6/",
+"https://www.solopress.com/green-stapled-brochures/dl/",
+"https://www.solopress.com/green-stapled-brochures/square/",
+"https://www.solopress.com/magazines/stapled/",
+"https://www.solopress.com/stapled-brochures/a4/",
+"https://www.solopress.com/stapled-brochures/a5/",
+"https://www.solopress.com/stapled-brochures/a6/",
+"https://www.solopress.com/stapled-brochures/dl/",
+"https://www.solopress.com/stapled-brochures/square/"
+],
+"posters": [
+"https://www.cheapestprintonline.co.uk/4-SHEET-POSTER-150",
+"https://www.cheapestprintonline.co.uk/4-SHEET-POSTER-300",
+"https://www.cheapestprintonline.co.uk/A0-POSTER-150",
+"https://www.cheapestprintonline.co.uk/A0-POSTER-300",
+"https://www.cheapestprintonline.co.uk/A1-POSTER-150",
+"https://www.cheapestprintonline.co.uk/A1-POSTER-300",
+"https://www.cheapestprintonline.co.uk/A2-POSTER-150",
+"https://www.cheapestprintonline.co.uk/A2-POSTER-300",
+"https://www.cheapestprintonline.co.uk/A3-POSTER-150",
+"https://www.cheapestprintonline.co.uk/A3-POSTER-300",
+"https://www.cheapestprintonline.co.uk/A4-POSTER-150",
+"https://www.cheapestprintonline.co.uk/A4-POSTER-300",
+"https://www.cheapestprintonline.co.uk/B1-POSTER-150",
+"https://www.cheapestprintonline.co.uk/B1-POSTER-300",
+"https://www.cheapestprintonline.co.uk/B2-POSTER-150",
+"https://www.cheapestprintonline.co.uk/B2-POSTER-300",
+"https://www.cheapestprintonline.co.uk/CROWN-POSTER-150",
+"https://www.cheapestprintonline.co.uk/CROWN-POSTER-300",
+"https://www.cheapestprintonline.co.uk/QUAD-POSTER-150",
+"https://www.cheapestprintonline.co.uk/QUAD-POSTER-300",
+"https://www.cheapestprintonline.co.uk/ROYAL-POSTER-150",
+"https://www.cheapestprintonline.co.uk/ROYAL-POSTER-300",
+"https://www.instantprint.co.uk/posters/20x30",
+"https://www.instantprint.co.uk/posters/40x30",
+"https://www.instantprint.co.uk/posters/60x40",
+"https://www.instantprint.co.uk/posters/a0",
+"https://www.instantprint.co.uk/posters/a1",
+"https://www.instantprint.co.uk/posters/a2",
+"https://www.instantprint.co.uk/posters/a3",
+"https://www.instantprint.co.uk/posters/a4",
+"https://www.instantprint.co.uk/posters/backlit-posters",
+"https://www.solopress.com/green/eco-friendly-posters/",
+"https://www.solopress.com/posters/20x30/",
+"https://www.solopress.com/posters/30x40/",
+"https://www.solopress.com/posters/40x60/",
+"https://www.solopress.com/posters/a0/",
+"https://www.solopress.com/posters/a1-strip/",
+"https://www.solopress.com/posters/a1/",
+"https://www.solopress.com/posters/a2-strip/",
+"https://www.solopress.com/posters/a2/",
+"https://www.solopress.com/posters/a3-strip/",
+"https://www.solopress.com/posters/a3/",
+"https://www.solopress.com/posters/a4/",
+"https://www.solopress.com/posters/b0/",
+"https://www.solopress.com/posters/b1/",
+"https://www.solopress.com/posters/b2/",
+"https://www.solopress.com/posters/bond/",
+"https://www.solopress.com/posters/day-glo/",
+"https://www.solopress.com/posters/silk/"
+],
+"perfect-bound-booklets": [
+"https://www.instantprint.co.uk/perfect-bound-booklets/148-square",
+"https://www.instantprint.co.uk/perfect-bound-booklets/210-square",
+"https://www.instantprint.co.uk/perfect-bound-booklets/a4",
+"https://www.instantprint.co.uk/perfect-bound-booklets/a5",
+"https://www.instantprint.co.uk/perfect-bound-booklets/a6"
+],
+"notepads": [
+"https://www.banana-print.co.uk/notepads/",
+"https://www.instantprint.co.uk/notepads/glued-deskpads",
+"https://www.instantprint.co.uk/notepads/glued-notepads",
+"https://www.instantprint.co.uk/notepads/memo-pads",
+"https://www.instantprint.co.uk/notepads/to-do-lists",
+"https://www.solopress.com/notepads/glued/",
+"https://www.solopress.com/notepads/stapled/",
+"https://www.solopress.com/notepads/wiro-bound/"
+],
+"a-boards": [
+"https://www.instantprint.co.uk/display-accessories/a-frames",
+"https://www.solopress.com/a-boards/a0/",
+"https://www.solopress.com/a-boards/a1/",
+"https://www.solopress.com/a-boards/a2/"
+],
+"bookmarks": [
+"https://www.banana-print.co.uk/bookmarks/",
+"https://www.instantprint.co.uk/business-stationery/bookmarks",
+"https://www.solopress.com/bookmarks/foil/",
+"https://www.solopress.com/bookmarks/gloss-laminated/",
+"https://www.solopress.com/bookmarks/gloss/",
+"https://www.solopress.com/bookmarks/matt-laminated/",
+"https://www.solopress.com/bookmarks/pulp/",
+"https://www.solopress.com/bookmarks/silk/",
+"https://www.solopress.com/bookmarks/spot-uv/",
+"https://www.solopress.com/green/eco-friendly-bookmarks/"
+],
+"caf-barrier-banners": [
+"https://www.instantprint.co.uk/banners/cafe-barrier"
+],
+"certificates": [
+"https://www.banana-print.co.uk/certificate-printing/",
+"https://www.cheapestprintonline.co.uk/CERTIFICATES",
+"https://www.instantprint.co.uk/business-stationery/certificates"
+],
+"perforated-leaflets-sheets": [
+"https://www.instantprint.co.uk/perforation/c-fold-perforation",
+"https://www.instantprint.co.uk/perforation/centre-perforation",
+"https://www.instantprint.co.uk/perforation/ticket-perforation"
+],
+"menus": [
+"https://www.instantprint.co.uk/menu-printing/c-fold-menus",
+"https://www.instantprint.co.uk/menu-printing/flat-menus",
+"https://www.instantprint.co.uk/menu-printing/half-fold-menus",
+"https://www.instantprint.co.uk/menu-printing/z-fold-menus",
+"https://www.instantprint.co.uk/weddings/wedding-menus",
+"https://www.solopress.com/menus/disposable/",
+"https://www.solopress.com/menus/outdoor/",
+"https://www.solopress.com/menus/takeaway/",
+"https://www.solopress.com/menus/wall/",
+"https://www.solopress.com/menus/waterproof/",
+"https://www.solopress.com/wedding-stationery/wedding-menus/"
+],
+"christmas-cards": [
+"https://www.banana-print.co.uk/christmas-cards/",
+"https://www.instantprint.co.uk/cards-and-invites/christmas-cards",
+"https://www.solopress.com/christmas-cards/foil/",
+"https://www.solopress.com/christmas-cards/gloss-laminated/",
+"https://www.solopress.com/christmas-cards/kraft/",
+"https://www.solopress.com/christmas-cards/matt-laminated/",
+"https://www.solopress.com/christmas-cards/metallic/",
+"https://www.solopress.com/christmas-cards/pulp/",
+"https://www.solopress.com/christmas-cards/silk/",
+"https://www.solopress.com/christmas-cards/spot-uv/",
+"https://www.solopress.com/christmas-cards/textured-tweed/",
+"https://www.solopress.com/green/eco-friendly-christmas-cards/"
+],
+"compliment-slips": [
+"https://www.cheapestprintonline.co.uk/DL-SS-CS-100U",
+"https://www.cheapestprintonline.co.uk/DL-SS-CS-120U",
+"https://www.instantprint.co.uk/business-stationery/compliment-slips",
+"https://www.solopress.com/business-stationery/compliment-slips/"
+],
+"folded-leaflets": [
+"https://www.cheapestprintonline.co.uk/A3-HALFFOLD-120U",
+"https://www.cheapestprintonline.co.uk/A3-HALFFOLD-130",
+"https://www.cheapestprintonline.co.uk/A3-HALFFOLD-170",
+"https://www.cheapestprintonline.co.uk/A3-HALFFOLD-300",
+"https://www.cheapestprintonline.co.uk/A3-HALFFOLD-300U",
+"https://www.cheapestprintonline.co.uk/A3-ROLLFOLD-120U",
+"https://www.cheapestprintonline.co.uk/A3-ROLLFOLD-130",
+"https://www.cheapestprintonline.co.uk/A3-ROLLFOLD-170",
+"https://www.cheapestprintonline.co.uk/A3-ROLLFOLD-300",
+"https://www.cheapestprintonline.co.uk/A3-ROLLFOLD-300U",
+"https://www.cheapestprintonline.co.uk/A3-ZFOLD-120U",
+"https://www.cheapestprintonline.co.uk/A3-ZFOLD-130",
+"https://www.cheapestprintonline.co.uk/A3-ZFOLD-170",
+"https://www.cheapestprintonline.co.uk/A3-ZFOLD-300",
+"https://www.cheapestprintonline.co.uk/A3-ZFOLD-300U",
+"https://www.cheapestprintonline.co.uk/A4-HALFFOLD-130",
+"https://www.cheapestprintonline.co.uk/A4-HALFFOLD-170",
+"https://www.cheapestprintonline.co.uk/A4-HALFFOLD-300",
+"https://www.cheapestprintonline.co.uk/A4-HALFFOLD-300U",
+"https://www.cheapestprintonline.co.uk/A4-ROLLFOLD-130",
+"https://www.cheapestprintonline.co.uk/A4-ROLLFOLD-170",
+"https://www.cheapestprintonline.co.uk/A4-ROLLFOLD-300",
+"https://www.cheapestprintonline.co.uk/A4-ROLLFOLD-300U",
+"https://www.cheapestprintonline.co.uk/A4-ZFOLD-130",
+"https://www.cheapestprintonline.co.uk/A4-ZFOLD-170",
+"https://www.cheapestprintonline.co.uk/A4-ZFOLD-300",
+"https://www.cheapestprintonline.co.uk/A4-ZFOLD-300U",
+"https://www.instantprint.co.uk/folded-leaflets/all-folded",
+"https://www.instantprint.co.uk/folded-leaflets/c-fold",
+"https://www.instantprint.co.uk/folded-leaflets/concertina-fold",
+"https://www.instantprint.co.uk/folded-leaflets/cross-fold",
+"https://www.instantprint.co.uk/folded-leaflets/roll-fold",
+"https://www.instantprint.co.uk/folded-leaflets/z-fold",
+"https://www.solopress.com/folded-flyers-leaflets/concertina-fold/",
+"https://www.solopress.com/folded-flyers-leaflets/cross-fold/",
+"https://www.solopress.com/folded-flyers-leaflets/double-parallel-fold/",
+"https://www.solopress.com/folded-flyers-leaflets/gate-fold/",
+"https://www.solopress.com/folded-flyers-leaflets/half-fold/",
+"https://www.solopress.com/folded-flyers-leaflets/map-fold/",
+"https://www.solopress.com/folded-flyers-leaflets/roll-fold/",
+"https://www.solopress.com/folded-flyers-leaflets/z-fold/",
+"https://www.solopress.com/green/eco-friendly-folded-flyers-leaflets/"
+],
+"swing-tags-gift-tags": [
+"https://www.banana-print.co.uk/swing-tags/",
+"https://www.instantprint.co.uk/christmas-print/christmas-gift-tags"
+],
+"ncr-pads": [
+"https://www.instantprint.co.uk/business-stationery/ncr-pads",
+"https://www.solopress.com/business-stationery/ncr-pads/"
+],
+"crowd-barrier-covers": [
+"https://www.instantprint.co.uk/largeformat/crowd-barriers"
+],
+"presentation-folders": [
+"https://www.instantprint.co.uk/presentation-folders/all",
+"https://www.instantprint.co.uk/presentation-folders/glued-folders",
+"https://www.instantprint.co.uk/presentation-folders/interlocking-folders",
+"https://www.solopress.com/presentation-folders/a4/",
+"https://www.solopress.com/presentation-folders/a5/",
+"https://www.solopress.com/presentation-folders/dl/",
+"https://www.solopress.com/presentation-folders/interlocking/"
+],
+"printed-mugs-tumblers": [
+"https://www.banana-print.co.uk/personalised-mugs/",
+"https://www.instantprint.co.uk/merchandise/mugs",
+"https://www.solopress.com/cups-mugs/300ml-plastic/",
+"https://www.solopress.com/cups-mugs/330ml-ceramic-colour-pop/",
+"https://www.solopress.com/cups-mugs/330ml-ceramic/",
+"https://www.solopress.com/cups-mugs/340ml-ceramic/",
+"https://www.solopress.com/cups-mugs/350ml-ceramic/",
+"https://www.solopress.com/cups-mugs/350ml-plastic/",
+"https://www.solopress.com/cups-mugs/400ml-insulated/",
+"https://www.solopress.com/cups-mugs/410ml-insulated/",
+"https://www.solopress.com/cups-mugs/plastic-tumblers/"
+],
+"diaries": [
+"https://www.instantprint.co.uk/diaries/diary-printing"
+],
+"roller-banners": [
+"https://www.banana-print.co.uk/desktop-banners/",
+"https://www.cheapestprintonline.co.uk/products/rollerbanners/premium",
+"https://www.cheapestprintonline.co.uk/products/rollerbanners/standard",
+"https://www.cheapestprintonline.co.uk/products/rollerbanners/wide",
+"https://www.instantprint.co.uk/largeformat/desktop-roller-banners",
+"https://www.instantprint.co.uk/largeformat/double-sided-roller-banners",
+"https://www.instantprint.co.uk/largeformat/premium-roller-banners",
+"https://www.instantprint.co.uk/largeformat/rollerbanners",
+"https://www.instantprint.co.uk/largeformat/wide-roller-banner",
+"https://www.solopress.com/roller-banners/black/",
+"https://www.solopress.com/roller-banners/chroma-key-green-screens/",
+"https://www.solopress.com/roller-banners/clear/",
+"https://www.solopress.com/roller-banners/double-sided/",
+"https://www.solopress.com/roller-banners/premium/",
+"https://www.solopress.com/roller-banners/pull-up/",
+"https://www.solopress.com/roller-banners/wide/"
+],
+"exhibition-replacement-graphics": [
+"https://www.instantprint.co.uk/largeformat/exhibition-replacement-graphics"
+],
+"paper-bags": [
+"https://www.instantprint.co.uk/packaging/paper-bags/flat-handle",
+"https://www.instantprint.co.uk/packaging/paper-bags/handleless"
+],
+"invitations": [
+"https://www.banana-print.co.uk/invitations/",
+"https://www.banana-print.co.uk/wedding-invitations/",
+"https://www.instantprint.co.uk/cards-and-invites/foil-invitations",
+"https://www.instantprint.co.uk/cards-and-invites/invitations",
+"https://www.solopress.com/invitations/5-x-7/",
+"https://www.solopress.com/invitations/a5/",
+"https://www.solopress.com/invitations/a6/",
+"https://www.solopress.com/invitations/a7/",
+"https://www.solopress.com/invitations/dl/",
+"https://www.solopress.com/invitations/foil/",
+"https://www.solopress.com/invitations/square/"
+],
+"postcards": [
+"https://www.instantprint.co.uk/cards-and-invites/foil-postcards",
+"https://www.instantprint.co.uk/cards-and-invites/postcards",
+"https://www.solopress.com/green/eco-friendly-postcards/",
+"https://www.solopress.com/postcards/foil/",
+"https://www.solopress.com/postcards/gloss-laminated/",
+"https://www.solopress.com/postcards/gloss/",
+"https://www.solopress.com/postcards/kraft/",
+"https://www.solopress.com/postcards/matt-laminated/",
+"https://www.solopress.com/postcards/pulp/",
+"https://www.solopress.com/postcards/silk/",
+"https://www.solopress.com/postcards/spot-uv/"
+],
+"business-cards": [
+"https://www.banana-print.co.uk/folded-business-cards/",
+"https://www.banana-print.co.uk/mini-business-cards/",
+"https://www.banana-print.co.uk/raised-foil-business-cards/",
+"https://www.banana-print.co.uk/speciality-business-cards/",
+"https://www.banana-print.co.uk/spot-uv-business-cards/",
+"https://www.banana-print.co.uk/square-business-cards/",
+"https://www.cheapestprintonline.co.uk/products/business_cards/rounded",
+"https://www.cheapestprintonline.co.uk/products/business_cards/standard",
+"https://www.instantprint.co.uk/business-cards/economy",
+"https://www.instantprint.co.uk/business-cards/foil",
+"https://www.instantprint.co.uk/business-cards/folded",
+"https://www.instantprint.co.uk/business-cards/premium",
+"https://www.instantprint.co.uk/business-cards/spot-uv",
+"https://www.solopress.com/business-cards/economy/",
+"https://www.solopress.com/business-cards/foil/",
+"https://www.solopress.com/business-cards/folded/",
+"https://www.solopress.com/business-cards/kraft/",
+"https://www.solopress.com/business-cards/laminated/",
+"https://www.solopress.com/business-cards/metallic/",
+"https://www.solopress.com/business-cards/perforated/",
+"https://www.solopress.com/business-cards/pulp/",
+"https://www.solopress.com/business-cards/spot-uv/",
+"https://www.solopress.com/business-cards/textured/",
+"https://www.solopress.com/green/eco-friendly-business-cards/"
+],
+"wall-planners": [
+"https://www.banana-print.co.uk/wall-planners/",
+"https://www.instantprint.co.uk/calendars/folded-wall-planners",
+"https://www.instantprint.co.uk/calendars/wall-planners",
+"https://www.solopress.com/calendars/wall-planners/"
+],
+"wrapping-paper": [
+"https://www.instantprint.co.uk/gifting/folded-wrapping-paper",
+"https://www.instantprint.co.uk/gifting/wrapping-paper",
+"https://www.solopress.com/wrapping-paper/1-metre/",
+"https://www.solopress.com/wrapping-paper/3-metre/"
+],
+"heras-fence-covers": [
+"https://www.instantprint.co.uk/largeformat/heras-fence-cover"
+],
+"letterheads": [
+"https://www.cheapestprintonline.co.uk/A4-DS-LH-120U",
+"https://www.cheapestprintonline.co.uk/A4-SS-LH-120U",
+"https://www.instantprint.co.uk/business-stationery/letterheads",
+"https://www.instantprint.co.uk/next-day-printing/letterheads",
+"https://www.solopress.com/business-stationery/letterheads/"
+],
+"light-boxes": [
+"https://www.instantprint.co.uk/banners/light-box",
+"https://www.solopress.com/light-boxes/backlit-posters/",
+"https://www.solopress.com/light-boxes/counters/",
+"https://www.solopress.com/light-boxes/display-graphics/",
+"https://www.solopress.com/light-boxes/economy-displays/",
+"https://www.solopress.com/light-boxes/frames-with-backlit-posters/",
+"https://www.solopress.com/light-boxes/frames/",
+"https://www.solopress.com/light-boxes/premium-displays/"
+],
+"greeting-cards": [
+"https://www.banana-print.co.uk/thank-you-cards/",
+"https://www.instantprint.co.uk/business-stationery/note-cards",
+"https://www.instantprint.co.uk/cards-and-invites/foil-greetings-cards",
+"https://www.instantprint.co.uk/cards-and-invites/greeting-cards",
+"https://www.solopress.com/green/eco-friendly-greeting-cards/",
+"https://www.solopress.com/greeting-cards/gloss-laminated/",
+"https://www.solopress.com/greeting-cards/kraft/",
+"https://www.solopress.com/greeting-cards/matt-laminated/",
+"https://www.solopress.com/greeting-cards/metallic/",
+"https://www.solopress.com/greeting-cards/pulp/",
+"https://www.solopress.com/greeting-cards/silk/",
+"https://www.solopress.com/greeting-cards/spot-uv/",
+"https://www.solopress.com/greeting-cards/textured-tweed/"
+],
+"notebooks": [
+"https://www.banana-print.co.uk/notebooks/",
+"https://www.instantprint.co.uk/notebooks/notebook-printing",
+"https://www.solopress.com/notebooks/a5/",
+"https://www.solopress.com/notebooks/a6/",
+"https://www.solopress.com/notebooks/a7/",
+"https://www.solopress.com/notebooks/grass-paper-stationery-set/"
+],
+"pvc-banners": [
+"https://www.cheapestprintonline.co.uk/products/banners/MESH",
+"https://www.cheapestprintonline.co.uk/products/banners/vinyl",
+"https://www.instantprint.co.uk/largeformat/pvc-banners",
+"https://www.solopress.com/vinyl-banners/pvc/"
+],
+"strut-cards": [
+"https://www.instantprint.co.uk/largeformat/strut-cards",
+"https://www.solopress.com/strut-cards/strut-cards/"
+],
+"fabric-displays": [
+"https://www.instantprint.co.uk/banners/stretch-banner",
+"https://www.instantprint.co.uk/banners/stretch-fabric-displays",
+"https://www.solopress.com/fabric-displays/bannerbows/",
+"https://www.solopress.com/fabric-displays/snake-banners/",
+"https://www.solopress.com/fabric-displays/stretch-fabric-displays/",
+"https://www.solopress.com/fabric-displays/wave-banners/"
+],
+"table-talkers": [
+"https://www.instantprint.co.uk/largeformat/table-talkers",
+"https://www.solopress.com/table-talkers/prism/"
+],
+"tent-cards": [
+"https://www.banana-print.co.uk/tent-cards/",
+"https://www.instantprint.co.uk/largeformat/tent-cards"
+],
+"wall-calendars": [
+"https://www.banana-print.co.uk/double-page-calendars/",
+"https://www.banana-print.co.uk/wall-calendars/",
+"https://www.instantprint.co.uk/calendars/wall-calendar-printing",
+"https://www.solopress.com/calendars/stapled/",
+"https://www.solopress.com/calendars/wiro-bound/"
+],
+"window-clings-stickers": [
+"https://www.instantprint.co.uk/stickers-and-labels/window-clings",
+"https://www.instantprint.co.uk/stickers-and-labels/window-stickers",
+"https://www.solopress.com/wall-stickers/clings/",
+"https://www.solopress.com/wall-stickers/vinyl/",
+"https://www.solopress.com/window-stickers/custom-shaped-clings/",
+"https://www.solopress.com/window-stickers/economy-clings/",
+"https://www.solopress.com/window-stickers/premium-clings/",
+"https://www.solopress.com/window-stickers/vinyl/"
+],
+"selfie-frames": [
+"https://www.instantprint.co.uk/signage/selfie-frames",
+"https://www.solopress.com/selfie-frames/a0/",
+"https://www.solopress.com/selfie-frames/a1/"
+],
+"rigid-signs-foamex-foam-board-correx-alu": [
+"https://www.cheapestprintonline.co.uk/products/foamboard/a0",
+"https://www.cheapestprintonline.co.uk/products/foamboard/a1",
+"https://www.cheapestprintonline.co.uk/products/foamboard/a2",
+"https://www.cheapestprintonline.co.uk/products/foamboard/a3",
+"https://www.cheapestprintonline.co.uk/products/foamboard/a4",
+"https://www.instantprint.co.uk/signage/aluminium-signs",
+"https://www.instantprint.co.uk/signage/cardboard-signs",
+"https://www.instantprint.co.uk/signage/correx-signs",
+"https://www.instantprint.co.uk/signage/foam-signs",
+"https://www.solopress.com/signage-boards/bollard-covers/",
+"https://www.solopress.com/signage-boards/correx-signs/",
+"https://www.solopress.com/signage-boards/dibond-signs/",
+"https://www.solopress.com/signage-boards/foamex-signs/"
+],
+"bollard-covers": [
+"https://www.instantprint.co.uk/largeformat/bollard-covers"
+],
+"gift-vouchers": [
+"https://www.banana-print.co.uk/gift-vouchers/",
+"https://www.instantprint.co.uk/christmas-print/christmas-gift-vouchers",
+"https://www.instantprint.co.uk/flyers-leaflets/vouchers",
+"https://www.solopress.com/gift-vouchers/foil/",
+"https://www.solopress.com/gift-vouchers/spot-uv/",
+"https://www.solopress.com/gift-vouchers/standard/",
+"https://www.solopress.com/green/eco-friendly-gift-vouchers/"
+],
+"desk-calendars": [
+"https://www.banana-print.co.uk/desktop-calendars/",
+"https://www.banana-print.co.uk/tent-calendars/",
+"https://www.instantprint.co.uk/calendars/desk-calendar-printing",
+"https://www.solopress.com/calendars/desktop-calendars/",
+"https://www.solopress.com/calendars/tent-calendars/"
+],
+"stickers-labels": [
+"https://www.banana-print.co.uk/clear-stickers/",
+"https://www.banana-print.co.uk/die-cut-kiss-cut-stickers/",
+"https://www.banana-print.co.uk/sticker-sheets/",
+"https://www.banana-print.co.uk/stickers-labels/",
+"https://www.banana-print.co.uk/wedding-envelope-seals/",
+"https://www.cheapestprintonline.co.uk/STICKER-C-100",
+"https://www.cheapestprintonline.co.uk/STICKER-C-117",
+"https://www.cheapestprintonline.co.uk/STICKER-C-35",
+"https://www.cheapestprintonline.co.uk/STICKER-C-51",
+"https://www.cheapestprintonline.co.uk/STICKER-C-63",
+"https://www.cheapestprintonline.co.uk/STICKER-RECT-13411",
+"https://www.cheapestprintonline.co.uk/STICKER-RECT-3821",
+"https://www.cheapestprintonline.co.uk/STICKER-RECT-6538",
+"https://www.cheapestprintonline.co.uk/STICKER-RECT-8910",
+"https://www.cheapestprintonline.co.uk/STICKER-RECT-9938",
+"https://www.cheapestprintonline.co.uk/STICKER-SQ-148",
+"https://www.cheapestprintonline.co.uk/STICKER-SQ-37",
+"https://www.cheapestprintonline.co.uk/STICKER-SQ-51",
+"https://www.cheapestprintonline.co.uk/STICKER-SQ-65",
+"https://www.cheapestprintonline.co.uk/STICKER-SQ-95",
+"https://www.instantprint.co.uk/stickers-and-labels/decals",
+"https://www.instantprint.co.uk/stickers-and-labels/food-hospitality",
+"https://www.instantprint.co.uk/stickers-and-labels/metallic",
+"https://www.solopress.com/green/vegan-stickers/"
+],
+"flags": [
+"https://www.instantprint.co.uk/feather-flags/feather-flag-printing",
+"https://www.instantprint.co.uk/teardrop-flags/teardrop-flag-printing",
+"https://www.solopress.com/flags/crest/",
+"https://www.solopress.com/flags/desktop/",
+"https://www.solopress.com/flags/edge/",
+"https://www.solopress.com/flags/feather/",
+"https://www.solopress.com/flags/hand-waving/",
+"https://www.solopress.com/flags/teardrop/"
+],
+"loyalty-cards": [
+"https://www.banana-print.co.uk/loyalty-cards/",
+"https://www.instantprint.co.uk/business-cards/loyalty-cards"
+],
+"magnetic-signs": [
+"https://www.instantprint.co.uk/signage/magnetic-signs"
+],
+"place-cards": [
+"https://www.instantprint.co.uk/weddings/place-names",
+"https://www.solopress.com/wedding-stationery/wedding-place-cards/"
+],
+"save-the-date-cards": [
+"https://www.banana-print.co.uk/save-the-dates/",
+"https://www.instantprint.co.uk/weddings/save-the-dates",
+"https://www.solopress.com/save-the-date-cards/380mic-pulp/",
+"https://www.solopress.com/save-the-date-cards/400gsm-silk-matt-laminated/",
+"https://www.solopress.com/save-the-date-cards/400gsm-silk-with-gloss-lamination-to-one-side/",
+"https://www.solopress.com/save-the-date-cards/400gsm-silk/",
+"https://www.solopress.com/save-the-date-cards/457mic-brown-kraft-paper/"
+],
+"new-address-cards": [
+"https://www.solopress.com/new-address-moving-cards/380mic-pulp/",
+"https://www.solopress.com/new-address-moving-cards/400gsm-matt-laminated/",
+"https://www.solopress.com/new-address-moving-cards/400gsm-silk-gloss-laminated/",
+"https://www.solopress.com/new-address-moving-cards/400gsm-silk/"
+],
+"placemats": [
+"https://www.solopress.com/green/eco-friendly-placemats/",
+"https://www.solopress.com/placemats/bond/",
+"https://www.solopress.com/placemats/gloss/",
+"https://www.solopress.com/placemats/kraft/",
+"https://www.solopress.com/placemats/pulp/",
+"https://www.solopress.com/placemats/silk/",
+"https://www.solopress.com/placemats/waterproof/"
+],
+"canvas-prints": [
+"https://www.solopress.com/canvas-prints/panoramic/",
+"https://www.solopress.com/canvas-prints/rectangular/",
+"https://www.solopress.com/canvas-prints/square/"
+],
+"coasters-beer-mats": [
+"https://www.banana-print.co.uk/disposable-coasters/",
+"https://www.banana-print.co.uk/personalised-coasters/",
+"https://www.solopress.com/beer-mats/round-beer-mats/",
+"https://www.solopress.com/beer-mats/square-beer-mats/"
+],
+"exhibition-stands": [
+"https://www.solopress.com/exhibition-stands/literature-stands/",
+"https://www.solopress.com/exhibition-stands/pop-up-displays/"
+],
+"promotional-pens": [
+"https://www.solopress.com/corporate-pens/economy/",
+"https://www.solopress.com/corporate-pens/premium/",
+"https://www.solopress.com/eco-friendly-pens/cardboard-pen-hyde/",
+"https://www.solopress.com/metal-pens/ball-pen-amble/",
+"https://www.solopress.com/metal-pens/ball-pen-stone/",
+"https://www.solopress.com/metal-pens/parker-jotter/",
+"https://www.solopress.com/promotional-pens/holt/",
+"https://www.solopress.com/promotional-pens/leek/",
+"https://www.solopress.com/promotional-pens/looe/",
+"https://www.solopress.com/promotional-pens/prescot/",
+"https://www.solopress.com/promotional-pens/sandy/",
+"https://www.solopress.com/stylus-pens/ball-pen-wigan/"
+],
+"fridge-magnets": [
+"https://www.banana-print.co.uk/custom-magnets/",
+"https://www.banana-print.co.uk/fridge-magnets/",
+"https://www.solopress.com/magnetic-signs/fridge-magnets/"
+],
+"paper-cups": [
+"https://www.solopress.com/promotional-products/paper-cups/"
+],
+"sweets-sachets": [
+"https://www.solopress.com/sweets/fruit-drops/",
+"https://www.solopress.com/sweets/mints/",
+"https://www.solopress.com/sweets/sugar-sachets/"
+],
+"usb-sticks": [
+"https://www.solopress.com/usb-sticks/metal-usb-stick/",
+"https://www.solopress.com/usb-sticks/usb-doming/",
+"https://www.solopress.com/usb-sticks/usb-key/"
+],
+"power-banks": [
+"https://www.solopress.com/power-banks/1200-mah/",
+"https://www.solopress.com/power-banks/2200-mah/",
+"https://www.solopress.com/power-banks/4000-mah/",
+"https://www.solopress.com/power-banks/biodegradable/",
+"https://www.solopress.com/power-banks/wheat-straw/"
+],
+"caps-hats": [
+"https://www.solopress.com/hats-caps/baseball-caps/",
+"https://www.solopress.com/hats-caps/beanie-hats/",
+"https://www.solopress.com/hats-caps/bucket-hats/",
+"https://www.solopress.com/hats-caps/sun-visors/",
+"https://www.solopress.com/hats-caps/trucker-caps/"
+],
+"printed-umbrellas": [
+"https://www.solopress.com/umbrellas/17-inch-kids/",
+"https://www.solopress.com/umbrellas/21-5-inch-foldable/",
+"https://www.solopress.com/umbrellas/21-inch-foldable-recycled-pet/",
+"https://www.solopress.com/umbrellas/21-inch-foldable/",
+"https://www.solopress.com/umbrellas/23-inch-recycled-pet/",
+"https://www.solopress.com/umbrellas/23-inch/",
+"https://www.solopress.com/umbrellas/30-inch-golf/"
+],
+"branded-chairs": [
+"https://www.solopress.com/deck-chairs/aluminium-deck-chairs/",
+"https://www.solopress.com/deck-chairs/wooden-deck-chair-with-arms/",
+"https://www.solopress.com/deck-chairs/wooden-deck-chair/",
+"https://www.solopress.com/seating/directors-chairs/"
+],
+"sunglasses": [
+"https://www.solopress.com/sunglasses/kids/",
+"https://www.solopress.com/sunglasses/microfibre-pouches/",
+"https://www.solopress.com/sunglasses/recycled-plastic-wood/",
+"https://www.solopress.com/sunglasses/recycled-plastic/",
+"https://www.solopress.com/sunglasses/round/",
+"https://www.solopress.com/sunglasses/solid-colour/",
+"https://www.solopress.com/sunglasses/sport/",
+"https://www.solopress.com/sunglasses/white-temple/"
+],
+"lanyards": [
+"https://www.solopress.com/lanyards/fabric/",
+"https://www.solopress.com/lanyards/id-card-holders/"
+],
+"rsvp-cards": [
+"https://www.banana-print.co.uk/rsvp-cards/",
+"https://www.solopress.com/wedding-stationery/rsvp-cards/"
+],
+"floor-stickers": [
+"https://www.solopress.com/floor-stickers/1m-distancing/",
+"https://www.solopress.com/floor-stickers/2m-distancing/",
+"https://www.solopress.com/floor-stickers/custom/",
+"https://www.solopress.com/floor-stickers/one-way-arrow/",
+"https://www.solopress.com/floor-stickers/please-wait-here/",
+"https://www.solopress.com/floor-stickers/rectangle/",
+"https://www.solopress.com/floor-stickers/square/"
+],
+"hand-sanitiser-stations": [
+"https://www.solopress.com/hand-sanitiser-stations/automatic/",
+"https://www.solopress.com/hand-sanitiser-stations/corporate/",
+"https://www.solopress.com/hand-sanitiser-stations/desktop/",
+"https://www.solopress.com/hand-sanitiser-stations/dispensers/",
+"https://www.solopress.com/hand-sanitiser-stations/elbow-operated/",
+"https://www.solopress.com/hand-sanitiser-stations/wall-mounted/",
+"https://www.solopress.com/wall-mounted-soap-dispensers/automatic/",
+"https://www.solopress.com/wall-mounted-soap-dispensers/manual/"
+],
+"partition-screens": [
+"https://www.solopress.com/roller-banners/partition-screens/"
+],
+"snap-frames": [
+"https://www.solopress.com/snap-frames/a1/",
+"https://www.solopress.com/snap-frames/a2/",
+"https://www.solopress.com/snap-frames/a3/",
+"https://www.solopress.com/snap-frames/a4/"
+],
+"envelopes": [
+"https://www.banana-print.co.uk/colompac-envelope-printing/",
+"https://www.solopress.com/business-stationery/envelopes/"
+],
+"tablecloths-table-runners": [
+"https://www.eleganteventessentials.co.uk/personalised-custom-table-runner-with-business-logo-151/",
+"https://www.eleganteventessentials.co.uk/personalised-fitted-tablecloth-with-logo/",
+"https://www.eleganteventessentials.co.uk/personalised-spandex-tablecloth-with-logo-25/",
+"https://www.eleganteventessentials.co.uk/printed-logo-polyester-tablecloth/",
+"https://www.solopress.com/tablecloths/circular/",
+"https://www.solopress.com/tablecloths/rectangular/",
+"https://www.solopress.com/tablecloths/stretch/",
+"https://www.solopress.com/tablecloths/table-runners/"
+],
+"gazebos": [
+"https://www.solopress.com/gazebos/complete/",
+"https://www.solopress.com/gazebos/daylight/",
+"https://www.solopress.com/gazebos/discover/",
+"https://www.solopress.com/gazebos/imperial/",
+"https://www.solopress.com/gazebos/leg-weights/",
+"https://www.solopress.com/gazebos/standard-plus/",
+"https://www.solopress.com/gazebos/standard/"
+],
+"printed-water-bottles": [
+"https://www.solopress.com/water-bottles/400ml-stainless-steel/",
+"https://www.solopress.com/water-bottles/500ml-insulated/",
+"https://www.solopress.com/water-bottles/500ml-shaker/",
+"https://www.solopress.com/water-bottles/500ml-sport-dome-lid/",
+"https://www.solopress.com/water-bottles/500ml-sport/",
+"https://www.solopress.com/water-bottles/650ml-recycled-dome-lid/",
+"https://www.solopress.com/water-bottles/650ml-recycled-flip-lid/",
+"https://www.solopress.com/water-bottles/650ml-recycled-screw-cap/",
+"https://www.solopress.com/water-bottles/650ml-recycled-spout-lid/",
+"https://www.solopress.com/water-bottles/650ml-shaker/",
+"https://www.solopress.com/water-bottles/650ml-sport-flip-lid/",
+"https://www.solopress.com/water-bottles/650ml-sport/",
+"https://www.solopress.com/water-bottles/650ml-tritan/",
+"https://www.solopress.com/water-bottles/740ml-infuser/",
+"https://www.solopress.com/water-bottles/770ml-stainless-steel/"
+],
+"printed-bags": [
+"https://www.eleganteventessentials.co.uk/personalised-cotton-tote-shopping-bags-2/",
+"https://www.solopress.com/bags/conference/",
+"https://www.solopress.com/bags/cotton-tote/",
+"https://www.solopress.com/bags/drawstring/",
+"https://www.solopress.com/bags/foldable-tote/",
+"https://www.solopress.com/bags/jute/",
+"https://www.solopress.com/bags/recycled-tote/"
+],
+"printed-parasols": [
+"https://www.solopress.com/parasols/circular/",
+"https://www.solopress.com/parasols/square/"
+],
+"parasol-bases": [
+"https://www.solopress.com/parasols/bases/"
+],
+"cushions": [
+"https://www.solopress.com/seating/cushions/"
+],
+"cube-seats": [
+"https://www.solopress.com/seating/cube-seats/"
+],
+"wireless-chargers": [
+"https://www.solopress.com/wireless-chargers/bamboo-fabric/",
+"https://www.solopress.com/wireless-chargers/large/",
+"https://www.solopress.com/wireless-chargers/small/"
+],
+"desk-planners": [
+"https://www.solopress.com/calendars/desk-planners/"
+],
+"door-hangers": [
+"https://www.banana-print.co.uk/door-hangers/",
+"https://www.solopress.com/door-hangers/hole/",
+"https://www.solopress.com/door-hangers/hook/",
+"https://www.solopress.com/door-hangers/side-slit/"
+],
+"mouse-mats": [
+"https://www.banana-print.co.uk/mouse-mats/",
+"https://www.solopress.com/mouse-mats/lightweight/",
+"https://www.solopress.com/mouse-mats/recycled-plastic-tyre/",
+"https://www.solopress.com/mouse-mats/recycled-plastic/",
+"https://www.solopress.com/mouse-mats/round/"
+],
+"ice-scrapers": [
+"https://www.solopress.com/ice-scrapers/credit-card/",
+"https://www.solopress.com/ice-scrapers/recycled/",
+"https://www.solopress.com/ice-scrapers/triangular/"
+],
+"button-badges": [
+"https://www.banana-print.co.uk/button-badges/",
+"https://www.solopress.com/button-badges/rectangle/",
+"https://www.solopress.com/button-badges/round/",
+"https://www.solopress.com/button-badges/square/"
+],
+"printed-t-shirts": [
+"https://www.solopress.com/t-shirts/fruit-of-the-loom-valueweight/",
+"https://www.solopress.com/t-shirts/long-sleeve/",
+"https://www.solopress.com/t-shirts/recycled/",
+"https://www.solopress.com/t-shirts/regular-fit/",
+"https://www.solopress.com/t-shirts/slim-fit/",
+"https://www.solopress.com/t-shirts/v-neck/"
+],
+"appointment-cards": [
+"https://www.banana-print.co.uk/appointment-cards/",
+"https://www.solopress.com/business-stationery/appointment-cards/"
+],
+"tickets": [
+"https://www.solopress.com/event-tickets/perforated/",
+"https://www.solopress.com/event-tickets/standard/",
+"https://www.solopress.com/event-tickets/uv-light/"
+],
+"branded-clothing-hoodies-sweatshirts-fle": [
+"https://www.solopress.com/clothing/fleeces/",
+"https://www.solopress.com/clothing/gilets/",
+"https://www.solopress.com/clothing/half-zip-sweatshirts/",
+"https://www.solopress.com/clothing/hoodies/",
+"https://www.solopress.com/clothing/sweatshirts/"
+],
+"backing-cards": [
+"https://www.banana-print.co.uk/backing-cards/"
+],
+"bag-toppers": [
+"https://www.banana-print.co.uk/bag-toppers/"
+],
+"bottle-neck-tags": [
+"https://www.banana-print.co.uk/bottle-neck-tags/"
+],
+"boxes-with-handles": [
+"https://www.banana-print.co.uk/boxes-with-handles/"
+],
+"belly-bands": [
+"https://www.banana-print.co.uk/belly-bands/"
+],
+"box-sleeves": [
+"https://www.banana-print.co.uk/box-sleeves/"
+],
+"custom-packaging-boxes": [
+"https://www.banana-print.co.uk/custom-packaging/"
+],
+"foil-lined-paper-food-bags": [
+"https://www.banana-print.co.uk/foil-lined-paper-bags/"
+],
+"pillow-boxes": [
+"https://www.banana-print.co.uk/printed-pillow-boxes/"
+],
+"pizza-boxes": [
+"https://www.banana-print.co.uk/custom-pizza-boxes/"
+],
+"coffee-cup-sleeves": [
+"https://www.banana-print.co.uk/coffee-cup-sleeves/"
+],
+"personalised-keyrings": [
+"https://www.banana-print.co.uk/personalised-keyrings/"
+],
+"3d-pop-cards": [
+"https://www.banana-print.co.uk/3d-pop-cards/"
+],
+"magnetic-calendars": [
+"https://www.banana-print.co.uk/magnetic-calendars/"
+]
 }
