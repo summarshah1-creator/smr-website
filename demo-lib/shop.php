@@ -218,16 +218,26 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
     return $t;
 }
 function shop_spec_text(array $p, array $sel): string { $o = []; foreach ($p['opts'] as $k) $o[] = $k . ': ' . ($sel[$k] ?? ''); return implode('; ', $o); }
-/* cheapest entry per supplier that arrives by the chosen date (else the earliest arrival), cheapest first */
-function shop_candidates(array $entries, string $byKey, int $now, bool &$late = false): array {
+/* Which of two options for one line is better: item + the delivery it carries on its own (a dearer, faster option can be
+   cheaper overall once it passes a supplier's free-delivery threshold), then the lower customer price (quantity ladder),
+   then the later order deadline. Same order as candBetter() / cell() in shop/app.js, so the page and the server pick the same option. */
+function shop_cand_better(array $a, array $b, array $rules, int $now): bool {
+    $x = (float) $a[1] + shop_line_fee((string) $a[2], (float) $a[1], $rules); $y = (float) $b[1] + shop_line_fee((string) $b[2], (float) $b[1], $rules);
+    if (abs($x - $y) > 1e-9) return $x < $y;
+    $pa = (int) ($a[6] ?? 0); $pb = (int) ($b[6] ?? 0); if ($pa !== $pb) return $pa < $pb;
+    return shop_when($a, $now)['deadline'] > shop_when($b, $now)['deadline'];
+}
+/* best entry per supplier that arrives by the chosen date (else the earliest arrival), best first */
+function shop_candidates(array $entries, string $byKey, int $now, bool &$late = false, ?array $rules = null): array {
+    $rules = $rules ?? shop_cfg()['delivery'];
     $by = [];
-    foreach ($entries as $e) { $w = shop_when($e, $now); if ($w['key'] <= $byKey && (!isset($by[$e[2]]) || $e[1] < $by[$e[2]][1])) $by[$e[2]] = $e; }
+    foreach ($entries as $e) { $w = shop_when($e, $now); if ($w['key'] <= $byKey && (!isset($by[$e[2]]) || shop_cand_better($e, $by[$e[2]], $rules, $now))) $by[$e[2]] = $e; }
     if (!$by) {
         $late = true; $soon = null;
         foreach ($entries as $e) { $k = shop_when($e, $now)['key']; if ($soon === null || $k < $soon) $soon = $k; }
-        foreach ($entries as $e) if (shop_when($e, $now)['key'] === $soon && (!isset($by[$e[2]]) || $e[1] < $by[$e[2]][1])) $by[$e[2]] = $e;
+        foreach ($entries as $e) if (shop_when($e, $now)['key'] === $soon && (!isset($by[$e[2]]) || shop_cand_better($e, $by[$e[2]], $rules, $now))) $by[$e[2]] = $e;
     }
-    $c = array_values($by); usort($c, function ($a, $b) { return $a[1] <=> $b[1]; });
+    $c = array_values($by); usort($c, function ($a, $b) use ($rules, $now) { return shop_cand_better($a, $b, $rules, $now) ? -1 : (shop_cand_better($b, $a, $rules, $now) ? 1 : 0); });
     return $c;
 }
 /* Supplier delivery charge for one amount (pounds inc VAT) */
@@ -316,7 +326,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
         if (!$ent) throw new RuntimeException('One item in your basket can no longer be priced (' . ($p['name'] ?? $pid) . '). Please remove it and add it again.');
         $days = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($l['days'] ?? '')) ? (string) $l['days'] : '2999-12-31';
         $late = false;
-        $cands[$i] = shop_candidates($ent, $days, $now, $late); $ents[$i] = $ent;
+        $cands[$i] = shop_candidates($ent, $days, $now, $late, $rules); $ents[$i] = $ent;
         $meta[$i] = ['p' => $p, 'sel' => $sel, 'qty' => $qty, 'days' => $days, 'late' => $late];
     }
     $R = shop_route($cands, $rules, $ents);
@@ -327,6 +337,9 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
         $lineCost = (float) $e[1] + (float) $R['per'][$i];
         $sell = shop_sell($lineCost, $c['markup']);
         if (isset($e[6], $e[7])) $sell = max(100, $sell + ((int) $e[6] - (int) $e[7]) * 100);   // quantity ladder
+        // a ladder cut never takes a line under the ladder floor on what that line really costs (a bundled line has no delivery of its own,
+        // so the cut worked out on the price with delivery could leave it at £1-2 profit). Same in shop_pub_entry() and capSell() in shop/app.js.
+        if (isset($e[6], $e[7]) && (int) $e[6] < (int) $e[7]) $sell = max($sell, shop_floor_price($lineCost, $c['markup']) * 100);
         $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $m = $meta[$i];
         $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => $m['p']['name'], 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],

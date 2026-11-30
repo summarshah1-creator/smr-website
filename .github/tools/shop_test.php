@@ -137,6 +137,16 @@ $R = shop_route([[[2, 10, 'BP', 'a', 24], [2, 9.5, 'SP', 's', 17]], [[2, 14, 'BP
 ok($R['pick'][0][2] === 'SP' && $R['pick'][1][2] === 'BP' && abs($R['t'] - 28.45) < 1e-6, 'cheapest overall: Solopress cards + Banana flyers (£9.50 + £14 + £4.95)');
 $R = shop_route([[[2, 10, 'BP', 'a', 24], [2, 13, 'SP', 's', 17]], [[2, 14, 'BP', 'b', 24], [2, 20, 'SP', 't', 17]]], $R0);
 ok($R['pick'][0][2] === 'BP' && $R['pick'][1][2] === 'BP' && abs($R['t'] - 28.95) < 1e-6 && $R['per'] === [4.95, 0.0], 'bundling makes both Banana: £24 + one £4.95');
+// a faster instantprint option over the free-delivery threshold beats a slower one that's cheaper but pays £5.99 delivery (margin check, 30 Nov)
+$cT = strtotime('2026-11-30 10:00'); $late = false;
+$c = shop_candidates([[5, 89.59, 'IP', 'slow', 18.5], [2, 93.23, 'IP', 'fast', 18.5]], '2026-12-31', $cT, $late, $R0);
+ok(count($c) === 1 && $c[0][3] === 'fast', 'instantprint: £93.23 with free delivery is picked over £89.59 + £5.99 delivery');
+$c = shop_candidates([[1, 44.95, 'BP', 'quick', 24, 0, 85, 85], [4, 44.95, 'BP', 'std', 24, 0, 69, 69]], '2026-12-31', $cT, $late, $R0);
+ok($c[0][3] === 'std', 'same cost: the option with the lower customer price is picked (as the product page does)');
+// a ladder cut on a Banana Print line that rides with another (no delivery of its own) stops at the ladder floor on its own cost
+$M0 = shop_cfg()['markup'];
+$pub = shop_pub_entry([2, 36.95, 'BP', 'b', 24], shop_cfg(), [49, 55]);
+ok($pub[1] == 49 && $pub[5] >= shop_floor_price(36.95, $M0) && $pub[5] - 36.95 - 0.2 - 0.015 * $pub[5] >= 3 - 1e-9, 'bundle price after a ladder cut keeps at least the £3-£6 floor (£' . $pub[5] . ' on £36.95)');
 $ents = [[[5, 10, 'CPO', 'x5', 12], [2, 12, 'CPO', 'x2', 12]], [[2, 20, 'CPO', 'y2', 12], [5, 18, 'CPO', 'y5', 12]]];
 $h = shop_harmonise([[5, 10, 'CPO', 'x5', 12], [2, 20, 'CPO', 'y2', 12]], $ents);
 ok($h[0][3] === 'x2' && $h[1][3] === 'y2', 'Cheapest Print Online lines moved to one turnaround (the faster one)');

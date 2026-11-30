@@ -129,7 +129,7 @@ function shop_pub_entry(array $e, array $c, ?array $lad = null): array {
     $rules = $c['delivery']; $s = (string) $e[2]; $cost = (float) $e[1];
     $p1 = shop_sell($cost + shop_line_fee($s, $cost, $rules), $c['markup']) / 100;
     $p2 = !empty($rules[$s]['bundle']) ? shop_sell($cost, $c['markup']) / 100 : $p1;
-    if ($lad) { $p2 += $lad[0] - $lad[1]; $p1 = $lad[0]; }   // quantity ladder: same change on the bundle price
+    if ($lad) { $p2 += $lad[0] - $lad[1]; $p1 = $lad[0]; if ($lad[0] < $lad[1]) $p2 = max($p2, (float) shop_floor_price($cost, $c['markup'])); }   // quantity ladder: same change on the bundle price, never under the ladder floor on the item's own cost
     return [(int) $e[0], $p1, shop_pub_tag($s), '', (float) $e[4], $p2];
 }
 function shop_pub_prices(array $pr, array $c): array {

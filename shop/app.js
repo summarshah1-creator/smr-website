@@ -72,7 +72,8 @@ function ladder(byQ) {
     for (const q of lq) for (const e of byQ[q]) if (e[0] === d) e[6] = L[q] < e[7] ? Math.max(L[q], floorPrice(e._c, M)) : Math.max(L[q], e[7]);
   }
 }
-const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && e[7] != null && !SHOWCOST && !C.served ? Math.max(1, v + e[6] - e[7]) : v; };
+// a ladder cut never takes a line under the ladder floor on what it really costs (a bundled line carries no delivery). Same as shop_quote().
+const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && e[7] != null && !SHOWCOST && !C.served ? Math.max(1, v + e[6] - e[7], e[6] < e[7] ? floorPrice(c, C.markup) : 0) : v; };
 const wholePounds = () => !!(C.served || (C.markup && !SHOWCOST));
 function money(v) { return '£' + (wholePounds() ? Number(v).toLocaleString('en-GB', { maximumFractionDigits: 0 }) : Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
 // price per item: "8p each" / "£1.20 each"
@@ -132,7 +133,7 @@ async function product(id) {
 // product picture: the photo for hand-built products, a drawn sample for the rest
 // second pictures: our 3D render beside the real-life photo (img/p-<id>-3d.webp)
 const ALT_IMG = Object.fromEntries(['printed-t-shirts', 'branded-clothing-hoodies-sweatshirts-fle', 'caps-hats', 'lanyards', 'cushions', 'cube-seats', 'roller-banners', 'flags', 'exhibition-stands', 'printed-umbrellas', 'printed-mugs-tumblers', 'printed-water-bottles', 'promotional-pens',
-  'compliment-slips', 'presentation-folders', 'letterheads', 'perfect-bound-booklets', 'caf-barrier-banners', 'crowd-barrier-covers', 'diaries', 'heras-fence-covers', 'magnetic-signs', 'new-address-cards', 'canvas-prints', 'usb-sticks', 'partition-screens', 'snap-frames', 'printed-parasols', 'parasol-bases', 'wireless-chargers', 'desk-planners', 'ice-scrapers', 'bag-toppers', 'bottle-neck-tags', 'boxes-with-handles', 'belly-bands', 'box-sleeves', 'foil-lined-paper-food-bags', 'pillow-boxes', 'coffee-cup-sleeves', 'magnetic-calendars', 'flyers', 'business-cards', 'postcards', 'greeting-cards', 'posters', 'pvc-banners', 'menus', 'swing-tags-gift-tags', 'perforated-leaflets-sheets', 'loyalty-cards', 'bookmarks', 'button-badges', 'christmas-cards', 'door-hangers', 'gift-vouchers', 'invitations', 'mouse-mats', 'notebooks', 'notepads', 'rsvp-cards', 'save-the-date-cards', 'place-cards', 'selfie-frames', 'strut-cards', 'wall-calendars', 'desk-calendars', 'wall-planners', 'envelopes', 'rigid-signs-foamex-foam-board-correx-alu', 'a-boards', 'light-boxes', 'printed-bags'].map(k => [k, [k + '-3d']]));
+  'compliment-slips', 'presentation-folders', 'letterheads', 'perfect-bound-booklets', 'caf-barrier-banners', 'crowd-barrier-covers', 'diaries', 'heras-fence-covers', 'magnetic-signs', 'new-address-cards', 'canvas-prints', 'usb-sticks', 'partition-screens', 'snap-frames', 'printed-parasols', 'parasol-bases', 'wireless-chargers', 'desk-planners', 'ice-scrapers', 'bag-toppers', 'bottle-neck-tags', 'boxes-with-handles', 'belly-bands', 'box-sleeves', 'foil-lined-paper-food-bags', 'pillow-boxes', 'coffee-cup-sleeves', 'magnetic-calendars', 'flyers', 'business-cards', 'postcards', 'greeting-cards', 'posters', 'pvc-banners', 'menus', 'swing-tags-gift-tags', 'perforated-leaflets-sheets', 'loyalty-cards', 'bookmarks', 'button-badges', 'christmas-cards', 'door-hangers', 'gift-vouchers', 'invitations', 'mouse-mats', 'notepads', 'rsvp-cards', 'save-the-date-cards', 'place-cards', 'selfie-frames', 'strut-cards', 'wall-calendars', 'desk-calendars', 'wall-planners', 'envelopes', 'rigid-signs-foamex-foam-board-correx-alu', 'a-boards', 'light-boxes', 'printed-bags'].map(k => [k, [k + '-3d']]));
 // branded chairs: the four chair styles as extra pictures (owner: never a person sitting in a chair)
 ALT_IMG['branded-chairs'] = ['branded-chairs-deck', 'branded-chairs-deck-arms', 'branded-chairs-alu', 'branded-chairs-director'];
 ALT_IMG['power-banks'] = ['power-banks-all', 'power-banks-4000-red', 'power-banks-2200-black', 'power-banks-2200-red', 'power-banks-1200-red', 'power-banks-wheat-straw', 'power-banks-biodegradable'];
@@ -184,16 +185,25 @@ function sizeMM(sel, pid) {
 /* ---------------- basket ---------------- */
 function saveBasket() { store.set('basket', basket); badge(); }
 function badge() { const n = basket.length, b = $('#basket-count'); b.hidden = !n; b.textContent = n; }
+// Which of two options for one line is better: item + the delivery it carries on its own (a dearer, faster option can be
+// cheaper overall once it passes a supplier's free-delivery threshold), then the lower customer price (quantity ladder), then the
+// later order deadline. Same as shop_cand_better() in demo-lib/shop.php, so the page and the server pick the same option.
+function candBetter(a, b) {
+  const x = a[1] + lineFee(a[2], a[1]), y = b[1] + lineFee(b[2], b[1]);
+  if (Math.abs(x - y) > 1e-9) return x < y;
+  const pa = a[6] != null ? +a[6] : 0, pb = b[6] != null ? +b[6] : 0; if (pa !== pb) return pa < pb;
+  return when(a).deadline > when(b).deadline;
+}
 function candidates(line) {
-  // cheapest entry per supplier that arrives in time
+  // best entry per supplier that arrives in time
   const by = {};
-  for (const e of line.entries) { const [d, c, sup, id] = e; if (when(e).key <= line.days && (!by[sup] || c < by[sup][1])) by[sup] = e; }
+  for (const e of line.entries) { const sup = e[2]; if (when(e).key <= line.days && (!by[sup] || candBetter(e, by[sup]))) by[sup] = e; }
   if (!Object.keys(by).length) { // chosen date no longer possible (cut-off passed): fall back to the earliest arrival
     const soon = line.entries.map(e => when(e).key).sort()[0];
-    for (const e of line.entries) if (when(e).key === soon && (!by[e[2]] || e[1] < by[e[2]][1])) by[e[2]] = e;
+    for (const e of line.entries) if (when(e).key === soon && (!by[e[2]] || candBetter(e, by[e[2]]))) by[e[2]] = e;
     line.late = true;
   }
-  return Object.values(by).sort((a, b) => a[1] - b[1]);
+  return Object.values(by).sort((a, b) => candBetter(a, b) ? -1 : candBetter(b, a) ? 1 : 0);
 }
 // Supplier delivery, as SMR pays it. A supplier with bundle:true charges once per order; otherwise each item is costed on its own.
 function lineFee(s, cost) {
@@ -470,7 +480,10 @@ async function viewProduct(id, q = '') {
   function table() { const t = p.prices[key()] || {}; ladder(t); return t; }
   const BX = basketCtx();
   const eff = e => addCost(e, BX);
-  function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key <= d && (!b || eff(e).c < eff(b).c || (eff(e).c === eff(b).c && w.deadline > when(b).deadline))) b = e; } return b; }
+  // cheapest option (item + delivery) that arrives by d; a tie goes to the lower customer price, then the later deadline (same order as the server)
+  function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key > d) continue; if (!b) { b = e; continue; }
+    const x = eff(e).c, y = eff(b).c; if (Math.abs(x - y) > 1e-9) { if (x < y) b = e; continue; }
+    const pe = capSell(e, x), pb = capSell(b, y); if (pe < pb || (pe === pb && w.deadline > when(b).deadline)) b = e; } return b; }
   const recT = (v, rec) => v === rec && !/^(no\b|none|standard|—|square corners|not needed)/i.test(String(v)) ? ' · Recommended' : '';
   // ---- option dropdowns: matching choices first, the rest in their own group that says what they change ----
   const PH = v => /^(standard|—|none|no|not required|no thank you|no foil|no holes?|no envelopes|not available.*)$/i.test(String(v).trim());
