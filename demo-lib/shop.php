@@ -146,10 +146,11 @@ function shop_product(string $pid): ?array {
     static $cache = [];
     if (!preg_match('/^[a-z0-9-]{2,40}$/', $pid)) return null;
     if (isset($cache[$pid])) return $cache[$pid];
+    static $ix = null, $soon = [], $bund = [];
+    if ($ix === null) { $ix = []; $j = shop_read_json('index.json'); foreach (($j['products'] ?? []) as $e) { if (!empty($e['soon'])) $soon[$e['id']] = 1; if (!empty($e['f'])) $ix[$e['id']] = $e['f']; } }
+    if (isset($soon[$pid])) return null; // listed as "coming soon": can't be priced or ordered yet
     if (shop_data_file($pid . '.json') !== '') $p = shop_read_json($pid . '.json');
     else { // small products share one file per category (index.json says which)
-        static $ix = null, $bund = [];
-        if ($ix === null) { $ix = []; $j = shop_read_json('index.json'); foreach (($j['products'] ?? []) as $e) if (!empty($e['f'])) $ix[$e['id']] = $e['f']; }
         $bf = $ix[$pid] ?? '';
         if ($bf === '' || !preg_match('/^c-[a-z0-9-]+\.json$/', $bf) || shop_data_file($bf) === '') return null;
         if (!isset($bund[$bf])) $bund[$bf] = shop_read_json($bf) ?: [];

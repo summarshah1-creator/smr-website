@@ -81,7 +81,7 @@ const speedName = d => { const t = new Date(); t.setHours(0,0,0,0); let n = 0, x
 /* ---------------- toast ---------------- */
 let tt; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
 /* ---------------- data ---------------- */
-async function index(fresh) { if (!INDEX || fresh) INDEX = await getJSON('index.json', fresh); return INDEX; }
+async function index(fresh) { if (!INDEX || fresh) { const j = await getJSON('index.json', fresh); j.soon = j.products.filter(p => p.soon); j.products = j.products.filter(p => !p.soon); INDEX = j; } return INDEX; }
 const BUNDLES = {};
 async function loadProduct(id, fresh) {
   const ix = await index(fresh), e = ix.products.find(x => x.id === id);
@@ -313,12 +313,17 @@ async function viewHome() {
   <section class="section center"><h2>Shop by category</h2>${searchBox()}<div id="hsr"></div>
     <div class="cat-tiles">${catList(ix).map(({ c, n }) => { const first = ix.products.find(p => p.cat === c && p.img) || ix.products.find(p => p.cat === c); return `<a class="ctile" href="#/products/${catSlug(c)}"><img ${pimg(first, 240)} alt="" loading="lazy" width="120" height="120"><b>${esc(c)}</b><span>${n} product${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>
     <p style="margin-top:14px"><a href="#/az">All ${ix.products.length} products A–Z</a></p></section>
-  <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.filter(p => p.img).map(cardHTML).join('')}</div></section>
+  <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.filter(p => p.img).map(p => cardHTML(p)).join('')}</div></section>
+  ${soonHTML(ix.soon || [])}
   <section class="section">${designTile('home').replace('</div></aside>', '<a class="btn" href="#/products">Choose a product to start</a></div></aside>')}</section>`;
   wireSearch(ix, q => { const L = q.trim().length > 1 ? search(ix, q).slice(0, 12) : []; $('#hsr').innerHTML = q.trim().length > 1 ? (L.length ? `<div class="grid">${L.map(x => cardHTML(x.p, resultHref(x.p, q, x.r))).join('')}</div>` : '<p class="empty-s">No products match that. <a href="#/az">See everything A–Z</a>.</p>') : ''; });
 }
 function cardHTML(p, href) {
   return `<a class="card" href="${href || '#/p/' + p.id}"><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">From <b>${money(sell(p.from))}</b></div></div></a>`;
+}
+function soonHTML(list) {
+  if (!list.length) return '';
+  return `<section class="section soon"><h2 class="center">Coming soon</h2><p class="center lede">New products we’re adding. Message us if you’d like one before it goes live.</p><div class="grid">${list.map(p => `<a class="card soon-c" href="#/p/${p.id}"><span class="soon-tag">Coming soon</span><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">Coming soon</div></div></a>`).join('')}</div></section>`;
 }
 async function viewProducts(cat, q0 = '') {
   const ix = await index(); cat = cat ? decodeURIComponent(cat) : '';
@@ -326,7 +331,8 @@ async function viewProducts(cat, q0 = '') {
   const CL = catList(ix);
   app.innerHTML = `<div class="center"><h1>${esc(cat || 'All products')}</h1>${searchBox(q0).replace('class="psearch"', 'class="psearch big"')}</div>
   <nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All <small>${ix.products.length}</small></a>${CL.map(({ c, n }) => `<a href="#/products/${catSlug(c)}" class="${c === cat ? 'on' : ''}">${esc(c)} <small>${n}</small></a>`).join('')}<a href="#/az">A–Z</a></nav>
-  <div class="grid" id="plist">${list.map(cardHTML).join('')}</div>
+  <div class="grid" id="plist">${list.map(p => cardHTML(p)).join('')}</div>
+  ${soonHTML((ix.soon || []).filter(p => !cat || p.cat === cat))}
   <section class="section">${designTile('home').replace('</div></aside>', '<p class="dt-s" style="margin-top:8px">Pick a product above, then choose “Design it for me”.</p></div></aside>')}</section>`;
   const show = q => { const L = q.trim() ? search(ix, q).filter(x => !cat || x.p.cat === cat).map(x => cardHTML(x.p, resultHref(x.p, q, x.r))) : list.map(p => cardHTML(p)); $('#plist').innerHTML = L.length ? L.join('') : '<p class="empty-s">No products match that. Try a shorter word, or <a href="#/az">see everything A–Z</a>.</p>'; };
   wireSearch(ix, show); if (q0) show(q0);
@@ -341,6 +347,8 @@ function viewAZ() {
 }
 /* ---------- product page ---------- */
 async function viewProduct(id, q = '') {
+  { const ix = await index(); const sp = (ix.soon || []).find(x => x.id === id);
+    if (sp) { app.innerHTML = `<div class="crumb"><a href="#/products">Products</a> › ${esc(sp.name)}</div><div class="center soon-page"><img ${pimg(sp)} alt="" width="320" height="320"><h1>${esc(sp.name)}</h1><p class="lede">Coming soon. We’re getting this one ready and it isn’t available to order yet.</p><a class="btn" href="#/products">See our other products</a></div>`; return; } }
   let p; try { p = await product(id); } catch (e) { loadFail(INDEX && INDEX.products.some(x => x.id === id)); return; }
   const keys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
   const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: null, artMode: 'upload', scene: 0, brief: {} };
@@ -353,6 +361,7 @@ async function viewProduct(id, q = '') {
   const vhit = v => qw.reduce((a, w) => a + (hasW(norm(v).split(/\s+/).map(stem).join(' '), w) ? (/\d/.test(w) ? 3 : 2) : 0), 0);
   const qscore = k => qw.length ? k.reduce((a, v) => a + vhit(v), 0) * 100 : 0;
   const def = keys.slice().sort((a, b) => (qscore(b) + score(b)) - (qscore(a) + score(a)))[0];
+  const recK = keys.slice().sort((a, b) => score(b) - score(a))[0]; const REC = {}; p.opts.forEach((o, i) => REC[o] = recK[i]);
   p.opts.forEach((o, i) => st.sel[o] = def[i]);
   const valid = (sel) => keys.some(k => p.opts.every((o, i) => k[i] === sel[o]));
   // the closest valid combination that keeps this choice (null when it already works)
@@ -379,6 +388,32 @@ async function viewProduct(id, q = '') {
   const BX = basketCtx();
   const eff = e => addCost(e, BX);
   function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key <= d && (!b || eff(e).c < eff(b).c || (eff(e).c === eff(b).c && w.deadline > when(b).deadline))) b = e; } return b; }
+  const recT = (v, rec) => v === rec ? ' · Recommended' : '';
+  function optHTML(o, i) {
+    const vals = p.values[i];
+    if (o === 'Option' && vals.length === 1) return '';
+    if (/^paper$/i.test(o)) { const h = paperHTML(o, i); if (h) return h; }
+    return `<div class="opt"><label class="ol" for="o-${i}">${esc(o)}</label><div class="selw"><select id="o-${i}" class="osel" data-o="${esc(o)}">${vals.map(v => {
+      const fix = fixFor(o, v);
+      const ch = fix ? p.opts.filter(oo => oo !== o && fix[oo] !== st.sel[oo]) : [];
+      return `<option value="${esc(v)}"${st.sel[o] === v ? ' selected' : ''}>${esc(v === '—' ? 'Not needed' : v)}${vals.length > 1 ? recT(v, REC[o]) : ''}${ch.length ? ' (changes ' + esc(ch.map(c => c.toLowerCase()).join(' and ')) + ')' : ''}</option>`;
+    }).join('')}</select></div></div>`;
+  }
+  // "300gsm Silk", "300gsm Kraft" … become two choices: weight and type
+  const PSPLIT = v => { const m = v.match(/^(\d+(?:\.\d+)?)\s?(gsm|mic)\b\s*(.*)$/i); return m ? { w: m[1] + m[2].toLowerCase(), n: +m[1], t: m[3].trim() || 'Standard' } : { w: 'Other', n: 1e9, t: v }; };
+  function paperHTML(o, i) {
+    const vals = p.values[i].filter(v => keys.some(k => k[i] === v)), P = vals.map(v => ({ v, ...PSPLIT(v) }));
+    if (P.filter(x => x.w !== 'Other').length < 2) return '';
+    const ws = [...new Map(P.map(x => [x.w, x.n])).entries()].sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    const ts = [...new Set(P.map(x => x.t))].sort((a, b) => a === 'Standard' ? -1 : b === 'Standard' ? 1 : a.localeCompare(b));
+    if (ws.length < 2 && ts.length < 2) return '';
+    const cur = PSPLIT(st.sel[o]), rec = PSPLIT(REC[o]);
+    const pickW = w => P.find(x => x.w === w && x.t === cur.t) || P.find(x => x.w === w);
+    const pickT = t => P.find(x => x.t === t && x.w === cur.w) || P.filter(x => x.t === t).sort((a, b) => Math.abs(a.n - cur.n) - Math.abs(b.n - cur.n))[0];
+    const note = (x, other) => x && x.v !== st.sel[o] && PSPLIT(x.v)[other] !== cur[other] ? ` (changes ${other === 'w' ? 'weight' : 'type'})` : '';
+    const sel = (id, label, list, curV, recV, pick, other) => `<div class="opt"><label class="ol" for="${id}">${label}</label><div class="selw"><select id="${id}" class="osel psel" data-o="${esc(o)}">${list.map(v => { const x = pick(v); return `<option value="${esc(x ? x.v : '')}"${v === curV ? ' selected' : ''}>${esc(v)}${list.length > 1 ? recT(v, recV) : ''}${note(x, other)}</option>`; }).join('')}</select></div></div>`;
+    return (ws.length > 1 ? sel('o-' + i + 'w', 'Paper weight', ws, cur.w, rec.w, pickW, 't') : '') + (ts.length > 1 ? sel('o-' + i + 't', 'Paper type', ts, cur.t, rec.t, pickT, 'w') : '');
+  }
   let rid = 0;
   async function render() {
     const my = ++rid; try { await ensurePrices(p, st.sel); } catch (e) { if (my === rid) loadFail(true); return; } if (my !== rid) return;
@@ -412,15 +447,11 @@ async function viewProduct(id, q = '') {
         <h1>${esc(p.name)}</h1>
         <p class="lede" style="margin-left:0">${esc(p.blurb)}</p>
         ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-        ${p.opts.map((o, i) => o === 'Option' && p.values[i].length === 1 ? '' : `<div class="opt"><label class="ol" for="o-${i}">${esc(o)}</label><div class="selw"><select id="o-${i}" class="osel" data-o="${esc(o)}">${p.values[i].map(v => {
-          const fix = fixFor(o, v);
-          const ch = fix ? p.opts.filter(oo => oo !== o && fix[oo] !== st.sel[oo]) : [];
-          return `<option value="${esc(v)}"${st.sel[o] === v ? ' selected' : ''}>${esc(v === '—' ? 'Not needed' : v)}${ch.length ? ' (changes ' + esc(ch.map(c => c.toLowerCase()).join(' and ')) + ')' : ''}</option>`;
-        }).join('')}</select></div></div>`).join('')}
+        ${p.opts.map((o, i) => optHTML(o, i)).join('')}
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
         <div class="opt"><span class="ol">Price and delivery date</span>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small></th>`).join('')}</tr></thead>
-          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${qs.length >= 3 && q === qs[Math.floor((qs.length - 1) / 2)] ? '<i class="pop">Most popular</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(sell(x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(sell(x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${qs.length >= 3 && q === qs[Math.floor((qs.length - 1) / 2)] ? '<i class="pop">Recommended</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(sell(x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(sell(x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${wholePounds() ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
           ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
         </div>
@@ -984,3 +1015,11 @@ badge(); routeTo();
 // read-only hooks for the automated checks
 window.__shopTest = { when, index, product, sizeMM, lineFee, C, search };
 })();
+// Keep taps on in-page links inside the page. Some app viewers (the Claude phone app) treat a tapped
+// #link as leaving the page and show "content unavailable"; changing the hash in code avoids that.
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+  const h = a.getAttribute('href'); if (!h || h === '#') return;
+  if (/^#az-/.test(h)) return; // letter jumps scroll themselves
+  e.preventDefault(); if (location.hash !== h) location.hash = h; else routeTo();
+}, true);
