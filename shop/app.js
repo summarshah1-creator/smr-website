@@ -137,6 +137,10 @@ const ALT_IMG = Object.fromEntries(['printed-t-shirts', 'branded-clothing-hoodie
 // branded chairs: the four chair styles as extra pictures (owner: never a person sitting in a chair)
 ALT_IMG['branded-chairs'] = ['branded-chairs-deck', 'branded-chairs-deck-arms', 'branded-chairs-alu', 'branded-chairs-director'];
 ALT_IMG['power-banks'] = ['power-banks-all', 'power-banks-4000-red', 'power-banks-2200-black', 'power-banks-2200-red', 'power-banks-1200-red', 'power-banks-wheat-straw', 'power-banks-biodegradable'];
+// one picture per fabric colour (owner 30 Nov): img/p-<id>-c-<colour-slug>.webp, made from the owner's own photos;
+// the main picture follows the colour the customer picks
+const COLOUR_IMG = {"fitted-tablecloths":{"o":"Background Colour","c":["black","blush-pink","burgundy","green","light-grey","lilac","mustard-gold","navy-blue","pink","purple","red","royal-blue","sage-green","sky-blue","white","yellow"]},"flat-tablecloths":{"o":"Background Colour","c":["black","blush-pink","burgundy","green","light-grey","lilac","mustard-gold","navy-blue","pink","purple","red","royal-blue","sage-green","sky-blue","white","yellow"]},"stretch-tablecloths":{"o":"Background Colour","c":["black","white"]},"table-runners":{"o":"Background Colour","c":["black","burgundy","hot-pink","navy-blue","purple","red","royal-blue","white"]}};
+const colourImg = (id, sel) => { const m = COLOUR_IMG[id]; if (!m || !sel) return null; const v = String(sel[m.o] || '').toLowerCase().replace(/\s+/g, '-'); return m.c.includes(v) ? id + '-c-' + v : null; };
 const pimg = (p, size = 400) => p.img ? `src="img/p-${p.img}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
 function fillThumbs(root) { if (window.Thumb && INDEX) Thumb.fill(root || app, id => INDEX.products.find(x => x.id === id)); }
 // big products keep their prices in smaller files (per size, or size + pages); load the one we need
@@ -484,12 +488,13 @@ async function viewProduct(id, q = '') {
   function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key > d) continue; if (!b) { b = e; continue; }
     const x = eff(e).c, y = eff(b).c; if (Math.abs(x - y) > 1e-9) { if (x < y) b = e; continue; }
     const pe = capSell(e, x), pb = capSell(b, y); if (pe < pb || (pe === pb && w.deadline > when(b).deadline)) b = e; } return b; }
+  // never a Recommended tag on a colour choice (owner 30 Nov): colour options get rec = null
   const recT = (v, rec) => v === rec && !/^(no\b|none|standard|—|square corners|not needed)/i.test(String(v)) ? ' · Recommended' : '';
   // ---- option dropdowns: matching choices first, the rest in their own group that says what they change ----
   const PH = v => /^(standard|—|none|no|not required|no thank you|no foil|no holes?|no envelopes|not available.*)$/i.test(String(v).trim());
   const PRIMARY = /^(size|flat size|paper|material|card stock|paper type|cover|inner paper|cover stock|printed sides|sides printed|finish|lamination|coating|coating \(laminated\)|fold|pages|printed pages|type|shape|style|kit options|capacity|fabric|print sides|parts|sets per pad|binding type|sticker type|sticker material|thickness)$/i;
   const HIDE = /^(should we resize your artwork|send five additional file copies.*)$/i;
-  const NICE = { 'Additional Finishing Options (Lamination': 'Extra lamination', 'Foiling or Spot UV': 'Foil or spot UV', 'Spot UV and Foiling': 'Foil or spot UV', 'Specification': 'Extras', 'Paper Weight': 'Heavier card', 'Total Pages (includes front and back cov': 'Total pages (including covers)', 'Hole For RIbbon': 'Ribbon hole', 'Number of parallel Perforations': 'Perforations', 'Would You Like To Add holes': 'Holes', 'Euro': 'Euro hang slot', 'My custom shape fits into': 'Custom shape size', 'Coating (Laminated)': 'Lamination', 'Sides Printed': 'Printed sides', 'Card Stock': 'Card', 'Options': 'Style' };
+  const NICE = { 'Additional Finishing Options (Lamination': 'Extra lamination', 'Foiling or Spot UV': 'Foil or spot UV', 'Spot UV and Foiling': 'Foil or spot UV', 'Specification': 'Extras', 'Paper Weight': 'Heavier card', 'Total Pages (includes front and back cov': 'Total pages (including covers)', 'Hole For RIbbon': 'Ribbon hole', 'Number of parallel Perforations': 'Perforations', 'Would You Like To Add holes': 'Holes', 'Euro': 'Euro hang slot', 'My custom shape fits into': 'Custom shape size', 'Coating (Laminated)': 'Lamination', 'Sides Printed': 'Printed sides', 'Card Stock': 'Card', 'Options': 'Style', 'Background Colour': 'Fabric colour' };
   const label = o => NICE[o] || o;
   const shown = v => v === '—' ? 'Not needed' : /^standard$/i.test(v) ? 'None' : v;
   const fits = (o, v) => !fixFor(o, v);
@@ -529,7 +534,7 @@ async function viewProduct(id, q = '') {
     const vals = p.values[i].filter(v => keys.some(k => k[i] === v));
     if (HIDE.test(o) || vals.length <= 1 || DET[i] >= 0) return '';
     if (/^(paper|material|card stock|paper type|cover|inner paper|cover stock|inner paper stock|cover paper)$/i.test(o)) { const h = paperHTML(o, i, vals); if (h !== null) return h; }
-    return `<div class="opt"><label class="ol" for="o-${i}">${esc(label(o))}</label><div class="selw"><select id="o-${i}" class="osel" data-o="${esc(o)}">${groupsHTML(o, vals, REC[o])}</select></div></div>`;
+    return `<div class="opt"><label class="ol" for="o-${i}">${esc(label(o))}</label><div class="selw"><select id="o-${i}" class="osel" data-o="${esc(o)}">${groupsHTML(o, vals, /colou?r/i.test(o) && !/number of|spot/i.test(o) ? null : REC[o])}</select></div></div>`;
   }
   // "300gsm Silk", "300gsm Kraft" … become two choices: weight (thickness) and type
   const PSPLIT = v => { v = String(v); let m = v.match(/^(\d+(?:\.\d+)?)\s?(gsm|mic)\b\s*(.*)$/i); if (!m) { const e = v.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s?(gsm|mic)$/i); if (e) m = [v, e[2], e[3], e[1]]; } return m ? { w: m[1] + m[2].toLowerCase(), n: +m[1], t: (m[3] || '').replace(/^\((.*)\)$/, '$1').replace(/\s+(cover|paper)$/i, '').trim() || 'Standard' } : { w: 'Other', n: 1e9, t: v }; };
@@ -624,6 +629,7 @@ async function viewProduct(id, q = '') {
     let stageEl;
     if (scene && Mockup.FLAT[scene]) stageEl = await Mockup.flatStage(scene, artSrc, (mm || [210, 297])[0], (mm || [210, 297])[1]);
     else if (scene) stageEl = await Mockup.stage(scene, artSrc, aspect);
+    else if (colourImg(id, st.sel)) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + colourImg(id, st.sel) + '.webp?v=' + (window.SHOP_BUILD || 1), alt: p.name + ' in ' + st.sel[COLOUR_IMG[id].o] });
     else if (p.img) stageEl = Object.assign(document.createElement('img'), { src: 'img/p-' + p.img + '.webp', alt: p.name });
     else { stageEl = Object.assign(document.createElement('img'), { alt: p.name, width: 800, height: 800 }); stageEl.style.cssText = 'width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block'; Thumb.get({ ...p, mm: p.mm }, 800).then(u => stageEl.src = u); }
     gm.innerHTML = ''; gm.appendChild(stageEl);
