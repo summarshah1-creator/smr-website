@@ -1,11 +1,10 @@
 [
  {
-  "name": "aboard",
+  "name": "place-cards",
   "n": 1,
   "images": [
-   "nb-inbox/aboard-artwork.png",
-   "nb-inbox/aboard-ref2.jpg"
+   "nb-inbox/placecard-ref.png"
   ],
-  "prompt": "A corrugated plastic A-frame pavement sign built and proportioned exactly like the signs in the second attached reference photo: one sheet of thin white fluted correx folded into a tall, narrow, closed triangle. The two faces are steep, nearly upright and lean only slightly back. The flat base panel on the floor is narrow, its depth only about a quarter to a third of the sign's height, so from the side it's a tall, thin triangle, not a wide tent. The front face is printed edge to edge with the first attached artwork, with a handle slot through the top near the fold. It stands on a dark polished floor in a bright, modern shop with soft window light. Three-quarter view at eye level, with the sign filling about 70% of the frame. Don't copy the reference's design, brand or room; use it only for the sign's shape and proportions. Square 1:1 image, photorealistic commercial product photography, sharp focus, natural colours. Keep the attached artwork exactly as supplied: do not redraw, retype or change the logo or any text. No other text, logos, watermarks or brand names anywhere."
+  "prompt": "Photorealistic product photo of a folded wedding place card (a tent card folded in half, standing slightly open on a table, or lying open), in the same style and camera angle as the attached reference photo: soft grey surface, soft daylight and shadows, with a pair of gold wedding rings beside it. Use our own design, not the reference's: a soft sage-green watercolour wash with a small eucalyptus and gold-leaf sprig in one corner, a tiny line 'Sara & Adam \u00b7 12.06.27', the guest name 'AMIRA KHAN' in elegant spaced capitals, and a small black circle with 'Table 8'. Uncoated 350gsm card with a crisp fold. Spell all text exactly as given, with no other text, logos or watermarks. Square 1:1 image, sharp focus, natural colours, the card filling about 65% of the frame."
  }
 ]
