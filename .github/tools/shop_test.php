@@ -358,6 +358,14 @@ $vrow = shop_order_row(shop_order((int) $vr['order']['id']), true)['lines'][0];
 ok($vrow['supplier_name'] === 'Vistaprint' && strpos($vrow['supplier_url'], 'vistaprint.co.uk') !== false && $vrow['price_id'] === 'VP-AFRAME-5070-q2' && $vrow['supplier_turn'] !== '', 'order line in SMR Admin shows supplier, link, price ID and speed');
 ok(!isset(shop_order_row(shop_order((int) $vr['order']['id']))['lines'][0]['supplier_url']), 'order list (not the detail view) skips the link lookup');
 
+section('Quantity-only products');
+foreach (['bollard-covers', 'paper-cups', 'partition-screens', 'cushions', 'cube-seats', 'desk-planners', 'foil-lined-paper-food-bags', 'magnetic-calendars'] as $qp) {
+    $qq = null; try { $qq = shop_quote([['pid' => $qp, 'sel' => [], 'qty' => 1]], '', $NOW); } catch (Throwable $e) { $qq = null; }
+    $qd = shop_product($qp); $q1 = $qd ? (string) array_key_first($qd['prices']['']) : '';
+    if ($q1 !== '1') { try { $qq = shop_quote([['pid' => $qp, 'sel' => [], 'qty' => (int) $q1]], '', $NOW); } catch (Throwable $e) { $qq = null; } }
+    ok($qq && ($qq['lines'][0]['sell'] ?? 0) > ($qq['lines'][0]['cost'] ?? 0), "$qp (one fixed spec) prices by quantity");
+}
+
 section('Tick');
 $log = shop_tick();
 ok(is_array($log), 'tick runs (' . implode('; ', $log) . ')');

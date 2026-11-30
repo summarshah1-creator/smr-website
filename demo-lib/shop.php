@@ -164,7 +164,9 @@ function shop_product(string $pid): ?array {
         if (!isset($bund[$bf])) $bund[$bf] = shop_read_json($bf) ?: [];
         $p = $bund[$bf][$pid] ?? null;
     }
-    if (!is_array($p) || empty($p['opts'])) return null;
+    // Products with one fixed spec (opts: []) are sold by quantity only; their prices sit under the key ''.
+    if (!is_array($p) || !isset($p['opts']) || !is_array($p['opts'])) return null;
+    if (!$p['opts'] && !isset(($p['prices'] ?? [])[''])) return null;
     $p['prices'] = $p['prices'] ?? [];
     return $cache[$pid] = $p;
 }
