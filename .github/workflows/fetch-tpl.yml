@@ -13,6 +13,7 @@ jobs:
         with: { ref: ref-photos }
       - run: python3 .github/tools/fetch_tpl.py
       - run: python3 .github/tools/fetch_html.py
+      - run: python3 .github/tools/fetch_tpl_links.py
       - run: |
           git config user.name "smr-bot"; git config user.email "bot@smrgraphics.co.uk"
-          git add tpl-out html-out; git commit -m "Supplier templates" || exit 0; git push
+          git add tpl-out html-out; git commit -m "Supplier templates [skip ci]" || exit 0; for i in 1 2 3; do git pull --rebase -X theirs origin ref-photos && git push && break; sleep 5; done
