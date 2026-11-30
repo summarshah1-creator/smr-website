@@ -1,54 +1,11 @@
 [
  {
-  "name": "b3-water-bottles",
-  "images": [
-   "nb-inbox/b3/bottle-sport.jpg",
-   "nb-inbox/b3/bottle-carabiner.jpg"
-  ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: two BLANK plain water bottles standing upright side by side on a weathered light wooden park bench, green park softly blurred behind. Bottle 1 (left): exactly the sport bottle in reference photo 1: a 650 ml dark NAVY BLUE matt plastic sports bottle with a smooth gently waisted body, rounded shoulders and a navy push-pull sports cap. Bottle 2 (right): exactly the bottle in reference photo 2: a 400 ml ROYAL BLUE aluminium bottle with a straight cylindrical body, rounded shoulder, black screw cap and a silver metal carabiner clip through the cap loop; it is shorter than bottle 1 (about 3/4 of its height). Both bottles face the camera straight on, camera at bottle height, so each body shows a wide smooth plain uninterrupted area facing the viewer. Ignore the dotted print-area guide lines and the measurement text in the reference photos: they are not part of the product. The bottles fill about 75% of the frame height. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
-  "n": 1
- },
- {
-  "name": "b3-backing-cards",
-  "images": [
-   "nb-inbox/b3/backing.jpg"
-  ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: three BLANK jewellery backing cards (display cards that earrings are mounted on), like the cards in the reference photo but completely unprinted, lying flat on a soft pale mint-green surface, camera looking down from above at about 70 degrees. Card A (left): portrait 55 x 85 mm card in plain brown kraft card with rounded corners, two small punched holes in the upper third holding a pair of small white pearl stud earrings. Card B (right, front): square 55 x 55 mm plain white card, square corners, two small punched holes near the top holding a pair of small gold stud earrings. Card C (behind, slightly overlapped by the others): portrait 55 x 85 mm plain white card with rounded corners and no holes. Thick 350 gsm card with crisp clean cut edges. All three cards lie flat and face the camera with large plain areas. Ignore the printed designs and the Trustpilot banner in the reference: no designs, no text. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
-  "n": 1
- },
- {
-  "name": "b3-table-talkers",
+  "name": "b3-table-talkers-r",
+  "n": 1,
   "images": [
    "nb-inbox/b3/talker-1.jpg",
    "nb-inbox/b3/talker-2.jpg"
   ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: two BLANK plain white card table talkers standing on a wooden cafe table, cosy cafe interior softly blurred behind. Each table talker is a free-standing hollow three-sided triangular prism made of thick white card, standing upright on its triangular end, exactly the shape in both reference photos (three equal rectangular portrait faces meeting at sharp vertical folded edges, open triangle at the top and bottom, no stand, no acrylic, no plastic). Left talker: A6 size, each face 105 mm wide by 148 mm tall (height only 1.4 times the face width: short and squat). Right talker: DL size, each face 99 mm wide by 210 mm tall (height 2.1 times the face width: tall and slim), so the right one is clearly taller, about 1.4 times the height of the left one. Both stand a little apart, each turned so one vertical folded edge points roughly towards the camera and two faces are visible, the left face of each turned more towards the camera. Camera slightly above table height, looking a little down. The faces are smooth, matt, completely white card. Ignore the printed coffee design in the references. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
-  "n": 1
- },
- {
-  "name": "b3-certificate",
-  "images": [],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: one BLANK A4 landscape sheet of thick smooth bright white premium certificate card (297 x 210 mm) lying flat on a light oak wooden desk, seen from above at about 65 degrees, the sheet straight and square to the camera (long edge horizontal), filling about 70% of the frame width. Beside it on the desk: a black fountain pen lying to the lower right, and a small green plant in a pot in the top left corner, partly out of frame. Nothing on top of the sheet. The sheet is completely blank white card with very subtle paper texture and soft natural shading. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
-  "n": 1
- },
- {
-  "name": "b3-wall-calendar",
-  "images": [
-   "nb-inbox/b3/calendar.jpg"
-  ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: one BLANK portrait A3 wire-bound wall calendar (297 mm wide x 420 mm tall) hanging flat on a softly painted sage-green wall from a small nail, like the PORTRAIT calendar on the right of the reference image. Silver wire-o binding loops run along the TOP edge only, with a small gap in the middle of the wire where a silver wire hanger hook rises up to the nail. Nothing at the bottom edge: no binding at the bottom. Several pages stacked behind (visible as a thin edge), a white card backboard. The front page is completely blank smooth white paper. The calendar faces the camera straight on, camera at the same height, filling about 70% of the frame height. A little of a light wooden sideboard top at the very bottom of the frame. Ignore the blue 'your image here' pins and grid in the reference. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
-  "n": 1
- },
- {
-  "name": "b3-window-cling",
-  "images": [],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: the front of a small modern independent shop in a UK high street, seen from outside on the pavement, straight on: a large clean plate-glass shop window with a slim dark grey aluminium frame, set in a red-brick front, the shop interior softly visible through the glass (shelves and warm lights, blurred), subtle daylight reflections on the glass. The glass is completely clear with nothing stuck on it. The window fills most of the frame. No people anywhere, no signage, no text. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
-  "n": 1
- },
- {
-  "name": "b3-placemat",
-  "images": [],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: a restaurant table setting seen from above at about 60 degrees: one BLANK plain white A3 landscape paper placemat (420 x 297 mm, thin smooth paper with a slight sheen) lying flat and straight on a warm wooden restaurant table, long edge horizontal and square to the camera, filling about 80% of the frame width. An empty clean white round dinner plate sits in the exact centre of the placemat, not touching the edges of the placemat. A silver fork lies on the table just left of the placemat and a silver knife just right of the placemat (not on the placemat), a glass of water at the top right corner on the table. No food. The placemat is completely blank white. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands.",
-  "n": 1
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo taken on a good camera, natural soft daylight, gentle realistic shadows, shallow depth of field in the background only, the products pin sharp. Subject: two BLANK plain white card table talkers standing on a wooden cafe table, cosy cafe softly blurred behind. Each table talker is EXACTLY the shape in both reference photos: a vertical triangular column, like a Toblerone box stood upright on its end. Seen from above its footprint is an equilateral triangle. Its three vertical folded edges are perfectly vertical and parallel, so every face is a perfect upright rectangle, exactly the same width at the top as at the bottom: NOT tapering, NOT a tent card, NOT an A-frame, no feet, no flaps, no splayed bottom. The top end is an open triangle, the same size as the bottom, with a thin visible card edge. It stands flat on the table on its bottom end. Left talker: A6, each face 105 mm wide x 148 mm tall (only 1.4 times taller than wide: short). Right talker: DL, each face 99 mm wide x 210 mm tall (2.1 times taller than wide: tall and slim), so it is clearly taller, about 1.4 times the left one's height. Each is turned so one vertical folded edge faces the camera and two faces are visible, the left-hand face of each a bit more towards the camera. Camera slightly above the top of the talkers, looking a little down, so the open triangle top is just visible. Smooth matt pure white card faces. Ignore the printed coffee design in the references. Completely blank product surfaces: no text, no letters, no numbers, no logos, no print, no labels, no watermarks, no captions, no people, no hands."
  }
 ]
