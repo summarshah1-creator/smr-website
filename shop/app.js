@@ -363,8 +363,10 @@ function cardHTML(p, href) {
 }
 // Owner (30 Nov): products put aside for him to look at again later. Never shown on the live site; preview only.
 function heldHTML(list) {
-  if (C.server || !list.length) return '';
-  return `<section class="section soon held"><h2 class="center">On hold · for you to review</h2><p class="center lede">Only you can see this (preview). Customers can't see or order these.</p><div class="grid">${list.map(p => `<a class="card soon-c" href="#/p/${p.id}"><span class="soon-tag">On hold</span><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">On hold</div></div></a>`).join('')}</div></section>`;
+  const OH = Object.entries((INDEX && INDEX.optHold) || {});
+  if (C.server || (!list.length && !OH.length)) return '';
+  const opt = OH.length ? `<div class="center" style="margin:10px auto 18px;max-width:640px;text-align:left"><b>Options on hold</b> (bespoke quotes only, hidden from customers)<ul>${OH.map(([id, hs]) => hs.map(h => `<li>${esc(id)}: ${esc(h.o)} ${esc(h.v.join(', '))}${h.unless ? ' (except ' + esc(Object.entries(h.unless).map(([o, v]) => o + ' ' + v.join('/')).join('; ')) + ')' : ''}</li>`).join('')).join('')}</ul></div>` : '';
+  return `<section class="section soon held"><h2 class="center">On hold · for you to review</h2><p class="center lede">Only you can see this (preview). Customers can't see or order these.</p>${opt}<div class="grid">${list.map(p => `<a class="card soon-c" href="#/p/${p.id}"><span class="soon-tag">On hold</span><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">On hold</div></div></a>`).join('')}</div></section>`;
 }
 function soonHTML(list) {
   if (!list.length) return '';
@@ -408,7 +410,9 @@ async function viewProduct(id, q = '') {
   await Promise.all([loadTpl(), loadDesc()]);
   const allKeys = (p.keys || Object.keys(p.prices)).map(k => k.split('|'));
   const FOS = LST ? Object.keys(LST.fix) : [], NAME = LST ? LST.name : p.name, BLURB = LST ? LST.blurb : p.blurb;
-  const keys = allKeys.filter(k => FOS.every(o => LST.fix[o].includes(k[p.opts.indexOf(o)])));
+  // owner's on-hold options (bespoke quotes only): never offered online
+  const HOLD = (INDEX.optHold || {})[id] || [], isHeld = k => HOLD.some(h => h.v.includes(k[p.opts.indexOf(h.o)]) && !Object.entries(h.unless || {}).some(([o, vs]) => vs.includes(k[p.opts.indexOf(o)])));
+  const keys = allKeys.filter(k => FOS.every(o => LST.fix[o].includes(k[p.opts.indexOf(o)])) && !isHeld(k));
   const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: ART[id] && ART[id].art && ART[id].art.logo ? LOGO_PROOF() : null, artMode: 'upload', scene: 0, brief: {} };
   if (PENDING_DESIGN === id) { st.artMode = 'design'; PENDING_DESIGN = null; }
   // default selection

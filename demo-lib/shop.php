@@ -167,11 +167,24 @@ function shop_product(string $pid): ?array {
     return $cache[$pid] = $p;
 }
 /* The supplier options for one spec + quantity, straight from the data files (chunked products load their part). */
+// Options the owner has put on hold (30 Nov 2026): kept in the data for bespoke quotes, never sold online.
+// index.json "optHold": {product id: [{"o": option, "v": [values], "unless": {option: [values]}}]}
+function shop_opt_held(array $ids, array $sel): bool {
+    static $H = null;
+    if ($H === null) { $j = shop_read_json('index.json'); $H = is_array($j['optHold'] ?? null) ? $j['optHold'] : []; }
+    foreach (array_unique(array_filter($ids)) as $id) foreach (($H[$id] ?? []) as $h) {
+        if (!in_array($sel[$h['o']] ?? null, $h['v'] ?? [], true)) continue;
+        $skip = false; foreach (($h['unless'] ?? []) as $o => $vs) if (in_array($sel[$o] ?? null, $vs, true)) $skip = true;
+        if (!$skip) return true;
+    }
+    return false;
+}
 function shop_entries(string $pid, array $sel, int $qty): ?array {
     $p = shop_product($pid); if (!$p) return null;
     $vals = [];
     foreach ($p['opts'] as $o) { if (!isset($sel[$o]) || !is_string($sel[$o])) return null; $vals[] = $sel[$o]; }
     foreach (($p['fix'] ?? []) as $o => $a) if (!in_array($sel[$o], $a, true)) return null;   // a listing only sells its own sizes / folds
+    if (shop_opt_held([$pid, (string) ($p['id'] ?? ''), (string) ($p['base'] ?? '')], $sel)) return null;   // owner put this option on hold (bespoke quotes only)
     $key = implode('|', $vals);
     $prices = $p['prices'];
     if (!isset($prices[$key]) && !empty($p['chunks']['files'])) {

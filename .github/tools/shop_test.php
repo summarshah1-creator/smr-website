@@ -148,6 +148,7 @@ function fullsel(string $pid, array $part): array {
     foreach (($p['keys'] ?? array_keys($p['prices'])) as $k) {
         $m = array_combine($p['opts'], explode('|', $k));
         foreach ($part as $o => $v) if (($m[$o] ?? null) !== $v) continue 2;
+        if (shop_opt_held([$pid], $m)) continue;   // owner's on-hold options are never sold online
         $sc = count(array_filter($m, function ($v) { return $v === 'Standard'; }));
         if ($sc > $bs) { $bs = $sc; $best = $m; }
     }
@@ -182,8 +183,12 @@ foreach ($LST as $L) {
 }
 ok(!$lfail, 'every listing has a priced option' . ($lfail ? ': missing ' . implode(', ', $lfail) : ''));
 ok(!$qfail, 'a listing quotes exactly the same as its base product' . ($qfail ? ': differs ' . implode(', ', $qfail) : ''));
-$tri = fullsel('folded-leaflets', ['Flat size' => 'A4', 'Fold' => 'C-fold (roll fold)']);
+$tri = fullsel('folded-leaflets', ['Flat size' => 'A4', 'Fold' => 'C-fold (roll fold)', 'Paper' => '130gsm Silk']);
 ok(shop_entries('a4-tri-fold-leaflets', $tri, 500) !== null && shop_entries('a4-half-fold-leaflets', $tri, 500) === null, 'a listing only prices its own size and fold');
+// owner's on-hold paper weights (30 Nov): never priced online, except where kept (150gsm silk on A5 folded)
+$h150 = fullsel('folded-leaflets', ['Flat size' => 'A4', 'Fold' => 'Half fold']); $h150['Paper'] = '150gsm Silk';
+$k150 = fullsel('folded-leaflets', ['Flat size' => 'A5', 'Fold' => 'Half fold', 'Paper' => '150gsm Silk']);
+ok(shop_entries('folded-leaflets', $h150, 500) === null && shop_opt_held(['flyers'], ['Paper' => '150gsm Silk']) && !shop_opt_held(['flyers'], ['Paper' => '130gsm Silk']) && $k150 && shop_entries('folded-leaflets', $k150, 500) !== null, 'on-hold paper weights are refused, kept ones still price');
 $bad = false; try { shop_quote([['pid' => 'a5-flyers', 'sel' => fullsel('flyers', ['Size' => 'A4']), 'qty' => 100]], '', $NOW); } catch (Throwable $e) { $bad = true; }
 ok($bad, 'another size on a listing is refused');
 ok(shop_product('flyers') !== null && shop_product('folded-leaflets') !== null, 'old flyers / folded-leaflets basket lines still price');
