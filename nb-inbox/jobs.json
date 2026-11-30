@@ -1,10 +1,10 @@
 [
  {
-  "name": "place-cards",
+  "name": "cube-seats-person",
   "n": 1,
   "images": [
-   "nb-inbox/placecard-ref.png"
+   "nb-inbox/cube-seats-render.png"
   ],
-  "prompt": "Photorealistic product photo of a folded wedding place card (a tent card folded in half, standing slightly open on a table, or lying open), in the same style and camera angle as the attached reference photo: soft grey surface, soft daylight and shadows, with a pair of gold wedding rings beside it. Use our own design, not the reference's: a soft sage-green watercolour wash with a small eucalyptus and gold-leaf sprig in one corner, a tiny line 'Sara & Adam \u00b7 12.06.27', the guest name 'AMIRA KHAN' in elegant spaced capitals, and a small black circle with 'Table 8'. Uncoated 350gsm card with a crisp fold. Spell all text exactly as given, with no other text, logos or watermarks. Square 1:1 image, sharp focus, natural colours, the card filling about 65% of the frame."
+  "prompt": "Photorealistic product photo for a UK print shop. Use the attached render as the exact design reference: printed fabric cube seats, each 40 x 40 x 40 cm, with the SMR Graphics & Print branding exactly as shown (keep the logo, colours, text and layout the same; do not invent other text or logos). Show one adult casually sitting on the white cube seat in a bright modern office breakout area, the other two cubes beside it, so the size of the seats is clear against the person. Soft daylight, realistic fabric texture with slightly rounded edges, natural shadows, square 1:1 image, no extra branding, no watermarks."
  }
 ]
