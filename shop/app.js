@@ -46,6 +46,24 @@ function sell(cost) {
   const v = C.markup.type === 'percent' ? cost * (1 + C.markup.value / 100) : cost * C.markup.value;
   return Math.ceil(v);                   // whole pounds, never .99 / .90
 }
+/* Smaller quantities (owner, 30 Nov 2026): a smaller quantity must cost less than any bigger one that arrives as fast or faster.
+   From the biggest down, a price that isn't below them is cut to the next 5/9 price under them, keeping at least £6 profit after the
+   card fee (M.smallMin); if that still isn't cheaper it stays (and is hidden). Same as shop_stepdown() in demo-lib/shop_more.php.
+   Preview only (the live server sends prices with this already done): sets e[6] = the most the customer pays. */
+function floorPrice(cost, M) { const ends = (M.ends || [5, 9]).map(Number), min = M.smallMin != null ? +M.smallMin : 6;
+  for (let n = Math.floor(cost); n < cost + 1e5; n++) if (n > 0 && ends.includes(n % 10) && n - (+M.cardFixed || 0) - (+M.cardPct || 0) / 100 * n - cost >= min - 1e-9) return n; return Infinity; }
+const STEPPED = new WeakSet();
+function stepDown(byQ) {
+  if (!byQ || STEPPED.has(byQ) || C.served || !C.markup || C.markup.type !== 'model') return; STEPPED.add(byQ);
+  const M = C.markup, ends = (M.ends || [5, 9]).map(Number), done = [];
+  for (const q of Object.keys(byQ).map(Number).sort((a, b) => b - a)) { const cur = [];
+    for (const e of byQ[q] || []) { const cost = e[1] + lineFee(e[2], e[1]), P = priceFor(cost, M); let C2 = Infinity;
+      for (const [dd, pp] of done) if (dd <= e[0] && pp < C2) C2 = pp;
+      let f = P; if (P >= C2) { let n = C2 - 1; while (n > 0 && !ends.includes(n % 10)) n--; if (n > 0 && n >= floorPrice(cost, M)) f = n; }
+      e[6] = f; cur.push([e[0], f]); }
+    done.push(...cur); }
+}
+const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && !SHOWCOST && !C.served ? Math.min(v, e[6]) : v; };
 const wholePounds = () => !!(C.served || (C.markup && !SHOWCOST));
 function money(v) { return '£' + (wholePounds() ? Number(v).toLocaleString('en-GB', { maximumFractionDigits: 0 }) : Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
 // price per item: "8p each" / "£1.20 each"
@@ -213,7 +231,7 @@ const lineArrive = (R, i) => parcels(R).find(p => p.idx.includes(i)).arrive;
 const bundled = (R, i) => C.served ? !!(C.delivery[R.pick[i][2]] || {}).bundle && R.pick.findIndex(e => e[2] === R.pick[i][2]) !== i && R.pick[i][5] < R.pick[i][1]
   : R.per[i] === 0 && (C.delivery[R.pick[i][2]] || {}).bundle && lineFee(R.pick[i][2], R.pick[i][1]) > 0;
 // what the customer pays for one basket line (live site: the server's prices; preview: our maths on cost)
-const linePrice = (R, i) => C.served ? (bundled(R, i) ? R.pick[i][5] : R.pick[i][1]) : sell(R.pick[i][1] + R.per[i]);
+const linePrice = (R, i) => C.served ? (bundled(R, i) ? R.pick[i][5] : R.pick[i][1]) : capSell(R.pick[i], R.pick[i][1] + R.per[i]);
 // what one option costs SMR on the product page: item + the delivery it adds to the current basket
 function addCost(e, BX) {
   const s = e[2], r = C.delivery[s] || {};
@@ -388,7 +406,7 @@ async function viewProduct(id, q = '') {
     render();
   }
   const key = () => p.opts.map(o => st.sel[o]).join('|');
-  function table() { return p.prices[key()] || {}; }
+  function table() { const t = p.prices[key()] || {}; stepDown(t); return t; }
   const BX = basketCtx();
   const eff = e => addCost(e, BX);
   function cell(t, q, d) { let b = null; for (const e of t[q] || []) { const w = when(e); if (w.key <= d && (!b || eff(e).c < eff(b).c || (eff(e).c === eff(b).c && w.deadline > when(b).deadline))) b = e; } return b; }
@@ -459,7 +477,7 @@ async function viewProduct(id, q = '') {
     const dsAll = [...new Set(qsAll.flatMap(q => t[q].map(e => when(e).key)))].sort();
     // Only show choices that make sense: a later delivery date only where it's cheaper, and no quantity
     // that costs the same as (or more than) a bigger one on the same dates.
-    const pr = (q, d) => { const e = cell(t, q, d); return e ? sell(eff(e).c) : null; };
+    const pr = (q, d) => { const e = cell(t, q, d); return e ? capSell(e, eff(e).c) : null; };
     const SHOW = {};
     for (const q of qsAll) { let last = Infinity; for (const d of dsAll) { const v = pr(q, d); if (v != null && v < last) { SHOW[q + '|' + d] = v; last = v; } } }
     const qs = qsAll.filter((q, i) => !qsAll.slice(i + 1).some(q2 => dsAll.every(d => { const a = SHOW[q + '|' + d]; if (a == null) return true; const b = pr(q2, d); return b != null && b <= a; })));
@@ -469,7 +487,7 @@ async function viewProduct(id, q = '') {
     if (!st.days || !ds.includes(st.days)) st.days = ds[ds.length - 1];
     const cur = cell(t, st.qty, st.days);
     // "save x% each" against the smallest quantity, on the chosen delivery date
-    const unitAt = q => { const e = cell(t, q, st.days); return e ? sell(eff(e).c) / q : null; };
+    const unitAt = q => { const e = cell(t, q, st.days); return e ? capSell(e, eff(e).c) / q : null; };
     const u0 = qs.length ? unitAt(qs[0]) : null;
     const saveTag = q => { if (q === qs[0] || !u0) return ''; const u = unitAt(q); if (!u) return ''; const pc = Math.round((1 - u / u0) * 100); return pc >= 5 ? `<small class="save">save ${pc}% each</small>` : ''; };
     const W = cur ? when(cur) : null;
@@ -497,14 +515,14 @@ async function viewProduct(id, q = '') {
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
         <div class="opt"><span class="ol">Price and delivery date</span>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small></th>`).join('')}</tr></thead>
-          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${q === recQ && qs.length > 2 ? '<i class="pop">Recommended</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(sell(x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(sell(x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${q === recQ && qs.length > 2 ? '<i class="pop">Recommended</i>' : ''}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(capSell(e, x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(capSell(e, x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${wholePounds() ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
           ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
         </div>
         ${artBox()}
-        <div class="buy"><div class="row"><div><div class="price">${cur ? money(sell(eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(p, st))}${cur && st.qty > 1 ? ' · ' + each(sell(eff(cur).c), st.qty) : ''}</small></div>
+        <div class="buy"><div class="row"><div><div class="price">${cur ? money(capSell(cur, eff(cur).c)) : '–'}${cur && eff(cur).bundle ? '<i class="btag">Bundle price</i>' : ''}<small>${st.qty ? st.qty.toLocaleString('en-GB') : ''} ${esc(unitName(p, st))}${cur && st.qty > 1 ? ' · ' + each(sell(eff(cur).c), st.qty) : ''}</small></div>
           <div class="arrive">Arrives <b>${W ? fmtD(W.arrive) : ''}</b></div></div>
-          ${W ? `<div class="deadline" role="note">${countdown(W.deadline)}<b>Order and approve your artwork by ${fmtDeadline(W.deadline)}</b> to get this price and delivery by ${fmtD(W.arrive)}.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(sell(eff(later).c))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ' <span>Dates start once your artwork is approved, so the sooner the better.</span>' : ''}</div>` : ''}
+          ${W ? `<div class="deadline" role="note">${countdown(W.deadline)}<b>Order and approve your artwork by ${fmtDeadline(W.deadline)}</b> to get this price and delivery by ${fmtD(W.arrive)}.${later ? ` <span>Need a little longer? Order by ${fmtDeadline(when(later).deadline)} for ${money(capSell(later, eff(later).c))}, same delivery date.</span>` : ''}${st.artMode !== 'upload' || !st.art ? ' <span>Dates start once your artwork is approved, so the sooner the better.</span>' : ''}</div>` : ''}
           <button class="btn green" id="add" type="button" ${cur ? '' : 'disabled'}>Add to basket</button>${assure()}</div>
           ${cur && !C.server ? `<details class="costs"><summary>Cost breakdown (preview only)</summary><table><tr><td>Cheapest supplier</td><td>${esc(C.delivery[cur[2]].name)}</td></tr><tr><td>Price ID</td><td>${esc(cur[3])}</td></tr><tr><td>Supplier cut-off</td><td>${fmtT(when(cur).deadline)}${C.cutoffBufferHours ? ' (incl. ' + C.cutoffBufferHours + 'h buffer)' : ''}</td></tr><tr><td>Your cost inc VAT</td><td>£${cur[1].toFixed(2)} + delivery £${(eff(cur).c - cur[1]).toFixed(2)}</td></tr><tr><td>Other suppliers</td><td>${(t[st.qty] || []).filter(e => when(e).key <= st.days && e[2] !== cur[2]).map(e => C.delivery[e[2]].name + ' £' + e[1].toFixed(2)).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'none for this date'}</td></tr></table></details>` : ''}
         </div>

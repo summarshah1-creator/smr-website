@@ -177,7 +177,11 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
         }
     }
     $t = $prices[$key][(string) $qty] ?? null;
-    return is_array($t) && $t ? $t : null;
+    if (!is_array($t) || !$t) return null;
+    // smaller-quantity price cut (shop_stepdown): carried on each entry as [6] = most the customer pays, in whole pounds
+    $cap = shop_stepdown($prices[$key], shop_cfg());
+    foreach ($t as $i => $e) if (isset($cap[(string) $qty][$i]) || isset($cap[$qty][$i])) $t[$i][6] = $cap[$qty][$i] ?? $cap[(string) $qty][$i];
+    return $t;
 }
 function shop_spec_text(array $p, array $sel): string { $o = []; foreach ($p['opts'] as $k) $o[] = $k . ': ' . ($sel[$k] ?? ''); return implode('; ', $o); }
 /* cheapest entry per supplier that arrives by the chosen date (else the earliest arrival), cheapest first */
@@ -288,6 +292,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
     foreach ($R['pick'] as $i => $e) {
         $lineCost = (float) $e[1] + (float) $R['per'][$i];
         $sell = shop_sell($lineCost, $c['markup']);
+        if (isset($e[6])) $sell = min($sell, (int) $e[6] * 100);
         $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $m = $meta[$i];
         $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => $m['p']['name'], 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],

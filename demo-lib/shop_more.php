@@ -82,16 +82,49 @@ function shop_pub_rules(array $rules): array {
     foreach (array_keys(SHOP_SUPPLIERS) as $s) { $r = $rules[$s] ?? []; $o[shop_pub_tag($s)] = ['fee' => 0, 'bundle' => !empty($r['bundle']), 'together' => !empty($r['together']), 'sameTurn' => $s === 'CPO']; }
     return $o;
 }
+/* Smaller quantities (owner, 30 Nov 2026): a smaller quantity must always cost less than any bigger one that arrives as fast or faster,
+   or nobody would pick it. Going from the biggest quantity down, a price that isn't below the bigger ones is cut to the next price
+   ending in 5 or 9 under them, keeping at least `smallMin` (£6) profit after the card fee. If even that isn't cheaper, it stays as it is
+   (and the page hides it). Same as stepDown() in shop/app.js. Returns [qty][index] => price in whole pounds. */
+function shop_ends_ok(int $n, array $m): bool { return in_array((($n % 10) + 10) % 10, array_map('intval', $m['ends'] ?? [5, 9]), true); }
+function shop_floor_price(float $cost, array $m): int {
+    $min = isset($m['smallMin']) ? (float) $m['smallMin'] : 6.0;
+    for ($n = (int) floor($cost); $n < $cost + 100000; $n++) {
+        if ($n <= 0 || !shop_ends_ok($n, $m)) continue;
+        if ($n - (float) $m['cardFixed'] - (float) $m['cardPct'] / 100 * $n - $cost >= $min - 1e-9) return $n;
+    }
+    return PHP_INT_MAX;
+}
+function shop_stepdown(array $byQ, array $c): array {
+    $m = $c['markup']; if (!shop_markup_ok($m) || ($m['type'] ?? '') !== 'model') return [];
+    $rules = $c['delivery']; $qs = array_keys($byQ); usort($qs, function ($a, $b) { return (int) $b - (int) $a; });
+    $fin = []; $done = [];
+    foreach ($qs as $q) {
+        if (!is_array($byQ[$q])) continue; $cur = [];
+        foreach ($byQ[$q] as $i => $e) {
+            $s = (string) $e[2]; $cost = (float) $e[1] + shop_line_fee($s, (float) $e[1], $rules);
+            $P = intdiv(shop_sell($cost, $m), 100); $C = PHP_INT_MAX;
+            foreach ($done as $d) if ($d[0] <= (int) $e[0] && $d[1] < $C) $C = $d[1];
+            $f = $P;
+            if ($P >= $C) { $n = $C - 1; while ($n > 0 && !shop_ends_ok($n, $m)) $n--; if ($n > 0 && $n >= shop_floor_price($cost, $m)) $f = $n; }
+            $fin[$q][$i] = $f; $cur[] = [(int) $e[0], $f];
+        }
+        $done = array_merge($done, $cur);
+    }
+    return $fin;
+}
 /* One price entry, customer view: [days, price on its own, tag, '', cut-off, price when it rides with another line from the same supplier]. */
-function shop_pub_entry(array $e, array $c): array {
+function shop_pub_entry(array $e, array $c, ?int $cap = null): array {
     $rules = $c['delivery']; $s = (string) $e[2]; $cost = (float) $e[1];
     $p1 = shop_sell($cost + shop_line_fee($s, $cost, $rules), $c['markup']) / 100;
     $p2 = !empty($rules[$s]['bundle']) ? shop_sell($cost, $c['markup']) / 100 : $p1;
+    if ($cap !== null) { $p1 = min($p1, $cap); $p2 = min($p2, $cap); }
     return [(int) $e[0], $p1, shop_pub_tag($s), '', (float) $e[4], $p2];
 }
 function shop_pub_prices(array $pr, array $c): array {
     $o = [];
-    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $o[$key][$q] = array_map(function ($e) use ($c) { return shop_pub_entry($e, $c); }, $es); } }
+    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; $cap = shop_stepdown($byQ, $c);
+        foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $o[$key][$q] = []; foreach ($es as $i => $e) $o[$key][$q][] = shop_pub_entry($e, $c, $cap[$q][$i] ?? null); } }
     return $o;
 }
 function shop_pub_product(array $p, array $c): array {
@@ -103,7 +136,7 @@ function shop_pub_product(array $p, array $c): array {
 function shop_pub_json(string $name): ?string {
     $f = shop_data_file($name); if ($f === '') return null;
     $c = shop_cfg();
-    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v2');
+    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v3');
     $dir = private_dir() . '/shop/pub'; if (!is_dir($dir)) @mkdir($dir, 0750, true);
     $cf = $dir . '/' . $key . '.json';
     if (is_file($cf)) return (string) file_get_contents($cf);
