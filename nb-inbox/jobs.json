@@ -1,26 +1,11 @@
 [
  {
-  "name": "fix30-folded-leaflets",
+  "name": "foil-bags-blank",
   "n": 1,
   "images": [
-   "nb-inbox/fix30/folded-ref.jpg"
+   "nb-inbox/foil/foil-bag-1.jpg",
+   "nb-inbox/foil/foil-bag-2.jpg"
   ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of our A4 tri-fold (roll fold) leaflets: reproduce these leaflets EXACTLY - same A4 tri-fold format (three equal panels, 99 mm wide each), same paper, same design: charcoal black cover panel with the SMR logo and the words 'Folded Leaflets', mint-to-green gradient blocks, white inside panels with 'What we do' and 'Our prices' headings. Scene: zoomed in close on a light oak desk: one leaflet folded and standing upright, slightly opened in a Z so its cover panel faces the camera, and one leaflet lying fully opened flat in front showing its three inside panels; crisp real folds with a soft crease highlight, uncoated 170gsm silk paper with a soft sheen. Camera low and close so the two leaflets fill about 80% of the frame. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
- },
- {
-  "name": "fix30-a-boards",
-  "n": 1,
-  "images": [
-   "nb-inbox/fix30/aboard-ref.jpg"
-  ],
-  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1. The top of the reference image is our 3D render of the A-board we sell: reproduce it EXACTLY - a silver anodised aluminium snap-frame A-board (A-frame pavement sign): narrow rounded silver snap-frame profile round the poster with mitred corners, two straight silver legs on each side that splay out at the bottom with small black rubber feet, a thin silver cross bar near the bottom between the legs, the two sides hinged at the top; same proportions as the render (A1 poster in portrait). The poster under its clear PVC cover is exactly the render's poster: charcoal black, the SMR Graphics & Print logo at the top, the big white word 'A-Boards' and a mint-to-green band across the lower part - copy it exactly, no other words. Scene: standing on a clean UK paved pavement outside a shop with a blurred plain shopfront behind, daylight. Zoomed in: the A-board fills most of the frame from feet to top, seen from the front at a slight three-quarter angle. The bottom strip of the reference image shows the exact SMR Graphics & Print logo (bold black SMR mark whose R ends in an arrow, then 'Graphics & Print' in thin green letters): wherever the logo appears on the product, copy it exactly, crisp, flat and undistorted (never stretched or squashed); do not put the logo strip itself in the photo. Rules: looks like a real photo taken on a good camera, natural light, shallow depth of field; the product is the clear hero and fills most of the frame (zoomed in, not a wide shot); no other brands, logos, signs or readable text anywhere except what is on the reference; small body text on the product should be soft grey lines, never invented words; no people, no hands; no watermarks, no captions."
- },
- {
-  "name": "fix30-cushions",
-  "n": 1,
-  "images": [
-   "nb-inbox/fix30/cushions-ref.jpg"
-  ],
-  "prompt": "Edit this photograph. Remove the woman completely - no person, no legs, no feet, no skin anywhere in the picture. Fill the space where she sat with the empty beige sofa seat cushion, the sofa arm and the wooden floor, matching the existing sofa fabric, lighting and perspective exactly. Keep EVERYTHING else identical: the two printed cushions (green gradient cushion and black cushion) with exactly the same logo, the word 'Cushions', the same colours, size, position and the same printed design, the sofa, the window, the plants, the shelves, the light. Then crop in slightly so the two cushions are bigger and are the clear hero, centred. No new text, no new objects, no watermarks."
+  "prompt": "Photorealistic product photograph for a UK print shop website, square 1:1, real photo on a good camera, soft natural daylight, gentle soft shadows. Subject: two BLANK plain white foil-lined paper food bags (hot food bags), exactly like the bags in both reference photos: flat white paper bags in portrait shape (about 175 mm wide by 280 mm tall, proportions 5:8), side gussets folded flat, a serrated pinked zig-zag cut along the open top edge, and a crinkled shiny silver aluminium foil lining laminated to the inside. Arrange them like reference photo 1: two bags lying flat, overlapping diagonally on a clean light warm-grey surface; the top bag lies on top of the second bag; the open end of the top bag is lifted and slightly opened so the crinkled silver foil lining inside is clearly visible, and the pinked silver edge of the bottom bag shows too. IMPORTANT: the large front face of the top bag must be flat, smooth and facing the camera fairly squarely (camera above, looking down at about 60-70 degrees), a big clean white rectangular area with only very subtle paper texture and soft shading, so a logo can be printed on it later. The bags fill about 80% of the frame. Completely blank: no text, no logos, no print, no labels, no food, no people, no hands, no other objects, no watermarks, no captions."
  }
 ]
