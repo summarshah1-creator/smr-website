@@ -143,6 +143,10 @@ const COLOUR_IMG = {"fitted-tablecloths":{"o":"Background Colour","c":["black","
 const colourImg = (id, sel) => { const m = COLOUR_IMG[id]; if (!m || !sel) return null; const v = String(sel[m.o] || '').toLowerCase().replace(/\s+/g, '-'); return m.c.includes(v) ? id + '-c-' + v : null; };
 // size listings (A5 Flyers, A4 Tri-Fold Leaflets…) show their base product's photo/render, not a drawn flat sheet (owner 30 Nov)
 const imgOf = p => p.img || (p.base && INDEX && (INDEX.products.find(x => x.id === p.base) || {}).img) || null;
+// Homepage (owner 30 Nov): each category tile shows a realistic photo of that category's products (img/cat-<slug>.webp)
+const CAT_IMG = { 'Flyers & leaflets': 'flyers-leaflets', 'Folded leaflets': 'folded-leaflets', 'Booklets & brochures': 'booklets-brochures', 'Business cards': 'business-cards', 'Stationery': 'stationery', 'Cards & invitations': 'cards-invitations', 'Posters': 'posters', 'Large format & banners': 'large-format-banners', 'Signs & boards': 'signs-boards', 'Stickers & labels': 'stickers-labels', 'Menus & hospitality': 'menus-hospitality', 'Packaging': 'packaging', 'Event & table': 'event-table', 'Promotional & clothing': 'promotional-clothing' };
+// Homepage best sellers: a realistic photo in place of a plain render, home page only (img/p-<id>-home.webp)
+const HOME_IMG = new Set(['appointment-cards', 'booklets', 'caf-barrier-banners', 'custom-packaging-boxes', 'diaries', 'exhibition-replacement-graphics', 'fabric-displays', 'light-boxes', 'mouse-mats', 'ncr-pads', 'new-address-cards', 'notebooks', 'paper-bags', 'paper-cups', 'partition-screens', 'perforated-leaflets-sheets', 'personalised-keyrings', 'pizza-boxes', 'printed-bags', 'save-the-date-cards', 'snap-frames', 'stickers-labels', 'tickets', 'wire-bound-booklets', 'wireless-chargers', 'wrapping-paper']);
 const pimg = (p, size = 400) => imgOf(p) ? `src="img/p-${imgOf(p)}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
 // owner 30 Nov: no drawn placeholder (a flat sheet with the product name) anywhere; a product with no photo/render yet
 // shows a plain blank tile instead (thumbs.js is no longer used for product pictures)
@@ -374,16 +378,16 @@ async function viewHome() {
     <ul class="ticks"><li>See your design in action</li><li>Instant proof</li><li>Free spelling &amp; grammar check</li></ul>
   </section>
   <section class="section center"><h2>Shop by category</h2>${searchBox()}<div id="hsr"></div>
-    <div class="cat-tiles">${catList(ix).map(({ c, n }) => { const first = ix.products.find(p => p.cat === c && p.img) || ix.products.find(p => p.cat === c); return `<a class="ctile" href="#/products/${catSlug(c)}"><img ${pimg(first, 240)} alt="" loading="lazy" width="120" height="120"><b>${esc(c)}</b><span>${n} product${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>
+    <div class="cat-tiles">${catList(ix).map(({ c, n }) => { const first = ix.products.find(p => p.cat === c && p.img) || ix.products.find(p => p.cat === c); return `<a class="ctile" href="#/products/${catSlug(c)}"><img ${CAT_IMG[c] ? `src="img/cat-${CAT_IMG[c]}.webp?v=${window.SHOP_BUILD || 1}"` : pimg(first, 240)} alt="" loading="lazy" width="120" height="120"><b>${esc(c)}</b><span>${n} product${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>
     <p style="margin-top:14px"><a href="#/az">All ${ix.shown.length} products A–Z</a></p></section>
-  <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.filter(p => p.img).map(p => cardHTML(p)).join('')}</div></section>
+  <section class="section"><h2 class="center">Best sellers</h2><div class="grid">${ix.products.filter(p => p.img).map(p => cardHTML(p, null, true)).join('')}</div></section>
   ${soonHTML(ix.soon || [])}
   ${heldHTML(ix.held || [])}
   <section class="section">${designTile('home').replace('</div></aside>', '<a class="btn" href="#/products">Choose a product to start</a></div></aside>')}</section>`;
   wireSearch(ix, q => { const L = q.trim().length > 1 ? search(ix, q).slice(0, 12) : []; $('#hsr').innerHTML = q.trim().length > 1 ? (L.length ? `<div class="grid">${L.map(x => cardHTML(x.p, resultHref(x.p, q, x.r))).join('')}</div>` : '<p class="empty-s">No products match that. <a href="#/az">See everything A–Z</a>.</p>') : ''; });
 }
-function cardHTML(p, href) {
-  return `<a class="card" href="${href || '#/p/' + p.id}"><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">From <b>${money(sell(p.from))}</b></div></div></a>`;
+function cardHTML(p, href, home) {
+  return `<a class="card" href="${href || '#/p/' + p.id}"><img ${home && HOME_IMG.has(p.id) ? `src="img/p-${p.id}-home.webp?v=${window.SHOP_BUILD || 1}"` : pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">From <b>${money(sell(p.from))}</b></div></div></a>`;
 }
 // Owner (30 Nov): products put aside for him to look at again later. Never shown on the live site; preview only.
 function heldHTML(list) {
