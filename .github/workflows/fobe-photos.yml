@@ -1,0 +1,23 @@
+name: FOBE free photos
+on:
+  push:
+    branches: [fobe-illustrations]
+    paths: ['tools/fobe-art/photos.py', '.github/workflows/fobe-photos.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        run: python3 tools/fobe-art/photos.py
+      - name: Save results to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/fobe-art/photos
+          git commit -m "FOBE: free-to-reuse photos from Wikimedia Commons" || echo "nothing new"
+          git pull --rebase origin fobe-illustrations || true
+          git push origin HEAD:fobe-illustrations
