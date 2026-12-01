@@ -168,3 +168,5 @@ I['luton-islamic-community-forum']={'address': '13-17 Barley Lane, Luton', 'post
 json.dump(I,open('info.json','w'),indent=1)
 I['mitalee-youth-association']={'postcode': 'LU1 3AJ', 'phone': '07903 121187', 'website': 'https://mitalee.org.uk', 'note': 'Charity 1130404; runs Diverse FM. Logo remade as vector by SMR Digital 1 Dec 2026 from a low-res copy (MA letters and figure traced, wording reset in a heavy serif).'}
 json.dump(I,open('info.json','w'),indent=1)
+I.setdefault('oakwood',{})['note']="FLAG (owner 1 Dec 2026): on-dark version not approved, don't use it; on dark use the normal logo on a white rectangle. Redo later."
+json.dump(I,open('info.json','w'),indent=1)

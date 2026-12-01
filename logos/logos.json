@@ -9389,7 +9389,9 @@
    ],
    "original_vector": false,
    "quality": "ok",
-   "details": {},
+   "details": {
+    "note": "FLAG (owner 1 Dec 2026): on-dark version not approved, don't use it. On dark backgrounds use the normal logo on a white rectangle. On-dark version to be redone later."
+   },
    "signed_off": false,
    "files": [
     {
@@ -9445,7 +9447,8 @@
      "h": 858,
      "made": true
     }
-   ]
+   ],
+   "dark_flag": true
   },
   {
    "slug": "parklea-primary",
