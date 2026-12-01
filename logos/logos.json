@@ -2675,7 +2675,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "126–130 Oak Road, Luton",
+    "address": "126\u2013130 Oak Road, Luton",
     "postcode": "LU4 8AD",
     "note": "UKIM logo is national; the lockups add the local name"
    },
@@ -3071,7 +3071,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "12–16 Portland Road, Luton",
+    "address": "12\u201316 Portland Road, Luton",
     "postcode": "LU4 8AX"
    },
    "signed_off": false,
@@ -10299,7 +10299,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "12–16 Portland Road, Luton",
+    "address": "12\u201316 Portland Road, Luton",
     "postcode": "LU4 8AX",
     "note": "Covers Rabia Girls' School, Rabia Boys' School and Madrasa Islamia Primary"
    },
@@ -18321,7 +18321,7 @@
   },
   {
    "slug": "lantern",
-   "name": "Lantern · Muslim Women's Voices",
+   "name": "Lantern \u00b7 Muslim Women's Voices",
    "aliases": [
     "Lantern"
    ],
@@ -19730,7 +19730,7 @@
    "aliases": [
     "LTCA",
     "Luton Turkish Cultural Association",
-    "Luton Türk Eğitim ve Kültür Merkezi",
+    "Luton T\u00fcrk E\u011fitim ve K\u00fclt\u00fcr Merkezi",
     "Turkish Community Association"
    ],
    "category": "charities",
@@ -22345,11 +22345,11 @@
   },
   {
    "slug": "spring-bleau-dementia-cafe",
-   "name": "Spring Bleau Dementia Café",
+   "name": "Spring Bleau Dementia Caf\u00e9",
    "aliases": [
     "Spring Bleau Dementia Cafe CIC",
     "Spring Bleau",
-    "Spring Bleaú"
+    "Spring Blea\u00fa"
    ],
    "category": "charities",
    "category_name": "Charities",
@@ -22365,8 +22365,8 @@
     "email": "springbleau@gmail.com",
     "instagram": "https://www.instagram.com/springbleau/",
     "company_no": "16654124",
-    "note": "Community dementia café for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
-    "source": "Companies House, checked 29 Nov 2026; the café's Instagram; Bedfordshire Archives (church address)"
+    "note": "Community dementia caf\u00e9 for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
+    "source": "Companies House, checked 29 Nov 2026; the caf\u00e9's Instagram; Bedfordshire Archives (church address)"
    },
    "signed_off": true,
    "files": [
@@ -28347,7 +28347,7 @@
   },
   {
    "slug": "girlguiding",
-   "name": "Girlguiding (Bedfordshire · Luton South)",
+   "name": "Girlguiding (Bedfordshire \u00b7 Luton South)",
    "aliases": [
     "Girlguiding Luton"
    ],
@@ -29955,11 +29955,11 @@
   },
   {
    "slug": "lews-little-soft-play",
-   "name": "Lew's Little Soft Play Café and Community Hub",
+   "name": "Lew's Little Soft Play Caf\u00e9 and Community Hub",
    "aliases": [
     "Lew's Little",
     "Lew's Little Soft Play Cafe",
-    "Lew's Little Soft Play Café and Community Hub CIC"
+    "Lew's Little Soft Play Caf\u00e9 and Community Hub CIC"
    ],
    "category": "community",
    "category_name": "Council, public & youth",
@@ -29973,7 +29973,7 @@
     "address": "215 Icknield Way, Luton",
     "postcode": "LU3 2JR",
     "company_no": "15635731",
-    "note": "CIC: soft play café and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
+    "note": "CIC: soft play caf\u00e9 and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
     "source": "Companies House, checked 29 Nov 2026"
    },
    "signed_off": true,
@@ -31224,7 +31224,7 @@
    "aliases": [
     "Luton Chinese Christian Church",
     "LCCC",
-    "盧敦華人基督教會"
+    "\u76e7\u6566\u83ef\u4eba\u57fa\u7763\u6559\u6703"
    ],
    "category": "community",
    "category_name": "Council, public & youth",
@@ -33924,7 +33924,7 @@
    "original_vector": true,
    "quality": "redrawn",
    "details": {
-    "address": "The Hat Factory Arts Centre, 65–67 Bute Street, Luton",
+    "address": "The Hat Factory Arts Centre, 65\u201367 Bute Street, Luton",
     "postcode": "LU1 2EY",
     "website": "https://ngyt.co.uk"
    },
@@ -35406,7 +35406,7 @@
    "aliases": [
     "St Andrew's, Luton",
     "St Andrew's Church Luton",
-    "St Andrew’s Church Luton",
+    "St Andrew\u2019s Church Luton",
     "St Andrews Luton"
    ],
    "category": "community",
@@ -35810,7 +35810,7 @@
    "details": {
     "postcode": "LU3 2NS",
     "company_no": "17030119",
-    "tagline": "Parish Centre · Luton · Re-established 2026",
+    "tagline": "Parish Centre \u00b7 Luton \u00b7 Re-established 2026",
     "note": "CIC re-opening St Joseph's parish club and venue (music, sport, family events, parish gatherings); the Diocese of Northampton handed management back to the parish community in 2026. Logo re-set by SMR Digital 29 Nov 2026; logo = dark green text, logo-on-dark = the original cream version.",
     "source": "Companies House, checked 29 Nov 2026; GoFundMe appeal"
    },
@@ -41612,7 +41612,7 @@
    "original_vector": true,
    "quality": "vector",
    "details": {
-    "address": "Bennett’s Recreation Ground, Dunstable",
+    "address": "Bennett\u2019s Recreation Ground, Dunstable",
     "postcode": "LU6 1PJ",
     "website": "https://www.dunstable.gov.uk"
    },
@@ -43544,7 +43544,7 @@
    "original_vector": true,
    "quality": "vector",
    "details": {
-    "last_event_at": "Luton Library Theatre, St George’s Square LU1 2NG"
+    "last_event_at": "Luton Library Theatre, St George\u2019s Square LU1 2NG"
    },
    "signed_off": false,
    "files": [
@@ -49061,6 +49061,1225 @@
      "style": "logo-stacked",
      "w": 1920,
      "h": 1412,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "cats-protection-luton",
+   "name": "Cats Protection Luton, Dunstable & District",
+   "aliases": [
+    "Cats Protection Luton",
+    "Cats Protection"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/cats-protection-luton/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "cats-protection-luton-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "cats-protection-luton-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 1585
+    },
+    {
+     "file": "cats-protection-luton-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 1585,
+     "made": true
+    },
+    {
+     "file": "cats-protection-luton-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 1585,
+     "made": true
+    },
+    {
+     "file": "cats-protection-luton-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "cats-protection-luton-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "chrysalis-centre",
+   "name": "The Chrysalis Centre",
+   "aliases": [
+    "Chrysalis Centre",
+    "Chrysalis"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/chrysalis-centre/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "chrysalis-centre-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "chrysalis-centre-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 660
+    },
+    {
+     "file": "chrysalis-centre-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 606,
+     "h": 530,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 660,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 660,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 606,
+     "h": 530,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 606,
+     "h": 530,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "chrysalis-centre-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 606,
+     "h": 530,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "counselling-foundation",
+   "name": "The Counselling Foundation",
+   "aliases": [
+    "Counselling Foundation"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/counselling-foundation/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "ok",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "counselling-foundation-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 600,
+     "h": 422
+    },
+    {
+     "file": "counselling-foundation-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 600,
+     "h": 422,
+     "made": true
+    },
+    {
+     "file": "counselling-foundation-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 600,
+     "h": 422,
+     "made": true
+    },
+    {
+     "file": "counselling-foundation-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "counselling-foundation-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "families-united-network",
+   "name": "Families United Network",
+   "aliases": [
+    "FUN",
+    "Families United Network (FUN)"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/families-united-network/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "families-united-network-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "families-united-network-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 1176
+    },
+    {
+     "file": "families-united-network-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 1176,
+     "made": true
+    },
+    {
+     "file": "families-united-network-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 1176,
+     "made": true
+    },
+    {
+     "file": "families-united-network-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "families-united-network-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "impact-mental-health",
+   "name": "Impact Mental Health Peer Support",
+   "aliases": [
+    "Impact Mental Health",
+    "Impact MH"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/impact-mental-health/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "impact-mental-health-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "impact-mental-health-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1537,
+     "h": 848
+    },
+    {
+     "file": "impact-mental-health-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1537,
+     "h": 848,
+     "made": true
+    },
+    {
+     "file": "impact-mental-health-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1537,
+     "h": 848,
+     "made": true
+    },
+    {
+     "file": "impact-mental-health-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "impact-mental-health-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "luton-athletic-club",
+   "name": "Luton Athletic Club",
+   "aliases": [
+    "Luton AC",
+    "Luton Athletics Club"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/luton-athletic-club/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "low-res",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-athletic-club-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 339,
+     "h": 352
+    },
+    {
+     "file": "luton-athletic-club-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 339,
+     "h": 352,
+     "made": true
+    },
+    {
+     "file": "luton-athletic-club-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 339,
+     "h": 352,
+     "made": true
+    },
+    {
+     "file": "luton-athletic-club-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-athletic-club-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "change-grow-live",
+   "name": "Change Grow Live",
+   "aliases": [
+    "CGL",
+    "Luton Recovery Alliance"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/change-grow-live/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "change-grow-live-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "change-grow-live-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 628
+    },
+    {
+     "file": "change-grow-live-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 580,
+     "h": 628,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 628,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 628,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 580,
+     "h": 628,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 580,
+     "h": 628,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "change-grow-live-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 580,
+     "h": 628,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "luton-roma-trust",
+   "name": "Luton Roma Trust",
+   "aliases": [
+    "Roma Trust"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-roma-trust/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "low-res",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-roma-trust-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 380,
+     "h": 355
+    },
+    {
+     "file": "luton-roma-trust-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 380,
+     "h": 355,
+     "made": true
+    },
+    {
+     "file": "luton-roma-trust-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 380,
+     "h": 355,
+     "made": true
+    },
+    {
+     "file": "luton-roma-trust-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-roma-trust-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "luton-town-indians-cricket-club",
+   "name": "Luton Town & Indians Cricket Club",
+   "aliases": [
+    "LTICC",
+    "Luton Town and Indians Cricket Club"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/luton-town-indians-cricket-club/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "ok",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-town-indians-cricket-club-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 596,
+     "h": 194
+    },
+    {
+     "file": "luton-town-indians-cricket-club-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 596,
+     "h": 194,
+     "made": true
+    },
+    {
+     "file": "luton-town-indians-cricket-club-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 596,
+     "h": 194,
+     "made": true
+    },
+    {
+     "file": "luton-town-indians-cricket-club-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-town-indians-cricket-club-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "music24",
+   "name": "Music24",
+   "aliases": [
+    "Music 24"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/music24/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "music24-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1326,
+     "h": 553
+    },
+    {
+     "file": "music24-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1326,
+     "h": 553,
+     "made": true
+    },
+    {
+     "file": "music24-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1326,
+     "h": 553,
+     "made": true
+    },
+    {
+     "file": "music24-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "music24-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "one-stop-advice-centre",
+   "name": "One Stop Advice Centre",
+   "aliases": [
+    "OSAC",
+    "One Stop Advice Centre (OSAC)"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/one-stop-advice-centre/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "low-res",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "one-stop-advice-centre-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 288,
+     "h": 288
+    },
+    {
+     "file": "one-stop-advice-centre-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 288,
+     "h": 288,
+     "made": true
+    },
+    {
+     "file": "one-stop-advice-centre-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 288,
+     "h": 288,
+     "made": true
+    },
+    {
+     "file": "one-stop-advice-centre-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "one-stop-advice-centre-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "pepperstock-archers",
+   "name": "Pepperstock Archers",
+   "aliases": [
+    "Pepperstock"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/pepperstock-archers/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "low-res",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "pepperstock-archers-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 384,
+     "h": 384
+    },
+    {
+     "file": "pepperstock-archers-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 384,
+     "h": 384,
+     "made": true
+    },
+    {
+     "file": "pepperstock-archers-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 384,
+     "h": 384,
+     "made": true
+    },
+    {
+     "file": "pepperstock-archers-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "pepperstock-archers-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "salto-gymnastics",
+   "name": "SALTO Gymnastics",
+   "aliases": [
+    "SALTO",
+    "Salto Gym"
+   ],
+   "category": "community",
+   "category_name": "Council, public & youth",
+   "path": "community/salto-gymnastics/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "salto-gymnastics-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "salto-gymnastics-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 578
+    },
+    {
+     "file": "salto-gymnastics-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 578,
+     "made": true
+    },
+    {
+     "file": "salto-gymnastics-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 578,
+     "made": true
+    },
+    {
+     "file": "salto-gymnastics-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "salto-gymnastics-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "sense",
+   "name": "Sense",
+   "aliases": [
+    "Sense Streatley",
+    "Sense Luton"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/sense/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "sense-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "sense-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 322
+    },
+    {
+     "file": "sense-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 317,
+     "h": 322,
+     "made": true
+    },
+    {
+     "file": "sense-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 322,
+     "made": true
+    },
+    {
+     "file": "sense-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 322,
+     "made": true
+    },
+    {
+     "file": "sense-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sense-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sense-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 317,
+     "h": 322,
+     "made": true
+    },
+    {
+     "file": "sense-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 317,
+     "h": 322,
+     "made": true
+    },
+    {
+     "file": "sense-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sense-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "sense-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 317,
+     "h": 322,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "south-beds-dyslexia-association",
+   "name": "South Bedfordshire Dyslexia Association",
+   "aliases": [
+    "SBDA",
+    "South Beds Dyslexia Association"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/south-beds-dyslexia-association/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "south-beds-dyslexia-association-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "south-beds-dyslexia-association-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1304,
+     "h": 1600
+    },
+    {
+     "file": "south-beds-dyslexia-association-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1304,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "south-beds-dyslexia-association-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1304,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "south-beds-dyslexia-association-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "south-beds-dyslexia-association-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "victim-support",
+   "name": "Victim Support",
+   "aliases": [
+    "Victim Support Bedfordshire"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/victim-support/",
+   "styles": [
+    "logo",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "victim-support-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "victim-support-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 404
+    },
+    {
+     "file": "victim-support-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 398,
+     "h": 403,
+     "made": true
+    },
+    {
+     "file": "victim-support-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 404,
+     "made": true
+    },
+    {
+     "file": "victim-support-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 404,
+     "made": true
+    },
+    {
+     "file": "victim-support-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "victim-support-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "victim-support-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 398,
+     "h": 403,
+     "made": true
+    },
+    {
+     "file": "victim-support-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 398,
+     "h": 403,
+     "made": true
+    },
+    {
+     "file": "victim-support-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "victim-support-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "victim-support-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 398,
+     "h": 403,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "kinship",
+   "name": "Kinship",
+   "aliases": [
+    "Kinship charity",
+    "Grandparents Plus"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/kinship/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "kinship-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "kinship-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 1600
+    },
+    {
+     "file": "kinship-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "kinship-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 1600,
+     "made": true
+    },
+    {
+     "file": "kinship-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "kinship-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
      "made": true
     }
    ]

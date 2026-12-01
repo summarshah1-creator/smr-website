@@ -68,6 +68,23 @@ for lg,recs in V.items():
         add(slug,None,None,OWN.get(lg),last_event_at=(r['where'] or '')+(' '+pc if pc else ''))
     else:
         add(slug,addr,pc,OWN.get(lg))
+I['cats-protection-luton']={'postcode': '', 'website': 'https://www.cats.org.uk/luton', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['chrysalis-centre']={'postcode': '', 'website': 'https://chrysaliscentre.net/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['counselling-foundation']={'postcode': 'LU1 5AT', 'website': 'https://counsellingfoundation.org/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['families-united-network']={'postcode': 'LU3 1RJ', 'website': 'https://familiesunitednetwork.org.uk', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['impact-mental-health']={'postcode': 'LU6 1AA', 'website': 'https://www.impactmh.org.uk/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['luton-athletic-club']={'postcode': 'LU1 4BH', 'website': 'https://lutonac.co.uk/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['change-grow-live']={'postcode': '', 'website': 'https://www.changegrowlive.org/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['luton-roma-trust']={'postcode': 'LU1 1SA', 'website': 'https://lutonromatrust.org.uk', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['luton-town-indians-cricket-club']={'postcode': 'LU2 7HA', 'website': 'https://www.lticc.net/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['music24']={'postcode': 'LU1 2EY', 'website': 'https://www.music24.org.uk', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['one-stop-advice-centre']={'postcode': 'LU3 1NX', 'website': 'https://www.onestopadvicecentre.org.uk', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['pepperstock-archers']={'postcode': '', 'website': 'https://www.pepperstockarchers.com/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['salto-gymnastics']={'postcode': 'LU3 3AN', 'website': 'https://www.saltogym.org/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['sense']={'postcode': '', 'website': 'https://www.sense.org.uk/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['south-beds-dyslexia-association']={'postcode': '', 'website': 'https://www.southbedsda.org.uk/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['victim-support']={'postcode': '', 'website': 'https://www.victimsupport.org.uk/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
+I['kinship']={'postcode': '', 'website': 'https://kinship.org.uk/', 'note': 'Logo from their own website, 1 Dec 2026 (low-res source; redraw as vector if needed).'}
 json.dump(I,open('info.json','w'),indent=1)
 print(len(I),'with details;',sum(1 for v in I.values() if v.get('address')),'addresses;',sum(1 for v in I.values() if v.get('website')),'websites')
 # NGS partner directory (websites the NGS site links to)
