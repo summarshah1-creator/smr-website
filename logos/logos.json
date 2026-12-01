@@ -15749,88 +15749,6 @@
    ]
   },
   {
-   "slug": "luton-sendias",
-   "name": "Luton SENDIAS",
-   "aliases": [
-    "SENDIAS",
-    "Luton SENDIAS",
-    "SENDIASS Luton",
-    "Luton SEND Information Advice and Support Service"
-   ],
-   "category": "charities",
-   "category_name": "Charities",
-   "path": "charities/luton-sendias/",
-   "styles": [
-    "logo"
-   ],
-   "original_vector": true,
-   "quality": "redrawn",
-   "details": {
-    "note": "SEND Information, Advice and Support Service for Luton. Logo redrawn as vector by SMR Digital 1 Dec 2026 from a low-res copy on a FOBE poster (figures and capsule colours matched by eye, text set in Figtree)."
-   },
-   "signed_off": false,
-   "files": [
-    {
-     "file": "luton-sendias-logo.svg",
-     "variant": "logo",
-     "style": "logo",
-     "vector": true
-    },
-    {
-     "file": "luton-sendias-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 1920,
-     "h": 1140
-    },
-    {
-     "file": "luton-sendias-logo-on-dark.svg",
-     "variant": "logo-on-dark",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-sendias-logo-on-dark.png",
-     "variant": "logo-on-dark",
-     "style": "logo",
-     "w": 1920,
-     "h": 1140,
-     "made": true
-    },
-    {
-     "file": "luton-sendias-logo-black.svg",
-     "variant": "logo-black",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-sendias-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 1920,
-     "h": 1140,
-     "made": true
-    },
-    {
-     "file": "luton-sendias-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-sendias-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 1920,
-     "h": 1140,
-     "made": true
-    }
-   ]
-  },
-  {
    "slug": "ethar-relief",
    "name": "Ethar Relief",
    "aliases": [],
@@ -48925,6 +48843,85 @@
      "style": "icon",
      "w": 639,
      "h": 423,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "luton-sendias",
+   "name": "Luton SENDIAS",
+   "aliases": [
+    "SENDIAS",
+    "Luton SENDIAS",
+    "SENDIASS Luton",
+    "Luton SEND Information Advice and Support Service"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-sendias/",
+   "styles": [
+    "logo",
+    "logo-on-dark"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-sendias-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-sendias-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 763
+    },
+    {
+     "file": "luton-sendias-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "luton-sendias-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1600,
+     "h": 763
+    },
+    {
+     "file": "luton-sendias-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1600,
+     "h": 763,
+     "made": true
+    },
+    {
+     "file": "luton-sendias-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1600,
+     "h": 763,
+     "made": true
+    },
+    {
+     "file": "luton-sendias-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-sendias-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
      "made": true
     }
    ]
