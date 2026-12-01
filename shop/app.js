@@ -270,6 +270,7 @@ function perFees(pick) {
 }
 // Some suppliers (sameTurn) make every item in one order at the same turnaround: use the fastest one any line needs.
 function harmonise(lines, pick) {
+  if (!C.harmonise) return pick.slice();   // owner 1 Dec: a price never goes up without the customer choosing it: each line keeps its own speed. Same as shop_harmonise().
   const ps = pick.slice(), idx = ps.map((e, i) => (C.delivery[e[2]] || {}).sameTurn ? i : -1).filter(i => i >= 0);
   if (idx.length < 2) return ps;
   const T = Math.min(...idx.map(i => ps[i][0]));
@@ -808,7 +809,7 @@ async function viewProduct(id, q = '') {
   function colHTML() {
     const d = colDef(p.id, st.sel); if (!d) return '';
     const on = st.sel[COL_K], head = `<div class="opt" id="colpick"><span class="ol" id="colpick-l">${esc(d.label)}</span>`;
-    if (!on && !d.os.some(o => st.picked.has(o))) return head + `<p class="qhint">Choose the ${esc(label(d.o).toLowerCase())} first to see the colours it comes in.</p></div>`;
+    // the colours of the model shown, straight away (also the first one the page opens on: tester 1 Dec, the picker used to stay empty)
     return head + `<div class="tiles cols" role="radiogroup" aria-labelledby="colpick-l">${d.list.map(c => `<button type="button" class="tile col${on === c[0] ? ' on' : ''}" role="radio" aria-checked="${on === c[0]}" data-col="${esc(c[0])}">${/^#[0-9a-f]{6}$/i.test(c[1] || '') ? `<i class="sw" style="background:${c[1]}"></i>` : ''}<b>${esc(colName(c))}</b></button>`).join('')}</div>`
       + `<p class="qhint">${on ? 'Every colour is the same price.' : `Please choose a colour. ${d.list.length > 1 ? 'Every colour is the same price.' : 'This one comes in one colour only.'}`}</p></div>`;
   }

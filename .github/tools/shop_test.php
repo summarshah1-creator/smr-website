@@ -193,7 +193,12 @@ $pub = shop_pub_entry([2, 36.95, 'BP', 'b', 24], shop_cfg(), [49, 55]);
 ok($pub[1] == 49 && $pub[5] >= shop_floor_price(36.95, $M0) && $pub[5] - 36.95 - 0.2 - 0.015 * $pub[5] >= 3 - 1e-9, 'bundle price after a ladder cut keeps at least the £3-£6 floor (£' . $pub[5] . ' on £36.95)');
 $ents = [[[5, 10, 'CPO', 'x5', 12], [2, 12, 'CPO', 'x2', 12]], [[2, 20, 'CPO', 'y2', 12], [5, 18, 'CPO', 'y5', 12]]];
 $h = shop_harmonise([[5, 10, 'CPO', 'x5', 12], [2, 20, 'CPO', 'y2', 12]], $ents);
-ok($h[0][3] === 'x2' && $h[1][3] === 'y2', 'Cheapest Print Online lines moved to one turnaround (the faster one)');
+ok($h[0][3] === 'x5' && $h[1][3] === 'y2', 'owner 1 Dec: lines from one supplier keep the speed and price each was chosen at (never moved to a dearer one)');
+$arr2 = shop_arrivals([[5, 10, 'CPO', 'x5', 12], [2, 20, 'CPO', 'y2', 12]], shop_cfg()['delivery'], strtotime('2026-12-01 10:00'));
+ok($arr2[0] > $arr2[1], '...and each shows its own arrival date');
+$cpoQ = function ($entsByLine) use ($NOW) { $c = array_map(function ($es) { return $es; }, $entsByLine); return shop_route(array_map(function ($es) { return [$es[0]]; }, $c), shop_cfg()['delivery'], $c); };
+$rr = $cpoQ([[[5, 10, 'CPO', 'x5', 12], [2, 12, 'CPO', 'x2', 12]], [[2, 20, 'CPO', 'y2', 12]]]);
+ok($rr['pick'][0][3] === 'x5' && abs($rr['items'] - 30) < 1e-9, 'basket total = the two lines at their own chosen prices (server routing)');
 $arr = shop_arrivals([[1, 10, 'BP', 'a', 14], [4, 14, 'BP', 'b', 24], [1, 5, 'SP', 's', 17]], $R0, strtotime('2026-12-01 10:00'));
 ok($arr[0] === $arr[1] && $arr[0] > $arr[2], 'Banana items arrive together on the slowest date; Solopress on its own');
 // merged products have extra options (other suppliers' specs); fill the rest from a real combination, preferring "Standard"
@@ -674,6 +679,13 @@ foreach (SHOP_SUPPLIERS as $code => $sp) { if (stripos($js, $sp['name']) !== fal
 ok($leakJs === '' && stripos($js, 'banana') === false, 'public app.js names no supplier (' . trim($leakJs) . ')');
 $warn = ''; set_error_handler(function ($n, $m) use (&$warn) { $warn = $m; return true; }); shop_floor_price(12.0, ['type' => 'percent', 'value' => 50]); restore_error_handler();
 ok($warn === '', 'no PHP warnings from the floor price with a non-model markup');
+
+section('Lanyards journey fixes (1 Dec)');
+ok(strpos($js, 'first to see the colours it comes in') === false, 'colour choice shows straight away for the model the page opens on');
+$css = (string) file_get_contents($repo . '/shop/app.css'); ok(preg_match('/\.cn-l\{[^}]*flex-wrap:wrap/', $css) && !preg_match('/\.cn-l\{[^}]*overflow:hidden/', $css), 'desktop category bar wraps; no row is cut off');
+$ixc = []; foreach (shop_read_json('index.json')['products'] as $e) $ixc[$e['id']] = $e['t'] ?? '';
+ok(strpos($ixc['custom-printed-lanyards'], 'staff') === false && strpos($ixc['ready-made-lanyards'], 'staff') !== false && strpos($ixc['ready-made-lanyards'], 'visitor') !== false, 'search words: "staff/visitor lanyard" belong to the ready-made lanyards');
+ok(strpos($js, 'if (!C.harmonise) return pick.slice();') !== false && shop_pub_rules(shop_cfg()['delivery'])[shop_pub_tag('CPO')]['sameTurn'] === false, 'the page and the server both keep each line at its own speed');
 
 section('Tick');
 $log = shop_tick();

@@ -502,8 +502,8 @@ body.menu-open{overflow:hidden}
   .tic-l{display:inline;font-weight:700;font-size:15px}
   .tic.acct{padding:0 14px 0 10px}
   .catnav{display:block;border-top:1px solid var(--line)}
-  .cn-l{display:flex;flex-wrap:wrap;height:44px;overflow:hidden;max-width:1280px;margin:0 auto;padding:0 16px}
-  .cn-l a{display:flex;align-items:center;height:44px;padding:0 12px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
+  .cn-l{display:flex;flex-wrap:wrap;justify-content:center;column-gap:2px;max-width:1280px;margin:0 auto;padding:2px 16px}   /* every category reachable: wraps onto a second row, nothing cut off (tester 1 Dec) */
+  .cn-l a{display:flex;align-items:center;height:38px;padding:0 11px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
   .cn-l a:hover{color:var(--ink)}.cn-l a.on{color:var(--ink);border-bottom-color:var(--g2)}
 }
 /* menu: slides in from the left */

@@ -103,7 +103,7 @@ function shop_pub_tag(string $s): string { $i = array_search($s, array_keys(SHOP
 /* What the page is told about delivery: tags only, no names or fees (prices already carry them). */
 function shop_pub_rules(array $rules): array {
     $o = [];
-    foreach (array_keys(SHOP_SUPPLIERS) as $s) { $r = $rules[$s] ?? []; $o[shop_pub_tag($s)] = ['fee' => 0, 'bundle' => !empty($r['bundle']), 'together' => !empty($r['together']), 'sameTurn' => $s === 'CPO']; }
+    foreach (array_keys(SHOP_SUPPLIERS) as $s) { $r = $rules[$s] ?? []; $o[shop_pub_tag($s)] = ['fee' => 0, 'bundle' => !empty($r['bundle']), 'together' => !empty($r['together']), 'sameTurn' => false]; }
     return $o;
 }
 /* Quantity ladder (owner, 30 Nov 2026): within each delivery speed, each bigger quantity costs clearly more than the one below,

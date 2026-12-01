@@ -31,7 +31,7 @@ const SHOP_SUPPLIERS = [
 const SHOP_DELIVERY = [
     'IP' => ['name' => 'instantprint', 'fee' => 5.99, 'freeOverExVat' => 75, 'bundle' => false],
     'SP' => ['name' => 'Solopress', 'fee' => 0, 'bundle' => false],
-    'CPO' => ['name' => 'Cheapest Print Online', 'fee' => 0, 'bundle' => false, 'together' => true],
+    'CPO' => ['name' => 'Cheapest Print Online', 'fee' => 0, 'bundle' => false],   // 1 Dec: no longer forced to one turnaround/parcel: each line keeps the speed and price the customer chose (placed as separate orders if needed)
     'BP' => ['name' => 'Banana Print', 'fee' => 4.95, 'bundle' => true, 'together' => true],
     'EE' => ['name' => 'Elegant Event Essentials', 'fee' => 5, 'freeOverIncVat' => 100, 'bundle' => true, 'together' => true],
     'VB' => ['name' => 'Vinyl Banners Printing', 'fee' => 14.99, 'bundle' => false],   // £9.99 / £14.99 next day from their page data; owner to confirm
@@ -443,6 +443,7 @@ function shop_fees(array $pick, array $rules): array {
 }
 /* Cheapest Print Online makes every item in one order at one turnaround: use the fastest any line needs. Same as harmonise() in shop/app.js. */
 function shop_harmonise(array $pick, array $entries): ?array {
+    return $pick;   // owner 1 Dec: a price never goes up without the customer choosing it, so lines keep their own speed (kept for reference below)
     $idx = []; foreach ($pick as $i => $e) if ($e[2] === 'CPO') $idx[] = $i;
     if (count($idx) < 2) return $pick;
     $T = min(array_map(function ($i) use ($pick) { return (int) $pick[$i][0]; }, $idx));
