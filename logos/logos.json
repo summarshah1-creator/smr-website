@@ -50334,6 +50334,68 @@
     }
    ],
    "note": "Added for FOBE partners (owner upload, 1 Dec 2026)"
+  },
+  {
+   "slug": "don-millers",
+   "name": "Don Millers",
+   "aliases": [],
+   "category": "businesses",
+   "quality": "hd",
+   "details": {
+    "website": "https://www.instagram.com/donmillersuk/"
+   },
+   "files": [
+    {
+     "file": "don-millers-logo.png",
+     "variant": "logo",
+     "style": "logo"
+    }
+   ],
+   "note": "Added for FOBE sponsors (owner upload, 1 Dec 2026)"
+  },
+  {
+   "slug": "spud-kingz",
+   "name": "Spud Kingz",
+   "aliases": [
+    "Spud Kings"
+   ],
+   "category": "businesses",
+   "quality": "hd",
+   "details": {},
+   "files": [
+    {
+     "file": "spud-kingz-logo.png",
+     "variant": "logo",
+     "style": "logo"
+    }
+   ],
+   "note": "Added for FOBE sponsors (owner upload, 1 Dec 2026)"
+  },
+  {
+   "slug": "woolfe-and-co",
+   "name": "Woolfe & Co Solicitors",
+   "aliases": [
+    "Woolfe and Co",
+    "Woolfe & Co"
+   ],
+   "category": "businesses",
+   "quality": "ok",
+   "details": {
+    "website": "https://www.instagram.com/woolfeandcosolicitors/"
+   },
+   "files": [
+    {
+     "file": "woolfe-and-co-logo.png",
+     "variant": "logo",
+     "style": "logo"
+    },
+    {
+     "file": "woolfe-and-co-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark"
+    }
+   ],
+   "note": "Added for FOBE sponsors (owner upload, 1 Dec 2026)"
   }
  ]
 }
