@@ -253,8 +253,9 @@ const igName = v => '@' + v.replace(/^https?:\/\/(www\.)?instagram\.com\//, '').
 const fbUrl = v => !v ? '' : /^https?:/.test(v) ? v : 'https://www.facebook.com/' + v.replace(/^@/, '');
 const fbName = v => v.replace(/^https?:\/\/(www\.|m\.)?facebook\.com\//, '').replace(/\/$/, '').replace(/^profile\.php\?id=.*/, 'Facebook page') || 'Facebook page';
 const contactRows = (o, map) => { const r = [];
-  if (o.ph) r.push(['ph', 'Call', o.ph, 'tel:' + o.ph.replace(/[^\d+]/g, '')]);
-  if (o.em) r.push(['em', 'Email', o.em, 'mailto:' + o.em]);
+  if (o.ph) r.push(['ph', o.phs || o.phl ? 'Call · main number' + (o.phl ? ' (' + o.phl + ')' : '') : 'Call', o.ph, 'tel:' + o.ph.replace(/[^\d+]/g, '')]);
+  (o.phs || []).forEach(x => { if (x && x.p && x.p !== o.ph) r.push(['ph', x.l || 'Other number', x.p, 'tel:' + x.p.replace(/[^\d+]/g, '')]); });
+  if (o.em) r.push(['em', (o.ems || []).length ? 'Email · main' : 'Email', o.em, 'mailto:' + o.em]);
   (o.ems || []).forEach(x => { if (x && x.e && x.e !== o.em) r.push(['em', x.l || 'Email', x.e, 'mailto:' + x.e]); });
   if (okUrl(o.web)) r.push(['web', 'Website', o.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), okUrl(o.web), 1]);
   if (o.ig) r.push(['ig', 'Instagram', igName(o.ig), igUrl(o.ig), 1]);
