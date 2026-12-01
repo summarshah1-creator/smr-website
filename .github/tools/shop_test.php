@@ -540,6 +540,21 @@ ok(($crow['sel'][SHOP_COL_K] ?? '') === 'Royal Blue' && strpos($crow['spec'], 'C
 ok(strpos($crow['supplier_spec'], 'Colour: Royal Blue (#0033A0)') !== false && strpos($crow['supplier_spec'], 'White') === false, 'Copy spec for the supplier says Colour: Royal Blue (#0033A0)');
 [$ms, $mt] = shop_msg(shop_order((int) $cr['order']['id']), 'received'); ok(strpos($mt, 'Printed Umbrellas (Canopy colour: Royal Blue)') !== false, 'order email names the colour');
 
+section('Contact setting (owner 1 Dec: no WhatsApp number in the shop until a new one is set)');
+$co = shop_order((int) $cr['order']['id']); $noNum = function ($t) { return stripos($t, 'whatsapp') === false && strpos($t, '07931') === false && strpos($t, '814538') === false; };
+ok(shop_contact() === ['whatsapp' => '', 'phone' => '', 'email' => 'summar@smrgraphics.co.uk'], 'contact is blank by default (email only)');
+ok(shop_cfg_public()['contact']['whatsapp'] === '' && shop_cfg_public()['contact']['email'] === 'summar@smrgraphics.co.uk', 'the shop page is told: no WhatsApp, email summar@smrgraphics.co.uk');
+$allClean = true; foreach (['received', 'proof', 'remind', 'dispatched', 'delayed'] as $kd) { [$ms, $mt] = shop_msg($co, $kd, ['date' => '2026-12-20']); if (!$noNum($ms . $mt) || strpos($mt, 'summar@smrgraphics.co.uk') === false) $allClean = false; }
+ok($allClean, 'customer emails: no WhatsApp or phone number, email address in the signature');
+$sentClean = true; foreach ($GLOBALS['SHOP_MAIL_SENT'] as $m) if (!$noNum(json_encode($m, JSON_UNESCAPED_UNICODE))) $sentClean = false;
+ok($sentClean, 'no email sent during this test mentions WhatsApp or the number (' . count($GLOBALS['SHOP_MAIL_SENT']) . ' emails)');
+ok(strpos(shop_or_wa(), 'email us at summar@smrgraphics.co.uk') !== false, 'error messages point to email');
+$cc = shop_cfg(); $cc['contact'] = ['whatsapp' => '07123456789', 'phone' => '', 'email' => 'summar@smrgraphics.co.uk']; shop_cfg_save($cc);
+[$ms, $mt] = shop_msg($co, 'remind'); ok(strpos($mt, 'WhatsApp 07123 456789') !== false && strpos($mt, 'message me on WhatsApp') !== false, 'setting a number brings WhatsApp back into the emails');
+ok(shop_cfg_public()['contact']['whatsapp'] === '07123456789', '...and the shop page gets the number');
+$cc['contact'] = ['whatsapp' => '', 'phone' => '', 'email' => 'summar@smrgraphics.co.uk']; shop_cfg_save($cc);
+ok($noNum(implode(' ', shop_msg($co, 'remind'))), 'blank again = hidden again');
+
 section('Tick');
 $log = shop_tick();
 ok(is_array($log), 'tick runs (' . implode('; ', $log) . ')');

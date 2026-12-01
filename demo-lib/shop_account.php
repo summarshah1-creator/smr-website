@@ -62,7 +62,7 @@ function shop_signin_request(string $email, bool $create, int $now = 0): array {
     $text = 'Hi' . ($acct && $acct['first'] !== '' ? ' ' . $acct['first'] : '') . ",\n\n"
         . ($acct ? 'Here’s your link to sign in to your SMR Graphics & Print account:' : 'Here’s your link to ' . ($create ? 'create' : 'open') . ' your SMR Graphics & Print account:')
         . "\n\n" . $url . "\n\nIt works once, for the next 30 minutes, and keeps you signed in on that device for 30 days. There’s no password.\n\n"
-        . "If you didn’t ask for this, you can ignore this email.\n\nSummar\nSMR Graphics & Print\nsummar@smrgraphics.co.uk · WhatsApp 07931 814538";
+        . "If you didn’t ask for this, you can ignore this email.\n\nSummar\nSMR Graphics & Print\n" . shop_contact_line();
     $ok = shop_acct_mail($email, $acct ? 'Your sign-in link' : 'Your account link', $text);
     return ['sent' => $ok, 'why' => $ok ? 'sent' : 'mail', 'token' => $tok];
 }

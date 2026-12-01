@@ -142,8 +142,25 @@ function shop_cfg(): array {
     // Settings saved before then held the old default of 0, which is moved to 2 once (buffer_v marks a buffer set since).
     if (!isset($c['buffer_v'])) { if ((float) ($c['buffer'] ?? 0) == 0.0) $c['buffer'] = SHOP_BUFFER_H; $c['buffer_v'] = 1; }
     return $c + ['markup' => SHOP_PRICING, 'issue_days' => 7, 'checkout' => 0, 'buffer' => SHOP_BUFFER_H, 'buffer_sup' => [], 'remind_days' => [1, 3], 'hold_days' => 7, 'extra_day' => 0, 'discounts' => [], 'stripe' => '', 'use_jobs_stripe' => 1,
-        'delivery' => SHOP_DELIVERY, 'delivery_mode' => 'separate', 'proof_cap' => 10.0, 'box' => ['host' => '', 'email' => '', 'pass' => ''], 'push' => 1, 'email_customers' => 1];
+        'delivery' => SHOP_DELIVERY, 'delivery_mode' => 'separate', 'proof_cap' => 10.0, 'box' => ['host' => '', 'email' => '', 'pass' => ''], 'push' => 1, 'email_customers' => 1, 'contact' => ['whatsapp' => '', 'phone' => '', 'email' => 'summar@smrgraphics.co.uk']];
 }
+/* Contact shown to customers (owner 1 Dec: no WhatsApp number for now). Blank WhatsApp/phone = never shown in the shop, its emails
+   or its messages; everything falls back to email. Set in SMR Admin → Print shop → Settings → Contact. */
+function shop_contact(?array $c = null): array {
+    $c = $c ?? shop_cfg(); $k = (array) ($c['contact'] ?? []); $d = function ($v) { return preg_replace('/\D/', '', (string) $v); };
+    $e = strtolower(trim((string) ($k['email'] ?? ''))); if (!filter_var($e, FILTER_VALIDATE_EMAIL)) $e = 'summar@smrgraphics.co.uk';
+    return ['whatsapp' => $d($k['whatsapp'] ?? ''), 'phone' => $d($k['phone'] ?? ''), 'email' => $e];
+}
+function shop_num_show(string $n): string { return preg_replace('/^(\d{5})(\d+)$/', '$1 $2', $n); }
+/* "summar@… · WhatsApp 07… · Call 07…" with only the parts that are set */
+function shop_contact_line(?array $c = null): string {
+    $k = shop_contact($c); $p = [$k['email']];
+    if ($k['whatsapp'] !== '') $p[] = 'WhatsApp ' . shop_num_show($k['whatsapp']);
+    if ($k['phone'] !== '' && $k['phone'] !== $k['whatsapp']) $p[] = shop_num_show($k['phone']);
+    return implode(' · ', $p);
+}
+/* " or message us on WhatsApp" when a number is set, else " or email us at …" (for customer-facing errors) */
+function shop_or_wa(string $who = 'us'): string { $k = shop_contact(); return $k['whatsapp'] !== '' ? ' or message ' . $who . ' on WhatsApp' : ' or email ' . $who . ' at ' . $k['email']; }
 function shop_cfg_save(array $c): void { shop_kv_set('cfg', json_encode($c)); }
 function shop_stripe_key(): string {
     $c = shop_cfg();
@@ -165,7 +182,7 @@ function shop_cfg_public(): array {   // what the shop page is told (no secrets,
     // prices arrive already worked out (served mode): the page never sees costs, suppliers or the profit rules
     return ['markup' => null, 'served' => true, 'dataUrl' => '/shop/api.php?a=pdata&f=', 'checkoutEnabled' => !shop_payable(), 'cutoffBufferHours' => (float) $c['buffer'],
         'cutoffBuffers' => (object) array_combine(array_map('shop_pub_tag', array_keys(SHOP_SUPPLIERS)), array_map(function ($s) use ($c) { return shop_buffer($s, $c); }, array_keys(SHOP_SUPPLIERS))),
-        'extraDays' => (int) $c['extra_day'], 'delivery' => shop_pub_rules($c['delivery']), 'issueDays' => shop_issue_days(), 'deliveryMode' => $c['delivery_mode'], 'spellCheckLive' => true, 'server' => true, 'discounts' => new stdClass()];
+        'extraDays' => (int) $c['extra_day'], 'delivery' => shop_pub_rules($c['delivery']), 'issueDays' => shop_issue_days(), 'deliveryMode' => $c['delivery_mode'], 'spellCheckLive' => true, 'server' => true, 'discounts' => new stdClass(), 'contact' => shop_contact($c)];
 }
 function shop_cfg_admin(): array {
     $c = shop_cfg(); $k = shop_stripe_key();
@@ -176,7 +193,7 @@ function shop_cfg_admin(): array {
         'use_jobs_stripe' => (int) $c['use_jobs_stripe'], 'delivery' => $c['delivery'], 'delivery_mode' => $c['delivery_mode'], 'proof_cap' => (float) $c['proof_cap'],
         'proof_spent' => round((float) shop_kv('pr-spent-' . date('Y-m'), '0'), 3), 'proof_checks' => (int) shop_kv('pr-n-' . date('Y-m'), '0'),
         'box' => ['host' => $box['host'], 'email' => $box['email'], 'set' => $box['pass'] !== ''], 'push' => (int) $c['push'], 'email_customers' => (int) $c['email_customers'],
-        'mail' => (bool) mail_cfg(), 'payable' => shop_payable(), 'suppliers' => SHOP_SUPPLIERS];
+        'mail' => (bool) mail_cfg(), 'payable' => shop_payable(), 'suppliers' => SHOP_SUPPLIERS, 'contact' => shop_contact($c)];
 }
 
 /* ---------------- money ---------------- */
@@ -783,7 +800,7 @@ function shop_fdate(string $ymd): string { $t = strtotime($ymd); return $t ? dat
 /* Ready-written messages. Kinds: received, proof (we need their artwork / approval), remind (still waiting for it), dispatched, delayed. */
 function shop_msg(array $o, string $kind, array $x = []): array {
     $hi = 'Hi ' . ($o['first'] !== '' ? $o['first'] : 'there') . ',';
-    $link = shop_order_url($o); $sig = "\n\nThanks,\nSummar\nSMR Graphics & Print\n07931 814538 · summar@smrgraphics.co.uk";
+    $link = shop_order_url($o); $sig = "\n\nThanks,\nSummar\nSMR Graphics & Print\n" . shop_contact_line();
     $lines = shop_lines((int) $o['id']);
     $list = implode("\n", array_map(function ($l) { $pp = shop_product((string) $l['pid']); $ct = $pp ? shop_colour_txt($pp, json_decode((string) $l['sel'], true) ?: []) : ''; return '• ' . $l['name'] . ($ct !== '' ? ' (' . $ct . ')' : '') . ' × ' . number_format((int) $l['qty']) . ' · ' . (($l['new_arrive'] ?: $l['arrive']) && in_array($l['status'], ['to_place', 'placed', 'printing', 'dispatched'], true) ? 'arriving ' . shop_fdate($l['new_arrive'] ?: $l['arrive']) : SHOP_LINE_ST[$l['status']] ?? ''); }, $lines));
     switch ($kind) {
@@ -800,7 +817,7 @@ function shop_msg(array $o, string $kind, array $x = []): array {
         case 'remind':
             $l = $x['line'] ?? null; $art = $l && $l['status'] === 'art';
             return ['Reminder: order ' . $o['no'] . ' is waiting for you', $hi . "\n\nJust a reminder: " . ($l ? 'your ' . $l['name'] : 'your order') . ($art ? ' is waiting for your artwork' : ' is waiting for you to approve your proof') . ". Nothing is printed until you approve it, and your delivery date starts from then.\n\n"
-                . ($art ? 'Upload your file here:' : 'Check and approve it here:') . "\n" . $link . "\n\nIf you need a hand, just reply to this email or message me on WhatsApp." . $sig];
+                . ($art ? 'Upload your file here:' : 'Check and approve it here:') . "\n" . $link . "\n\nIf you need a hand, just reply to this email" . (shop_contact()['whatsapp'] !== '' ? ' or message me on WhatsApp' : '') . "." . $sig];
         case 'dispatched':
             $l = $x['line'] ?? null; $tr = trim((string) ($x['tracking'] ?? ($l['tracking'] ?? '')));
             return ['Your order ' . $o['no'] . ' is on its way', $hi . "\n\nGood news: " . ($l ? 'your ' . $l['name'] : 'your order') . " has been dispatched" . ($l && ($l['new_arrive'] ?: $l['arrive']) ? ' and should arrive on ' . shop_fdate($l['new_arrive'] ?: $l['arrive']) : '') . '.'
@@ -808,7 +825,7 @@ function shop_msg(array $o, string $kind, array $x = []): array {
         case 'delayed':
             $l = $x['line'] ?? null; $when = (string) ($x['date'] ?? '');
             return ['An update on your order ' . $o['no'], $hi . "\n\nI'm sorry: " . ($l ? 'your ' . $l['name'] : 'your order') . " has been held up at the print works" . ($when !== '' ? ' and will now arrive on ' . shop_fdate($when) : '') . '.'
-                . (trim((string) ($x['why'] ?? '')) !== '' ? "\n\n" . trim((string) $x['why']) : '') . "\n\nIf the new date doesn't work for you, just reply to this email or message me on WhatsApp and I'll sort it out.\n\nYour order: " . $link . $sig];
+                . (trim((string) ($x['why'] ?? '')) !== '' ? "\n\n" . trim((string) $x['why']) : '') . "\n\nIf the new date doesn't work for you, just reply to this email" . (shop_contact()['whatsapp'] !== '' ? ' or message me on WhatsApp' : '') . " and I'll sort it out.\n\nYour order: " . $link . $sig];
     }
     return ['', ''];
 }

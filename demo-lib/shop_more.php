@@ -217,7 +217,7 @@ function shop_quote_save(array $in, int $now = 0): array {
         $pdo->prepare('UPDATE shop_quotes SET lead_id = ? WHERE id = ?')->execute([$lid, $qid]); } catch (Throwable $e) {}
     $text = 'Hi' . ($name !== '' ? ' ' . explode(' ', $name)[0] : '') . ",\n\nHere's your print quote from SMR Graphics & Print. We'll hold these prices until " . date('l j F', $now + 7 * 86400) . ".\n\n"
         . implode("\n", array_map(function ($l) { return '• ' . $l['name'] . ' × ' . number_format((int) $l['qty']) . ': ' . shop_money($l['sell']); }, $Q['lines']))
-        . "\n\nTotal: " . shop_money($Q['total']) . " with free UK delivery.\n\nOrder when you're ready: " . $url . "\n\nAny questions, just reply or WhatsApp 07931 814538.\n\nSummar\nSMR Graphics & Print\nsummar@smrgraphics.co.uk";
+        . "\n\nTotal: " . shop_money($Q['total']) . " with free UK delivery.\n\nOrder when you're ready: " . $url . "\n\nAny questions, just reply to this email.\n\nSummar\nSMR Graphics & Print\n" . shop_contact_line();
     $emailed = false;
     try { $emailed = shop_email(['email' => $email, 'first' => $name, 'id' => 0, 'no' => ''], 'Your print quote (prices held for 7 days)', $text); } catch (Throwable $e) {}
     return ['token' => $tok, 'url' => $url, 'total' => $Q['total'], 'emailed' => $emailed];
@@ -338,7 +338,7 @@ function shop_issue_row(array $i): array {
         . $kind . ($i['qty'] ? ', ' . (int) $i['qty'] . ' items affected' : '') . '. ' . trim((string) $i['note']) . "\n\n"
         . ((int) $i['still_have'] ? "The customer still has the items and can return them if you need them.\n\n" : '')
         . (json_decode($i['files'] ?: '[]', true) ? "Photos attached.\n\n" : '')
-        . "Please let us know whether you can reprint or refund, and the new dispatch date.\n\nThanks,\nSummar\nSMR Graphics & Print\nsummar@smrgraphics.co.uk · 07931 814538";
+        . "Please let us know whether you can reprint or refund, and the new dispatch date.\n\nThanks,\nSummar\nSMR Graphics & Print\n" . shop_contact_line();
     $dec = (string) $i['decision'];
     $custMsg = ['reprint' => 'Hi ' . $first . ', thanks for your patience. Our printer has agreed to reprint your ' . ($l['name'] ?? 'order') . ' free of charge. We\'ll send you the new delivery date as soon as we have it.' . ($dec !== '' ? ' ' . $dec : '') . ' Summar, SMR Graphics & Print',
         'refund' => 'Hi ' . $first . ', thanks for your patience. Our printer has agreed a refund for your ' . ($l['name'] ?? 'order') . '. We\'ll process it to your card now; it usually shows within 5–10 working days.' . ($dec !== '' ? ' ' . $dec : '') . ' Summar, SMR Graphics & Print',

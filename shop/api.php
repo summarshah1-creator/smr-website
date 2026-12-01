@@ -89,7 +89,7 @@ if (!is_array($in)) $in = $_POST;
 switch ($a) {
     /* ---------- customer accounts: emailed sign-in links, no passwords (demo-lib/shop_account.php) ---------- */
     case 'acct_link':   // {email, create}: always the same answer, so it can't be used to test which emails we know
-        if (too_many($ipk . ':al', 6, 3600)) $fail('You’ve asked for a few links already. Please wait a little, or message us on WhatsApp.', 429);
+        if (too_many($ipk . ':al', 6, 3600)) $fail('You’ve asked for a few links already. Please wait a little' . shop_or_wa() . '.', 429);
         note_fail($ipk . ':al');
         try { shop_signin_request((string) ($in['email'] ?? ''), !empty($in['create'])); } catch (Throwable $e) { $fail($e->getMessage()); }
         json_out(['ok' => true]);
@@ -160,10 +160,10 @@ switch ($a) {
             'notes' => shop_brief_text(array_map(function ($v) { return is_string($v) ? mb_substr($v, 0, 2000) : $v; }, array_slice($b, 0, 30)))]);
         json_out(['ok' => true, 'id' => $id]);
     case 'order':   // checkout: save the order, then send them to Stripe
-        if (too_many($ipk . ':o', 20, 3600)) $fail('Too many attempts. Please try again later or message us on WhatsApp.', 429);
+        if (too_many($ipk . ':o', 20, 3600)) $fail('Too many attempts. Please try again later' . shop_or_wa() . '.', 429);
         note_fail($ipk . ':o');
         $why = shop_payable();
-        if ($why) $fail(in_array('markup', $why, true) ? 'Online checkout isn\'t open yet. Please message us on WhatsApp to order.' : 'Card payments are switched off at the moment. Please message us on WhatsApp to order.', 423);
+        if ($why) $fail((in_array('markup', $why, true) ? 'Online checkout isn\'t open yet.' : 'Card payments are switched off at the moment.') . (shop_contact()['whatsapp'] !== '' ? ' Please message us on WhatsApp to order.' : ' Please email your order to ' . shop_contact()['email'] . '.'), 423);
         try {
             $r = shop_create($in);
             if (!empty($r['changed'])) json_out(['ok' => false, 'changed' => true, 'quote' => $r['quote'], 'error' => 'Prices have just changed. Please check the new total before paying.']);
@@ -278,7 +278,7 @@ switch ($a) {
         $l = !empty($in['line']) ? shop_line((int) $in['line']) : null;
         $supMsg = 'Hi, we have a problem with order ' . ($l['sup_no'] ?? '') . ' (our ref ' . $o['no'] . ')' . ($l ? ' for ' . $l['name'] . ' × ' . number_format((int) $l['qty']) : '') . ".\n\n"
             . ['damaged' => 'It arrived damaged.', 'wrong' => 'What arrived doesn\'t match what was ordered.', 'late' => 'It hasn\'t arrived by the promised date.', 'quality' => 'The print quality isn\'t right.', 'missing' => 'Part of the order is missing.', 'reprint' => 'We need it reprinted.', 'other' => ''][$kind]
-            . ($str('note') !== '' ? ' ' . $str('note', 2000) : '') . ($photos ? "\n\nPhotos attached." : '') . "\n\nPlease can you reprint / replace it as soon as possible and let us know the new dispatch date.\n\nThanks,\nSummar\nSMR Graphics & Print\nsummar@smrgraphics.co.uk · 07931 814538";
+            . ($str('note') !== '' ? ' ' . $str('note', 2000) : '') . ($photos ? "\n\nPhotos attached." : '') . "\n\nPlease can you reprint / replace it as soon as possible and let us know the new dispatch date.\n\nThanks,\nSummar\nSMR Graphics & Print\n" . shop_contact_line();
         $detail((int) $o['id'], ['supplier_msg' => $supMsg]);
     case 'adm_refund':
         $o = $order(); $amt = (int) round((float) ($in['amount'] ?? 0) * 100);
@@ -324,6 +324,11 @@ switch ($a) {
         if (isset($in['proof_cap'])) $c['proof_cap'] = max(0, min(500, round((float) $in['proof_cap'], 2)));
         if (isset($in['push'])) $c['push'] = (int) !empty($in['push']);
         if (isset($in['email_customers'])) $c['email_customers'] = (int) !empty($in['email_customers']);
+        if (isset($in['contact']) && is_array($in['contact'])) {   // blank WhatsApp / phone = hidden from customers (owner 1 Dec)
+            $k = $in['contact']; $num = function ($v) use ($fail) { $d = preg_replace('/\D/', '', (string) $v); if (strpos($d, '44') === 0) $d = '0' . substr($d, 2); if ($d !== '' && !preg_match('/^0\d{9,10}$/', $d)) $fail('Please enter a UK number like 07123 456789, or leave it blank.'); return $d; };
+            $em = strtolower(trim((string) ($k['email'] ?? ''))); if ($em !== '' && !filter_var($em, FILTER_VALIDATE_EMAIL)) $fail('Please check the email address.');
+            $c['contact'] = ['whatsapp' => $num($k['whatsapp'] ?? ''), 'phone' => $num($k['phone'] ?? ''), 'email' => $em !== '' ? $em : 'summar@smrgraphics.co.uk'];
+        }
         if (isset($in['delivery_mode'])) $c['delivery_mode'] = $in['delivery_mode'] === 'separate' ? 'separate' : 'free';
         if (isset($in['use_jobs_stripe'])) $c['use_jobs_stripe'] = (int) !empty($in['use_jobs_stripe']);
         if (isset($in['delivery']) && is_array($in['delivery'])) foreach ($in['delivery'] as $s => $r) if (isset(SHOP_SUPPLIERS[$s]) && is_array($r)) {

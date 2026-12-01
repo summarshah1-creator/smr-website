@@ -1,6 +1,17 @@
 (function () {
 'use strict';
 const C = window.SHOP_CONFIG;
+/* Shop contact (owner 1 Dec): WhatsApp / phone are settings (SHOP_CONFIG.contact; live: SMR Admin → Print shop → Settings → Contact).
+   Blank = not shown anywhere; every WhatsApp button falls back to an email with the same message filled in. */
+const CT = (() => { const c = C.contact || {}, d = s => String(s || '').replace(/\D/g, ''), i = s => { s = d(s); return s.startsWith('0') ? '44' + s.slice(1) : s; };
+  const wa = i(c.whatsapp), ph = d(c.phone), sp = s => s.replace(/^(\d{5})(\d+)$/, '$1 $2');
+  return { wa, waShow: wa ? sp(d(c.whatsapp)) : '', phone: ph, phoneShow: ph ? sp(ph) : '', tel: ph ? '+' + i(ph) : '', email: String(c.email || 'summar@smrgraphics.co.uk').toLowerCase() }; })();
+const mailTo = (subject, body) => 'mailto:' + CT.email + '?subject=' + encodeURIComponent(subject || 'SMR Print enquiry') + (body ? '&body=' + encodeURIComponent(body) : '');
+// a link that asks us something: WhatsApp when a number is set, else an email with the same words
+const askHref = (subject, text) => CT.wa ? 'https://wa.me/' + CT.wa + (text ? '?text=' + encodeURIComponent(text) : '') : mailTo(subject, text);
+const askVia = () => CT.wa ? 'on WhatsApp' : 'by email';
+window.SHOP_ASK = { href: askHref, via: askVia, ct: CT };
+(fc => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fc) : fc())(() => { const f = document.getElementById('ft-ct'); if (f) f.textContent = [CT.waShow || CT.phoneShow].filter(Boolean).map(x => ' · ' + x).join(''); });   // footer number
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1117,12 +1128,12 @@ function logoBox(st) {
     <label class="radio ${m === 'later' ? 'on' : ''}"><input type="radio" name="am" value="later" ${m === 'later' ? 'checked' : ''}><div><b>Send my logo after ordering</b><span>We’ll email you a link to upload it. We’ll send you a proof before anything is made.</span></div></label>
   </div>`;
 }
-const WA_TPL = (p, size) => 'https://wa.me/447931814538?text=' + encodeURIComponent(`Hi SMR, please can you send me the artwork template for ${p.name}${size ? ' (' + size + ')' : ''}?`);
+const WA_TPL = (p, size) => askHref('Artwork template: ' + p.name, `Hi SMR, please can you send me the artwork template for ${p.name}${size ? ' (' + size + ')' : ''}?`);
 function tplGuide(p, sel) {
   if (isLogo(p.id)) return logoGuide(p, sel);
   const t0 = tplFor(p.id, sel), t = t0 && t0.trim_mm ? t0 : null, size = (t && t.title) || sel.Size || sel['Flat size'] || '';
   const tips = '<p class="tg-s">PDF is best. JPG and PNG work at 300 dpi at the printed size. Use CMYK colours where you can. We check your file as soon as you upload it and show you a proof. Nothing is printed until you approve it.</p>';
-  const wait = `<p class="tg-wait">Template being checked — message us for the exact template.</p><a class="btn small ghost tg-wa" href="${WA_TPL(p, size)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`;
+  const wait = `<p class="tg-wait">Template being checked — message us for the exact template.</p><a class="btn small ghost tg-wa" href="${WA_TPL(p, size)}" target="_blank" rel="noopener">${CT.wa ? 'Message us on WhatsApp' : 'Email us for the template'}</a>`;
   // nothing is pre-selected: until the size (and a door hanger's type) is chosen there is no template to show
   const TT = TPL && TPL[p.id], so = p.opts.includes('Size') ? 'Size' : p.opts.includes('Flat size') ? 'Flat size' : null;
   const need = so && !sel[so] ? 'size' : TT && so && !TT[sel[so]] && p.opts.includes('Type') && !sel.Type && Object.keys(TT).some(k => k.startsWith(sel[so] + ' | ')) ? 'type' : TT && so && p.opts.includes('Fold') && !sel.Fold && Object.keys(TT).some(k => k.startsWith(sel[so] + ' | ')) ? 'fold' : '';
@@ -1374,9 +1385,9 @@ function review(f) {
   ${waiting.length ? `<div class="note bad" id="need-proof"><b>Please approve your proof first</b><br>${waiting.map(l => esc(l.name)).join(', ')} ${waiting.length > 1 ? 'have' : 'has'} a proof waiting. Approve it, or choose “send me a proof first”, in your <a href="#/basket">basket</a>.</div>` : ''}
   ${needArt ? '<p class="note">Some items need a proof or artwork from you after you order. We’ll email you a link. Nothing is printed until you approve your proof, and the delivery date starts from then.</p>' : ''}
   <label class="radio"><input type="checkbox" id="t1"><div><b>I agree to the terms</b><span>Nothing is printed until I approve a proof. I’m responsible for checking spelling, numbers, sizes and colours on my proof.</span></div></label>
-  <label class="radio"><input type="checkbox" id="t2"><div><b>Keep me updated by email and WhatsApp about this order</b><span>Order updates only, no marketing.</span></div></label>
+  <label class="radio"><input type="checkbox" id="t2"><div><b>Keep me updated by email${CT.wa ? ' and WhatsApp' : ''} about this order</b><span>Order updates only, no marketing.</span></div></label>
   ${C.checkoutEnabled && (C.markup || C.served) ? '<button class="btn green" id="pay" type="button" style="width:100%">Pay securely by card</button>' + trust()
-    : C.server ? `<div class="lock"><b>Online payment isn’t open yet.</b> Send us your basket on WhatsApp and we’ll confirm your order and how to pay.</div><a class="btn green" style="width:100%" target="_blank" rel="noopener" href="https://wa.me/447931814538?text=${encodeURIComponent('Hi SMR, I’d like to order:\n' + basket.map(l => '• ' + l.name + ' (' + lineSpec(l) + ') × ' + l.qty.toLocaleString('en-GB')).join('\n'))}">Send my order on WhatsApp</a>`   // QA 30 Nov: no "test order" on the live site
+    : C.server ? `<div class="lock"><b>Online payment isn’t open yet.</b> Send us your basket ${askVia()} and we’ll confirm your order and how to pay.</div><a class="btn green" style="width:100%" target="_blank" rel="noopener" href="${askHref('My print order', 'Hi SMR, I’d like to order:\n' + basket.map(l => '• ' + l.name + ' (' + lineSpec(l) + ') × ' + l.qty.toLocaleString('en-GB')).join('\n') + (CT.wa ? '' : '\n\nMy name:\nMy phone number:\nDelivery postcode:'))}">${CT.wa ? 'Send my order on WhatsApp' : 'Email my order'}</a>${CT.wa ? '' : `<p class="hint center" style="margin-top:8px">This opens your email with your basket filled in. No email app? Send the same list to <a href="mailto:${CT.email}">${CT.email}</a>.</p>`}`   // QA 30 Nov: no "test order" on the live site
     : `<div class="lock"><b>Checkout is locked.</b> This is a preview: payments switch on once SMR turns checkout on in SMR Admin and Stripe is connected.</div>${trust()}<button class="btn ghost" id="test" type="button" style="width:100%;margin-top:10px">Place a test order (preview only)</button>`}`;
 }
 function wireReview(f) { //LIVE pay
@@ -1400,7 +1411,7 @@ function wireReview(f) { //LIVE pay
       pay.disabled = false;
       if (r.ok && r.pay_url) { store.set('pending', { token: r.token, no: r.no }); location.href = r.pay_url; return; }
       if (r.changed && r.quote) { showTotal(r.quote.total); toast('The price has just changed. Please check the new total.'); return; }
-      toast(r.error || 'Something went wrong. Please try again or message us on WhatsApp.');
+      toast(r.error || 'Something went wrong. Please try again or ' + (CT.wa ? 'message us on WhatsApp.' : 'email us at ' + CT.email + '.'));
     };
   }
   const t = $('#test'); if (t) t.onclick = () => {
@@ -1435,7 +1446,7 @@ function viewOrder(no) {
 async function viewServerOrder(token) {
   app.innerHTML = '<div class="empty"><h1>Loading your order…</h1></div>';
   let j; try { j = await SHOP_SERVER.orderInfo(token); } catch (e) { j = { ok: false }; }
-  if (!j.ok) { app.innerHTML = '<div class="empty"><h1>Order not found</h1><p>Please check the link in your email, or message us on WhatsApp.</p></div>'; return; }
+  if (!j.ok) { app.innerHTML = '<div class="empty"><h1>Order not found</h1><p>Please check the link in your email, or ' + (CT.wa ? `<a href="https://wa.me/${CT.wa}" target="_blank" rel="noopener">message us on WhatsApp</a>` : `email us at <a href="${mailTo('My order')}">${CT.email}</a>`) + '.</p></div>'; return; }
   const o = j.order, pend = store.get('pending', null);
   if (o.status !== 'pending') { rememberMine('o', { id: token, no: o.no, at: o.created ? o.created * 1000 : Date.now() }); setTimeout(() => acctCard(o.email, 'order'), 0); }
   if (o.status !== 'pending' && pend && pend.token === token) { basket = []; saveBasket(); store.set('discount', null); store.set('pending', null); store.set('quoteRef', null); }
@@ -1520,17 +1531,17 @@ function viewHelp(k) {
   if (!H) { app.innerHTML = `<div class="center"><h1>Help</h1><p class="lede">Quick answers, or get in touch and a real person will help.</p></div><div class="helpi">${HELP_LINKS.map(([h, t, s]) => `<a href="${h}"><b>${t}</b><span>${s}</span></a>`).join('')}</div><div class="panel" style="max-width:760px;margin:18px auto 0"><h2>Talk to us</h2>${contactHTML()}</div>`; return; }
   app.innerHTML = `<div class="panel" style="max-width:760px;margin:0 auto"><h1 class="center">${H[0]}</h1>${H[1]}</div>`;
 }
-const WA_URL = 'https://wa.me/447931814538';
+const WA_URL = askHref('Question about printing', '');
 const HELP_LINKS = [['#/help/delivery', 'Delivery', 'Free UK mainland delivery and how dates work'], ['#/help/artwork', 'Artwork guide', 'File types, bleed and getting your file print-ready'], ['#/help/templates', 'Templates', 'Artwork templates at the exact size, with bleed'], ['#/help/problems', 'Report a problem', 'Something wrong with an order you’ve received'], ['#/account', 'My orders and quotes', 'Find an order or a saved quote'], ['#/help/terms', 'Terms', 'Proofs, reprints and refunds']];
 function contactHTML() {
-  return `<ul class="contact"><li><a href="${WA_URL}" target="_blank" rel="noopener"><b>WhatsApp</b><span>07931 814538</span></a></li><li><a href="tel:+447931814538"><b>Call</b><span>07931 814538</span></a></li><li><a href="mailto:summar@smrgraphics.co.uk"><b>Email</b><span>summar@smrgraphics.co.uk</span></a></li></ul>`;
+  return `<ul class="contact">${CT.wa ? `<li><a href="https://wa.me/${CT.wa}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${CT.waShow}</span></a></li>` : ''}${CT.phone ? `<li><a href="tel:${CT.tel}"><b>Call</b><span>${CT.phoneShow}</span></a></li>` : ''}<li><a href="${mailTo('Question about printing')}"><b>Email</b><span>${CT.email}</span></a></li></ul>`;
 }
 async function viewTemplates() {
   await loadTpl(); const ix = INDEX, T = TPL || {};
   const L = ix.shown.filter(p => T[p.id] && !T[p.id]._logo).sort((a, b) => a.name.localeCompare(b.name));
   app.innerHTML = `<div class="center"><h1>Templates</h1><p class="lede">Each product page has its artwork template at the exact size, with bleed and safe area marked. Pick your product, choose your size, then download the template under “Your artwork”.</p></div>
   ${L.length ? `<div class="also-g">${L.map(p => `<a href="#/p/${p.id}"><img ${pimg(p, 120)} alt="" width="64" height="64" loading="lazy"><span><b>${esc(p.name)}</b><small>${esc(p.cat)}</small></span></a>`).join('')}</div>` : ''}
-  <p class="center" style="margin-top:18px">Can’t see your product? <a href="${WA_URL}" target="_blank" rel="noopener">Message us on WhatsApp</a> and we’ll send you the right template.</p>`;
+  <p class="center" style="margin-top:18px">Can’t see your product? <a href="${askHref('Artwork template', 'Hi SMR, please can you send me the artwork template for: ')}" target="_blank" rel="noopener">${CT.wa ? 'Message us on WhatsApp' : 'Email us'}</a> and we’ll send you the right template.</p>`;
 }
 /* ---------- My account: no passwords. Orders and saved quotes found by email (we send a private sign-in link),
    or straight from the order and quote links this device has already opened. ---------- */
@@ -1576,7 +1587,7 @@ async function viewAccount(k) {
       ${dO.length || dQ.length ? `<h2 class="center" style="margin-top:26px">Opened on this device</h2>${dO.length ? list('Orders', dO.map(oRow), '') : ''}${dQ.length ? list('Saved quotes', dQ.map(qRow), '') : ''}` : ''}`;
   }
   app.innerHTML = `<div class="acct-pg"><div class="center"><h1>My account</h1></div>${body}
-    <p class="center hint" style="margin-top:22px">Need a hand? <a href="${WA_URL}" target="_blank" rel="noopener">WhatsApp 07931 814538</a> or <a href="mailto:summar@smrgraphics.co.uk">summar@smrgraphics.co.uk</a></p></div>`;
+    <p class="center hint" style="margin-top:22px">Need a hand? ${CT.wa ? `<a href="https://wa.me/${CT.wa}" target="_blank" rel="noopener">WhatsApp ${CT.waShow}</a> or ` : 'Email '}<a href="${mailTo('My account')}">${CT.email}</a></p></div>`;
   if (A) {
     $('#a-out').onclick = async () => { await S.signout().catch(() => {}); acctKeep(null); toast('Signed out'); viewAccount(); };
     app.querySelectorAll('[data-again]').forEach(b => b.onclick = () => addSaved(A.orders[+b.dataset.again].lines, 'Added again. Prices are today’s. Please add your artwork'));
@@ -1599,7 +1610,7 @@ async function viewAccount(k) {
     go.disabled = true; go.textContent = 'Sending…';
     const r = await S.signin(em, false).catch(() => ({ ok: false }));
     go.disabled = false; go.textContent = 'Email me a link';
-    msg.innerHTML = r.ok ? `<p class="note ok">If we have orders, quotes or an account for <b>${esc(em)}</b>, a sign-in link is on its way. It can take a minute or two, so check your junk folder too. New here? <button type="button" class="linkb" id="a-new">Create an account with this email</button></p>` : `<p class="note bad">${esc(r.error || 'That didn’t send. Please try again, or message us on WhatsApp.')}</p>`;
+    msg.innerHTML = r.ok ? `<p class="note ok">If we have orders, quotes or an account for <b>${esc(em)}</b>, a sign-in link is on its way. It can take a minute or two, so check your junk folder too. New here? <button type="button" class="linkb" id="a-new">Create an account with this email</button></p>` : `<p class="note bad">${esc(r.error || 'That didn’t send. Please try again, or ' + (CT.wa ? 'message us on WhatsApp.' : 'email us at ' + CT.email + '.'))}</p>`;
     const nb = $('#a-new'); if (nb) nb.onclick = () => acctCreate(em);
   };
 }
@@ -1661,7 +1672,7 @@ function buildNav(ix) {
   m.innerHTML = `<div class="mn-h"><b>Menu</b><button type="button" class="tic" data-mclose aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="mn-b"><h3>Products</h3><ul class="mn-cats"><li><a href="#/products"><span class="mn-i mn-all" aria-hidden="true"></span><span>All products <small>${ix.shown.length}</small></span></a></li>${CL.map(({ c, n }) => `<li><a href="#/products/${catSlug(c)}">${cimg(c) ? `<img src="img/cat-${cimg(c)}.webp?v=${window.SHOP_BUILD || 1}" alt="" width="40" height="40" loading="lazy" class="mn-i">` : '<span class="mn-i" aria-hidden="true"></span>'}<span>${esc(c)} <small>${n}</small></span></a></li>`).join('')}<li><a href="#/az"><span class="mn-i mn-az" aria-hidden="true">A–Z</span><span>Every product A–Z</span></a></li></ul>
   <div class="mn-side"><h3>Help</h3><ul class="mn-links"><li><a href="#/account">My account</a></li><li><a href="#/help/templates">Templates</a></li><li><a href="#/help/artwork">Artwork guide</a></li><li><a href="#/help/delivery">Delivery</a></li><li><a href="#/help">Help</a></li><li><a href="#/help/contact">Contact us</a></li></ul>
-  <div class="mn-ct"><a class="btn green" href="${WA_URL}" target="_blank" rel="noopener">WhatsApp 07931 814538</a><a href="mailto:summar@smrgraphics.co.uk">summar@smrgraphics.co.uk</a></div></div></div>`;
+  <div class="mn-ct">${CT.wa ? `<a class="btn green" href="https://wa.me/${CT.wa}" target="_blank" rel="noopener">WhatsApp ${CT.waShow}</a>` : `<a class="btn green" href="${mailTo('Question about printing')}">Email us</a>`}<a href="${mailTo('Question about printing')}">${CT.email}</a></div></div></div>`;
 }
 (function menu() {
   const wrap = $('#menu-wrap'), m = $('#menu'), btn = $('#menu-btn'); if (!wrap) return;

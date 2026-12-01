@@ -3,6 +3,8 @@
    sign-off. Nothing is ever blocked: every problem can be sent to us to fix or printed as it is. */
 window.Proof = (() => {
 const C = window.SHOP_CONFIG || {};
+/* Contact link from the shop's contact setting (app.js window.SHOP_ASK): WhatsApp when a number is set, else email. */
+const ASK = { href: (s, t) => window.SHOP_ASK ? window.SHOP_ASK.href(s, t) : 'mailto:summar@smrgraphics.co.uk?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(t), via: () => window.SHOP_ASK ? window.SHOP_ASK.via() : 'by email' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHECKS = ['Spelling and grammar, every word', 'Names, phone numbers, emails, website and social handles', 'Prices, dates, times and addresses', 'Logo, colours and photos', 'Size, shape and layout (what goes where)'];
 // same words as SMR Admin → Proofs (demo-lib/proofs.php PROOF_CHECKS / PROOF_STATEMENT): keep them identical
@@ -718,7 +720,7 @@ function open(job, opt) {
             <h3>Don’t approve it yet</h3>
             ${opt.onReplace ? '<button class="btn green" type="button" id="pf-replace">Upload a new file</button>' : ''}
             <button class="btn ${opt.onReplace ? 'ghost' : 'green'}" type="button" data-mode="fix">Ask us to fix it</button>
-            <a class="pf-alt" href="https://wa.me/447931814538?text=${encodeURIComponent('Hi SMR, I’ve a question about my artwork for ' + (opt.title || 'my order') + '.')}" target="_blank" rel="noopener">Ask us on WhatsApp</a>`}
+            <a class="pf-alt" href="${ASK.href('Question about my artwork', 'Hi SMR, I’ve a question about my artwork for ' + (opt.title || 'my order') + '.')}" target="_blank" rel="noopener">Ask us ${ASK.via()}</a>`}
           ${opt.onReplace && mode !== null ? '<button type="button" class="pf-alt" id="pf-replace2">Upload a different file</button>' : ''}
           <button type="button" class="pf-alt" id="pf-first">I’d rather you check it and send me a proof first</button>
           </section>
@@ -733,7 +735,7 @@ function open(job, opt) {
     const nm = el.querySelector('#pf-name'); if (nm) nm.oninput = () => { st.name = nm.value; const ok = st.name.trim().split(/\s+/).length >= 2; const b = el.querySelector('#pf-approve'); b.disabled = !CHECKS.every((c, i) => st.ticks[i]) || !ok; if (ok !== nameOK) { keep(() => {})(); const n2 = el.querySelector('#pf-name'); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); } };
     el.querySelectorAll('.pf-go').forEach(a => a.onclick = e => { e.preventDefault(); const t = el.querySelector(a.getAttribute('href')); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const rd = el.querySelector('#pf-redesign'); if (rd) rd.onclick = () => { close(); opt.onRedesign && opt.onRedesign(ideas); };
-    el.querySelectorAll('[data-redraw]').forEach(b => b.onclick = () => { if (opt.onRedesign) { close(); opt.onRedesign(ideas.length ? ideas : ['Redraw low-resolution pictures sharply']); } else window.open('https://wa.me/447931814538?text=' + encodeURIComponent('Hi SMR, my picture for ' + (opt.title || 'my order') + ' may print soft. Could you redraw it? What would it cost?'), '_blank', 'noopener'); });
+    el.querySelectorAll('[data-redraw]').forEach(b => b.onclick = () => { if (opt.onRedesign) { close(); opt.onRedesign(ideas.length ? ideas : ['Redraw low-resolution pictures sharply']); } else window.open(ASK.href('Redraw my picture', 'Hi SMR, my picture for ' + (opt.title || 'my order') + ' may print soft. Could you redraw it? What would it cost?'), '_blank', 'noopener'); });
     el.querySelectorAll('#pf-replace, #pf-replace2').forEach(b => b.onclick = () => { close(); opt.onReplace && opt.onReplace(); });
     const result = status => {
       list.forEach(x => { job.decisions[x.id] = status === 'fix' ? 'fix' : 'keep'; });
