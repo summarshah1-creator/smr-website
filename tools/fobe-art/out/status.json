@@ -2,8 +2,10 @@
  "key_found": true,
  "key_name": "GEMINI_API_KEY",
  "images": {
-  "yp-ready": "gemini-2.5-flash-image",
-  "yp-pickup": "gemini-2.5-flash-image"
+  "parents-call-a": "gemini-2.5-flash-image",
+  "parents-call-b": "gemini-2.5-flash-image",
+  "parents-form-a": "gemini-2.5-flash-image",
+  "parents-form-b": "gemini-2.5-flash-image"
  },
  "errors": {}
 }
