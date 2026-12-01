@@ -123,8 +123,9 @@ switch ($a) {
         note_fail($ipk . ':d');
         try { $Q = shop_quote((array) ($in['lines'] ?? []), (string) ($in['code'] ?? '')); } catch (Throwable $e) { $fail($e->getMessage()); }
         if (!$Q['disc']) json_out(['ok' => false, 'error' => 'That code isn\'t valid.']);
-        if (($Q['disc']['why'] ?? '') === 'min') json_out(['ok' => false, 'error' => 'That code needs an order of ' . shop_money((int) round($Q['disc']['min'] * 100)) . ' or more.']);
-        json_out(['ok' => true, 'code' => $Q['disc']['code'], 'type' => $Q['disc']['type'], 'value' => $Q['disc']['value'], 'off' => $Q['discount'], 'quote' => shop_quote_public($Q)]);
+        if (($Q['disc']['why'] ?? '') === 'min') json_out(['ok' => false, 'error' => 'That code needs ' . shop_money((int) round($Q['disc']['min'] * 100)) . ' or more on the items it covers.']);
+        if (($Q['disc']['why'] ?? '') === 'items') json_out(['ok' => false, 'error' => $Q['disc']['note']]);
+        json_out(['ok' => true, 'code' => $Q['disc']['code'], 'type' => $Q['disc']['type'], 'value' => $Q['disc']['value'], 'off' => $Q['discount'], 'note' => $Q['disc']['note'] ?? '', 'quote' => shop_quote_public($Q)]);
     case 'quote_save':   // "Save this quote": prices held for 7 days, emailed, and the owner gets a lead
         if (too_many($ipk . ':qs', 8, 3600)) $fail('You\'ve saved a few quotes already. Please wait a little or message us.', 429);
         note_fail($ipk . ':qs');
@@ -360,7 +361,11 @@ switch ($a) {
             else {
                 $type = ($d['type'] ?? '') === 'fixed' ? 'fixed' : 'percent'; $val = round((float) ($d['value'] ?? 0), 2);
                 if ($val <= 0 || ($type === 'percent' && $val > 90)) $fail($type === 'percent' ? 'Use a percentage between 1 and 90.' : 'Enter an amount in pounds.');
-                $c['discounts'][$code] = ['type' => $type, 'value' => $val, 'min' => max(0, round((float) ($d['min'] ?? 0), 2)), 'until' => !empty($d['until']) ? (int) strtotime($d['until'] . ' 23:59:59') : 0,
+                // owner 1 Dec: limited to chosen products and/or categories (none = everything), a start date, minimum spend on those items
+                $ids = array_values(array_filter(array_map(function ($x) { return preg_replace('/[^a-z0-9-]/', '', strtolower(trim((string) $x))); }, is_array($d['products'] ?? null) ? $d['products'] : explode(',', (string) ($d['products'] ?? ''))), 'strlen'));
+                $cats = array_values(array_filter(array_map(function ($x) { return mb_substr(trim((string) $x), 0, 60); }, is_array($d['cats'] ?? null) ? $d['cats'] : [])));
+                $c['discounts'][$code] = ['type' => $type, 'value' => $val, 'min' => max(0, round((float) ($d['min'] ?? 0), 2)), 'from' => !empty($d['from']) ? (int) strtotime($d['from'] . ' 00:00:00') : 0,
+                    'until' => !empty($d['until']) ? (int) strtotime($d['until'] . ' 23:59:59') : 0, 'products' => array_slice($ids, 0, 100), 'cats' => array_slice($cats, 0, 30),
                     'max' => max(0, (int) ($d['max'] ?? 0)), 'uses' => (int) ($c['discounts'][$code]['uses'] ?? 0), 'on' => !isset($d['on']) || !empty($d['on'])];
             }
         }

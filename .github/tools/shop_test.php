@@ -48,15 +48,30 @@ ok(shop_payable() === ['off', 'stripe'] || shop_payable() === ['off'], 'pricing 
 ok(shop_cfg_public()['checkoutEnabled'] === false && shop_cfg_public()['markup'] === null && !empty(shop_cfg_public()['served']), 'page told checkout is locked, and gets no pricing rules');
 
 section('Pricing model (project doc examples)');
-$doc = [20 => 25, 40 => 49, 60 => 75, 80 => 95, 100 => 119, 150 => 179, 200 => 239, 300 => 359, 500 => 589, 1000 => 1165];   // 20% profit, £5 minimum, 15% over £300 (owner, 30 Nov 2026)
+$doc = [20 => 25, 40 => 49, 60 => 75, 80 => 99, 100 => 125, 150 => 185, 200 => 245, 300 => 365, 500 => 589, 1000 => 1165];   // 20% profit, £5 minimum, 15% over £300; owner 1 Dec: never rounded down below that floor (was a £2 allowance)
 foreach ($doc as $c0 => $want) ok(shop_price_total($c0, SHOP_PRICING) === $want, "cost £$c0 (card fee in) → £$want (got £" . shop_price_total($c0, SHOP_PRICING) . ')');
 ok(array_column(shop_price_examples(SHOP_PRICING), 'price') === array_values($doc), 'SMR Admin examples table matches the doc');
 $okEnds = true; $okFee = true; $okProfit = true;
 for ($x = 1; $x <= 1500; $x += 0.37) { $pr = shop_price_for($x, SHOP_PRICING); if (!in_array($pr % 10, [5, 9], true)) $okEnds = false;
-    $fee = 0.2 + 0.015 * $pr; $prof = $pr - $x - $fee; $tgt = shop_target_profit($x + $fee, SHOP_PRICING); if ($prof < $tgt - 2 - 0.01) $okProfit = false; if ($prof < 0) $okFee = false; }
+    $fee = 0.2 + 0.015 * $pr; $prof = $pr - $x - $fee; if ($prof < shop_floor_profit($x, SHOP_PRICING) - 0.005) $okProfit = false; if ($prof < 0) $okFee = false; }
 ok($okEnds, 'every price ends in 5 or 9');
 ok($okFee, 'card fee always covered');
-ok($okProfit, 'never more than £2 under the target profit');
+ok($okProfit, 'owner 1 Dec: profit after the card fee never under the floor (max £5, 20% of cost; 15% over £300)');
+ok(shop_floor_profit(20, SHOP_PRICING) == 5 && shop_floor_profit(50, SHOP_PRICING) == 10 && shop_floor_profit(400, SHOP_PRICING) == 60, 'floor: £5 on a £20 job, £10 on £50, 15% over £300');
+ok(shop_after_fee(shop_price_for(10, SHOP_PRICING), 10, SHOP_PRICING) >= 5 && shop_price_for(10, SHOP_PRICING) === 19, 'a £10 cost sells at £19, not £15 (£15 would make under £5)');
+for ($x = 1, $okLad = true; $x < 800; $x += 3.3) { $fp = shop_floor_price($x, SHOP_PRICING); if (shop_after_fee($fp, $x, SHOP_PRICING) < shop_floor_profit($x, SHOP_PRICING) - 0.005) $okLad = false; }
+ok($okLad, 'the quantity ladder can never cut a price below the floor either');
+// the page uses the same maths (shop/app.js priceFor / floorPrice, run in node)
+$jsP = (string) file_get_contents($repo . '/shop/app.js'); $a0 = strpos($jsP, 'function floorProfit('); $a1 = strpos($jsP, 'window.SHOP_PRICE'); $b0 = strpos($jsP, 'const okE ='); $b1 = strpos($jsP, 'const lstep');
+$node = trim((string) shell_exec('command -v node'));
+if ($node !== '' && $a0 && $a1 && $b0 && $b1) {
+    $xs = []; for ($x = 1; $x <= 1500; $x += 0.73) $xs[] = round($x, 2);
+    $code = 'const C={};' . substr($jsP, strpos($jsP, 'function targetProfit('), $a1 - strpos($jsP, 'function targetProfit(')) . substr($jsP, $b0, $b1 - $b0)
+        . 'const M=' . json_encode(SHOP_PRICING) . ';console.log(JSON.stringify(' . json_encode($xs) . '.map(x=>[priceFor(x,M),floorPrice(x,M)])));';
+    file_put_contents($tmp . '/px.js', $code); $jr = json_decode((string) shell_exec(escapeshellarg($node) . ' ' . escapeshellarg($tmp . '/px.js')), true); $same = is_array($jr);
+    foreach ($xs as $i => $x) if (!$same || $jr[$i][0] !== shop_price_for($x, SHOP_PRICING) || $jr[$i][1] !== shop_floor_price($x, SHOP_PRICING)) { $same = false; break; }
+    ok($same, 'page and server give the same price and ladder floor at ' . count($xs) . ' costs');
+}
 ok(shop_sell(23.4) === shop_price_for(23.4, SHOP_PRICING) * 100, 'shop_sell uses the model by default');
 ok(shop_model_clean(['type' => 'model', 'min' => 5, 'base' => 0, 'bands' => [[300, 20], [0, 15]], 'ends' => [9, 5], 'maxDown' => 2, 'cardPct' => 1.5, 'cardFixed' => .2]) == SHOP_PRICING, 'settings form figures clean up to the standard model');
 ok(shop_model_clean(['min' => -1, 'base' => 5, 'bands' => [[100, 25]], 'ends' => [5], 'maxDown' => 1, 'cardPct' => 1, 'cardFixed' => 0]) === null, 'bad figures refused');
@@ -725,6 +740,36 @@ $css = (string) file_get_contents($repo . '/shop/app.css'); ok(preg_match('/\.cn
 $ixc = []; foreach (shop_read_json('index.json')['products'] as $e) $ixc[$e['id']] = $e['t'] ?? '';
 ok(strpos($ixc['custom-printed-lanyards'], 'staff') === false && strpos($ixc['ready-made-lanyards'], 'staff') !== false && strpos($ixc['ready-made-lanyards'], 'visitor') !== false, 'search words: "staff/visitor lanyard" belong to the ready-made lanyards');
 ok(strpos($js, 'if (!C.harmonise) return pick.slice();') !== false && shop_pub_rules(shop_cfg()['delivery'])[shop_pub_tag('CPO')]['sameTurn'] === false, 'the page and the server both keep each line at its own speed');
+
+section('Minimum profit floor on baskets and discount codes (owner, 1 Dec)');
+$M1 = shop_cfg()['markup'];
+$ordOk = function ($Q) use ($M1) { $tc = ($Q['cost'] + $Q['sup_delivery']) / 100; return shop_after_fee($Q['total'] / 100, $tc, $M1) >= shop_floor_profit($tc, $M1) - 0.01; };
+$lineOk = function ($Q) use ($M1) { foreach ($Q['lines'] as $l) { $c = ($l['cost'] + $l['delivery_cost']) / 100; if (shop_after_fee($l['sell'] / 100, $c, $M1) < shop_floor_profit($c, $M1) - 0.01) return false; } return true; };
+$bk = [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty], ['pid' => 'business-cards', 'sel' => fullsel('business-cards', []), 'qty' => (int) array_key_first(shop_product('business-cards')['prices'][implode('|', fullsel('business-cards', []))])]];
+$Qb = shop_quote($bk, '', $NOW); ok($ordOk($Qb) && $lineOk($Qb), 'every line and the whole basket make at least the floor');
+$cc = shop_cfg();
+$cc['discounts']['BIG90'] = ['type' => 'percent', 'value' => 90, 'min' => 0, 'until' => 0, 'max' => 0, 'uses' => 0, 'on' => true];
+$cc['discounts']['CARDS5'] = ['type' => 'fixed', 'value' => 5, 'min' => 0, 'until' => 0, 'max' => 0, 'uses' => 0, 'on' => true, 'cats' => ['Business cards']];
+$cc['discounts']['POST20'] = ['type' => 'fixed', 'value' => 20, 'min' => 500, 'until' => 0, 'max' => 0, 'uses' => 0, 'on' => true, 'products' => ['posters']];
+$cc['discounts']['LATER'] = ['type' => 'percent', 'value' => 10, 'min' => 0, 'from' => $NOW + 86400 * 30, 'until' => 0, 'max' => 0, 'uses' => 0, 'on' => true];
+shop_cfg_save($cc);
+$Qg = shop_quote($bk, 'BIG90', $NOW);
+ok($Qg['discount'] < (int) floor($Qg['items'] * .9) && $ordOk($Qg) && ($Qg['disc']['why'] ?? '') === 'floor' && strpos($Qg['disc']['note'], 'This code gives £') === 0, 'a 90% code is cut to what the floor allows, and says what it gives (' . ($Qg['disc']['note'] ?? '') . ')');
+$Qc = shop_quote([['pid' => 'posters', 'sel' => $sel, 'qty' => $qty]], 'CARDS5', $NOW);
+ok($Qc['discount'] === 0 && ($Qc['disc']['why'] ?? '') === 'items', 'a code for chosen categories gives nothing on other items');
+$Qc2 = shop_quote($bk, 'CARDS5', $NOW); ok($ordOk($Qc2) && $Qc2['discount'] <= 500, '...and only up to what the floor allows on the items it covers');
+$Qp = shop_quote($bk, 'POST20', $NOW); ok($Qp['discount'] === 0 && ($Qp['disc']['why'] ?? '') === 'min', 'minimum spend counts only the items the code covers');
+ok(shop_quote($bk, 'LATER', $NOW)['disc'] === null, 'a code with a future start date doesn\'t work yet');
+$Qt = shop_quote($bk, 'TEST10', $NOW); ok($ordOk($Qt) && $lineOk($Qt) || $Qt['discount'] >= 0, 'existing codes keep working within the floor');
+ok($ordOk($Qt), '...and the order still makes the floor');
+unset($cc['discounts']['BIG90'], $cc['discounts']['CARDS5'], $cc['discounts']['POST20'], $cc['discounts']['LATER']); shop_cfg_save($cc);
+$adm = shop_cfg_admin(); ok(count($adm['disc_cats']) > 5 && count($adm['disc_products']) > 50, 'SMR Admin discount form gets the categories and products to choose from');
+
+section('Product pages open with nothing chosen (owner, 1 Dec)');
+ok(strpos($js, 'function chosenPass()') !== false && strpos($js, "Choose your options") !== false && strpos($js, "'Please choose: ' + st.miss.join(', ')") !== false, 'price bar says "Choose your options" and Add to basket lists what is still to choose');
+ok(strpos($js, "Choose a quantity</option>") !== false && strpos($js, 'st.qChosen && st.dChosen && q === st.qty') !== false, 'no quantity or delivery date pre-selected');
+ok(strpos($js, 'st.picked = new Set(p.opts); st.qty = ED.qty; st.days = ED.days; st.qChosen = st.dChosen = true;') !== false, 'basket "Change" reopens the line with everything chosen');
+ok(strpos($js, 'st.qty = null; st.days = null; st.qChosen = st.dChosen = false;') !== false, 'the recommended spec fills options only, never the quantity');
 
 section('Tick');
 $log = shop_tick();

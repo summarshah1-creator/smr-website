@@ -223,7 +223,10 @@ function shop_cfg_admin(): array {
         'use_jobs_stripe' => (int) $c['use_jobs_stripe'], 'delivery' => $c['delivery'], 'delivery_mode' => $c['delivery_mode'], 'proof_cap' => (float) $c['proof_cap'],
         'proof_spent' => round((float) shop_kv('pr-spent-' . date('Y-m'), '0'), 3), 'proof_checks' => (int) shop_kv('pr-n-' . date('Y-m'), '0'),
         'box' => ['host' => $box['host'], 'email' => $box['email'], 'set' => $box['pass'] !== ''], 'push' => (int) $c['push'], 'email_customers' => (int) $c['email_customers'],
-        'mail' => (bool) mail_cfg(), 'payable' => shop_payable(), 'suppliers' => SHOP_SUPPLIERS, 'contact' => shop_contact($c)];
+        'mail' => (bool) mail_cfg(), 'payable' => shop_payable(), 'suppliers' => SHOP_SUPPLIERS, 'contact' => shop_contact($c),
+        // for the discount form: what a code can be limited to (products on sale and their categories)
+        'disc_products' => array_values(array_map(function ($e) { return [$e['id'], $e['name'], $e['cat']]; }, array_filter((shop_read_json('index.json')['products'] ?? []), function ($e) { return empty($e['hold']) && empty($e['soon']); }))),
+        'disc_cats' => array_values(array_unique(array_map(function ($e) { return $e['cat']; }, array_filter((shop_read_json('index.json')['products'] ?? []), function ($e) { return empty($e['hold']) && empty($e['soon']); }))))];
 }
 
 /* ---------------- money ---------------- */
@@ -479,18 +482,49 @@ function shop_arrivals(array $pick, array $rules, int $now, array $promise = [])
     return $arr;
 }
 /* Discount code (server side only; codes are never sent to the page). */
-function shop_discount(string $code, int $items, int $now = 0): ?array {
+/* Discount codes (owner, 1 Dec). A code can be limited to chosen products and/or categories, can need a minimum spend (on the
+   items it applies to), and runs between optional start and end dates for a number of uses. It can never take a line or the
+   order below the profit floor (shop_floor_profit after the card fee): the discount is cut to what the floor allows and the
+   customer is told what it gives ("This code gives £X off this order"). $lines = shop_quote()'s lines (sell + cost in pence). */
+function shop_disc_applies(array $d, string $pid): bool {
+    $P = array_values(array_filter((array) ($d['products'] ?? []))); $K = array_values(array_filter((array) ($d['cats'] ?? [])));
+    if (!$P && !$K) return true;
+    static $ix = null; if ($ix === null) { $ix = []; foreach ((shop_read_json('index.json')['products'] ?? []) as $e) $ix[$e['id']] = $e; }
+    $e = $ix[$pid] ?? []; $base = (string) ($e['base'] ?? '');
+    if ($P && (in_array($pid, $P, true) || ($base !== '' && in_array($base, $P, true)))) return true;
+    $cats = array_merge([(string) ($e['cat'] ?? '')], (array) ($e['xcat'] ?? []));
+    if ($base !== '' && isset($ix[$base])) $cats[] = (string) $ix[$base]['cat'];
+    return $K && (bool) array_intersect($K, $cats);
+}
+function shop_disc_min_price(float $cost, array $M): int {   // the lowest price (pence) a line of this cost may be sold at after a discount
+    $fee = (float) ($M['cardPct'] ?? 0) / 100;
+    return (int) ceil(round(($cost + (float) ($M['cardFixed'] ?? 0) + shop_floor_profit($cost, $M)) / (1 - $fee) * 100, 4));
+}
+function shop_discount(string $code, int $items, int $now = 0, array $lines = []): ?array {
     $code = strtoupper(trim($code)); if ($code === '') return null;
     $d = shop_cfg()['discounts'][$code] ?? null;
     $now = $now ?: now();
     if (!$d || empty($d['on'])) return null;
+    if (!empty($d['from']) && $now < (int) $d['from']) return null;
     if (!empty($d['until']) && $now > (int) $d['until']) return null;
     if (!empty($d['max']) && (int) ($d['uses'] ?? 0) >= (int) $d['max']) return null;
-    if (!empty($d['min']) && $items < (int) round((float) $d['min'] * 100)) return ['code' => $code, 'off' => 0, 'why' => 'min', 'min' => (float) $d['min']];
-    $off = ($d['type'] ?? 'percent') === 'percent' ? (int) floor($items * (float) $d['value'] / 100) : (int) round((float) $d['value'] * 100);
-    $off = min($items, max(0, $off));
-    if (shop_markup_ok(shop_cfg()['markup'])) $off = (int) floor($off / 100) * 100;   // whole pounds
-    return ['code' => $code, 'off' => $off, 'type' => $d['type'] ?? 'percent', 'value' => (float) $d['value']];
+    $M = shop_cfg()['markup']; $model = shop_markup_ok($M) && ($M['type'] ?? '') === 'model';
+    $elig = $lines ? array_values(array_filter($lines, function ($l) use ($d) { return shop_disc_applies($d, (string) $l['pid']); })) : [];
+    $base = $lines ? array_sum(array_column($elig, 'sell')) : $items;
+    if ($lines && !$elig) return ['code' => $code, 'off' => 0, 'why' => 'items', 'note' => 'This code doesn’t apply to anything in your basket.'];
+    if (!empty($d['min']) && $base < (int) round((float) $d['min'] * 100)) return ['code' => $code, 'off' => 0, 'why' => 'min', 'min' => (float) $d['min']];
+    $want = ($d['type'] ?? 'percent') === 'percent' ? (int) floor($base * (float) $d['value'] / 100) : (int) round((float) $d['value'] * 100);
+    $want = min($base, max(0, $want)); $off = $want;
+    if ($model && $lines) {   // the profit floor: on each line the code applies to, and on the whole order
+        $room = 0; foreach ($elig as $l) $room += max(0, (int) $l['sell'] - shop_disc_min_price(((int) $l['cost'] + (int) $l['delivery_cost']) / 100, $M));
+        $tc = array_sum(array_map(function ($l) { return (int) $l['cost'] + (int) $l['delivery_cost']; }, $lines)) / 100;
+        $off = min($off, $room, max(0, $items - shop_disc_min_price($tc, $M)));
+    }
+    if (shop_markup_ok($M)) $off = (int) floor($off / 100) * 100;   // whole pounds
+    $r = ['code' => $code, 'off' => $off, 'type' => $d['type'] ?? 'percent', 'value' => (float) $d['value'], 'want' => $want];
+    if ($off < $want) $r += ['why' => 'floor', 'note' => $off > 0 ? 'This code gives ' . shop_money($off) . ' off this order.' : 'This code can’t take anything more off this order.'];
+    elseif ($lines && count($elig) < count($lines)) $r['note'] = 'This code gives ' . shop_money($off) . ' off the items it covers.';
+    return $r;
 }
 /* Prices a basket from the data files. $lines = [{pid, sel, qty, days (Y-m-d target), ...}]. Throws on anything that can't be priced. */
 function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok = ''): array {
@@ -532,7 +566,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
     $supDel = shop_p(array_sum($R['fees']));
     $delivery = 0;
     if ($qtok !== '') { $H = ['lines' => $out, 'items' => $items, 'total' => $items, 'margin' => 0]; shop_quote_hold($H, $qtok); $out = $H['lines']; $items = $H['items']; }
-    $d = $code !== '' ? shop_discount($code, $items, $now) : null;
+    $d = $code !== '' ? shop_discount($code, $items, $now, $out) : null;
     $off = $d ? (int) $d['off'] : 0;
     return ['lines' => $out, 'items' => $items, 'delivery' => $delivery, 'discount' => $off, 'disc' => $d, 'total' => $items + $delivery - $off,
         'cost' => $cost, 'sup_delivery' => $supDel, 'fees' => $R['fees'], 'margin' => $items + $delivery - $off - $cost - $supDel, 'priced_at' => $now];
@@ -668,7 +702,7 @@ function shop_print_plan($p): ?array {
 }
 function shop_quote_public(array $Q): array {
     return ['lines' => array_map(function ($l) { return ['i' => $l['i'], 'name' => $l['name'], 'qty' => $l['qty'], 'sell' => $l['sell'], 'arrive' => $l['arrive'], 'deadline' => $l['deadline'], 'late' => $l['late']]; }, $Q['lines']),
-        'items' => $Q['items'], 'delivery' => $Q['delivery'], 'discount' => $Q['discount'], 'disc' => $Q['disc'] ? ['code' => $Q['disc']['code'], 'off' => $Q['disc']['off'], 'why' => $Q['disc']['why'] ?? '', 'min' => $Q['disc']['min'] ?? 0] : null,
+        'items' => $Q['items'], 'delivery' => $Q['delivery'], 'discount' => $Q['discount'], 'disc' => $Q['disc'] ? ['code' => $Q['disc']['code'], 'off' => $Q['disc']['off'], 'why' => $Q['disc']['why'] ?? '', 'min' => $Q['disc']['min'] ?? 0, 'note' => $Q['disc']['note'] ?? ''] : null,
         'total' => $Q['total'], 'payable' => !shop_payable()];
 }
 

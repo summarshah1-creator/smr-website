@@ -6,7 +6,8 @@ if (!defined('SMR_DEMO')) { http_response_code(404); exit; }
 /* ---------------- pricing model (owner, 30 Nov 2026; project doc claude/print-shop-pricing-model.md) ----------------
    cost = what SMR pays for one basket line (supplier price inc VAT + the delivery it carries).
    Profit per line = max(min, base + banded % of cost). The card fee (cardPct % + cardFixed) is covered.
-   Price = nearest whole pound ending in one of `ends`; rounded down only if that loses ≤ maxDown of profit, else up.
+   Price = nearest whole pound ending in one of `ends`; rounded down only if the profit after the card fee stays at or above the
+   floor (owner, 1 Dec: max(min, 20% of cost; 15% where cost is over £300) = shop_floor_profit()), else up. maxDown is no longer used.
    Same maths as priceFor() in shop/app.js (checked by .github/tools/shop_test.php). */
 const SHOP_PRICING = ['type' => 'model', 'min' => 5, 'base' => 0, 'bands' => [[300, 20], [1000000000, 15]], 'ends' => [5, 9], 'maxDown' => 2, 'cardPct' => 1.5, 'cardFixed' => 0.2];
 
@@ -36,21 +37,28 @@ function shop_target_profit(float $c, array $M): float {
     foreach ($M['bands'] as [$hi, $pct]) { $hi = (float) $hi; if ($c > $lo) $t += (min($c, $hi) - $lo) * (float) $pct / 100; $lo = $hi; }
     return max((float) $M['min'], $t);
 }
-function shop_round_price(float $R, array $M): int {
+/* the minimum profit after the card fee (owner, 1 Dec): max(£min, cost × the band rate the cost falls in: 20%, or 15% over £300) */
+function shop_floor_profit(float $cost, array $M): float {
+    $pct = 0.0; foreach ($M['bands'] as [$hi, $p]) { $pct = (float) $p; if ($cost <= (float) $hi) break; }
+    return max((float) $M['min'], $cost * $pct / 100);
+}
+function shop_after_fee(float $price, float $cost, array $M): float { return $price - $cost - (float) ($M['cardFixed'] ?? 0) - (float) ($M['cardPct'] ?? 0) / 100 * $price; }
+function shop_round_price(float $R, array $M, ?callable $downOk = null): int {
     $ends = array_map('intval', $M['ends'] ?: [5, 9]);
     $ok = function (int $n) use ($ends) { return in_array((($n % 10) + 10) % 10, $ends, true); };
     $r = shop_r2($R);
     $up = (int) ceil($r - 1e-9); while (!$ok($up)) $up++;
     $dn = (int) floor($r + 1e-9); while (!$ok($dn)) $dn--;
     if ($up - $r < 1e-9) return $up;
-    $loss = ($r - $dn) * (1 - (float) $M['cardPct'] / 100);
-    return ($r - $dn) <= ($up - $r) + 1e-9 && $loss <= (float) $M['maxDown'] + 1e-9 ? $dn : $up;
+    return ($r - $dn) <= ($up - $r) + 1e-9 && $downOk && $downOk($dn) ? $dn : $up;   // down only when the floor still holds
 }
-function shop_price_total(float $c, array $M): int { return shop_round_price($c + shop_target_profit($c, $M), $M); }   // $c already includes the card fee
+// $c already includes the card fee (the project doc's examples): down only if the profit over $c stays at the floor
+function shop_price_total(float $c, array $M): int { return shop_round_price($c + shop_target_profit($c, $M), $M, function ($dn) use ($c, $M) { return $dn - $c >= shop_floor_profit($c, $M) - 1e-9; }); }
 function shop_price_for(float $cost, array $M): int {   // whole pounds
     $fee = (float) $M['cardFixed'];
     for ($k = 0; $k < 5; $k++) { $c = $cost + $fee; $fee = (float) $M['cardFixed'] + (float) $M['cardPct'] / 100 * ($c + shop_target_profit($c, $M)); }
-    return shop_price_total(shop_r2($cost + $fee), $M);
+    $c = shop_r2($cost + $fee);
+    return shop_round_price($c + shop_target_profit($c, $M), $M, function ($dn) use ($cost, $M) { return shop_after_fee($dn, $cost, $M) >= shop_floor_profit($cost, $M) - 1e-9; });
 }
 /* the examples table for SMR Admin (cost here = SMR's total cost, card fee included, as in the project doc) */
 function shop_price_examples(array $M): array {
@@ -113,8 +121,8 @@ function shop_pub_rules(array $rules): array {
    second one can stay at its normal price (down to 30% of cost profit after the card fee, at most £6, at least £3).
    Same as ladder() in shop/app.js. Returns [qty][index] => [ladder price, normal price] in whole pounds. */
 function shop_ends_ok(int $n, array $m): bool { return in_array((($n % 10) + 10) % 10, array_map('intval', $m['ends'] ?? [5, 9]), true); }
-function shop_floor_price(float $cost, array $m): int {
-    $min = max(3.0, min(6.0, 0.3 * $cost));
+function shop_floor_price(float $cost, array $m): int {   // the lowest price ending in 5/9 that still makes the floor (owner, 1 Dec)
+    $min = shop_model_ok($m) ? shop_floor_profit($cost, $m) : max(3.0, min(6.0, 0.3 * $cost));
     for ($n = max(1, (int) floor($cost)); $n < $cost + 100000; $n++)
         if (shop_ends_ok($n, $m) && $n - (float) ($m['cardFixed'] ?? 0) - (float) ($m['cardPct'] ?? 0) / 100 * $n - $cost >= $min - 1e-9) return $n;
     return PHP_INT_MAX;

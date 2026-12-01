@@ -26,25 +26,28 @@ let basket = store.get('basket', []);
 /* ---------------- money ---------------- */
 /* Pricing model (owner, 30 Nov 2026; project doc claude/print-shop-pricing-model.md). Same maths as shop_price_for() in demo-lib/shop.php.
    cost = what SMR pays for the line (supplier price inc VAT + the delivery it carries). Profit per line = max(min, base + banded % of cost);
-   the card fee (cardPct % + cardFixed) is covered; then the nearest whole pound ending in 5 or 9, down only if that loses ≤ maxDown of profit. */
+   the card fee (cardPct % + cardFixed) is covered; then the nearest whole pound ending in 5 or 9, down only if the profit after the card fee
+   stays at or above the floor (owner, 1 Dec: floorProfit() = max(£5, 20% of cost; 15% over £300)), else up. Same as shop_round_price(). */
 const SHOWCOST = !C.server && store.get('showcost', false);      // preview only: show SMR's cost instead of the customer price
 function targetProfit(c, M) { let t = +M.base, lo = 0; for (const [hi, pct] of M.bands) { if (c > lo) t += (Math.min(c, hi) - lo) * pct / 100; lo = hi; } return Math.max(+M.min, t); }
-function roundPrice(R, M) {
+function floorProfit(c, M) { let pct = 0; for (const [hi, p] of M.bands) { pct = +p; if (c <= hi) break; } return Math.max(+M.min, c * pct / 100); }
+const afterFee = (P, cost, M) => P - cost - (+M.cardFixed || 0) - (+M.cardPct || 0) / 100 * P;
+function roundPrice(R, M, downOk) {
   const ends = (M.ends || [5, 9]).map(Number), ok = n => ends.includes(((n % 10) + 10) % 10);
   const r = Math.round(R * 100) / 100;
   let up = Math.ceil(r - 1e-9); while (!ok(up)) up++;
   let dn = Math.floor(r + 1e-9); while (!ok(dn)) dn--;
   if (up - r < 1e-9) return up;
-  const loss = (r - dn) * (1 - (+M.cardPct || 0) / 100);
-  return (r - dn) <= (up - r) + 1e-9 && loss <= +M.maxDown + 1e-9 ? dn : up;
+  return (r - dn) <= (up - r) + 1e-9 && downOk && downOk(dn) ? dn : up;   // down only when the floor still holds
 }
-function priceTotal(c, M) { return roundPrice(c + targetProfit(c, M), M); }   // c already includes the card fee
+function priceTotal(c, M) { return roundPrice(c + targetProfit(c, M), M, dn => dn - c >= floorProfit(c, M) - 1e-9); }   // c already includes the card fee
 function priceFor(cost, M) {
   let fee = +M.cardFixed || 0;
   for (let k = 0; k < 5; k++) { const c = cost + fee; fee = (+M.cardFixed || 0) + (+M.cardPct || 0) / 100 * (c + targetProfit(c, M)); }
-  return priceTotal(Math.round((cost + fee) * 100) / 100, M);
+  const c = Math.round((cost + fee) * 100) / 100;
+  return roundPrice(c + targetProfit(c, M), M, dn => afterFee(dn, cost, M) >= floorProfit(cost, M) - 1e-9);
 }
-window.SHOP_PRICE = { priceFor, priceTotal, targetProfit, roundPrice };
+window.SHOP_PRICE = { priceFor, priceTotal, targetProfit, roundPrice, floorProfit };
 (function pvBar() { const b = document.getElementById('pv-cost'), t = document.getElementById('pv-t'); if (!b) return;
   if (C.server) { const bar = document.getElementById('preview-bar'); bar && bar.remove(); return; }
   t.textContent = SHOWCOST ? 'Preview · showing YOUR COST prices (not what customers pay) · checkout locked' : 'Preview · customer prices with the agreed pricing · checkout locked';
@@ -63,7 +66,7 @@ function sell(cost) {
    of cost profit, £3–£6) so the second keeps its normal price. Sets e[6] = ladder price, e[7] = normal price (whole pounds). */
 const okE = (n, M) => (M.ends || [5, 9]).map(Number).includes(((n % 10) + 10) % 10);
 const up59 = (n, M) => { while (!okE(n, M)) n++; return n; }, dn59 = (n, M) => { while (n > 0 && !okE(n, M)) n--; return n; };
-function floorPrice(cost, M) { const min = Math.max(3, Math.min(6, .3 * cost));
+function floorPrice(cost, M) { const min = M && M.bands ? floorProfit(cost, M) : Math.max(3, Math.min(6, .3 * cost));   // the floor (owner, 1 Dec)
   for (let n = Math.max(1, Math.floor(cost)); n < cost + 1e5; n++) if (okE(n, M) && n - (+M.cardFixed || 0) - (+M.cardPct || 0) / 100 * n - cost >= min - 1e-9) return n; return Infinity; }
 const lstep = (below, qa, qb) => Math.max(3, Math.min(10, .4 * below * (qb / Math.max(1, qa) - 1)));
 const LADDERED = new WeakSet();
@@ -616,10 +619,10 @@ async function viewProduct(id, q = '') {
       return (sc(b) - sc(a)) || (costOf(a) - costOf(b)); })[0];   // QA 30 Nov: a tie goes to the cheaper spec, never a paid extra nobody picked
   };
   // came here by switching size on another listing: keep the customer's other choices where this size has them
-  if (CARRY && CARRY.pid === id) { const s0 = { ...st.sel }; st.sel = { ...CARRY.sel }; const m = best(CARRY.o, CARRY.sel[CARRY.o]); if (m) { p.opts.forEach((o, i) => st.sel[o] = m[i]); st.picked = new Set([...CARRY.picked, CARRY.o]); st.qty = CARRY.qty; if (CARRY.reproof && st.files) setTimeout(reproof); } else st.sel = s0; }
+  if (CARRY && CARRY.pid === id) { const s0 = { ...st.sel }; st.sel = { ...CARRY.sel }; const m = best(CARRY.o, CARRY.sel[CARRY.o]); if (m) { p.opts.forEach((o, i) => st.sel[o] = m[i]); st.picked = new Set([...CARRY.picked, CARRY.o]); st.qty = CARRY.qty; st.qChosen = !!CARRY.qChosen; if (CARRY.reproof && st.files) setTimeout(reproof); } else st.sel = s0; }
   // QA 30 Nov: "Change" in the basket reopens the line's own options, and saving replaces that line
   let ED = (CARRY && CARRY.pid === id && CARRY.edit) || (EDIT && EDIT.pid === id ? EDIT : null); EDIT = null;
-  if (ED && !(CARRY && CARRY.edit) && valid(ED.sel)) { st.sel = { ...ED.sel }; st.picked = new Set(p.opts); st.qty = ED.qty; st.days = ED.days; }
+  if (ED && !(CARRY && CARRY.edit) && valid(ED.sel)) { st.sel = { ...ED.sel }; st.picked = new Set(p.opts); st.qty = ED.qty; st.days = ED.days; st.qChosen = st.dChosen = true; }
   if (ED && !basket.some(l => l.id === ED.lid)) ED = null;
   CARRY = null;
   // the change the customer's OWN earlier picks would need for this choice (null when it fits what they've picked)
@@ -771,7 +774,7 @@ async function viewProduct(id, q = '') {
     st.rec = { undo: { sel: { ...st.sel }, picked: [...st.picked], qty: st.qty, days: st.days }, edited: false };
     p.opts.forEach((o, i) => st.sel[o] = R.k[i]);
     [...Object.keys(R.c.sel), ...Object.keys(R.c.if || {})].forEach(o => { st.picked.add(o); st.picked.add(o + '#w'); st.picked.add(o + '#t'); });
-    st.qty = null; st.days = null; st.changed = '';   // owner 30 Nov: customers choose the quantity themselves
+    st.qty = null; st.days = null; st.qChosen = st.dChosen = false; st.changed = '';   // owner 30 Nov: customers choose the quantity themselves
     if (st.files) reproof(); else render();
   }
   function undoRec() {
@@ -819,6 +822,29 @@ async function viewProduct(id, q = '') {
     return head + `<div class="tiles cols" role="radiogroup" aria-labelledby="colpick-l">${d.list.map(c => `<button type="button" class="tile col${on === c[0] ? ' on' : ''}" role="radio" aria-checked="${on === c[0]}" data-col="${esc(c[0])}">${/^#[0-9a-f]{6}$/i.test(c[1] || '') ? `<i class="sw" style="background:${c[1]}"></i>` : ''}<b>${esc(colName(c))}</b></button>`).join('')}</div>`
       + `<p class="qhint">${on ? 'Every colour is the same price.' : `Please choose a colour. ${d.list.length > 1 ? 'Every colour is the same price.' : 'This one comes in one colour only.'}`}</p></div>`;
   }
+  // owner 1 Dec: a page opens with nothing chosen. Every choice that has more than one value shows "Choose…" until the customer picks
+  // it; the price bar says what's still to choose and "Add to basket" lists it. Greying still only follows real picks (st.picked).
+  function chosenPass() {
+    const miss = [], first = [];
+    const pk = (o, w) => st.picked.has(o) || (w && st.picked.has(o + w));
+    app.querySelectorAll('select.osel[data-o]').forEach(s => {
+      const o = s.dataset.o, w = s.classList.contains('psel') ? (/w$/.test(s.id) ? '#w' : '#t') : '';
+      if ([...s.options].filter(x => !x.disabled).length < 2 || pk(o, w)) return;
+      const lab = (s.closest('.opt') && s.closest('.opt').querySelector('.ol') || {}).textContent || o;
+      if (!s.querySelector('option[data-ph]')) { const ph = document.createElement('option'); ph.value = ''; ph.textContent = 'Choose…'; ph.disabled = true; ph.dataset.ph = 1; s.prepend(ph); }
+      s.value = ''; miss.push(lab.trim().toLowerCase()); first.push(s);
+    });
+    { const d = colDef(p.id, st.sel); if (d && !st.sel[COL_K]) { miss.push(d.label.toLowerCase()); first.push($('#colpick')); } }
+    if (!st.qChosen) { miss.push('quantity'); first.push($('#o-qty')); }
+    else if (!st.dChosen) { miss.push('delivery date (tap a price)'); first.push(app.querySelector('.qtable')); }
+    st.miss = [...new Set(miss)];
+    first.filter(Boolean).slice(0, 1).forEach(e => e.classList.add('miss-first'));
+    if (!st.miss.length) return;
+    const say = 'Still to choose: ' + st.miss.join(', ');
+    app.querySelectorAll('.bbar .price, .gbuy .gp').forEach(e => { e.textContent = 'Choose your options'; });
+    app.querySelectorAll('.bbar .bq, .gbuy span').forEach(e => { e.textContent = ''; });
+    app.querySelectorAll('.bbar .bwhen, .gbuy small').forEach(e => { e.textContent = say; });
+  }
   let rid = 0;
   async function render() {
     { const d = colDef(p.id, st.sel); if (st.sel[COL_K] && !(d && d.list.some(c => c[0] === st.sel[COL_K]))) delete st.sel[COL_K]; }   // a new model keeps the colour only if it comes in it
@@ -834,8 +860,8 @@ async function viewProduct(id, q = '') {
     const qs = qsAll.filter((q, i) => !qsAll.slice(i + 1).some(q2 => dsAll.every(d => { const a = SHOW[q + '|' + d]; if (a == null) return true; const b = pr(q2, d); return b != null && b <= a; })));
     const ds = dsAll.filter(d => qs.some(q => SHOW[q + '|' + d] != null));
     const recQ = qs.find(q => q >= (qsAll[0] === 1 ? 1 : (REC_QTY[id] || p.dq || 250))) || qs[0];
-    if (!st.qty || !qs.includes(st.qty)) st.qty = (t[st.qty] && qs.find(q => q >= st.qty)) || recQ;
-    if (!st.days || !ds.includes(st.days)) st.days = ds[ds.length - 1];
+    if (!st.qty || !qs.includes(st.qty)) { st.qty = (t[st.qty] && qs.find(q => q >= st.qty)) || recQ; st.qChosen = false; }   // the page's starting quantity is never 'chosen'
+    if (!st.days || !ds.includes(st.days)) { st.days = ds[ds.length - 1]; st.dChosen = false; }
     const cur = cell(t, st.qty, st.days); st.cur = cur;
     // our approval deadline for each delivery date column (the chosen quantity's option, else any quantity's)
     const dlFor = d => { const e = cell(t, st.qty, d) || qs.map(q => cell(t, q, d)).find(Boolean); return e ? when(e).deadline : null; };
@@ -866,10 +892,10 @@ async function viewProduct(id, q = '') {
         <p class="lede" style="margin-left:0">${esc(LEDE)}</p>
         ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
         ${recHTML()}${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}${colHTML()}${st.changed ? `<p class="note info" id="optchg" role="status">${esc(st.changed)}</p>` : ''}${finNote()}
-        <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
+        <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${st.qChosen ? '' : '<option value="" selected disabled>Choose a quantity</option>'}${qs.map(q => `<option value="${q}"${st.qChosen && q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
         <div class="opt"><span class="ol">Price and delivery date</span>${startNote()}<p class="qhint">Tap a price to choose the quantity and delivery date in one go.</p>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => { const dl = dlFor(d); return `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small>${dl ? `<small class="abd">Approve by ${fmtDeadline(dl, true)}</small>` : ''}</th>`; }).join('')}</tr></thead>
-          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(capSell(e, x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(capSell(e, x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+          <tbody>${qs.map(q => `<tr><th>${q.toLocaleString('en-GB')}${saveTag(q)}</th>${ds.map(d => { const e = cell(t, q, d); if (!e || SHOW[q + '|' + d] == null) return '<td class="na">–</td>'; const x = eff(e); return `<td><button type="button" data-q="${q}" data-d="${d}" class="${st.qChosen && st.dChosen && q === st.qty && d === st.days ? 'on' : ''}${x.bundle ? ' bdl' : ''}" aria-label="${q} for ${money(capSell(e, x.c))}${x.bundle ? ', bundle price' : ''}, arrives ${fmtD(dt(d))}">${money(capSell(e, x.c))}${x.bundle ? '<i class="btag">Bundle price</i>' : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
           <p class="hint" style="font-size:13px;color:var(--mut);margin:6px 0 0">Free UK mainland delivery on every order. Arrival dates are for orders with artwork approved by the time shown. ${wholePounds() ? '' : '<b>Prices shown are cost prices (preview).</b>'}</p>
           ${cur && eff(cur).bundle ? `<p class="bnote">Bundle price: ships together with the ${esc(BX.names[cur[2]].join(' and '))} in your basket.</p>` : ''}
         </div>
@@ -918,12 +944,13 @@ async function viewProduct(id, q = '') {
       if (v[0] === '#') { location.hash = '#/p/' + v.slice(1); return; }
       if (LST.fix[o].includes(v)) { choose(o, v); return; }
       const to = famTo(o, v); if (!to) return;
-      CARRY = { pid: id, o, sel: { ...st.sel, [o]: v }, picked: [...st.picked], qty: st.qty, reproof: !!st.files, edit: ED }; location.hash = '#/p/' + to.id; });
+      CARRY = { pid: id, o, sel: { ...st.sel, [o]: v }, picked: [...st.picked], qty: st.qty, qChosen: st.qChosen, reproof: !!st.files, edit: ED }; location.hash = '#/p/' + to.id; });
     app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => { if (b.classList.contains('psel')) st.picked.add(b.dataset.o + (/w$/.test(b.id) ? '#w' : '#t')); choose(b.dataset.o, b.value); });
-    $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
-    app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; render(); });
+    $('#o-qty').onchange = e => { if (!e.target.value) return; st.qty = +e.target.value; st.qChosen = true; if (!cell(t, st.qty, st.days)) { st.days = null; st.dChosen = false; } render(); };
+    app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; st.qChosen = st.dChosen = true; render(); });
     app.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { st.sel[COL_K] = b.dataset.col; render(); });
     tileize(); { const rb = $('#recbtn'), ru = $('#recundo'); if (rb) rb.onclick = applyRec; if (ru) ru.onclick = undoRec; }
+    chosenPass();   // owner 1 Dec: nothing shows as chosen until the customer picks it
     app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => $('#add').click());
     $('#bsum').onclick = () => { if (matchMedia('(min-width:900px)').matches) return; st.buyOpen = !st.buyOpen; const bx = $('#buy'); bx.classList.toggle('open', st.buyOpen); $('#bsum').setAttribute('aria-expanded', st.buyOpen); };
     $('#go-upload').onclick = () => { st.artMode = 'upload'; render(); setTimeout(() => { const f = $('#art-file'); f && f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
@@ -931,6 +958,7 @@ async function viewProduct(id, q = '') {
     wireArt(p, st, mm, render);
     const ab = $('#about-p'); if (ab) ab.ontoggle = () => { ABOUT_OPEN = ab.open; };
     $('#add').onclick = async () => {
+      if (st.miss && st.miss.length) { toast('Please choose: ' + st.miss.join(', ')); const e = app.querySelector('.miss-first'); e && e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       { const d = colDef(p.id, st.sel); if (d && !st.sel[COL_K]) { toast('Please choose a ' + d.label.toLowerCase()); const e = $('#colpick'); e && e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } }
       if (st.artMode === 'design' && !briefOK(st)) { toast('Please fill in the design brief'); const e = $('#brief'); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const lid = 'L' + Date.now().toString(36);
@@ -1299,7 +1327,7 @@ function viewBasket() {
     e.preventDefault();
     if (disc) { store.set('discount', null); viewBasket(); return; }
     const code = $('#dc').value.trim().toUpperCase(); //LIVE discount
-    if (window.SHOP_SERVER && code) { SHOP_SERVER.discount(basket, code).then(j => { if (!j.ok) { toast(j.error || 'That code isn’t valid'); return; } store.set('discount', { code: j.code, type: j.type === 'fixed' ? 'fixed' : 'percent', value: j.value }); toast('Discount applied'); viewBasket(); }); return; }
+    if (window.SHOP_SERVER && code) { SHOP_SERVER.discount(basket, code).then(j => { if (!j.ok) { toast(j.error || 'That code isn’t valid'); return; } store.set('discount', { code: j.code, type: j.type === 'fixed' ? 'fixed' : 'percent', value: j.value }); toast(j.note || 'Discount applied'); viewBasket(); }); return; }
     const d = C.discounts[code];
     if (!code) return;
     if (!d) { toast('That code isn’t valid'); return; }
