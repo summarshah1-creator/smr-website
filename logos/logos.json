@@ -2675,7 +2675,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "126\u2013130 Oak Road, Luton",
+    "address": "126–130 Oak Road, Luton",
     "postcode": "LU4 8AD",
     "note": "UKIM logo is national; the lockups add the local name"
    },
@@ -3071,7 +3071,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "12\u201316 Portland Road, Luton",
+    "address": "12–16 Portland Road, Luton",
     "postcode": "LU4 8AX"
    },
    "signed_off": false,
@@ -10299,7 +10299,7 @@
    "original_vector": false,
    "quality": "hd",
    "details": {
-    "address": "12\u201316 Portland Road, Luton",
+    "address": "12–16 Portland Road, Luton",
     "postcode": "LU4 8AX",
     "note": "Covers Rabia Girls' School, Rabia Boys' School and Madrasa Islamia Primary"
    },
@@ -18321,7 +18321,7 @@
   },
   {
    "slug": "lantern",
-   "name": "Lantern \u00b7 Muslim Women's Voices",
+   "name": "Lantern · Muslim Women's Voices",
    "aliases": [
     "Lantern"
    ],
@@ -19730,7 +19730,7 @@
    "aliases": [
     "LTCA",
     "Luton Turkish Cultural Association",
-    "Luton T\u00fcrk E\u011fitim ve K\u00fclt\u00fcr Merkezi",
+    "Luton Türk Eğitim ve Kültür Merkezi",
     "Turkish Community Association"
    ],
    "category": "charities",
@@ -22345,11 +22345,11 @@
   },
   {
    "slug": "spring-bleau-dementia-cafe",
-   "name": "Spring Bleau Dementia Caf\u00e9",
+   "name": "Spring Bleau Dementia Café",
    "aliases": [
     "Spring Bleau Dementia Cafe CIC",
     "Spring Bleau",
-    "Spring Blea\u00fa"
+    "Spring Bleaú"
    ],
    "category": "charities",
    "category_name": "Charities",
@@ -22365,8 +22365,8 @@
     "email": "springbleau@gmail.com",
     "instagram": "https://www.instagram.com/springbleau/",
     "company_no": "16654124",
-    "note": "Community dementia caf\u00e9 for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
-    "source": "Companies House, checked 29 Nov 2026; the caf\u00e9's Instagram; Bedfordshire Archives (church address)"
+    "note": "Community dementia café for people living with dementia and the over-70s; sessions at Beech Hill Methodist Church, 11am-2pm. Companies House shows a proposal to strike the company off. Logo traced by SMR Digital 29 Nov 2026 from a screenshot.",
+    "source": "Companies House, checked 29 Nov 2026; the café's Instagram; Bedfordshire Archives (church address)"
    },
    "signed_off": true,
    "files": [
@@ -28347,7 +28347,7 @@
   },
   {
    "slug": "girlguiding",
-   "name": "Girlguiding (Bedfordshire \u00b7 Luton South)",
+   "name": "Girlguiding (Bedfordshire · Luton South)",
    "aliases": [
     "Girlguiding Luton"
    ],
@@ -29955,11 +29955,11 @@
   },
   {
    "slug": "lews-little-soft-play",
-   "name": "Lew's Little Soft Play Caf\u00e9 and Community Hub",
+   "name": "Lew's Little Soft Play Café and Community Hub",
    "aliases": [
     "Lew's Little",
     "Lew's Little Soft Play Cafe",
-    "Lew's Little Soft Play Caf\u00e9 and Community Hub CIC"
+    "Lew's Little Soft Play Café and Community Hub CIC"
    ],
    "category": "community",
    "category_name": "Council, public & youth",
@@ -29973,7 +29973,7 @@
     "address": "215 Icknield Way, Luton",
     "postcode": "LU3 2JR",
     "company_no": "15635731",
-    "note": "CIC: soft play caf\u00e9 and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
+    "note": "CIC: soft play café and community hub. Owner's line-art logo traced by SMR Digital 29 Nov 2026. Current opening not confirmed.",
     "source": "Companies House, checked 29 Nov 2026"
    },
    "signed_off": true,
@@ -31224,7 +31224,7 @@
    "aliases": [
     "Luton Chinese Christian Church",
     "LCCC",
-    "\u76e7\u6566\u83ef\u4eba\u57fa\u7763\u6559\u6703"
+    "盧敦華人基督教會"
    ],
    "category": "community",
    "category_name": "Council, public & youth",
@@ -33924,7 +33924,7 @@
    "original_vector": true,
    "quality": "redrawn",
    "details": {
-    "address": "The Hat Factory Arts Centre, 65\u201367 Bute Street, Luton",
+    "address": "The Hat Factory Arts Centre, 65–67 Bute Street, Luton",
     "postcode": "LU1 2EY",
     "website": "https://ngyt.co.uk"
    },
@@ -35406,7 +35406,7 @@
    "aliases": [
     "St Andrew's, Luton",
     "St Andrew's Church Luton",
-    "St Andrew\u2019s Church Luton",
+    "St Andrew’s Church Luton",
     "St Andrews Luton"
    ],
    "category": "community",
@@ -35810,7 +35810,7 @@
    "details": {
     "postcode": "LU3 2NS",
     "company_no": "17030119",
-    "tagline": "Parish Centre \u00b7 Luton \u00b7 Re-established 2026",
+    "tagline": "Parish Centre · Luton · Re-established 2026",
     "note": "CIC re-opening St Joseph's parish club and venue (music, sport, family events, parish gatherings); the Diocese of Northampton handed management back to the parish community in 2026. Logo re-set by SMR Digital 29 Nov 2026; logo = dark green text, logo-on-dark = the original cream version.",
     "source": "Companies House, checked 29 Nov 2026; GoFundMe appeal"
    },
@@ -41612,7 +41612,7 @@
    "original_vector": true,
    "quality": "vector",
    "details": {
-    "address": "Bennett\u2019s Recreation Ground, Dunstable",
+    "address": "Bennett’s Recreation Ground, Dunstable",
     "postcode": "LU6 1PJ",
     "website": "https://www.dunstable.gov.uk"
    },
@@ -43544,7 +43544,7 @@
    "original_vector": true,
    "quality": "vector",
    "details": {
-    "last_event_at": "Luton Library Theatre, St George\u2019s Square LU1 2NG"
+    "last_event_at": "Luton Library Theatre, St George’s Square LU1 2NG"
    },
    "signed_off": false,
    "files": [
@@ -50283,6 +50283,57 @@
      "made": true
     }
    ]
+  },
+  {
+   "slug": "willmott-dixon",
+   "name": "Willmott Dixon",
+   "aliases": [
+    "Willmott Dixon Group"
+   ],
+   "category": "businesses",
+   "quality": "hd",
+   "details": {
+    "website": "https://www.willmottdixon.co.uk"
+   },
+   "files": [
+    {
+     "file": "willmott-dixon-logo.png",
+     "variant": "logo",
+     "style": "logo"
+    },
+    {
+     "file": "willmott-dixon-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark"
+    }
+   ],
+   "note": "Added for FOBE partners (owner upload, 1 Dec 2026)"
+  },
+  {
+   "slug": "taxwise",
+   "name": "TaxWise Accountancy",
+   "aliases": [
+    "TaxWise",
+    "Tax Wise"
+   ],
+   "category": "businesses",
+   "quality": "ok",
+   "details": {
+    "website": "https://www.tax-wise.co.uk"
+   },
+   "files": [
+    {
+     "file": "taxwise-logo.png",
+     "variant": "logo",
+     "style": "logo"
+    },
+    {
+     "file": "taxwise-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo-white"
+    }
+   ],
+   "note": "Added for FOBE partners (owner upload, 1 Dec 2026)"
   }
  ]
 }

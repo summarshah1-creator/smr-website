@@ -116,6 +116,8 @@ M = {
 # ---------- businesses & sponsors ----------
 'aa-carpets':     ('businesses','AA Carpets and Furniture',[],[('ngs/aa-carpets.webp','logo')]),
 'aegis':          ('businesses','Aegis Support Services',[],[('ngs/aegis.webp','logo')]),
+'taxwise':        ('businesses','TaxWise Accountancy',['TaxWise'],[('fobe/taxwise.jpeg','logo')]),
+'willmott-dixon': ('businesses','Willmott Dixon',[],[('fobe/willmott-dixon.webp','logo')]),
 'aghaz':          ('businesses','Aghaz by AN',[],[('ngs/aghaz.webp','logo')]),
 'al-nikah':       ('businesses','Al Nikah Wedding Services',[],[('ngs/al-nikah.webp','logo')]),
 'ambala':         ('businesses','Ambala',[],[('ngs/ambala.webp','logo')]),

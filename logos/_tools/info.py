@@ -187,3 +187,6 @@ I['mitalee-youth-association']={'postcode': 'LU1 3AJ', 'phone': '07903 121187', 
 json.dump(I,open('info.json','w'),indent=1)
 I.setdefault('oakwood',{})['note']="FLAG (owner 1 Dec 2026): on-dark version not approved, don't use it; on dark use the normal logo on a white rectangle. Redo later."
 json.dump(I,open('info.json','w'),indent=1)
+
+add('taxwise',web='https://www.tax-wise.co.uk',source='FOBE partner list')
+add('willmott-dixon',web='https://www.willmottdixon.co.uk',source='Willmott Dixon')
