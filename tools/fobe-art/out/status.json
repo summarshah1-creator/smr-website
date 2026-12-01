@@ -1,0 +1,17 @@
+{
+ "key_found": true,
+ "key_name": "GEMINI_API_KEY",
+ "images": {
+  "yp-arrive": "gemini-2.5-flash-image",
+  "yp-sensory": "gemini-2.5-flash-image",
+  "yp-paint": "gemini-2.5-flash-image",
+  "yp-garden": "gemini-2.5-flash-image",
+  "yp-home": "gemini-2.5-flash-image",
+  "parents-call": "gemini-2.5-flash-image",
+  "parents-form": "gemini-2.5-flash-image",
+  "empty-holiday": "gemini-2.5-flash-image",
+  "empty-wall": "gemini-2.5-flash-image",
+  "pattern": "gemini-2.5-flash-image"
+ },
+ "errors": {}
+}
