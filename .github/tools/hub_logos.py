@@ -252,6 +252,7 @@ def main_var(l):
 
 def build_dark(slug, l, lib, force):
     """hub/lgd/<slug>.webp from the library's on-dark version of the same logo (dark mode swaps to it). True if one exists."""
+    if l.get('dark_flag'): return False  # owner flagged the on-dark version as not approved (e.g. Oakwood, 1 Dec 2026)
     out = os.path.join(HUB, 'lgd', slug + '.webp')
     if os.path.exists(out) and not force: return True
     var = main_var(l); fs = l['files']; base = os.path.join(lib, l['path'])
