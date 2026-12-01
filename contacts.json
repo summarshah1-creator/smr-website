@@ -1,0 +1,3081 @@
+{
+ "luton-council-of-mosques": {
+  "url": "https://www.lutoncouncilofmosques.org",
+  "err": "<urlopen error [Errno -2] Name or service not known>"
+ },
+ "thrive-hub": {
+  "url": "https://www.letshub.co.uk/",
+  "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn"
+ },
+ "dunstable-relate": {
+  "url": "https://www.relate.org.uk",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "sorted-counselling": {
+  "url": "https://sortedbedfordshire.org.uk",
+  "em": [
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://sortedbedfordshire.org.uk"
+  ]
+ },
+ "beds-rcc": {
+  "url": "https://bedsrcc.org.uk",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "dunstable-men-in-sheds": {
+  "url": "https://www.dunstablemeninsheds.org.uk",
+  "em": [
+   "dunstablemeninsheds@gmail.com"
+  ],
+  "ph": [
+   "07926 431312",
+   "07972 299630"
+  ],
+  "pc": [
+   "LU6 3JU"
+  ],
+  "soc": [
+   "https://www.facebook.com/groups/323400338060945/?ref=bookmarks"
+  ],
+  "pages": [
+   "https://www.dunstablemeninsheds.org.uk"
+  ]
+ },
+ "grove-corner": {
+  "url": "https://www.dunstable.gov.uk/young-people",
+  "em": [
+   "20john.crawley@dunstable.gov.uk",
+   "Lara.Tripney@dunstable.gov.uk",
+   "allotments@dunstable.gov.uk",
+   "annette.clynes@dunstable.gov.uk",
+   "cemetery@dunstable.gov.uk",
+   "communications@dunstable.gov.uk",
+   "democratic@dunstable.gov.uk",
+   "events@dunstable.gov.uk"
+  ],
+  "ph": [
+   "01582 513000",
+   "01582 891407",
+   "01582 891413",
+   "01582 891420",
+   "01582 891426",
+   "01582 891428",
+   "01582 891434",
+   "01582 891436"
+  ],
+  "pc": [
+   "LU6 1JF",
+   "LU6 1NF",
+   "LU6 1PD",
+   "LU6 3RZ"
+  ],
+  "soc": [
+   "https://www.facebook.com/Dunstablecouncil",
+   "https://www.facebook.com/dunstablecouncil",
+   "https://www.instagram.com/dunstabletowncouncil",
+   "https://www.instagram.com/dunstabletowncouncil/",
+   "https://www.linkedin.com/company/dunstabletowncouncil/",
+   "https://www.youtube.com/channel/UCUM0OvwXByP6kOk22nj7PJA"
+  ],
+  "pages": [
+   "https://www.dunstable.gov.uk/young-people",
+   "https://www.dunstable.gov.uk/contact-us/"
+  ]
+ },
+ "all-saints-academy-dunstable": {
+  "url": "http://www.allsaintsacademydunstable.org",
+  "em": [
+   "dgreenhood@asadunstable.org",
+   "dmanning@asadunstable.org",
+   "leaflet@1.9.4",
+   "maplibre-gl-leaflet@0.1.1",
+   "maplibre-gl@5.6.1",
+   "office@asadunstable.org"
+  ],
+  "ph": [
+   "01582 619700",
+   "01582 619701",
+   "0300 300 8307"
+  ],
+  "pc": [
+   "LU5 5AB",
+   "LU6 1LF"
+  ],
+  "soc": [
+   "https://x.com/asadunstable",
+   "https://x.com/asadunstable/status/2104460344479318485?ref_src=twsrc%5Etfw",
+   "https://x.com/asadunstable/status/2105592690280669643?ref_src=twsrc%5Etfw",
+   "https://x.com/asadunstable/status/2117133424905400525?ref_src=twsrc%5Etfw"
+  ],
+  "pages": [
+   "http://www.allsaintsacademydunstable.org",
+   "https://www.allsaintsacademydunstable.org/about/",
+   "https://www.allsaintsacademydunstable.org/about/about-the-academy/",
+   "https://www.allsaintsacademydunstable.org/about/ethos/",
+   "https://www.allsaintsacademydunstable.org/about/admissions/"
+  ]
+ },
+ "sir-john-lawes-school": {
+  "url": "https://www.sjl.herts.sch.uk",
+  "em": [
+   "admin@sjl.herts.sch.uk",
+   "friendsofsjl@sjl.herts.sch.uk"
+  ],
+  "ph": [
+   "01582 760043"
+  ],
+  "pc": [
+   "AL5 4QP"
+  ],
+  "soc": [
+   "http://www.instagram.com/sirjohnlawes",
+   "https://twitter.com/share?url=https://www.sjl.herts.sch.uk/6/contact-us&amp;text=Contact+Us+-+Sir+John+Lawes...",
+   "https://twitter.com/share?url=https://www.sjl.herts.sch.uk/839/parental-contact&amp;text=Parental+Contact+-+Sir+John+Lawes...",
+   "https://twitter.com/share?url=https://www.sjl.herts.sch.uk/907/contact-us-1&amp;text=Contact+us+-+Sir+John+Lawes...",
+   "https://www.facebook.com/FriendsofSJL",
+   "https://www.facebook.com/FriendsofSJL/",
+   "https://www.facebook.com/SirJohnLawes",
+   "https://www.facebook.com/sharer/sharer.php?u=https://www.sjl.herts.sch.uk/6/contact-us",
+   "https://www.facebook.com/sharer/sharer.php?u=https://www.sjl.herts.sch.uk/839/parental-contact",
+   "https://www.facebook.com/sharer/sharer.php?u=https://www.sjl.herts.sch.uk/907/contact-us-1"
+  ],
+  "pages": [
+   "https://www.sjl.herts.sch.uk",
+   "https://www.sjl.herts.sch.uk/6/contact-us",
+   "https://www.sjl.herts.sch.uk/839/parental-contact",
+   "https://www.sjl.herts.sch.uk/907/contact-us-1"
+  ]
+ },
+ "manshead-cofe-academy": {
+  "url": "http://www.mansheadschool.co.uk",
+  "em": [
+   "aos@2.3.1",
+   "bishopj@mansheadschool.co.uk",
+   "darbyt@mansheadschool.co.uk",
+   "fosterz@mansheadschool.co.uk",
+   "garlandb@mansheadschool.co.uk",
+   "haywarde@mansheadschool.co.uk",
+   "headteacher@mansheadschool.co.uk",
+   "hefferl@mansheadschool.co.uk"
+  ],
+  "ph": [
+   "01582 679400"
+  ],
+  "pc": [
+   "LU1 4BB"
+  ],
+  "soc": [
+   "https://twitter.com/mansheadacademy",
+   "https://www.facebook.com/groups/1696533510585031/user/100086293740891",
+   "https://www.facebook.com/profile.php?id=100086293740891",
+   "https://x.com/mansheadacademy"
+  ],
+  "pages": [
+   "http://www.mansheadschool.co.uk",
+   "http://www.mansheadschool.co.uk/About-Us/Welcome-and-Introduction",
+   "http://www.mansheadschool.co.uk/About-Us/Welcome-and-Introduction/",
+   "http://www.mansheadschool.co.uk/About-Us/Vision-Values/",
+   "http://www.mansheadschool.co.uk/About-Us/Leadership-Team-and-Key-Contacts/"
+  ]
+ },
+ "luton-scouts": {
+  "url": "https://www.falkesscouts.org.uk/",
+  "em": [
+   "adc.cubs@falkesscouts.org.uk",
+   "ajkedge@hotmail.com",
+   "appointments.chair@falkesscouts.org.uk",
+   "badge.secretary@falkesscouts.org.uk",
+   "beds.acyc@gmail.com",
+   "bookings@falkesscouts.org.uk",
+   "chairman@falkesscouts.org.uk",
+   "dc@falkesscouts.org.uk"
+  ],
+  "ph": [
+   "0345 300 1818"
+  ],
+  "pc": [
+   "LU2 8BD"
+  ],
+  "soc": [
+   "https://twitter.com/LutonScouts",
+   "https://www.facebook.com/groups/1195183900521697/",
+   "https://www.facebook.com/groups/www.lutonscouts.org.uk/",
+   "https://www.youtube.com/user/UKScoutAssociation",
+   "https://www.youtube.com/watch?reload=9&amp;v=P0e5cr9xokI&amp;fbclid=IwAR2_mh-M0WcAuPOre9aAdD7yXUTm-SwqlLlII8RdXc74nz_MQVaku6NWL7I",
+   "https://www.youtube.com/watch?v=xXzGGSd3KFI&amp;feature=emb_logo"
+  ],
+  "pages": [
+   "https://www.falkesscouts.org.uk/",
+   "https://www.falkesscouts.org.uk/about-us",
+   "https://www.falkesscouts.org.uk/about-us/what-we-do",
+   "https://www.falkesscouts.org.uk/about-us/district-team",
+   "https://www.falkesscouts.org.uk/about-us/our-groups"
+  ]
+ },
+ "u3a-luton": {
+  "url": "https://luton.u3asite.uk/",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://luton.u3asite.uk/",
+   "https://luton.u3asite.uk/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2.6",
+   "https://luton.u3asite.uk/wp-content/plugins/u3a-siteworks-contact-form/u3a-contact-form.css?ver=1.2.2",
+   "https://luton.u3asite.uk/contact/"
+  ]
+ },
+ "autism-bedfordshire": {
+  "url": "https://www.autismbedfordshire.net",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "carers-in-bedfordshire": {
+  "url": "https://carersinbeds.org.uk",
+  "em": [
+   "contact@carersinbeds.org",
+   "contact@carersinbeds.org.uk"
+  ],
+  "ph": [
+   "0300 111 1919"
+  ],
+  "pc": [
+   "MK41 7BJ"
+  ],
+  "soc": [
+   "https://www.facebook.com/CarersInBedfordshire/",
+   "https://www.instagram.com/carersinbeds/",
+   "https://www.youtube.com/channel/UCaRuPwjPdN_QK1Q5ma0HqPQ"
+  ],
+  "pages": [
+   "https://carersinbeds.org.uk",
+   "https://carersinbeds.org.uk/about-us/"
+  ]
+ },
+ "luton-and-beyond": {
+  "url": "https://lutonandbeyond.co.uk/",
+  "em": [
+   "info@lutonandbeyond.co.uk",
+   "infol@lutonandbeyond.co.uk"
+  ],
+  "ph": [
+   "+44 7345 432708"
+  ],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/profile.php?id=61559033231756",
+   "https://www.instagram.com/lutonandbeyond/?hl=en",
+   "https://www.linkedin.com/showcase/luton-beyond/about/?viewAsMember=true"
+  ],
+  "pages": [
+   "https://lutonandbeyond.co.uk/",
+   "https://lutonandbeyond.co.uk/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.1.7",
+   "https://lutonandbeyond.co.uk/about-us/",
+   "https://lutonandbeyond.co.uk/contact-us/"
+  ]
+ },
+ "marsh-farm-outreach": {
+  "url": "http://www.marshfarmoutreach.org.uk/",
+  "err": "<urlopen error [Errno -2] Name or service not known>"
+ },
+ "street-fathers-luton": {
+  "url": "https://streetfathersluton.com",
+  "em": [
+   "zigzagacd1@gmail.com"
+  ],
+  "ph": [
+   "07493 167022",
+   "07908974543"
+  ],
+  "pc": [
+   "LU1 1UR",
+   "LU1 3JA",
+   "LU2 7HR",
+   "LU2 9JE",
+   "LU3 1JD"
+  ],
+  "soc": [
+   "https://www.facebook.com/122138889590855550/posts/122203588430855550",
+   "https://www.facebook.com/122138889590855550/posts/122203589114855550",
+   "https://www.facebook.com/122138889590855550/posts/122204269340855550",
+   "https://www.facebook.com/122138889590855550/posts/122204347220855550",
+   "https://www.facebook.com/122138889590855550/posts/122204354204855550",
+   "https://www.facebook.com/122138889590855550/posts/122204479634855550",
+   "https://www.facebook.com/122138889590855550/posts/122204815886855550",
+   "https://www.facebook.com/122138889590855550/posts/122204867096855550",
+   "https://www.facebook.com/122138889590855550/posts/122205678008855550",
+   "https://www.facebook.com/122138889590855550/posts/122205976088855550"
+  ],
+  "pages": [
+   "https://streetfathersluton.com"
+  ]
+ },
+ "al-hira": {
+  "url": "https://alhiraluton.org.uk/",
+  "em": [
+   "info@alhiraluton.org.uk"
+  ],
+  "ph": [
+   "01582 848529"
+  ],
+  "pc": [
+   "LU4 8RR"
+  ],
+  "soc": [],
+  "pages": [
+   "https://alhiraluton.org.uk/",
+   "https://alhiraluton.org.uk/#about",
+   "https://alhiraluton.org.uk/#contact"
+  ]
+ },
+ "al-furqan": {
+  "url": "https://www.alfurqanllm.org/",
+  "em": [],
+  "ph": [
+   "+44 7356202060"
+  ],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://www.alfurqanllm.org/",
+   "https://www.alfurqanllm.org/about"
+  ]
+ },
+ "bury-park-jamia": {
+  "url": "https://www.buryparkmasjid.co.uk",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "faizan-e-mushkil-kusha": {
+  "url": "https://dawateislamilondon.co.uk/faizan-e-mushkil-kusha/",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://dawateislamilondon.co.uk/faizan-e-mushkil-kusha/"
+  ]
+ },
+ "farley-hill-cc": {
+  "url": "https://www.luton.gov.uk/community-environment/find-community-centre/farley-community-centre",
+  "em": [
+   "FarleyCC@luton.gov.uk",
+   "farley@luton.gov.uk"
+  ],
+  "ph": [
+   "01582 429565",
+   "01582 546000",
+   "01582 548775"
+  ],
+  "pc": [
+   "LU1 5QX"
+  ],
+  "soc": [
+   "https://www.facebook.com/lutoncouncil",
+   "https://www.instagram.com/lutoncouncil/",
+   "https://www.linkedin.com/company/luton-borough-council",
+   "https://www.tiktok.com/@lutonboroughcouncil",
+   "https://www.youtube.com/c/lutoncouncil"
+  ],
+  "pages": [
+   "https://www.luton.gov.uk/community-environment/find-community-centre/farley-community-centre",
+   "https://www.luton.gov.uk/contact-us"
+  ]
+ },
+ "jalalabad": {
+  "url": "https://www.jalalabadjamemasjid.org.uk",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "leagrave-hall": {
+  "url": "https://leagravehallmasjid.com",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://leagravehallmasjid.com"
+  ]
+ },
+ "lewsey-cc": {
+  "url": "https://www.luton.gov.uk/community-environment/find-community-centre/lewsey-community-centre",
+  "em": [
+   "lewsey@luton.gov.uk",
+   "lewseycc@luton.gov.uk"
+  ],
+  "ph": [
+   "01582 546000",
+   "01582 548770"
+  ],
+  "pc": [
+   "LU4 0SW"
+  ],
+  "soc": [
+   "https://www.facebook.com/lutoncouncil",
+   "https://www.instagram.com/lutoncouncil/",
+   "https://www.linkedin.com/company/luton-borough-council",
+   "https://www.tiktok.com/@lutonboroughcouncil",
+   "https://www.youtube.com/c/lutoncouncil"
+  ],
+  "pages": [
+   "https://www.luton.gov.uk/community-environment/find-community-centre/lewsey-community-centre",
+   "https://www.luton.gov.uk/contact-us"
+  ]
+ },
+ "al-huda": {
+  "url": "https://alhudamasjid.co.uk/",
+  "em": [],
+  "ph": [
+   "07791 693 464",
+   "07923 305 484"
+  ],
+  "pc": [],
+  "soc": [
+   "https://twitter.com/@alhudamedia/",
+   "https://www.youtube.com/@alhudaluton"
+  ],
+  "pages": [
+   "https://alhudamasjid.co.uk/"
+  ]
+ },
+ "as-sunnah": {
+  "url": "https://masjidas-sunnah.co.uk/",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "irshad": {
+  "url": "https://masjidirshad.co.uk/",
+  "em": [
+   "salam@masjidirshad.co.uk"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 1UR"
+  ],
+  "soc": [],
+  "pages": [
+   "https://masjidirshad.co.uk/"
+  ]
+ },
+ "suffa-tul-islam": {
+  "url": "https://suffatulislamluton.co.uk/",
+  "em": [
+   "info@suffatulislamluton.co.uk"
+  ],
+  "ph": [
+   "+44 7541 004658",
+   "+44 7961 746072"
+  ],
+  "pc": [
+   "LU4 8SW"
+  ],
+  "soc": [
+   "https://www.facebook.com/suffatulislamluton",
+   "https://www.instagram.com/sti_luton/?igshid=NGVhN2U2NjQ0Yg%3D%3D"
+  ],
+  "pages": [
+   "https://suffatulislamluton.co.uk/",
+   "https://suffatulislamluton.co.uk/about-us/",
+   "https://suffatulislamluton.co.uk/contact-us/"
+  ]
+ },
+ "masjid-e-noor": {
+  "url": "http://www.masjidnoorluton.co.uk/",
+  "em": [],
+  "ph": [
+   "01582 414031"
+  ],
+  "pc": [
+   "LU3 1DN"
+  ],
+  "soc": [],
+  "pages": [
+   "http://www.masjidnoorluton.co.uk/"
+  ]
+ },
+ "dallow-centre": {
+  "url": "https://www.dallow.org.uk",
+  "err": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss"
+ },
+ "turkish-ca": {
+  "url": "http://www.lutonturkishcenter.com",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "http://www.lutonturkishcenter.com"
+  ]
+ },
+ "zakariya": {
+  "url": "https://zakariyamasjid.org.uk/",
+  "em": [
+   "admin@zakariyamasjid.org.uk"
+  ],
+  "ph": [
+   "01582 213302",
+   "07480 490011",
+   "07915 668 593",
+   "07977 076 432"
+  ],
+  "pc": [
+   "LU4 0QY"
+  ],
+  "soc": [],
+  "pages": [
+   "https://zakariyamasjid.org.uk/",
+   "https://zakariyamasjid.org.uk/contact-us/",
+   "https://zakariyamasjid.org.uk/about-us/"
+  ]
+ },
+ "shri-guru-ravidass-bhawan": {
+  "url": "https://sgrsluton.co.uk",
+  "em": [
+   "sgrluton@yahoo.com"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 1RP"
+  ],
+  "soc": [
+   "https://twitter.com/&quot;]}],[0,{&quot;svg&quot;:[0,&quot;&lt;svg",
+   "https://www.facebook.com/&quot;]}],[0,{&quot;svg&quot;:[0,&quot;&lt;svg",
+   "https://www.instagram.com/&quot;]}]]],&quot;mobile&quot;:[0,{&quot;top&quot;:[0,0],&quot;left&quot;:[0,0],&quot;width&quot;:[0,0],&quot;height&quot;:[0,0]}],&quot;desktop&quot;:[0,{&quot;top&quot;:[0,0],&quot;left&quot;:[0,0],&quot;width&quot;:[0,0],&quot;height&quot;:[0,0]}],&quot;settings&quot;:[0,{&quot;styles&quot;:[0,{&quot;align&quot;:[0,&quot;&quot;],&quot;justify&quot;:[0,&quot;center&quot;],&quot;icon-size&quot;:[0,&quot;20px&quot;],&quot;icon-color&quot;:[0,&quot;rgb(0,",
+   "https://www.instagram.com/&quot;]}]]],&quot;mobile&quot;:[0,{&quot;top&quot;:[0,160],&quot;left&quot;:[0,0],&quot;width&quot;:[0,328],&quot;height&quot;:[0,20]}],&quot;desktop&quot;:[0,{&quot;top&quot;:[0,104],&quot;left&quot;:[0,927],&quot;width&quot;:[0,124],&quot;height&quot;:[0,20]}],&quot;settings&quot;:[0,{&quot;styles&quot;:[0,{&quot;icon-size&quot;:[0,&quot;20px&quot;],&quot;icon-color&quot;:[0,&quot;rgb(86,",
+   "https://www.youtube.com/embed/h94NJEfRZzo?h=null&amp;playlist=h94NJEfRZzo&amp;autoplay=1&amp;controls=1&amp;loop=1&amp;autopause=0&amp;playsinline=1&amp;mute=0&quot;],&quot;webp&quot;:[0,&quot;https://i.ytimg.com/vi_webp/h94NJEfRZzo/hqdefault.webp&quot;],&quot;styles&quot;:[0,{&quot;align&quot;:[0,&quot;center&quot;],&quot;justify&quot;:[0,&quot;center&quot;],&quot;m-element-margin&quot;:[0,&quot;0",
+   "https://www.youtube.com/watch?v=h94NJEfRZzo&amp;ab_channel=DevinderMahey&quot;]}]}],&quot;zGFhRZ&quot;:[0,{&quot;type&quot;:[0,&quot;GridTextBox&quot;],&quot;mobile&quot;:[0,{&quot;top&quot;:[0,40],&quot;left&quot;:[0,0],&quot;width&quot;:[0,328],&quot;height&quot;:[0,35]}],&quot;content&quot;:[0,&quot;&lt;h3"
+  ],
+  "pages": [
+   "https://sgrsluton.co.uk",
+   "https://sgrsluton.co.uk/about-us"
+  ]
+ },
+ "baps-shri-swaminarayan-mandir-luton": {
+  "url": "https://www.baps.org/luton",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "hightown-baptist-church": {
+  "url": "https://hightownbaptistchurch.org.uk",
+  "em": [
+   "info@hightownbaptistchurch.org.uk"
+  ],
+  "ph": [
+   "07505 146316"
+  ],
+  "pc": [],
+  "soc": [
+   "http://www.facebook.com/hightownbaptistchurch",
+   "https://www.facebook.com/hightownbaptistchurch",
+   "https://www.youtube.com/@hightownbaptistchurch"
+  ],
+  "pages": [
+   "https://hightownbaptistchurch.org.uk",
+   "https://hightownbaptistchurch.org.uk/about.html",
+   "https://hightownbaptistchurch.org.uk/contact.html"
+  ]
+ },
+ "beech-hill-primary-school": {
+  "url": "https://beechhillprimary.com",
+  "em": [
+   "admin@beechhillprimary.com",
+   "admin@devineeducation.co.uk",
+   "chair@beechhillprimary.com"
+  ],
+  "ph": [
+   "01582 393 451",
+   "01582 429434"
+  ],
+  "pc": [
+   "LU4 8BW"
+  ],
+  "soc": [],
+  "pages": [
+   "https://beechhillprimary.com",
+   "https://beechhillprimary.com/About-Us/Values-Ethos/",
+   "https://beechhillprimary.com/About-Us/Charity-Links/",
+   "https://beechhillprimary.com/About-Us/Governors/",
+   "https://beechhillprimary.com/About-Us/History-of-Beech-Hill/"
+  ]
+ },
+ "beechwood-primary-school": {
+  "url": "https://beechwoodprimary.org.uk",
+  "em": [
+   "beechwood.primary.admin@lbc.luton.sch.uk",
+   "dmin@beechwoodprimary.org.uk"
+  ],
+  "ph": [
+   "01582 518 400",
+   "01582 565 010"
+  ],
+  "pc": [
+   "LU4 9RD"
+  ],
+  "soc": [],
+  "pages": [
+   "https://beechwoodprimary.org.uk",
+   "https://beechwoodprimary.org.uk/luton/primary/beechwood/site/pages/contactus"
+  ]
+ },
+ "cardinal-newman-catholic-school": {
+  "url": "https://cardinalnewmanschool.net",
+  "em": [
+   "admin@cardinalnewmanschool.net"
+  ],
+  "ph": [
+   "+44 (0)1582 597125",
+   "07713517393"
+  ],
+  "pc": [
+   "LU2 7AE"
+  ],
+  "soc": [
+   "https://twitter.com/CNSLuton"
+  ],
+  "pages": [
+   "https://cardinalnewmanschool.net",
+   "https://cardinalnewmanschool.net/home/contact/"
+  ]
+ },
+ "challney-high-school-for-boys": {
+  "url": "https://challneyboys.co.uk",
+  "err": "<urlopen error timed out>"
+ },
+ "chapel-street-nursery-school": {
+  "url": "https://chapelstreet.luton.sch.uk",
+  "err": "<urlopen error timed out>"
+ },
+ "chiltern-academy": {
+  "url": "https://chiltern-academy.co.uk",
+  "em": [
+   "admin@chiltern-academy.co.uk",
+   "safeguarding@chiltern-academy.co.uk"
+  ],
+  "ph": [
+   "01582 310644",
+   "01582 736611"
+  ],
+  "pc": [
+   "LU1 3GF",
+   "LU3 3QN"
+  ],
+  "soc": [
+   "https://twitter.com/ChilternA?ref_src=twsrc%5Etfw",
+   "https://www.facebook.com/share/v/19ncD74ndj/",
+   "https://www.linkedin.com/in/chiltern-academy-0a0401386/"
+  ],
+  "pages": [
+   "https://chiltern-academy.co.uk",
+   "https://chiltern-academy.co.uk/Contact-Us"
+  ]
+ },
+ "cutenhoe-hill-primary-school": {
+  "url": "https://chps.uk",
+  "err": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of "
+ },
+ "denbigh-primary-school": {
+  "url": "https://denbighprimary.com",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://denbighprimary.com"
+  ]
+ },
+ "foxdell-primary-school": {
+  "url": "https://foxdellprimary.uk",
+  "em": [
+   "admin@foxdellprimary.uk",
+   "dmin@foxdellprimary.uk",
+   "junioradmin@foxdellschoolsfederation.uk"
+  ],
+  "ph": [
+   "01582 733764",
+   "01582733764"
+  ],
+  "pc": [
+   "LU1 1TG",
+   "LU1 1UP"
+  ],
+  "soc": [],
+  "pages": [
+   "https://foxdellprimary.uk",
+   "https://foxdellprimary.uk/topic/about-us",
+   "https://foxdellprimary.uk/contact-details"
+  ]
+ },
+ "grasmere-nursery-school": {
+  "url": "https://grasmerenursery.co.uk",
+  "em": [
+   "admin@grasmere.nurseryluton.com",
+   "familyworker@grasmere.nurseryluton.com",
+   "send@grasmere.nurseryluton.com"
+  ],
+  "ph": [
+   "01582 593426"
+  ],
+  "pc": [
+   "LU3 2BT"
+  ],
+  "soc": [],
+  "pages": [
+   "https://grasmerenursery.co.uk",
+   "https://grasmerenursery.co.uk/contact-us",
+   "https://grasmerenursery.co.uk/page/?title=Contact+Details&pid=29"
+  ]
+ },
+ "hillborough-junior-school": {
+  "url": "https://hillborough-jun.luton.sch.uk",
+  "em": [],
+  "ph": [
+   "01582 613331"
+  ],
+  "pc": [
+   "LU1 5EZ"
+  ],
+  "soc": [
+   "https://twitter.com/HillboroughJun1?ref_src=twsrc%5Etfw"
+  ],
+  "pages": [
+   "https://hillborough-jun.luton.sch.uk",
+   "https://hillborough-jun.luton.sch.uk/about-us",
+   "https://hillborough-jun.luton.sch.uk/about-us/our-school",
+   "https://hillborough-jun.luton.sch.uk/about-us/staff",
+   "https://hillborough-jun.luton.sch.uk/about-us/culture-and-ethos"
+  ]
+ },
+ "icknield-primary-school": {
+  "url": "https://icknieldprimary.co.uk",
+  "em": [
+   "admin@icknield.primaryluton.co.uk",
+   "admin@ipsluton.co.uk",
+   "senadmin@ipsluton.co.uk",
+   "sendadmin@ipsluton.co.uk"
+  ],
+  "ph": [
+   "01582 534000",
+   "01582 548016"
+  ],
+  "pc": [
+   "LU3 2JB"
+  ],
+  "soc": [],
+  "pages": [
+   "https://icknieldprimary.co.uk",
+   "https://icknieldprimary.co.uk/About-Us",
+   "https://icknieldprimary.co.uk/Contact"
+  ]
+ },
+ "lea-manor-high-school": {
+  "url": "https://leamanorhighschool.org",
+  "em": [
+   "AGriffin@leamanorhighschool.org",
+   "AIslam@leamanorhighschool.org",
+   "AMahmood@leamanorhighschool.org",
+   "AMudyirwa@leamanorhighschool.org",
+   "ANoreen@leamanorhighschool.org",
+   "AParveen@leamanorhighschool.org",
+   "ASmith@leamanorhighschool.org",
+   "AStewart@leamanorhighschool.org"
+  ],
+  "ph": [
+   "01582 652 600",
+   "01582 652600",
+   "01582\u00a0550950"
+  ],
+  "pc": [
+   "LU3 3QN",
+   "LU3 3TL"
+  ],
+  "soc": [
+   "https://twitter.com/leamanorschool",
+   "https://twitter.com/leamanorschool?ref_src=twsrc%5Etfw"
+  ],
+  "pages": [
+   "https://leamanorhighschool.org",
+   "https://leamanorhighschool.org/Contact-Us",
+   "https://leamanorhighschool.org/Contact-Us/Key-Contacts",
+   "https://leamanorhighschool.org/Contact-Us/Alumni",
+   "https://leamanorhighschool.org/Contact-Us/Facilities-Hire"
+  ]
+ },
+ "maidenhall-primary-school": {
+  "url": "https://maidenhall.co.uk",
+  "em": [
+   "office@maidenhall.co.uk",
+   "pa@maidenhall.co.uk",
+   "sen@maidenhall.co.uk"
+  ],
+  "ph": [
+   "01582 430780"
+  ],
+  "pc": [
+   "LU4 8LD"
+  ],
+  "soc": [],
+  "pages": [
+   "https://maidenhall.co.uk",
+   "https://maidenhall.co.uk/Contact-Us"
+  ]
+ },
+ "parklea-primary-school": {
+  "url": "https://parklea.co.uk",
+  "em": [
+   "school@parklea.co.uk"
+  ],
+  "ph": [
+   "01582 571619"
+  ],
+  "pc": [
+   "LU3 3EW",
+   "LU3 3JU"
+  ],
+  "soc": [],
+  "pages": [
+   "https://parklea.co.uk",
+   "https://parklea.co.uk/about-us",
+   "https://parklea.co.uk/about-us/parklea",
+   "https://parklea.co.uk/about-us/school-principles",
+   "https://parklea.co.uk/about-us/staff-list"
+  ]
+ },
+ "putteridge-primary-school": {
+  "url": "https://www.putteridgeprimaryschool.org.uk/",
+  "em": [
+   "absence@putteridgeprimaryschool.org.uk",
+   "enquiries@putteridgeprimaryschool.org.uk"
+  ],
+  "ph": [
+   "01582 728262"
+  ],
+  "pc": [
+   "LU2 8HJ"
+  ],
+  "soc": [
+   "https://www.facebook.com/PutteridgePrimarySchool"
+  ],
+  "pages": [
+   "https://www.putteridgeprimaryschool.org.uk/",
+   "https://www.putteridgeprimaryschool.org.uk/page/?title=About+Us&pid=34",
+   "https://www.putteridgeprimaryschool.org.uk/page/?title=What+our+parents+say+about+us&pid=31",
+   "https://www.putteridgeprimaryschool.org.uk/page/?title=Contact+Us&pid=2"
+  ]
+ },
+ "richmond-hill-school-east": {
+  "url": "https://richmondhillschool.co.uk",
+  "em": [
+   "rhsadmin@richmondhill.luton.sch.uk"
+  ],
+  "ph": [
+   "01582 346171",
+   "01582 721019"
+  ],
+  "pc": [
+   "LU2 7JL",
+   "LU2 9TL"
+  ],
+  "soc": [
+   "https://www.facebook.com/share/1BwEFdcG5h/?mibextid=wwXIfr"
+  ],
+  "pages": [
+   "https://richmondhillschool.co.uk",
+   "https://richmondhillschool.co.uk/topic/about-us",
+   "https://richmondhillschool.co.uk/contact-details",
+   "https://richmondhillschool.co.uk/about-richmond-hill"
+  ]
+ },
+ "rothesay-nursery-school": {
+  "url": "http://www.rothesaynursery.co.uk/",
+  "em": [
+   "admin@rothesay.nurseryluton.com"
+  ],
+  "ph": [
+   "01582 726966"
+  ],
+  "pc": [
+   "LU1 1RB"
+  ],
+  "soc": [],
+  "pages": [
+   "http://www.rothesaynursery.co.uk/",
+   "http://www.rothesaynursery.co.uk/contact-us",
+   "http://www.rothesaynursery.co.uk/contact-us#d73e5660-d4e2-4785-9fb8-e101559a70cd"
+  ]
+ },
+ "someries-junior-school": {
+  "url": "https://someriesjuniorschool.co.uk",
+  "em": [
+   "admin@someriesjuniorschool.co.uk",
+   "office@someriesjuniorschool.co.uk"
+  ],
+  "ph": [
+   "0113 3200 750",
+   "01582 738810"
+  ],
+  "pc": [
+   "LU2 8AH"
+  ],
+  "soc": [],
+  "pages": [
+   "https://someriesjuniorschool.co.uk",
+   "https://someriesjuniorschool.co.uk/about-us/contact-details",
+   "https://someriesjuniorschool.co.uk/about-us/staff",
+   "https://someriesjuniorschool.co.uk/about-us/governors",
+   "https://someriesjuniorschool.co.uk/about-us/ks2-results"
+  ]
+ },
+ "southfield-primary-academy": {
+  "url": "https://www.southfieldprimaryacademy.co.uk/",
+  "em": [
+   "admin@southfield-primary.co.uk",
+   "chair@southfield-primary.co.uk",
+   "head@southfield-primary.co.uk",
+   "sen@southfield-primary.co.uk"
+  ],
+  "ph": [
+   "01582 604876",
+   "0333 038 8409"
+  ],
+  "pc": [
+   "LU4 0PE",
+   "LU4 0QP"
+  ],
+  "soc": [
+   "https://twitter.com/southfieldluton",
+   "https://www.facebook.com/SouthfieldPrimaryAcademy/"
+  ],
+  "pages": [
+   "https://www.southfieldprimaryacademy.co.uk/",
+   "https://www.southfieldprimaryacademy.co.uk/Contact"
+  ]
+ },
+ "st-joseph-s-catholic-primary-school": {
+  "url": "https://stjosephsprimaryluton.co.uk",
+  "em": [
+   "admin@stjosephs.primaryluton.co.uk"
+  ],
+  "ph": [
+   "01582 572964",
+   "09-14-18-02-20"
+  ],
+  "pc": [
+   "LU3 2NS"
+  ],
+  "soc": [],
+  "pages": [
+   "https://stjosephsprimaryluton.co.uk",
+   "https://stjosephsprimaryluton.co.uk/about-us/welcome/",
+   "https://stjosephsprimaryluton.co.uk/about-us/vision-and-mission/",
+   "https://stjosephsprimaryluton.co.uk/about-us/safeguarding/",
+   "https://stjosephsprimaryluton.co.uk/about-us/friends-of-st-josephs/"
+  ]
+ },
+ "st-martin-de-porres-primary-school": {
+  "url": "https://stmartindeporresluton.co.uk",
+  "em": [
+   "help@smdpluton.co.uk"
+  ],
+  "ph": [
+   "01582 617600"
+  ],
+  "pc": [
+   "LU4 0PF"
+  ],
+  "soc": [],
+  "pages": [
+   "https://stmartindeporresluton.co.uk",
+   "https://stmartindeporresluton.co.uk/contact-us/"
+  ]
+ },
+ "tennyson-road-primary-school": {
+  "url": "https://tennysonroad.school",
+  "err": "<urlopen error [Errno 104] Connection reset by peer>"
+ },
+ "warden-hill-infant-school": {
+  "url": "https://wardenhillinfant.co.uk",
+  "em": [
+   "absence@wardenhillinfant.co.uk",
+   "admin@wardenhillinfant.co.uk"
+  ],
+  "ph": [
+   "01582 595150"
+  ],
+  "pc": [
+   "LU3 2DN"
+  ],
+  "soc": [],
+  "pages": [
+   "https://wardenhillinfant.co.uk",
+   "https://wardenhillinfant.co.uk/Contact-Us"
+  ]
+ },
+ "warden-hill-junior-school": {
+  "url": "https://wardenhilljuniors.co.uk",
+  "em": [
+   "admin@wardenhilljuniors.co.uk",
+   "chair@wardenhilljuniors.co.uk",
+   "clerk@wardenhilljuniors.co.uk",
+   "iward@wardenhilljuniors.co.uk"
+  ],
+  "ph": [
+   "01582 591386"
+  ],
+  "pc": [
+   "LU3 2DN"
+  ],
+  "soc": [],
+  "pages": [
+   "https://wardenhilljuniors.co.uk",
+   "https://wardenhilljuniors.co.uk/contact-us"
+  ]
+ },
+ "waulud-primary-school": {
+  "url": "https://wauludprimary.co.uk",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "wigmore-primary-school": {
+  "url": "https://wigmoreprimary.com",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "luton-adult-learning": {
+  "url": "https://www.lutonacl.ac.uk/",
+  "em": [
+   "info@lutonacl.ac.uk"
+  ],
+  "ph": [
+   "01582 490033"
+  ],
+  "pc": [
+   "LU1 2LJ"
+  ],
+  "soc": [
+   "https://www.facebook.com/lutonadultlearning",
+   "https://www.instagram.com/lutonadultlearning/"
+  ],
+  "pages": [
+   "https://www.lutonacl.ac.uk/",
+   "https://www.lutonacl.ac.uk/contact/",
+   "http://www.lutonacl.ac.uk/contact/"
+  ]
+ },
+ "bury-park-community-centre": {
+  "url": "https://www.luton.gov.uk/community-environment/find-community-centre",
+  "em": [],
+  "ph": [
+   "01582 546000"
+  ],
+  "pc": [
+   "LU1 1BW",
+   "LU1 5QX",
+   "LU4 0SW",
+   "LU4 8QN",
+   "LU4 9LB"
+  ],
+  "soc": [
+   "https://www.facebook.com/lutoncouncil",
+   "https://www.instagram.com/lutoncouncil/",
+   "https://www.linkedin.com/company/luton-borough-council",
+   "https://www.tiktok.com/@lutonboroughcouncil",
+   "https://www.youtube.com/c/lutoncouncil"
+  ],
+  "pages": [
+   "https://www.luton.gov.uk/community-environment/find-community-centre",
+   "https://www.luton.gov.uk/contact-us"
+  ]
+ },
+ "chaul-end-community-centre": {
+  "url": "https://www.luton.gov.uk/community-environment/find-community-centre",
+  "em": [],
+  "ph": [
+   "01582 546000"
+  ],
+  "pc": [
+   "LU1 1BW",
+   "LU1 5QX",
+   "LU4 0SW",
+   "LU4 8QN",
+   "LU4 9LB"
+  ],
+  "soc": [
+   "https://www.facebook.com/lutoncouncil",
+   "https://www.instagram.com/lutoncouncil/",
+   "https://www.linkedin.com/company/luton-borough-council",
+   "https://www.tiktok.com/@lutonboroughcouncil",
+   "https://www.youtube.com/c/lutoncouncil"
+  ],
+  "pages": [
+   "https://www.luton.gov.uk/community-environment/find-community-centre",
+   "https://www.luton.gov.uk/contact-us"
+  ]
+ },
+ "hockwell-ring-community-centre": {
+  "url": "https://www.luton.gov.uk/community-environment/find-community-centre",
+  "em": [],
+  "ph": [
+   "01582 546000"
+  ],
+  "pc": [
+   "LU1 1BW",
+   "LU1 5QX",
+   "LU4 0SW",
+   "LU4 8QN",
+   "LU4 9LB"
+  ],
+  "soc": [
+   "https://www.facebook.com/lutoncouncil",
+   "https://www.instagram.com/lutoncouncil/",
+   "https://www.linkedin.com/company/luton-borough-council",
+   "https://www.tiktok.com/@lutonboroughcouncil",
+   "https://www.youtube.com/c/lutoncouncil"
+  ],
+  "pages": [
+   "https://www.luton.gov.uk/community-environment/find-community-centre",
+   "https://www.luton.gov.uk/contact-us"
+  ]
+ },
+ "farley-community-centre": {
+  "url": "https://www.luton.gov.uk/community-environment/find-community-centre",
+  "em": [],
+  "ph": [
+   "01582 546000"
+  ],
+  "pc": [
+   "LU1 1BW",
+   "LU1 5QX",
+   "LU4 0SW",
+   "LU4 8QN",
+   "LU4 9LB"
+  ],
+  "soc": [
+   "https://www.facebook.com/lutoncouncil",
+   "https://www.instagram.com/lutoncouncil/",
+   "https://www.linkedin.com/company/luton-borough-council",
+   "https://www.tiktok.com/@lutonboroughcouncil",
+   "https://www.youtube.com/c/lutoncouncil"
+  ],
+  "pages": [
+   "https://www.luton.gov.uk/community-environment/find-community-centre",
+   "https://www.luton.gov.uk/contact-us"
+  ]
+ },
+ "the-courtney-foundation": {
+  "url": "https://thecourtneyfoundation.org/",
+  "em": [
+   "info@thecourtneyfoundation.org"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 2RD",
+   "LU3 3FA"
+  ],
+  "soc": [
+   "https://twitter.com/courtneyfndn",
+   "https://www.facebook.com/thecourtneyfoundation",
+   "https://www.instagram.com/thecourtneyfoundation"
+  ],
+  "pages": [
+   "https://thecourtneyfoundation.org/",
+   "https://thecourtneyfoundation.org/about"
+  ]
+ },
+ "community-interest-luton": {
+  "url": "https://www.cilcharity.co.uk/",
+  "em": [
+   "info@ciluton.co.uk"
+  ],
+  "ph": [
+   "07763 990 080",
+   "07763990080",
+   "07931 973 967",
+   "07931973967"
+  ],
+  "pc": [
+   "LU1 2DP"
+  ],
+  "soc": [
+   "https://twitter.com/CILuton",
+   "https://www.facebook.com/CILuton/",
+   "https://www.linkedin.com/company/community-interest-luton/",
+   "https://www.youtube.com/channel/UCRUebm9WGYZYxy7K_SgSO2A"
+  ],
+  "pages": [
+   "https://www.cilcharity.co.uk/",
+   "https://www.cilcharity.co.uk/about",
+   "https://www.cilcharity.co.uk/contact-us"
+  ]
+ },
+ "empowering-education": {
+  "url": "https://empoweringeducation.co.uk/",
+  "em": [
+   "empowering3ducation@gmail.com"
+  ],
+  "ph": [
+   "01582 203 725",
+   "01582 203725",
+   "07555 726 984"
+  ],
+  "pc": [],
+  "soc": [
+   "https://twitter.com/empoweringe",
+   "https://www.facebook.com/EmpoweringEE",
+   "https://www.instagram.com/empoweringeducation",
+   "https://www.instagram.com/empoweringeducation/",
+   "https://www.linkedin.com/company/empoweringeducation/"
+  ],
+  "pages": [
+   "https://empoweringeducation.co.uk/",
+   "https://empoweringeducation.co.uk/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.0.3",
+   "https://empoweringeducation.co.uk/wp-content/plugins/quadmenu/assets/frontend/css/quadmenu-locations.css?ver=3.1.9",
+   "https://empoweringeducation.co.uk/about-us/",
+   "https://empoweringeducation.co.uk/contact/"
+  ]
+ },
+ "luton-clothing-bank": {
+  "url": "https://lutonclothingbank.org/",
+  "em": [
+   "kcc@thecourtneyfoundation.org"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 2RD"
+  ],
+  "soc": [],
+  "pages": [
+   "https://lutonclothingbank.org/"
+  ]
+ },
+ "the-hygiene-bank-luton": {
+  "url": "https://www.thehygienebank.com",
+  "em": [
+   "media@thehygienebank.com"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/thehygienebank/",
+   "https://www.instagram.com/thehygienebank/?hl=en",
+   "https://www.linkedin.com/company/the-hygiene-bank/"
+  ],
+  "pages": [
+   "https://www.thehygienebank.com"
+  ]
+ },
+ "luton-all-women-s-centre": {
+  "url": "https://www.lutonallwomenscentre.org.uk/",
+  "em": [
+   "admin@lawc.org.uk"
+  ],
+  "ph": [
+   "+44 (0)1582 416 783",
+   "01582 416783",
+   "01582416783"
+  ],
+  "pc": [
+   "LU1 5BB"
+  ],
+  "soc": [
+   "https://twitter.com/https://twitter.com/lawc_luton",
+   "https://twitter.com/intent/tweet?text=About%20us&url=https://www.lutonallwomenscentre.org.uk/about-us",
+   "https://twitter.com/lawc_luton",
+   "https://www.facebook.com/LutonAllWomensCentre/",
+   "https://www.facebook.com/sharer.php?u=https://www.lutonallwomenscentre.org.uk/about-us&t=About%20us",
+   "https://www.twitter.com/https://twitter.com/lawc_luton"
+  ],
+  "pages": [
+   "https://www.lutonallwomenscentre.org.uk/",
+   "https://www.lutonallwomenscentre.org.uk/contact",
+   "https://www.lutonallwomenscentre.org.uk/about-us"
+  ]
+ },
+ "samaritans-luton-south-beds-and-harpenden": {
+  "url": "https://www.samaritans.org/luton",
+  "em": [
+   "luton.outreach@samaritans.org"
+  ],
+  "ph": [
+   "0330 094 5717",
+   "07486 850213",
+   "0808 164 0123",
+   "08457 90 90 90"
+  ],
+  "pc": [
+   "LU1 1PP"
+  ],
+  "soc": [
+   "https://twitter.com/LutonSamaritans",
+   "https://twitter.com/samaritans",
+   "https://www.facebook.com/samaritanscharity",
+   "https://www.facebook.com/samaritanscharity/",
+   "https://www.instagram.com/samaritanscharity/",
+   "https://www.linkedin.com/company/samaritans",
+   "https://www.youtube.com/user/samaritans"
+  ],
+  "pages": [
+   "https://www.samaritans.org/luton",
+   "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
+   "https://www.samaritans.org/how-we-can-help/contact-samaritan/talk-us-phone/",
+   "https://www.samaritans.org/how-we-can-help/if-youre-worried-about-someone-else/",
+   "https://www.samaritans.org/how-we-can-help/if-youre-worried-about-someone-else/if-you-think-its-emergency/"
+  ]
+ },
+ "luton-energise-holiday-camps": {
+  "url": "https://www.activeluton.co.uk/activities/energise-luton-holiday-camps",
+  "em": [
+   "athleticsbookings@activeluton.co.uk",
+   "info@activeluton.co.uk",
+   "scripts@v1.0.5"
+  ],
+  "ph": [
+   "01582 256000",
+   "01582 393230",
+   "01582 400272",
+   "01582 599888",
+   "01582 604244",
+   "01582 722930",
+   "01582413704",
+   "02030460010"
+  ],
+  "pc": [
+   "LU1 2RD",
+   "LU1 4BH",
+   "LU2 0EY",
+   "LU2 8DD",
+   "LU3 3TL",
+   "LU4 0PF"
+  ],
+  "soc": [
+   "https://linkedin.com/company/active-luton/",
+   "https://www.facebook.com/ActiveLuton",
+   "https://www.facebook.com/tr?id=700939206747838&ev=PageView&noscript=1",
+   "https://www.instagram.com/activeluton",
+   "https://www.youtube.com/@activeluton1"
+  ],
+  "pages": [
+   "https://www.activeluton.co.uk/activities/energise-luton-holiday-camps",
+   "https://www.activeluton.co.uk/locations/inspire-luton-sports-village",
+   "https://www.activeluton.co.uk/locations/lea-manor-recreation-centre",
+   "https://www.activeluton.co.uk/locations/lewsey-sports-park-pool",
+   "https://www.activeluton.co.uk/locations/stockwood-park-athletics-centre"
+  ]
+ },
+ "flying-start-luton-family-hubs": {
+  "url": "https://www.flyingstartluton.com/",
+  "em": [
+   "Flyingstart@eyalliance.org.uk",
+   "flyingstart@eyalliance.org.uk"
+  ],
+  "ph": [
+   "+44 (0)1582 368245",
+   "01582 368245"
+  ],
+  "pc": [
+   "LU2 9JZ"
+  ],
+  "soc": [
+   "https://facebook.com/1194229823920417",
+   "https://twitter.com/intent/tweet?text=https%3A%2F%2Fwww.facebook.com%2Fphoto.php%3Ffbid%3D1631192135718074%26amp%3Bset%3Da.554012850102680%26amp%3Btype%3D3",
+   "https://twitter.com/intent/tweet?text=https%3A%2F%2Fwww.facebook.com%2Fphoto.php%3Ffbid%3D1631216692382285%26amp%3Bset%3Da.554012850102680%26amp%3Btype%3D3",
+   "https://www.facebook.com/1194229823920417",
+   "https://www.facebook.com/FSLuton/",
+   "https://www.facebook.com/photo.php?fbid=1631192135718074&#038;set=a.554012850102680&#038;type=3",
+   "https://www.facebook.com/photo.php?fbid=1631216692382285&#038;set=a.554012850102680&#038;type=3",
+   "https://www.facebook.com/sharer.php?u={URL}",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.facebook.com%2Fphoto.php%3Ffbid%3D1631192135718074%26amp%3Bset%3Da.554012850102680%26amp%3Btype%3D3",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.facebook.com%2Fphoto.php%3Ffbid%3D1631216692382285%26amp%3Bset%3Da.554012850102680%26amp%3Btype%3D3"
+  ],
+  "pages": [
+   "https://www.flyingstartluton.com/",
+   "https://www.flyingstartluton.com/about-flying-start/"
+  ]
+ },
+ "groundwork-east": {
+  "url": "https://www.groundwork.org.uk/",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "edible-high-town": {
+  "url": "https://www.ediblehightown.org/",
+  "em": [
+   "ediblehightown@gmai.com",
+   "ediblehightown@gmail.com"
+  ],
+  "ph": [],
+  "pc": [
+   "LU2 7NT"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.ediblehightown.org/",
+   "https://www.ediblehightown.org/about",
+   "https://www.ediblehightown.org/about/collaborations",
+   "https://www.ediblehightown.org/about/funders",
+   "https://www.ediblehightown.org/contact"
+  ]
+ },
+ "abcd-in-luton": {
+  "url": "https://abcd-in-luton.org",
+  "err": "<urlopen error [Errno -5] No address associated with hostname>"
+ },
+ "higher-ground": {
+  "url": "https://higherground.org.uk",
+  "em": [],
+  "ph": [],
+  "pc": [
+   "LU1 1JD"
+  ],
+  "soc": [
+   "https://www.facebook.com/share/f39nHu1RFSDeTWCS/",
+   "https://www.instagram.com/higher_ground33/profilecard/?igsh=eTZmZmsxNTN2cTFn",
+   "https://www.youtube.com/@HigherGround-bi5cm",
+   "https://x.com/higherground33?t=Oxnmb0cl1hRvx1PukufepQ&#038;s=08"
+  ],
+  "pages": [
+   "https://higherground.org.uk",
+   "https://higherground.org.uk/app/plugins/contact-form-7/includes/css/styles.css?ver=5.9.8",
+   "https://higherground.org.uk/about/",
+   "https://higherground.org.uk/contact-us/"
+  ]
+ },
+ "human-appeal": {
+  "url": "https://humanappeal.org.uk",
+  "em": [
+   "customercare@humanappeal.org.uk",
+   "leaflet.markercluster@1.4.1",
+   "leaflet@1.7.1",
+   "splide@4.1.4"
+  ],
+  "ph": [
+   "+44 (0)161 225 0225",
+   "0161 225 0225",
+   "07366 200225"
+  ],
+  "pc": [],
+  "soc": [
+   "https://linkedin.com/company/human-appeal/",
+   "https://twitter.com/DrAshmaweyHA",
+   "https://twitter.com/HumanAppeal",
+   "https://www.facebook.com/HumanAppeal.UK/",
+   "https://www.instagram.com/humanappeal/",
+   "https://www.linkedin.com/company/human-appeal/",
+   "https://www.linkedin.com/in/bilkis-shittu-accounting-and-business-services/",
+   "https://www.linkedin.com/in/dr-ahmed-nasr-a80b8b29/?originalSubdomain=uk",
+   "https://www.linkedin.com/in/hameed-al-asaly-83359050/?originalSubdomain=uk",
+   "https://www.linkedin.com/in/mohamed-ashmawey-phd-7640989"
+  ],
+  "pages": [
+   "https://humanappeal.org.uk",
+   "https://humanappeal.org.uk/about-us",
+   "https://humanappeal.org.uk/about-us/meet-the-board-of-trustees",
+   "https://humanappeal.org.uk/about-us/meet-the-board-of-directors",
+   "https://humanappeal.org.uk/about-us/annual-reports"
+  ]
+ },
+ "luton-literature-cic": {
+  "url": "https://lutonliterature.co.uk/",
+  "em": [
+   "lutonliterature@gmail.com"
+  ],
+  "ph": [],
+  "pc": [
+   "LU2 0BW"
+  ],
+  "soc": [
+   "https://twitter.com/LutonLiterature",
+   "https://www.facebook.com/LutonLiterature",
+   "https://www.facebook.com/LutonLiterature/",
+   "https://www.instagram.com/lutonliteraturecic/",
+   "https://www.youtube.com/channel/UCWznDYqdJU59Nmgn4c3a0_A/videos"
+  ],
+  "pages": [
+   "https://lutonliterature.co.uk/",
+   "https://lutonliterature.co.uk/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.1.7",
+   "https://lutonliterature.co.uk/contact"
+  ]
+ },
+ "ramda": {
+  "url": "https://www.ramda.org.uk",
+  "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn"
+ },
+ "ltfc-community-trust": {
+  "url": "https://www.lutontowncommunity.co.uk",
+  "em": [
+   "digital.support@lutontown.co.uk"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/LutonTown/",
+   "https://www.instagram.com/lutontown/",
+   "https://www.linkedin.com/company/luton-town-football-club/",
+   "https://www.tiktok.com/@ltfcofficial?lang=en",
+   "https://www.youtube.com/user/OfficialLutonTown",
+   "https://x.com/LutonTown"
+  ],
+  "pages": [
+   "https://www.lutontowncommunity.co.uk"
+  ]
+ },
+ "steel-charitable-trust": {
+  "url": "https://www.steelcharitabletrust.org.uk",
+  "em": [
+   "info@steelcharitabletrust.org.uk"
+  ],
+  "ph": [
+   "0384615385"
+  ],
+  "pc": [
+   "LU2 0LA"
+  ],
+  "soc": [
+   "https://www.linkedin.com/company/steel-charitable-trust"
+  ],
+  "pages": [
+   "https://www.steelcharitabletrust.org.uk",
+   "https://www.steelcharitabletrust.org.uk#icon-location"
+  ]
+ },
+ "william-austin-junior-school": {
+  "url": "https://www.william-austin.com",
+  "em": [],
+  "ph": [
+   "01582 572 100",
+   "01582 572100"
+  ],
+  "pc": [
+   "LU3 1UA"
+  ],
+  "soc": [
+   "https://twitter.com/williamaustinjs",
+   "https://www.youtube.com/embed/_dhL1xyG4u8?feature=oembed&amp;start&amp;end&amp;wmode=opaque&amp;loop=0&amp;controls=1&amp;mute=0&amp;rel=0&amp;modestbranding=0",
+   "https://www.youtube.com/iframe_api"
+  ],
+  "pages": [
+   "https://www.william-austin.com",
+   "https://www.william-austin.com/about-us/admissions/",
+   "https://www.william-austin.com/about-us/behaviour-and-rewards/",
+   "https://www.william-austin.com/about-us/british-values/",
+   "https://www.william-austin.com/about-us/curriculum/"
+  ]
+ },
+ "william-austin-infant-school": {
+  "url": "https://williamaustininfants.co.uk",
+  "em": [
+   "buttercup@williamaustininfants.co.uk",
+   "office@williamaustininfants.co.uk"
+  ],
+  "ph": [
+   "01582 595198",
+   "07788 474241"
+  ],
+  "pc": [
+   "LU3 1PZ"
+  ],
+  "soc": [],
+  "pages": [
+   "https://williamaustininfants.co.uk",
+   "https://williamaustininfants.co.uk/contact-details",
+   "https://williamaustininfants.co.uk/educational-visits"
+  ]
+ },
+ "al-hikmah": {
+  "url": "https://www.alhikmahschool.com",
+  "em": [
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 1EH",
+   "LU4 9LE"
+  ],
+  "soc": [
+   "https://twitter.com/wix",
+   "https://www.facebook.com/people/Al-Hikmah-Boys-School/61575839613479/",
+   "https://www.facebook.com/wix",
+   "https://www.instagram.com/alhikmahboys.school/",
+   "https://www.instagram.com/wix",
+   "https://www.instagram.com/wix/",
+   "https://www.linkedin.com/company/wix-com/mycompany/",
+   "https://x.com/AlHikmahBoys"
+  ],
+  "pages": [
+   "https://www.alhikmahschool.com",
+   "https://www.alhikmahschool.com/boys/boyscontact",
+   "https://www.alhikmahschool.com/girls/aboutus",
+   "https://www.alhikmahschool.com/girls/girlscontact"
+  ]
+ },
+ "muslim-golf-association": {
+  "url": "https://muslimgolfassociation.com/",
+  "em": [
+   "info@muslimgolfassociation.com"
+  ],
+  "ph": [
+   "+447593 930 204",
+   "+447593930204"
+  ],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://muslimgolfassociation.com/",
+   "https://muslimgolfassociation.com/contact/"
+  ]
+ },
+ "boxing-saves-lives": {
+  "url": "https://www.boxingsaveslives.org/",
+  "em": [
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "info@boxingsaveslives.org",
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [
+   "+447540306467"
+  ],
+  "pc": [],
+  "soc": [
+   "http://www.instagram.com/boxingsaveslivesofficial",
+   "http://www.twitter.com/boxinsaveslives",
+   "https://www.facebook.com/boxinsaveslives",
+   "https://www.youtube.com/channel/UCOEp1OKDG5LYhd6ZKlBDoRw"
+  ],
+  "pages": [
+   "https://www.boxingsaveslives.org/",
+   "https://www.boxingsaveslives.org/contact",
+   "https://www.boxingsaveslives.org/about-4"
+  ]
+ },
+ "luton-fitness-park": {
+  "url": "https://lutonfitnesspark.org",
+  "em": [
+   "lutonfitnesspark@gmail.com"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/people/Luton-Fitness-Park/61591726316064/",
+   "https://www.facebook.com/people/Luton-Fitness-Park/61591726316064/\\",
+   "https://www.instagram.com/kashcutz_/",
+   "https://www.instagram.com/kashcutz_/\\",
+   "https://www.instagram.com/lutonfitnesspark",
+   "https://www.instagram.com/lutonfitnesspark\\",
+   "https://www.tiktok.com/@lutonfitnesspark",
+   "https://www.tiktok.com/@lutonfitnesspark\\"
+  ],
+  "pages": [
+   "https://lutonfitnesspark.org",
+   "https://lutonfitnesspark.org/contact",
+   "https://lutonfitnesspark.org/about"
+  ]
+ },
+ "lu-bhangra": {
+  "url": "https://lubhangra.com",
+  "em": [
+   "lubhangraclass@gmail.com"
+  ],
+  "ph": [
+   "+44 7931 144745",
+   "+447931144745",
+   "07931 144 745"
+  ],
+  "pc": [],
+  "soc": [
+   "https://www.instagram.com/lu_bhangra/",
+   "https://www.instagram.com/lu_bhangra/\\",
+   "https://www.instagram.com/lu_bhangra/\\\\\\",
+   "https://www.instagram.com/reel/DR2JJSVCKoU/",
+   "https://www.instagram.com/reel/DR2JJSVCKoU/\\",
+   "https://www.instagram.com/reel/DWHOyTkDRuj/",
+   "https://www.instagram.com/reel/DWHOyTkDRuj/\\",
+   "https://www.instagram.com/reel/DXRbdtMtkmB/",
+   "https://www.instagram.com/reel/DXRbdtMtkmB/\\",
+   "https://www.instagram.com/reel/DZ59bK6NB-X/"
+  ],
+  "pages": [
+   "https://lubhangra.com",
+   "https://lubhangra.com/about",
+   "https://lubhangra.com/contact"
+  ]
+ },
+ "history-knights": {
+  "url": "https://historyknights.uk/",
+  "em": [
+   "info@historyknights.com"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://historyknights.uk/"
+  ]
+ },
+ "crescent-light-cic": {
+  "url": "https://www.crescentlightcic.co.uk",
+  "em": [
+   "support@webador.com"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://www.crescentlightcic.co.uk",
+   "https://www.crescentlightcic.co.uk/about-us",
+   "https://www.crescentlightcic.co.uk/contact"
+  ]
+ },
+ "cycd": {
+  "url": "https://www.cycd.org.uk/",
+  "em": [],
+  "ph": [
+   "01582 415577",
+   "01582 519500"
+  ],
+  "pc": [
+   "LU4 8HZ"
+  ],
+  "soc": [
+   "https://twitter.com/CYCD_Luton",
+   "https://twitter.com/cycd_luton?lang=en",
+   "https://www.facebook.com/p/Little-Stars-Pre-School-CYCD-100077529651936/",
+   "https://www.facebook.com/profile.php?id=100077529651936",
+   "https://www.facebook.com/profile.php?id=100088109352645",
+   "https://www.instagram.com/cycd.luton/",
+   "https://www.instagram.com/littlestarspreschool.cycd/?hl=en-gb"
+  ],
+  "pages": [
+   "https://www.cycd.org.uk/",
+   "https://www.cycd.org.uk/contact-us",
+   "https://www.cycd.org.uk/about-cycd/"
+  ]
+ },
+ "cultural-history-cic": {
+  "url": "https://www.culturalhistories.org",
+  "em": [
+   "mike.mcmahon@culturalhistories.org",
+   "steve.goodman@culturalhistories.org"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/groups/182255122529168/"
+  ],
+  "pages": [
+   "https://www.culturalhistories.org"
+  ]
+ },
+ "active-support-education-centre": {
+  "url": "https://activesupporteducation.co.uk",
+  "em": [
+   "info@activesupporteducation.co.uk"
+  ],
+  "ph": [
+   "01582 256040"
+  ],
+  "pc": [
+   "LU3 1RJ"
+  ],
+  "soc": [
+   "https://twitter.com/ASECLuton",
+   "https://www.facebook.com/ASECLuton",
+   "https://www.instagram.com/asecluton/"
+  ],
+  "pages": [
+   "https://activesupporteducation.co.uk",
+   "https://activesupporteducation.co.uk/#about",
+   "https://activesupporteducation.co.uk/#contact"
+  ]
+ },
+ "jamiatul-uloom-al-islamia": {
+  "url": "https://www.jamialuton.org",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "al-hikmah-boys-school": {
+  "url": "https://www.alhikmahschool.com",
+  "em": [
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 1EH",
+   "LU4 9LE"
+  ],
+  "soc": [
+   "https://twitter.com/wix",
+   "https://www.facebook.com/people/Al-Hikmah-Boys-School/61575839613479/",
+   "https://www.facebook.com/wix",
+   "https://www.instagram.com/alhikmahboys.school/",
+   "https://www.instagram.com/wix",
+   "https://www.instagram.com/wix/",
+   "https://www.linkedin.com/company/wix-com/mycompany/",
+   "https://x.com/AlHikmahBoys"
+  ],
+  "pages": [
+   "https://www.alhikmahschool.com",
+   "https://www.alhikmahschool.com/boys/boyscontact",
+   "https://www.alhikmahschool.com/girls/aboutus",
+   "https://www.alhikmahschool.com/girls/girlscontact"
+  ]
+ },
+ "stannard-school": {
+  "url": "https://www.stannardschool.co.uk",
+  "em": [
+   "schooloffice@stannardschool.co.uk"
+  ],
+  "ph": [
+   "01582 824742"
+  ],
+  "pc": [
+   "LU5 4QL"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.stannardschool.co.uk",
+   "https://www.stannardschool.co.uk/about-stannard-school/",
+   "https://www.stannardschool.co.uk/contact-us/"
+  ]
+ },
+ "oakwood-primary-school": {
+  "url": "https://oakwoodprimary.co.uk",
+  "em": [
+   "admin@oakwoodprimary.co.uk"
+  ],
+  "ph": [
+   "01582 518800"
+  ],
+  "pc": [
+   "LU1 3RR"
+  ],
+  "soc": [],
+  "pages": [
+   "https://oakwoodprimary.co.uk",
+   "https://oakwoodprimary.co.uk/about-us/",
+   "https://oakwoodprimary.co.uk/contact/"
+  ]
+ },
+ "luton-islamic-community-forum": {
+  "url": "https://www.hockwellringmasjid.org.uk",
+  "em": [],
+  "ph": [],
+  "pc": [
+   "LU4 9HT"
+  ],
+  "soc": [
+   "https://twitter.com/HR_Masjid",
+   "https://twitter.com/tielabs",
+   "https://www.facebook.com/hockwellringmasjid",
+   "https://www.youtube.com/@HRMLuton",
+   "https://www.youtube.com/watch?v=e9cUxsfym9I",
+   "https://www.youtube.com/watch?v=e9cUxsfym9I&#038;_=1"
+  ],
+  "pages": [
+   "https://www.hockwellringmasjid.org.uk"
+  ]
+ },
+ "luton-sendias": {
+  "url": "https://sendiasluton.co.uk/",
+  "em": [],
+  "ph": [
+   "01582 548156"
+  ],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/lutonsendias",
+   "https://www.youtube.com/embed/54R4cDbX6L8"
+  ],
+  "pages": [
+   "https://sendiasluton.co.uk/",
+   "https://sendiasluton.co.uk/contact-enquiry-form",
+   "https://sendiasluton.co.uk/contact-enquiry-form/",
+   "https://sendiasluton.co.uk/contact-us/"
+  ]
+ },
+ "girlguiding-luton": {
+  "url": "https://bedsguiding.org.uk",
+  "em": [
+   "admin@bedsguiding.org.uk",
+   "archery@bedsguiding.org.uk",
+   "archivist@bedsguiding.org.uk",
+   "bedsguiding@girlguiding-anglia.org.uk",
+   "climbing@bedsguiding.org.uk",
+   "haverings@bedsguiding.org.uk",
+   "international@bedsguiding.org.uk",
+   "mollivers@bedsguiding.org.uk"
+  ],
+  "ph": [],
+  "pc": [],
+  "soc": [
+   "https://facebook.com/GirlguidingBeds",
+   "https://twitter.com/BedsGuides",
+   "https://www.instagram.com/girlguidingbeds/?hl=en"
+  ],
+  "pages": [
+   "https://bedsguiding.org.uk",
+   "https://bedsguiding.org.uk/contact/",
+   "https://bedsguiding.org.uk/about-us/meet-the-team/",
+   "https://bedsguiding.org.uk/about-us/divisions/"
+  ]
+ },
+ "families-united-network": {
+  "url": "https://familiesunitednetwork.org.uk",
+  "em": [
+   "info@familiesunitednetwork.org.uk"
+  ],
+  "ph": [
+   "01582 420800"
+  ],
+  "pc": [
+   "LU3 1RJ"
+  ],
+  "soc": [
+   "http://www.youtube.com/watch?v=iON0BXWtmvk",
+   "https://twitter.com/FUNBedfordshire",
+   "https://www.facebook.com/funbedfordshire"
+  ],
+  "pages": [
+   "https://familiesunitednetwork.org.uk",
+   "https://familiesunitednetwork.org.uk/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.1.7",
+   "https://familiesunitednetwork.org.uk/about-us/charity-information/",
+   "https://familiesunitednetwork.org.uk/contact-us/",
+   "https://familiesunitednetwork.org.uk/about-us/our-mission-vision-and-values/"
+  ]
+ },
+ "impact-mental-health": {
+  "url": "https://www.impactmh.org.uk/",
+  "em": [
+   "enquiries@impactmh.org.uk"
+  ],
+  "ph": [
+   "01582 797596"
+  ],
+  "pc": [
+   "LU6 1AA"
+  ],
+  "soc": [
+   "https://www.facebook.com/impactmh/",
+   "https://www.facebook.com/pages/Impact-MH/131799666858944?fref=ts",
+   "https://www.instagram.com/impact_mental_health/",
+   "https://www.linkedin.com/in/deanneclark",
+   "https://www.youtube.com/channel/UCoIR2vv5ZlW8NwI234ft_iw"
+  ],
+  "pages": [
+   "https://www.impactmh.org.uk/",
+   "https://www.impactmh.org.uk/wp-content/themes/enfold/config-templatebuilder/avia-shortcodes/contact/contact.css?ver=8.3.2",
+   "https://www.impactmh.org.uk/contact-impact-mental-health-peer-support/",
+   "https://www.impactmh.org.uk/about-us/"
+  ]
+ },
+ "kids-in-action": {
+  "url": "https://www.kidsinaction.org.uk/",
+  "em": [],
+  "ph": [
+   "01582 477762",
+   "01582477760"
+  ],
+  "pc": [
+   "LU5 4SB"
+  ],
+  "soc": [
+   "https://twitter.com/kidsinaction20",
+   "https://www.facebook.com/kidsinaction1996",
+   "https://www.facebook.com/profile.php?id=100090651266842",
+   "https://www.instagram.com/kiathebase1996/",
+   "https://www.instagram.com/kidsinaction_thebase/",
+   "https://x.com/kidsinaction20"
+  ],
+  "pages": [
+   "https://www.kidsinaction.org.uk/",
+   "https://www.kidsinaction.org.uk/about-us/",
+   "https://www.kidsinaction.org.uk/about-us/our-history/",
+   "https://www.kidsinaction.org.uk/about-us/our-team/",
+   "https://www.kidsinaction.org.uk/contact-us/"
+  ]
+ },
+ "luton-community-housing": {
+  "url": "https://lutonhousing.org",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://lutonhousing.org"
+  ]
+ },
+ "luton-angling-club": {
+  "url": "https://www.lutonanglingclub.co.uk/",
+  "em": [
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [
+   "+44 07735337341",
+   "01582 728114"
+  ],
+  "pc": [
+   "LU1 9QR"
+  ],
+  "soc": [
+   "http://www.facebook.com/LutonAC",
+   "http://www.instagram.com/lutonanglingclub",
+   "https://www.youtube.com/@lutonanglingclub"
+  ],
+  "pages": [
+   "https://www.lutonanglingclub.co.uk/",
+   "https://www.lutonanglingclub.co.uk/copy-of-contact-us"
+  ]
+ },
+ "luton-athletic-club": {
+  "url": "https://lutonac.co.uk/",
+  "em": [
+   "alandaglish90@gmail.com",
+   "linda@bassill.co.uk",
+   "nic.abubacker@gmail.com",
+   "paul_a_brooks@hotmail.com",
+   "tara-quinn@hotmail.co.uk"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 5EH"
+  ],
+  "soc": [
+   "https://www.facebook.com/LutonUnitedAC",
+   "https://www.instagram.com/lutonac"
+  ],
+  "pages": [
+   "https://lutonac.co.uk/",
+   "https://lutonac.co.uk/contact/"
+  ]
+ },
+ "luton-bsac": {
+  "url": "http://www.lutonbsac.co.uk/",
+  "err": "<urlopen error [Errno -2] Name or service not known>"
+ },
+ "luton-recovery-alliance": {
+  "url": "https://www.changegrowlive.org/service/luton-recovery-alliance",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [
+   "https://facebook.com/changegrowlive",
+   "https://twitter.com/ResolutionsLTN",
+   "https://www.facebook.com/resoLUTiONsLuton/",
+   "https://www.instagram.com/changegrowliveuk",
+   "https://www.linkedin.com/company/change-grow-live",
+   "https://www.youtube.com/channel/UCRLdZblXjg7dUZyfExjViGQ"
+  ],
+  "pages": [
+   "https://www.changegrowlive.org/service/luton-recovery-alliance"
+  ]
+ },
+ "luton-roma-trust": {
+  "url": "https://lutonromatrust.org.uk",
+  "em": [
+   "office@lutonromatrust.org.uk"
+  ],
+  "ph": [
+   "+44 (0) 1582 510709",
+   "01582 510709",
+   "0384615385"
+  ],
+  "pc": [
+   "LU1 1SA"
+  ],
+  "soc": [
+   "https://twitter.com/LutonRomaTrust",
+   "https://www.facebook.com/WordPresscom",
+   "https://www.facebook.com/lutonromatrust",
+   "https://www.youtube.com/channel/UC5ppPubYxMuUoz14hRvQCoQ"
+  ],
+  "pages": [
+   "https://lutonromatrust.org.uk",
+   "https://lutonromatrust.org.uk/contact-us-2/"
+  ]
+ },
+ "luton-town-indians-cricket-club": {
+  "url": "https://www.lticc.net/",
+  "em": [
+   "lutonladieslticc@gmail.com"
+  ],
+  "ph": [
+   "01582 727855"
+  ],
+  "pc": [
+   "LU2 7HA",
+   "LU2 7HP"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.lticc.net/",
+   "https://www.lticc.net/contact/default.aspx",
+   "https://www.lticc.net/location/default.aspx"
+  ]
+ },
+ "mitalee-youth-association": {
+  "url": "https://mitalee.org.uk/",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "diverse-fm": {
+  "url": "https://diversefm.com",
+  "em": [],
+  "ph": [
+   "01-23-01-33-29",
+   "01582 725500",
+   "02-27-09-25-13",
+   "09-01-03-32-01"
+  ],
+  "pc": [
+   "LU1 3AJ"
+  ],
+  "soc": [
+   "https://twitter.com/diversefm?lang=en",
+   "https://www.facebook.com/DiverseFM/",
+   "https://www.instagram.com/diversefm/",
+   "https://www.youtube.com/embed/ZnTUBxYkAW0?si=uNxtwIBcdZ8yIvWW",
+   "https://www.youtube.com/user/DiverseFM"
+  ],
+  "pages": [
+   "https://diversefm.com",
+   "https://diversefm.com/about-us/",
+   "https://diversefm.com/contacts/"
+  ]
+ },
+ "oak-community-services": {
+  "url": "https://www.oakcommunityservices.org/",
+  "em": [],
+  "ph": [
+   "01582-935215",
+   "07961-151731"
+  ],
+  "pc": [
+   "LU1 2SJ"
+  ],
+  "soc": [
+   "https://twitter.com/OAK_Comm_Serv",
+   "https://www.facebook.com/profile.php?id=100086638624488",
+   "https://www.linkedin.com/company/oak-community-services/about/?viewAsMember=true"
+  ],
+  "pages": [
+   "https://www.oakcommunityservices.org/",
+   "https://www.oakcommunityservices.org/about-us.html",
+   "https://www.oakcommunityservices.org/contact-us.html"
+  ]
+ },
+ "one-stop-advice-centre": {
+  "url": "https://www.onestopadvicecentre.org.uk",
+  "em": [
+   "admin@onestopadvicecentre.org.uk",
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [
+   "00244140625",
+   "01582 967 473",
+   "01582 967473"
+  ],
+  "pc": [
+   "LU1 1JD",
+   "LU3 1NX"
+  ],
+  "soc": [
+   "https://twitter.com/Osacluton",
+   "https://www.facebook.com/onestopadvicecentre",
+   "https://www.instagram.com/azra.onestop/"
+  ],
+  "pages": [
+   "https://www.onestopadvicecentre.org.uk",
+   "https://www.onestopadvicecentre.org.uk/about-one-stop-advice-centre",
+   "https://www.onestopadvicecentre.org.uk/contact"
+  ]
+ },
+ "pepperstock-archers": {
+  "url": "https://www.pepperstockarchers.com/",
+  "em": [
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [],
+  "pc": [
+   "LU1 4BJ"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.pepperstockarchers.com/",
+   "https://www.pepperstockarchers.com/about",
+   "https://www.pepperstockarchers.com/contact"
+  ]
+ },
+ "salto-gymnastics": {
+  "url": "https://www.saltogym.org/",
+  "em": [
+   "Laura@saltogym.org",
+   "Trustees@saltogym.org",
+   "Welfare@saltogym.org",
+   "acrobatic@saltogym.org",
+   "laura@saltogym.org",
+   "louisa@saltogym.org",
+   "mensartistic@saltogym.org",
+   "mike@saltogym.org"
+  ],
+  "ph": [
+   "01582 495953",
+   "01582495953"
+  ],
+  "pc": [
+   "LU3 3AN"
+  ],
+  "soc": [
+   "https://twitter.com/SALTOGC_Luton",
+   "https://www.facebook.com/SaltoGymnasticsClub",
+   "https://www.instagram.com/saltogc_luton/",
+   "https://www.youtube.com/channel/UC6w4izQFG38oSlUqTB37Oaw"
+  ],
+  "pages": [
+   "https://www.saltogym.org/",
+   "https://www.saltogym.org/contact-us",
+   "https://www.saltogym.org/about-us/salto-timetable",
+   "https://www.saltogym.org/about-us/our-staff",
+   "https://www.saltogym.org/how-find-us"
+  ]
+ },
+ "sight-concern-bedfordshire": {
+  "url": "https://www.sightconcern.org.uk/",
+  "em": [
+   "office@sightconcern.org.uk",
+   "visualimpairment@bedford.gov.uk"
+  ],
+  "ph": [
+   "+441234311555",
+   "01234 311555",
+   "01234 718318",
+   "01582 547659"
+  ],
+  "pc": [
+   "MK40 2QN"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.sightconcern.org.uk/",
+   "https://www.sightconcern.org.uk/contact/",
+   "https://www.sightconcern.org.uk/about/"
+  ]
+ },
+ "counselling-foundation": {
+  "url": "https://counsellingfoundation.org/",
+  "em": [
+   "foundation@counsellingfoundation.org",
+   "jo@samaritans.org"
+  ],
+  "ph": [
+   "0300 303 6690"
+  ],
+  "pc": [
+   "AL3 4PA",
+   "LU1 5AT",
+   "MK40 2RD",
+   "SG1 3EA",
+   "SG14 1QW"
+  ],
+  "soc": [
+   "https://www.facebook.com/TheCounsellingFoundation/",
+   "https://www.instagram.com/the_counselling_foundation/",
+   "https://www.linkedin.com/company/the-counselling-foundation/",
+   "https://www.youtube.com/channel/UCvn0J7ZVkGJrrgKfU5P6tCw"
+  ],
+  "pages": [
+   "https://counsellingfoundation.org/",
+   "https://counsellingfoundation.org/about-us/",
+   "https://counsellingfoundation.org/contact-us/",
+   "https://counsellingfoundation.org/about-us",
+   "https://counsellingfoundation.org/contact-us/#urgent"
+  ]
+ },
+ "cats-protection-luton": {
+  "url": "https://www.cats.org.uk/luton",
+  "em": [
+   "adoption@luton.cats.org.uk",
+   "enquiries@luton.cats.org.uk",
+   "jquery-ajax-unobtrusive@3.2.6",
+   "supporter.services@cats.org.uk"
+  ],
+  "ph": [
+   "+4403453712746",
+   "03000 12 12 12",
+   "0345 371 2746",
+   "0800 917 2287"
+  ],
+  "pc": [],
+  "soc": [
+   "http://www.facebook.com/CPLutonDunstable",
+   "https://www.facebook.com/CPLutonDunstable",
+   "https://www.facebook.com/catsprotection",
+   "https://www.instagram.com/catsprotection/",
+   "https://www.tiktok.com/@cats_protection",
+   "https://www.youtube.com/@catsprotection",
+   "https://www.youtube.com/user/catsprotectionuk"
+  ],
+  "pages": [
+   "https://www.cats.org.uk/luton",
+   "https://www.cats.org.uk/luton#Contact",
+   "https://www.cats.org.uk/about-cp/our-vision",
+   "https://www.cats.org.uk/umbraco/surface/BranchCatsSurface/RenderCatsForAdoptionPopup?locationId=179&locationName=Luton, Dunstable & District&locationNumber=0345 371 2746",
+   "https://www.cats.org.uk/umbraco/surface/BranchCatsSurface/RenderCatForAdoptionPopup?locationId=179&locationName=Luton, Dunstable & District&locationNumber=0345 371 2746&catId=74002"
+  ]
+ },
+ "luton-aikido-club": {
+  "url": "https://www.lutonaikidoclub.co.uk/",
+  "em": [
+   "aikidoluton@yahoo.co.uk"
+  ],
+  "ph": [
+   "01582 593316"
+  ],
+  "pc": [
+   "LU3 1TS"
+  ],
+  "soc": [
+   "https://www.facebook.com/butokuryu",
+   "https://www.facebook.com/pages/Luton-Aikido-Club/130690150361152"
+  ],
+  "pages": [
+   "https://www.lutonaikidoclub.co.uk/",
+   "https://www.lutonaikidoclub.co.uk/contact.html",
+   "https://www.lutonaikidoclub.co.uk/fujimori_history.html#visit_2003",
+   "https://www.lutonaikidoclub.co.uk/fujimori_history.html#visit_2005",
+   "https://www.lutonaikidoclub.co.uk/fujimori_history.html#visit_2007"
+  ]
+ },
+ "luton-kinship-group": {
+  "url": "https://kinship.org.uk/groups/luton-kinship-carer-and-special-guardian-group/",
+  "em": [
+   "info@kinship.org.uk",
+   "lisa.watch@kinship.org.uk",
+   "lutonkinshipcarers@hotmail.com",
+   "vikkie.chapman@kinship.org.uk"
+  ],
+  "ph": [
+   "03300 167 235",
+   "07947199469"
+  ],
+  "pc": [
+   "LU1 4LX"
+  ],
+  "soc": [
+   "https://www.facebook.com/Kinshipcarecharity",
+   "https://www.facebook.com/Kinshipcarecharity/",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2Fcareers-at-kinship%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2Fcontact-us%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2Four-people%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fgroups%2Fluton-kinship-carer-and-special-guardian-group%2F",
+   "https://www.instagram.com/kinship_charity/",
+   "https://www.linkedin.com/company/2245061",
+   "https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fkinship.org.uk%2Fabout%2F&title=About&summary=We%20are%20Kinship.%20The%20leading%20kinship%20care%20charity%20in%20England%20and%20Wales.%20We%27re%20here%20for%20kinship%20carers%20-%20friends%20or%20family%20who%20step%20up%20to%20raise%20a%20child%20when%20their%20parents%20aren%27t%20able&source=https%3A%2F%2Fkinship.org.uk%2Fabout%2F"
+  ],
+  "pages": [
+   "https://kinship.org.uk/groups/luton-kinship-carer-and-special-guardian-group/",
+   "https://kinship.org.uk/about/",
+   "https://kinship.org.uk/about/our-people/",
+   "https://kinship.org.uk/about/careers-at-kinship/",
+   "https://kinship.org.uk/about/contact-us/"
+  ]
+ },
+ "luton-sgo-forum": {
+  "url": "https://kinship.org.uk/groups/luton-sgo-forum/",
+  "em": [
+   "dianemoulster@outlook.com",
+   "info@kinship.org.uk",
+   "lisa.watch@kinship.org.uk",
+   "vikkie.chapman@kinship.org.uk"
+  ],
+  "ph": [
+   "03300 167 235",
+   "07947 199469"
+  ],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/Kinshipcarecharity",
+   "https://www.facebook.com/Kinshipcarecharity/",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2Fcareers-at-kinship%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2Fcontact-us%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fabout%2Four-people%2F",
+   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkinship.org.uk%2Fgroups%2Fluton-sgo-forum%2F",
+   "https://www.instagram.com/kinship_charity/",
+   "https://www.linkedin.com/company/2245061",
+   "https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fkinship.org.uk%2Fabout%2F&title=About&summary=We%20are%20Kinship.%20The%20leading%20kinship%20care%20charity%20in%20England%20and%20Wales.%20We%27re%20here%20for%20kinship%20carers%20-%20friends%20or%20family%20who%20step%20up%20to%20raise%20a%20child%20when%20their%20parents%20aren%27t%20able&source=https%3A%2F%2Fkinship.org.uk%2Fabout%2F"
+  ],
+  "pages": [
+   "https://kinship.org.uk/groups/luton-sgo-forum/",
+   "https://kinship.org.uk/about/",
+   "https://kinship.org.uk/about/our-people/",
+   "https://kinship.org.uk/about/careers-at-kinship/",
+   "https://kinship.org.uk/about/contact-us/"
+  ]
+ },
+ "mnd-bedfordshire-group": {
+  "url": "https://www.mndassociation.org/support-and-information/local-support/branches/bedfordshire-group",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "one-nation-archery-club": {
+  "url": "https://www.onac.co.uk/",
+  "em": [
+   "info@onac.co.uk"
+  ],
+  "ph": [],
+  "pc": [
+   "LU3 1HE"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.onac.co.uk/",
+   "https://www.onac.co.uk/#about",
+   "https://www.onac.co.uk/#contact"
+  ]
+ },
+ "parallel-lives": {
+  "url": "https://parallellives.org.uk/",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "sense-luton": {
+  "url": "https://www.sense.org.uk/our-services/centres/streatley-luton/",
+  "em": [],
+  "ph": [
+   "01582 497869"
+  ],
+  "pc": [
+   "LU3 3NT"
+  ],
+  "soc": [
+   "https://www.facebook.com/sensecharity/",
+   "https://www.instagram.com/sensecharity/",
+   "https://www.linkedin.com/company/sensecharity",
+   "https://www.youtube.com/embed/SsXBBUDSMv0?feature=oembed",
+   "https://www.youtube.com/user/SenseCharity"
+  ],
+  "pages": [
+   "https://www.sense.org.uk/our-services/centres/streatley-luton/",
+   "https://www.sense.org.uk/about-us/",
+   "https://www.sense.org.uk/about-us/what-we-do/",
+   "https://www.sense.org.uk/about-us/our-story/",
+   "https://www.sense.org.uk/about-us/our-impact/"
+  ]
+ },
+ "south-beds-dyslexia-association": {
+  "url": "https://www.southbedsda.org.uk/",
+  "em": [
+   "enquiries@southbedsda.org.uk"
+  ],
+  "ph": [
+   "07572\u00a0479\u00a0729"
+  ],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://www.southbedsda.org.uk/"
+  ]
+ },
+ "chrysalis-centre": {
+  "url": "https://chrysaliscentre.net/",
+  "em": [
+   "bootstrap@4.6.2",
+   "jquery@3.6.4",
+   "popper.js@1.16.1",
+   "tcc@rsg.ltd"
+  ],
+  "ph": [],
+  "pc": [
+   "AL5 4GZ",
+   "MK42 9AD"
+  ],
+  "soc": [],
+  "pages": [
+   "https://chrysaliscentre.net/",
+   "https://chrysaliscentre.net/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2",
+   "https://chrysaliscentre.net/about-us",
+   "https://chrysaliscentre.net/contact-us"
+  ]
+ },
+ "victim-support-bedfordshire": {
+  "url": "https://www.victimsupport.org.uk/resources/bedfordshire/",
+  "em": [
+   "Idva.bedfordshire@victimsupport.org.uk",
+   "design.account@victimsupport.org.uk",
+   "idva.bedfordshire@victimsupport.org.uk"
+  ],
+  "ph": [
+   "01234 763785",
+   "01582 488777",
+   "0300 303 0161",
+   "08 08 16 89 111",
+   "0800 0282 887"
+  ],
+  "pc": [],
+  "soc": [
+   "https://twitter.com/victimsupport",
+   "https://www.facebook.com/victimsupport",
+   "https://www.facebook.com/victimsupport/",
+   "https://www.instagram.com/victimsupport_uk/",
+   "https://www.linkedin.com/company/victim-support/",
+   "https://www.youtube.com/user/VictimSupportCharity"
+  ],
+  "pages": [
+   "https://www.victimsupport.org.uk/resources/bedfordshire/",
+   "https://www.victimsupport.org.uk/more-us/about-us/",
+   "https://www.victimsupport.org.uk/more-us/about-us/equality-diversity-and-inclusion/",
+   "https://www.victimsupport.org.uk/more-us/contact-us/",
+   "https://www.victimsupport.org.uk/more-us/about-us/equality-diversity-and-inclusion"
+  ]
+ },
+ "shanthona-womens-group": {
+  "url": "https://www.shanthonawomensgroup.co.uk/",
+  "err": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ss"
+ },
+ "pw-holy-family-catholic-church-lu3-3ta": {
+  "url": "https://www.holyfamilyandstjohns.org/",
+  "em": [
+   "deaconjimhannigan@northamptondiocese.org",
+   "frjobin.jose@northamptondiocese.org",
+   "parish.holyfamilyandstjohn@northamptondiocese.org",
+   "priest.holyfamilyandstjohn@northamptondiocese.org",
+   "safeguarding.holyfamilyandstjohn@northamptondiocese.org",
+   "safeguarding@northamptondiocese.org"
+  ],
+  "ph": [
+   "01582 502400",
+   "01604 723514",
+   "07756 685220"
+  ],
+  "pc": [
+   "LU3 3TA"
+  ],
+  "soc": [
+   "https://www.youtube.com/embed/mU2JBABYZhA?si=l9D81XVyCqXBXyt2"
+  ],
+  "pages": [
+   "https://www.holyfamilyandstjohns.org/",
+   "https://www.holyfamilyandstjohns.org/contact-us/"
+  ]
+ },
+ "pw-st-john-the-apostle-with-holy-family-parish-lu3-3a": {
+  "url": "https://www.holyfamilyandstjohns.org/",
+  "em": [
+   "deaconjimhannigan@northamptondiocese.org",
+   "frjobin.jose@northamptondiocese.org",
+   "parish.holyfamilyandstjohn@northamptondiocese.org",
+   "priest.holyfamilyandstjohn@northamptondiocese.org",
+   "safeguarding.holyfamilyandstjohn@northamptondiocese.org",
+   "safeguarding@northamptondiocese.org"
+  ],
+  "ph": [
+   "01582 502400",
+   "01604 723514",
+   "07756 685220"
+  ],
+  "pc": [
+   "LU3 3TA"
+  ],
+  "soc": [
+   "https://www.youtube.com/embed/mU2JBABYZhA?si=l9D81XVyCqXBXyt2"
+  ],
+  "pages": [
+   "https://www.holyfamilyandstjohns.org/",
+   "https://www.holyfamilyandstjohns.org/contact-us/"
+  ]
+ },
+ "pw-st-joseph-s-catholic-church-lu3-2ns": {
+  "url": "https://www.stjosephschurchluton.org.uk/",
+  "em": [
+   "parish.stjosephluton@northamptondiocese.org"
+  ],
+  "ph": [
+   "01582 571187",
+   "07761 168907"
+  ],
+  "pc": [
+   "LU3 2NS",
+   "LU3 2SN"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.stjosephschurchluton.org.uk/",
+   "https://www.stjosephschurchluton.org.uk/contact/"
+  ]
+ },
+ "pw-sacred-heart-catholic-church-stopsley-lu2-9ay": {
+  "url": "https://www.sacredheartluton.org/",
+  "em": [
+   "parish.sacredheartofjesus@northamptondiocese.org"
+  ],
+  "ph": [
+   "01582 723099"
+  ],
+  "pc": [
+   "LU2 9AY"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.sacredheartluton.org/",
+   "https://www.sacredheartluton.org/contact-us/"
+  ]
+ },
+ "pw-luton-united-synagogue-lu4-8se": {
+  "url": "https://lutonsynagogue.org.uk",
+  "em": [
+   "hello@nuviotemplates.com",
+   "info@your-website.com"
+  ],
+  "ph": [
+   "0208 343 5651"
+  ],
+  "pc": [],
+  "soc": [
+   "https://www.facebook.com/BenjaminStevensEstateAgents/",
+   "https://www.facebook.com/facebook",
+   "https://www.facebook.com/lutonunitedsynagogue/"
+  ],
+  "pages": [
+   "https://lutonsynagogue.org.uk",
+   "https://lutonsynagogue.org.uk/index.php?page=contact-us",
+   "https://lutonsynagogue.org.uk/index.php?page=about-us"
+  ]
+ },
+ "pw-st-luke-s-leagrave-luton": {
+  "url": "https://www.stlukesleagrave.org",
+  "em": [],
+  "ph": [
+   "01582 547653",
+   "01727 818 107",
+   "07879 481 693",
+   "07879481693",
+   "0800 804 8044"
+  ],
+  "pc": [
+   "LU4 9JY"
+  ],
+  "soc": [
+   "https://www.youtube.com/embed/NwJz9hJv6E0?si=aX2B_2DvbybtI8L1"
+  ],
+  "pages": [
+   "https://www.stlukesleagrave.org",
+   "https://www.stlukesleagrave.org/aboutus.htm"
+  ]
+ },
+ "pw-st-peter-s-with-all-saints-lu1-1th": {
+  "url": "http://www.allsaintpeter.org.uk",
+  "em": [
+   "lukelarner@hotmail.co.uk",
+   "reader@allsaintpeter.org.uk",
+   "safeguarding@allsaintpeter.org.uk",
+   "safeguardingatstalbans@anglican.org"
+  ],
+  "ph": [
+   "01582 511367",
+   "01582 720129",
+   "01727 818107",
+   "07543 643124",
+   "07593 531609",
+   "07867 350886"
+  ],
+  "pc": [
+   "LU1 1TH",
+   "LU4 8AH"
+  ],
+  "soc": [],
+  "pages": [
+   "http://www.allsaintpeter.org.uk",
+   "http://www.allsaintpeter.org.uk#contact"
+  ]
+ },
+ "pw-st-augustine-of-canterbury-limbury-lu3-2jr": {
+  "url": "https://www.staugustinewithholytrinity.co.uk/",
+  "em": [
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "intl-segmenter@11.7.10",
+   "jnyaongo@hotmail.com",
+   "lodash@4.18.1",
+   "magazine@staugustinewithholytrinity.co.uk",
+   "react-dom@18.3.1",
+   "react@18.3.1"
+  ],
+  "ph": [],
+  "pc": [
+   "LU3 1TR",
+   "LU3 2JR"
+  ],
+  "soc": [
+   "https://www.facebook.com/staugustineschurchlimbury"
+  ],
+  "pages": [
+   "https://www.staugustinewithholytrinity.co.uk/",
+   "https://www.staugustinewithholytrinity.co.uk/contact"
+  ]
+ },
+ "pw-high-town-methodist-church-lu2-0bw": {
+  "url": "http://www.hightownmethodist.org",
+  "em": [
+   "info@hightownmethodist.org",
+   "patrickkandeh@yahoo.co.uk"
+  ],
+  "ph": [
+   "01582 486525",
+   "01582 732524"
+  ],
+  "pc": [
+   "LU2 0BW"
+  ],
+  "soc": [
+   "https://www.facebook.com/iw2.co.uk/"
+  ],
+  "pages": [
+   "http://www.hightownmethodist.org"
+  ]
+ },
+ "pw-st-john-s-methodist-church-lu3-2dn": {
+  "url": "https://www.southbedsmethodist.org.uk/st-john-s",
+  "em": [
+   "intl-segmenter@11.7.10",
+   "joannesherwood3@gmail.com",
+   "lodash@4.18.1",
+   "office@southbedsmethodist.org.uk",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [
+   "01582 563392"
+  ],
+  "pc": [
+   "LU2 0BW",
+   "LU3 2DN"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.southbedsmethodist.org.uk/st-john-s",
+   "https://www.southbedsmethodist.org.uk/about-us",
+   "https://www.southbedsmethodist.org.uk/contact-us"
+  ]
+ },
+ "pw-strathmore-avenue-methodist-church-lu1-3ny": {
+  "url": "https://www.southbedsmethodist.org.uk/strathmoreavenue.htm",
+  "err": "HTTP Error 404: Not Found"
+ },
+ "pw-bramingham-park-church-lu3-4bl": {
+  "url": "https://www.bramingham.org",
+  "err": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostn"
+ },
+ "pw-limbury-baptist-church-lu3-2nt": {
+  "url": "http://limburybaptist.org.uk/",
+  "em": [
+   "catriona.limburypastor@gmail.com"
+  ],
+  "ph": [],
+  "pc": [
+   "LU3 2NR"
+  ],
+  "soc": [
+   "https://www.facebook.com/limburybaptist",
+   "https://www.youtube.com/channel/UC5VzDbFk0MyQpy7YapqjQrQ"
+  ],
+  "pages": [
+   "http://limburybaptist.org.uk/"
+  ]
+ },
+ "pw-newland-church-wigmore-site-lu2-9te": {
+  "url": "https://urclutonanddunstable.org/",
+  "em": [],
+  "ph": [],
+  "pc": [
+   "LU2 9TE",
+   "LU5 4NT"
+  ],
+  "soc": [],
+  "pages": [
+   "https://urclutonanddunstable.org/",
+   "https://urclutonanddunstable.org/about-us/"
+  ]
+ },
+ "pw-calvary-church-of-god-in-christ-lu1-1bw": {
+  "url": "https://cogic.org.uk/",
+  "em": [
+   "office@cogic.co.uk"
+  ],
+  "ph": [
+   "+44 1582 877 070",
+   "+44 1582 877070"
+  ],
+  "pc": [
+   "LU1 1BW"
+  ],
+  "soc": [
+   "https://www.instagram.com/cogicyouthuk/?hl=en",
+   "https://www.youtube.com/c/COGICUK"
+  ],
+  "pages": [
+   "https://cogic.org.uk/",
+   "https://cogic.org.uk/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=5.3.2",
+   "https://cogic.org.uk/2020/04/01/about/",
+   "https://cogic.org.uk/2020/03/31/contact-us/"
+  ]
+ },
+ "pw-christ-apostolic-church-east-of-luton-luton": {
+  "url": "http://www.cacluton.org",
+  "em": [
+   "info@cacluton.org"
+  ],
+  "ph": [],
+  "pc": [
+   "LU2 0AH",
+   "LU2 9JE"
+  ],
+  "soc": [
+   "https://twitter.com/CAC_EastofLuton",
+   "https://www.facebook.com/cacluton",
+   "https://www.instagram.com/cacluton/",
+   "https://www.youtube.com/channel/UCO-FpJZgV9b-fYPEZsXzfrg?sub_confirmation=1"
+  ],
+  "pages": [
+   "http://www.cacluton.org",
+   "http://www.cacluton.org/about-us#beliefs",
+   "http://www.cacluton.org/about-us/#team",
+   "http://www.cacluton.org/about-us#policies",
+   "http://www.cacluton.org/about-us#history"
+  ]
+ },
+ "pw-rccg-victory-centre-for-all-nations-luton": {
+  "url": "http://www.victorycenter.org.uk",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "http://www.victorycenter.org.uk"
+  ]
+ },
+ "pw-rccg-new-life-assembly-luton-luton": {
+  "url": "https://rccgnewlifeassembly.co.uk/",
+  "em": [
+   "pastor@rccgnewlifeassembly.co.uk"
+  ],
+  "ph": [
+   "07491 346369",
+   "07776 221473"
+  ],
+  "pc": [
+   "LU4 9TJ"
+  ],
+  "soc": [
+   "https://www.facebook.com/NLALuton",
+   "https://www.instagram.com/rccgnlaluton/"
+  ],
+  "pages": [
+   "https://rccgnewlifeassembly.co.uk/",
+   "https://rccgnewlifeassembly.co.uk/about/",
+   "https://rccgnewlifeassembly.co.uk/contact/",
+   "https://rccgnewlifeassembly.co.uk/visit/",
+   "https://rccgnewlifeassembly.co.uk/#visit"
+  ]
+ },
+ "pw-community-church-luton-luton": {
+  "url": "http://www.ccluton.net",
+  "err": "<urlopen error [Errno -2] Name or service not known>"
+ },
+ "pw-potter-s-house-christian-fellowship-luton-luton": {
+  "url": "https://phluton.co.uk/",
+  "em": [],
+  "ph": [],
+  "pc": [
+   "LU1 5RE"
+  ],
+  "soc": [
+   "https://www.facebook.com/Phluton/?locale=en_GB",
+   "https://www.instagram.com/phluton/?igsh=cjF1YWp2Znp0bm81",
+   "https://www.youtube.com/@phluton_est.93"
+  ],
+  "pages": [
+   "https://phluton.co.uk/",
+   "https://phluton.co.uk/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.1.7",
+   "https://phluton.co.uk/about-us-2/",
+   "https://phluton.co.uk/about-us-2/#what-we-believe"
+  ]
+ },
+ "pw-haven-of-glory-international-ministries-luton": {
+  "url": "http://www.havenofglory.com",
+  "em": [
+   "info@havenofglory.com"
+  ],
+  "ph": [
+   "+447940539320",
+   "07940539320"
+  ],
+  "pc": [],
+  "soc": [
+   "http://twitter.com/share?text=About%20Us&#038;url=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2F&#038;via=@bukolaadeosun",
+   "http://twitter.com/share?text=Core%20Values%20%26%20Statement%20Of%20Faith&#038;url=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2Fvalues-and-faith%2F&#038;via=@bukolaadeosun",
+   "http://twitter.com/share?text=Our%20Pastors&#038;url=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2Fpastors%2F&#038;via=@bukolaadeosun",
+   "http://twitter.com/share?text=Our%20Vision&#038;url=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2Four-vision%2F&#038;via=@bukolaadeosun",
+   "http://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2F&#038;t=About%20Us",
+   "http://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2Four-vision%2F&#038;t=Our%20Vision",
+   "http://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2Fpastors%2F&#038;t=Our%20Pastors",
+   "http://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2Fvalues-and-faith%2F&#038;t=Core%20Values%20%26%20Statement%20Of%20Faith",
+   "http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2F&#038;title=About%20Us",
+   "http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.havenofglory.com%2Fabout%2Four-vision%2F&#038;title=Our%20Vision"
+  ],
+  "pages": [
+   "http://www.havenofglory.com",
+   "https://www.havenofglory.com/about/",
+   "https://www.havenofglory.com/about/our-vision/",
+   "https://www.havenofglory.com/about/values-and-faith/",
+   "https://www.havenofglory.com/about/pastors/"
+  ]
+ },
+ "pw-luton-international-church-luton": {
+  "url": "http://www.luton-intl-church.org",
+  "err": "<urlopen error [Errno -2] Name or service not known>"
+ },
+ "pw-london-luton-airport-chapel-lu2-9lr": {
+  "url": "https://www.london-luton.co.uk/inside-lla/our-chaplaincy",
+  "em": [
+   "vanilla-lazyload@12.0.0"
+  ],
+  "ph": [
+   "+44 (0) 1582 395333",
+   "+44 (0) 800 046 5663",
+   "+44 (0)1582 395382",
+   "+44 (0)1582 405100",
+   "0345\u00a0303\u00a07397"
+  ],
+  "pc": [
+   "LU2 9NU"
+  ],
+  "soc": [
+   "http://www.facebook.com/LDNLutonAirport",
+   "https://twitter.com/LDNLutonAirport",
+   "https://www.facebook.com/LDNLutonAirport",
+   "https://www.instagram.com/ldnlutonairport/",
+   "https://www.linkedin.com/company/londonlutonairport/",
+   "https://www.tiktok.com/@ldnlutonairport",
+   "https://x.com/LDNLutonAirport"
+  ],
+  "pages": [
+   "https://www.london-luton.co.uk/inside-lla/our-chaplaincy",
+   "https://www.london-luton.co.uk/contact-us"
+  ]
+ },
+ "pw-farley-hill-methodist-church-lu1-5je": {
+  "url": "https://www.southbedsmethodist.org.uk",
+  "em": [
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "office@southbedsmethodist.org.uk",
+   "react-dom@18.3.1",
+   "react@18.3.1",
+   "rspack@1.6.8"
+  ],
+  "ph": [],
+  "pc": [
+   "LU2 0BW"
+  ],
+  "soc": [],
+  "pages": [
+   "https://www.southbedsmethodist.org.uk",
+   "https://www.southbedsmethodist.org.uk/about-us",
+   "https://www.southbedsmethodist.org.uk/contact-us"
+  ]
+ },
+ "pw-sundon-park-baptist-church-lu3-3lb": {
+  "url": "http://www.sundonparkbaptistchurch.co.uk",
+  "err": "<urlopen error [Errno -2] Name or service not known>"
+ },
+ "pw-bethel-strict-baptist-chapel-lu1-5da": {
+  "url": "https://bethelluton.org.uk/",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "pw-ebenezer-reformed-chapel-lu1-5bp": {
+  "url": "https://www.ebenezerluton.org",
+  "em": [],
+  "ph": [],
+  "pc": [],
+  "soc": [],
+  "pages": [
+   "https://www.ebenezerluton.org",
+   "https://www.ebenezerluton.org/about",
+   "https://www.ebenezerluton.org/about/beliefs",
+   "https://www.ebenezerluton.org/about/people",
+   "https://www.ebenezerluton.org/about/what-to-expect"
+  ]
+ },
+ "pw-luton-quakers-lu2-0qx": {
+  "url": "https://www.llquakers.org.uk/luton/web/",
+  "err": "HTTP Error 403: Forbidden"
+ },
+ "pw-st-alban-orthodox-luton-lu3-3rt": {
+  "url": "https://www.orthodox-luton.org",
+  "em": [
+   "ablackwoodhernandez@gmail.com",
+   "core-js-bundle@3.2.1",
+   "focus-within-polyfill@5.0.9",
+   "fr.stephen.platt@googlemail.com",
+   "intl-segmenter@11.7.10",
+   "lodash@4.18.1",
+   "pf2253@aol.com",
+   "react-dom@18.3.1"
+  ],
+  "ph": [
+   "07884-063570",
+   "07938 878977",
+   "07938-878977"
+  ],
+  "pc": [],
+  "soc": [
+   "https://twitter.com/trisagion_films\\nWebsite",
+   "https://www.facebook.com/TrisagionFilms\\nInstagram",
+   "https://www.facebook.com/stalbanrocluton/",
+   "https://www.instagram.com/trisagionfilms\\nTwitter",
+   "https://www.youtube.com/@TrisagionFilmsforchildre-ou6dj/videos\\nPODCASTS:",
+   "https://www.youtube.com/@TrisagionLivestreams/featured\\nCHILDREN",
+   "https://www.youtube.com/@Trisagionfilms/featured\\nLIVE",
+   "https://www.youtube.com/@Trisagionfilms/featured\\n\\n3.",
+   "https://www.youtube.com/c/TrisagionFilmsPodcasts\\n\\n5.",
+   "https://www.youtube.com/embed/7jvap4ItDlk"
+  ],
+  "pages": [
+   "https://www.orthodox-luton.org",
+   "https://www.orthodox-luton.org/about-us",
+   "https://www.orthodox-luton.org/about-1-1-1"
+  ]
+ }
+}
