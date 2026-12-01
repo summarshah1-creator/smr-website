@@ -48711,6 +48711,138 @@
      "made": true
     }
    ]
+  },
+  {
+   "slug": "mitalee-youth-association",
+   "name": "Mitalee Youth Association",
+   "aliases": [
+    "Mitalee",
+    "MYA"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/mitalee-youth-association/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "mitalee-youth-association-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "mitalee-youth-association-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1547,
+     "h": 710
+    },
+    {
+     "file": "mitalee-youth-association-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "mitalee-youth-association-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1547,
+     "h": 710
+    },
+    {
+     "file": "mitalee-youth-association-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 639,
+     "h": 423,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1547,
+     "h": 710,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1547,
+     "h": 710,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 639,
+     "h": 423,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 639,
+     "h": 423,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 639,
+     "h": 423,
+     "made": true
+    },
+    {
+     "file": "mitalee-youth-association-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 639,
+     "h": 423,
+     "made": true
+    }
+   ]
   }
  ]
 }

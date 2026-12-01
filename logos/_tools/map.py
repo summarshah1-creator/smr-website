@@ -672,3 +672,4 @@ M['terrence-higgins-trust']=('charities','Terrence Higgins Trust',['THT','Terren
 M['stannard-school']=('schools','Stannard School',['Stannard School Dunstable'],[('hand/stannard-logo.png', 'logo'), ('hand/stannard-logo-on-dark.png', 'logo-on-dark')])
 M['claystone-school']=('schools','Claystone School',['Claystone'],[('hand/claystone-logo.png', 'logo'), ('hand/claystone-logo-on-dark.svg', 'logo-on-dark')])
 M['luton-islamic-community-forum']=('charities','Luton Islamic Community Forum',['LICF'],[('hand/luton-islamic-community-forum-logo.svg', 'logo'), ('hand/luton-islamic-community-forum-logo-on-dark.svg', 'logo-on-dark')])
+M['mitalee-youth-association']=('charities','Mitalee Youth Association',['Mitalee','MYA'],[('hand/mitalee-youth-association-logo.svg', 'logo'), ('hand/mitalee-youth-association-logo-on-dark.svg', 'logo-on-dark')])
