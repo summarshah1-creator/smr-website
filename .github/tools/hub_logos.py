@@ -36,6 +36,7 @@ MAP = {
     'oakwood primary school': 'oakwood',
     'claystone school': 'claystone-school',
     'stannard school': 'stannard-school',
+    'luton islamic community forum': 'luton-islamic-community-forum',
     # nurseries + Hockwell Ring (owner 25 Nov, late)
     'pastures way nursery school': 'pastures-way-nursery',
     'rothesay nursery school': 'rothesay-nursery',
