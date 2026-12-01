@@ -1,5 +1,5 @@
 """Make FOBE brand illustrations with Google's Gemini image model (Nano Banana).
-Runs in GitHub Actions on the fobe-illustrations branch only. Illustrations only, never realistic people."""
+Runs in GitHub Actions on the fobe-illustrations branch only. Illustrations, plus photo textures shah approved (1 Dec 2026). Never people, faces or real places."""
 import os, json, base64, urllib.request, urllib.error, pathlib
 KEY = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY') or ''
 out = pathlib.Path('tools/fobe-art/out'); out.mkdir(parents=True, exist_ok=True)
@@ -11,11 +11,14 @@ STYLE = ("Flat vector-style editorial illustration for a children's disability c
  "Show disability naturally where it fits (a wheelchair user, ear defenders). No text, no letters, no logos, no watermark. Not photorealistic, no 3D, no gradients. "
  "Every person is shown with their whole body inside the picture: heads, arms, legs and feet all visible, nothing cut off by the edge or hidden behind furniture. "
  "Everyone is drawn at a believable size for their age, on the same floor line. Each person wears clearly different clothing colours from anyone they touch, so they never blend together. Keep the scene simple and realistic.")
+PHOTO = ("Photorealistic close-up texture photograph for a website background, shallow depth of field, soft natural light, calm and warm. "
+ "Abstract or still-life only: absolutely no people, no hands, no faces, no body parts, no buildings, no recognisable places, no text, no letters, no logos, no watermark. "
+ "Colour story: bright cyan #00AEEF and magenta #EC008C accents with soft cream and white; plenty of quiet, softly blurred space so text can sit on top.")
 ITEMS = {
- 'parents-call-a': 'A parent sitting on a sofa making a phone call, relaxed and smiling, a mug of tea on a small side table. One child sits on the floor nearby building with blocks. Simple living room.',
- 'parents-call-b': 'A parent standing in a kitchen holding a phone to their ear and a notepad, smiling with relief. Nobody else in the scene.',
- 'parents-form-a': 'A parent and a child of about 9 sitting side by side on a sofa, both looking at a tablet the parent is holding, filling in a simple form. The parent wears a navy top, the child wears a magenta top and cyan trousers, both full bodies with feet on the floor.',
- 'parents-form-b': 'A parent sitting at a table with a laptop filling in a simple online form, a child in a wheelchair beside them at the table pointing at the screen. The wheelchair sits at the table at the same height as the chair. Parent wears navy, child wears magenta.',
+ 'tex-hero': 'Soft out-of-focus bokeh of cyan and pink sensory-room fibre-optic and bubble-tube lights glowing in a calm, dim room. Gentle round light circles, mostly blurred, dreamy.',
+ 'tex-give': 'Macro photograph of bright paint splashes and drips of cyan and magenta paint on clean white paper, a child\'s painting texture, fresh and joyful, lots of white space on one side.',
+ 'tex-parents': 'Warm close-up of a ceramic mug of tea and an open spiral notebook with a pen on a light wooden kitchen table, morning sunlight, cosy and calm, blank notebook pages with no writing.',
+ 'tex-young': 'Floating soap bubbles catching the light against a soft pale background, iridescent cyan and pink reflections, playful and calm, out-of-focus bubbles behind sharp ones.',
 }
 MODELS = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-3-pro-image-preview']
 def call(model, prompt, ratio):
@@ -28,10 +31,10 @@ def call(model, prompt, ratio):
     raise RuntimeError('no image in response')
 if KEY:
     for name, desc in ITEMS.items():
-        ratio = '1:1' if name in ('pattern', 'empty-holiday', 'empty-wall') else '4:3'
+        ratio = '16:9' if name.startswith('tex-') else ('1:1' if name in ('pattern', 'empty-holiday', 'empty-wall') else '4:3')
         for m in MODELS:
             try:
-                data, mime = call(m, STYLE + ' Scene: ' + desc, ratio)
+                data, mime = call(m, (PHOTO + ' Subject: ' + desc) if name.startswith('tex-') else (STYLE + ' Scene: ' + desc), ratio)
                 ext = 'jpg' if 'jpeg' in mime else 'png'
                 (out / f'{name}.{ext}').write_bytes(data); status['images'][name] = m; break
             except urllib.error.HTTPError as e:
