@@ -442,3 +442,12 @@ function mime_for(string $path): ?string {
     $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
     return $map[$ext] ?? null;
 }
+
+/* The site's own address for links in emails, Stripe return URLs, proofs, invoices and sign-in links (tester 1 Dec):
+   one fixed base, never taken from the request's Host header. For local testing only, the server's environment
+   (not the request) can set SMR_BASE_URL, e.g. http://127.0.0.1:8861. */
+const SITE_BASE = 'https://smrgraphics.co.uk';
+function site_base(): string {
+    $e = (string) getenv('SMR_BASE_URL');
+    return preg_match('~^https?://[A-Za-z0-9.-]+(:\d{2,5})?$~', $e) ? $e : SITE_BASE;
+}

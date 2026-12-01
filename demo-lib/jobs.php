@@ -78,11 +78,7 @@ function job_by_token(string $t): ?array {
     $st = jobs_db()->prepare('SELECT * FROM jobs WHERE token = ?'); $st->execute([$t]); return $st->fetch() ?: null;
 }
 function job_pays(int $id): array { $st = jobs_db()->prepare('SELECT * FROM job_pays WHERE job_id = ? ORDER BY n'); $st->execute([$id]); return $st->fetchAll(); }
-function job_host(): string {
-    $host = preg_replace('/^www\./', '', preg_replace('/[^A-Za-z0-9.:-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
-    if ($host === '') $host = 'smrgraphics.co.uk';
-    return (preg_match('/^(127\.|localhost)/', $host) ? 'http' : 'https') . '://' . $host;
-}
+function job_host(): string { return site_base(); }   // fixed address, never the request's Host header (bootstrap.php)
 function job_url(array $j): string { return job_host() . '/j/' . $j['token']; }
 /* Same client = same phone number (last 10 digits), else the same name. */
 function job_who(array $j): string {

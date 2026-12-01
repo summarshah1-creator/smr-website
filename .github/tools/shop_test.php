@@ -9,6 +9,7 @@ $tmp = sys_get_temp_dir() . '/shoptest-' . getmypid();
 @mkdir($tmp . '/site/shop', 0777, true);
 exec('cp -r ' . escapeshellarg($repo . '/demo-lib') . ' ' . escapeshellarg($tmp . '/site/'));
 exec('cp -r ' . escapeshellarg($data) . ' ' . escapeshellarg($tmp . '/site/shop/data'));
+exec('cp -r ' . escapeshellarg($repo . '/proofs') . ' ' . escapeshellarg($tmp . '/site/'));   // the /p/ page, rendered in a separate php process below
 @mkdir($tmp . '/site/demo-data', 0777, true);
 define('SMR_DEMO', 1);
 require $tmp . '/site/demo-lib/shop.php';
@@ -24,7 +25,7 @@ $GLOBALS['SHOP_STRIPE_FAKE'] = function ($m, $path, $d) use (&$STRIPE) {
     if ($m === 'POST' && $path === 'checkout/sessions') {
         $t = 0; for ($k = 0; isset($d["line_items[$k][price_data][unit_amount]"]); $k++) $t += $d["line_items[$k][price_data][unit_amount]"] * $d["line_items[$k][quantity]"];
         if (!empty($d['discounts[0][coupon]'])) $t -= $STRIPE['coupons'][$d['discounts[0][coupon]']]['amount_off'];
-        $id = 'cs_test_' . count($STRIPE['sessions']); $STRIPE['sessions'][$id] = ['id' => $id, 'amount_total' => $t, 'payment_status' => 'unpaid', 'payment_intent' => 'pi_' . $id, 'url' => 'https://checkout.stripe.test/' . $id];
+        $id = 'cs_test_' . count($STRIPE['sessions']); $STRIPE['sessions'][$id] = ['id' => $id, 'amount_total' => $t, 'currency' => $d['line_items[0][price_data][currency]'] ?? '', 'payment_status' => 'unpaid', 'desc0' => $d['line_items[0][price_data][product_data][description]'] ?? '', 'success_url' => $d['success_url'] ?? '', 'cancel_url' => $d['cancel_url'] ?? '', 'payment_intent' => 'pi_' . $id, 'url' => 'https://checkout.stripe.test/' . $id];
         return $STRIPE['sessions'][$id];
     }
     if ($m === 'GET' && strpos($path, 'checkout/sessions/') === 0) return $STRIPE['sessions'][substr($path, 18)];
@@ -279,7 +280,7 @@ $c = shop_cfg(); $c['checkout'] = 1; $c['delivery_mode'] = 'free'; shop_cfg_save
 ok(shop_payable() === [], 'checkout open once markup + switch + Stripe are set');
 $cust = ['first' => 'Amina', 'last' => 'Khan', 'email' => 'Amina@Example.com', 'phone' => '07700 900123', 'company' => 'Amina Cakes', 'dname' => 'Amina Khan', 'dline1' => '1 High St', 'dtown' => 'Luton', 'dpostcode' => 'lu1 2aa', 'sameBilling' => true];
 $fl = shop_product('flyers'); $fk = array_key_first($fl['prices'] ?: []);
-$lines = [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty, 'artMode' => 'upload', 'uploads' => [$id], 'proof' => ['status' => 'approved', 'by' => 'Amina Khan', 'at' => '2026-12-01T09:20:00Z', 'hash' => 'abc', 'checks' => [1, 1, 1, 1, 1]]],
+$lines = [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty, 'artMode' => 'upload', 'uploads' => [$id], 'proof' => ['status' => 'approved', 'by' => 'Amina Khan', 'at' => '2026-12-01T09:20:00Z', 'hash' => hash('sha256', $pdf), 'checks' => PROOF_CHECKS, 'statement' => PROOF_STATEMENT]],
     ['pid' => 'posters', 'sel' => $sel, 'qty' => $qty, 'artMode' => 'design', 'brief' => ['mode' => 'new', 'purpose' => 'Grand opening', 'business' => 'Amina Cakes', 'front' => 'Grand Opening Saturday']]];
 $bad = ''; try { shop_create(['customer' => ['dpostcode' => 'BT1 1AA'] + $cust, 'lines' => $lines, 'terms' => 1], $NOW); } catch (Throwable $e) { $bad = $e->getMessage(); }
 ok(strpos($bad, 'mainland') !== false, 'Northern Ireland address refused before payment');
@@ -288,6 +289,12 @@ $l2 = $lines; $l2[0]['proof'] = ['status' => '', 'by' => '']; $bad = ''; try { s
 ok(strpos($bad, 'approve the proof') !== false, 'upload without an approved proof is refused');
 $l3 = $lines; $l3[0]['proof']['by'] = 'Amina'; $bad = ''; try { shop_create(['customer' => $cust, 'lines' => $l3, 'terms' => 1], $NOW); } catch (Throwable $e) { $bad = $e->getMessage(); }
 ok(strpos($bad, 'full name') !== false, 'sign-off needs a full name');
+$try1 = function ($mut) use ($lines, $cust, $NOW) { $lx = $lines; $mut($lx[0]['proof']); try { shop_create(['customer' => $cust, 'lines' => $lx, 'terms' => 1], $NOW); return ''; } catch (Throwable $e) { return $e->getMessage(); } };
+ok(strpos($try1(function (&$p) { $p['statement'] = 'lol nothing'; }), 'tick every check') !== false, 'sign-off with any other wording is refused by the server');
+ok(strpos($try1(function (&$p) { $p['checks'] = []; }), 'tick every check') !== false, 'sign-off without every check ticked is refused');
+ok(strpos($try1(function (&$p) { $p['checks'] = array_slice(PROOF_CHECKS, 0, 4); }), 'tick every check') !== false, '...also with one check missing');
+ok(strpos($try1(function (&$p) { $p['hash'] = hash('sha256', 'another file'); }), 'doesn\'t match the file') !== false, 'sign-off for a different file than the one uploaded is refused');
+ok(!shop_line_signed(['proof' => json_encode(['status' => 'approved', 'by' => 'A B', 'statement' => 'lol nothing', 'checks' => [], 'verified' => 1])]) && !shop_line_signed(['proof' => json_encode(['status' => 'approved', 'by' => 'A B', 'statement' => PROOF_STATEMENT, 'checks' => PROOF_CHECKS])]), 'print gate: only a server-verified sign-off with the exact wording counts');
 $Qx = shop_quote($lines, '', $NOW);
 $r = shop_create(['customer' => $cust, 'lines' => $lines, 'terms' => 1, 'shown_total' => $Qx['total'] - 100], $NOW);
 ok(!empty($r['changed']), 'a page showing a lower total is stopped and shown the real one');
@@ -298,6 +305,7 @@ ok(preg_match('/^SMR-P\d{4,}$/', $o['no']) && $o['status'] === 'pending' && (int
 ok($o['email'] === 'amina@example.com', 'email stored lowercase');
 $ls = shop_lines((int) $o['id']);
 ok($ls[0]['status'] === 'to_place' && $ls[1]['status'] === 'design', 'approved artwork ready to place, design line waits');
+$pp0 = json_decode($ls[0]['proof'], true); ok(!empty($pp0['verified']) && $pp0['statement'] === PROOF_STATEMENT && $pp0['checks'] === PROOF_CHECKS && $pp0['hash'] === hash('sha256', $pdf) && shop_line_signed($ls[0]), 'stored sign-off is the server\'s own record, tied to the file\'s fingerprint');
 $files = json_decode($ls[0]['files'], true);
 ok(count($files) === 1 && is_file(private_dir() . '/shop/' . $o['id'] . '/' . $files[0]['file']), 'artwork moved into the order folder');
 $pr = json_decode($ls[0]['proof'], true);
@@ -340,6 +348,22 @@ ok(count(array_filter($GLOBALS['SHOP_MAIL_SENT'], function ($m) use ($o) { retur
 ok((int) cl_db()->query("SELECT COUNT(*) FROM leads WHERE source = 'Print shop' AND what NOT LIKE 'Saved quote%'")->fetchColumn() === 1, 'design request became a lead');
 ok((int) shop_cfg()['discounts']['TEST10']['uses'] === 1, 'discount use counted');
 ok(!shop_check_paid($o), 'checking again does nothing (no double emails)');
+ok(shop_order_public($o)['emailed'] === true, 'order page may say "we\'ve emailed a copy": the email went');
+// payment that doesn't match the order (amount or currency): held as "check", never marked paid
+$dl = [['pid' => 'posters', 'sel' => $sel, 'qty' => $qty, 'artMode' => 'later']];
+$mis = function (callable $tweak) use ($dl, $cust, $NOW, &$STRIPE) { $Q = shop_quote($dl, '', $NOW); $r = shop_create(['customer' => $cust, 'lines' => $dl, 'terms' => 1, 'shown_total' => $Q['total']], $NOW);
+    $oo = $r['order']; shop_checkout($oo); $sid = shop_order((int) $oo['id'])['stripe_sess']; $STRIPE['sessions'][$sid]['payment_status'] = 'paid'; $tweak($STRIPE['sessions'][$sid]); return (int) $oo['id']; };
+$nm = count($GLOBALS['SHOP_MAIL_SENT']);
+$mid = $mis(function (&$x) { $x['amount_total'] = 100; });
+$paid = shop_check_paid(shop_order($mid)); $om = shop_order($mid);
+ok(!$paid && $om['status'] === 'check' && !(int) $om['invoice_id'] && count($GLOBALS['SHOP_MAIL_SENT']) === $nm, 'Stripe amount differs: not paid, held as "payment being checked", no invoice, no email');
+$evs = shop_db()->query('SELECT what FROM shop_events WHERE order_id = ' . $mid)->fetchAll(PDO::FETCH_COLUMN);
+ok((bool) preg_grep('/Payment needs checking: Stripe says £1(\.00)? was paid/', $evs) && !preg_grep('/Paid by card/', $evs), 'order history says plainly what is wrong');
+ok(shop_order_public($om)['status'] === 'check' && shop_order_public($om)['invoice'] === '' && !shop_check_paid($om), 'customer sees it being checked; checking again changes nothing');
+$cid = $mis(function (&$x) { $x['currency'] = 'usd'; });
+ok(!shop_check_paid(shop_order($cid)) && shop_order($cid)['status'] === 'check', 'wrong currency: held too');
+shop_mark_paid($mid); ok(shop_order($mid)['status'] === 'check', 'the normal paid path can\'t pass a held order');
+shop_mark_paid($mid, '', true); $om = shop_order($mid); ok($om['status'] === 'paid' && (int) $om['invoice_id'] > 0, 'once the owner has checked it in Stripe and marks it paid: invoice and emails as usual');
 $pub = shop_order_public($o);
 ok(!isset($pub['lines'][0]['cost']) && !isset($pub['lines'][0]['supplier']), 'customer view hides costs and suppliers');
 
@@ -605,6 +629,51 @@ $Qw = shop_quote([['pid' => 'printed-water-bottles', 'sel' => $wsel + ['Chosen c
 ok($Qw && $Qw['lines'][0]['sell'] > 0 && strpos(shop_colour_txt($wb, $wsel + ['Chosen colour' => 'Orange']), 'Orange') !== false, 'a bottle in one of its listed colours can be priced');
 $bad = null; try { shop_quote([['pid' => 'printed-water-bottles', 'sel' => $wsel + ['Chosen colour' => 'Gold'], 'qty' => $wq]], '', $NOW); } catch (Throwable $e) { $bad = $e->getMessage(); }
 ok($bad !== null, 'a colour that bottle does not come in is refused');
+
+section('Links use the fixed site address, never the Host header');
+$_SERVER['HTTP_HOST'] = 'evil-example.com'; $GLOBALS['SHOP_MAIL_SENT'] = [];
+shop_signin_request('host.check@example.com', true, $NOW); $ml = end($GLOBALS['SHOP_MAIL_SENT']);
+ok($ml && strpos($ml[2], 'https://smrgraphics.co.uk/shop/#/account/') !== false && strpos($ml[2], 'evil') === false, 'sign-in email link uses https://smrgraphics.co.uk');
+$Qh2 = shop_quote($dl, '', $NOW); $oh = shop_create(['customer' => $cust, 'lines' => $dl, 'terms' => 1, 'shown_total' => $Qh2['total']], $NOW)['order']; shop_checkout($oh);
+$sh = $STRIPE['sessions'][shop_order((int) $oh['id'])['stripe_sess']];
+ok(strpos($sh['success_url'], 'https://smrgraphics.co.uk/shop/api.php?a=back') === 0 && strpos($sh['cancel_url'], 'https://smrgraphics.co.uk/') === 0, 'Stripe success and cancel URLs use the fixed address');
+ok(strpos(shop_order_url($oh), 'https://smrgraphics.co.uk/') === 0 && strpos(proof_url(['token' => 'x']), 'https://smrgraphics.co.uk/') === 0 && strpos(job_host(), 'https://smrgraphics.co.uk') === 0, 'order, proof and invoice links use it too');
+unset($_SERVER['HTTP_HOST']);
+
+section('Proof page contact: shop orders follow the shop contact setting');
+$mkset = function (int $shopLine) { $tok = rand_token(12); $n = now();
+    proofs_db()->prepare("INSERT INTO proof_sets (token, client, title, shop_line, created, updated) VALUES (?,?,?,?,?,?)")->execute([$tok, 'Amina Cakes', 'Test proof', $shopLine, $n, $n]); return $tok; };
+$page = function (string $tok) use ($tmp) { return (string) shell_exec('php -d display_errors=0 -r ' . escapeshellarg('$_GET["k"] = "' . $tok . '"; $_SERVER["HTTP_USER_AGENT"] = "curl"; include "' . $tmp . '/site/proofs/index.php";') . ' 2>/dev/null'); };
+$hs = $page($mkset((int) $ls[0]['id']));
+ok(strpos($hs, 'Test proof') !== false && strpos($hs, 'wa.me') === false && strpos($hs, '07931') === false && strpos($hs, 'mailto:summar@smrgraphics.co.uk') !== false, 'shop-order proof page: no WhatsApp or phone number, email instead');
+$hj = $page($mkset(0));
+ok(strpos($hj, 'wa.me/447931814538') !== false && strpos($hj, '07931 814538') !== false, 'SMR Admin job proofs keep WhatsApp and the phone number');
+
+section('Smaller fixes from the 1 Dec checkout test');
+$api = (string) file_get_contents($repo . '/shop/api.php');
+foreach (['postcode' => ':pc', 'up_finish' => ':uf', 'attach' => ':at', 'order page' => ':og'] as $what => $k) ok(strpos($api, "too_many(\$ipk . '$k'") !== false, "rate limit on $what");
+ok(strpos($api, "shop_kv('chk-'") !== false, 'the order page asks Stripe at most every 20 seconds per order');
+$big = 0; $ids = []; try { for ($k = 0; $k < 7; $k++) $ids[] = shop_up_start('big.pdf', SHOP_UP_MAX, 'application/pdf'); } catch (Throwable $e) { $big = count($ids); }
+ok($big > 0 && $big * SHOP_UP_MAX <= SHOP_UP_IP_HOUR, "unordered uploads capped per visitor per hour (refused after $big × 200 MB)");
+shop_db()->prepare('UPDATE shop_uploads SET created = ? WHERE id = ?')->execute([now() - 7 * 3600, $ids[0]]); shop_up_sweep();
+ok(shop_upload($ids[0]) === null && shop_upload($ids[1]) !== null, 'unfinished uploads are cleared after 6 hours');
+foreach ($ids as $x) shop_db()->prepare('DELETE FROM shop_uploads WHERE id = ?')->execute([$x]);
+$cc = shop_cfg(); $cc['email_customers'] = 0; shop_cfg_save($cc);
+ok(!shop_proof_mail_ok(['shop_line' => 5]) && shop_proof_mail_ok(['shop_line' => 0]), 'proof sign-off email for a shop order follows the "email customers" switch (SMR Admin proofs unchanged)');
+shop_mark_paid($cid, '', true); ok(shop_order($cid)['status'] === 'paid' && shop_order_public(shop_order($cid))['emailed'] === false, 'no email sent = the order page doesn\'t say "we\'ve emailed a copy"');
+$cc['email_customers'] = 1; shop_cfg_save($cc);
+ok(shop_spec_readable('Size: 30 in x 20 in; Paper: 150gsm Silk; Colour: —; Type: Standard') === 'Size: 30 in x 20 in · Paper: 150gsm Silk · Type: Standard', 'readable spec: labels kept, proper spacing, blanks left out');
+ok(strpos($sh['desc0'], ': ') !== false && strpos($sh['desc0'], ';') === false, 'Stripe item description uses labels and " · " ("' . mb_substr($sh['desc0'], 0, 60) . '")');
+$tnow = strtotime('2026-12-02 01:00:00');
+$past = ['status' => 'proof', 'arrive' => '2026-12-18', 'deadline' => strtotime('2026-12-02 00:02:00'), 'days' => 5, 'supplier' => 'IP', 'price_id' => 'x', 'cutoff' => 18.5];
+$an = shop_approval_note($past, $tnow);
+ok(empty($an['moved']) && $an['deadline'] > $tnow && strpos($an['text'], '12:02am') === false, 'approval note never shows a deadline that has passed (' . date('D H:i', $an['deadline']) . ')');
+ok(strpos((string) file_get_contents($repo . '/shop/admin.php'), "if(l.art_mode==='none')return") !== false, 'SMR Admin: ready-made lines say no print file is needed');
+$js = (string) file_get_contents($repo . '/shop/app.js'); $leakJs = '';
+foreach (SHOP_SUPPLIERS as $code => $sp) { if (stripos($js, $sp['name']) !== false || strpos($js, "'" . $code . "'") !== false) $leakJs .= $code . ' '; }
+ok($leakJs === '' && stripos($js, 'banana') === false, 'public app.js names no supplier (' . trim($leakJs) . ')');
+$warn = ''; set_error_handler(function ($n, $m) use (&$warn) { $warn = $m; return true; }); shop_floor_price(12.0, ['type' => 'percent', 'value' => 50]); restore_error_handler();
+ok($warn === '', 'no PHP warnings from the floor price with a non-model markup');
 
 section('Tick');
 $log = shop_tick();

@@ -36,7 +36,9 @@ if ($a === 'approve') {
     $left = 0; foreach (proof_items((int) $s['id']) as $it) if ($it['status'] !== 'approved') $left++;
     json_out_then(['ok' => true], function () use ($s, $done, $name, $left, $now) {
         proof_push('✅ ' . $s['client'] . ' signed off', implode(', ', array_map(function ($d) { return preg_replace('/ \(.*/', '', $d); }, $done)) . ($left ? ' · ' . $left . ' still to sign off' : ' · all signed off, good to go'), 'proof-ok-' . $s['id']);
-        if (filter_var((string) $s['email'], FILTER_VALIDATE_EMAIL) && ($cfg = mail_cfg())) {
+        // a print-shop order's proof follows the shop's "email customers" switch (SMR Admin → Print shop → Settings)
+        $shopOff = (int) ($s['shop_line'] ?? 0) && (!function_exists('shop_proof_mail_ok') || !shop_proof_mail_ok($s));
+        if (!$shopOff && filter_var((string) $s['email'], FILTER_VALIDATE_EMAIL) && ($cfg = mail_cfg())) {
             try {
                 $t = 'Hi ' . proof_first($s) . ",\n\nThis confirms that " . $name . ' signed off the following on ' . date('j M Y \a\t H:i', $now) . ":\n\n- " . implode("\n- ", $done)
                     . "\n\nStatement agreed: " . PROOF_STATEMENT . "\n\nYou can see the signed-off proof any time here:\n" . proof_url($s) . "\n\nSummar\nSMR";

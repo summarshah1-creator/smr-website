@@ -21,7 +21,9 @@ if ($method === 'GET') {
     if ($a === 'order') {
         $o = shop_order_by_token((string) ($_GET['k'] ?? ''));
         if (!$o) $fail('Order not found.', 404);
-        if ($o['status'] === 'pending') shop_check_paid($o) && ($o = shop_order((int) $o['id']));
+        if (too_many($ipk . ':og', 120, 600)) $fail('Please slow down a little.', 429); note_fail($ipk . ':og');
+        // ask Stripe at most every 20 seconds per order, however often the page is opened
+        if ($o['status'] === 'pending' && now() - (int) shop_kv('chk-' . $o['id'], '0') >= 20) { shop_kv_set('chk-' . $o['id'], (string) now()); shop_check_paid($o) && ($o = shop_order((int) $o['id'])); }
         if (!admin_token()) shop_db()->prepare('UPDATE shop_orders SET views = views + 1 WHERE id = ?')->execute([(int) $o['id']]);
         json_out(['ok' => true, 'order' => shop_order_public($o)]);
     }
@@ -135,6 +137,7 @@ switch ($a) {
         try { $iid = shop_issue_report($o, $in); } catch (Throwable $e) { $fail($e->getMessage()); }
         json_out(['ok' => true, 'id' => $iid]);
     case 'postcode':
+        if (too_many($ipk . ':pc', 120, 600)) $fail('Please slow down a little.', 429); note_fail($ipk . ':pc');
         $pc = (string) ($in['postcode'] ?? '');
         json_out(['ok' => true, 'valid' => shop_pc_valid($pc), 'mainland' => shop_pc_mainland($pc), 'pc' => shop_pc($pc)]);
     case 'up_start':
@@ -143,6 +146,7 @@ switch ($a) {
         try { json_out(['ok' => true, 'id' => shop_up_start((string) ($in['name'] ?? ''), (int) ($in['size'] ?? 0), (string) ($in['type'] ?? '')), 'chunk' => SHOP_CHUNK]); }
         catch (Throwable $e) { $fail($e->getMessage()); }
     case 'up_finish':
+        if (too_many($ipk . ':uf', 60, 3600)) $fail('Too many uploads. Please try again in a while.', 429); note_fail($ipk . ':uf');
         try { json_out(['ok' => true] + shop_up_finish((string) ($in['id'] ?? ''), (string) ($in['sha'] ?? ''))); } catch (Throwable $e) { $fail($e->getMessage()); }
     case 'proofread':   // free spelling & grammar check: never fails loudly, the proof just says it couldn't run
         if (too_many($ipk . ':pr', 60, 3600)) json_out(['ok' => false, 'why' => 'busy']);
@@ -171,6 +175,7 @@ switch ($a) {
             json_out(['ok' => true, 'no' => $r['order']['no'], 'token' => $r['order']['token'], 'pay_url' => $url]);
         } catch (Throwable $e) { $fail($e->getMessage()); }
     case 'attach':   // artwork uploaded after ordering, from the order page
+        if (too_many($ipk . ':at', 30, 3600)) $fail('Too many uploads. Please try again in a while.', 429); note_fail($ipk . ':at');
         $o = shop_order_by_token((string) ($in['k'] ?? '')); if (!$o) $fail('Order not found.', 404);
         if ($o['status'] === 'pending') $fail('Please finish paying for your order first. You can upload your artwork straight after.');
         $l = shop_line((int) ($in['line'] ?? 0));
@@ -199,7 +204,7 @@ switch ($a) {
     case 'adm_list':
         if (!empty($in['check'])) { foreach ($pdo->query("SELECT * FROM shop_orders WHERE status = 'pending' AND stripe_sess != '' AND created > " . (now() - 2 * 86400))->fetchAll() as $o) shop_check_paid($o); }
         $f = (string) ($in['f'] ?? 'open');
-        $where = ['open' => "status = 'paid'", 'pending' => "status = 'pending'", 'done' => "status IN ('done','refunded','cancelled')", 'all' => '1=1'][$f] ?? "status = 'paid'";
+        $where = ['open' => "status = 'paid'", 'pending' => "status IN ('pending','check')", 'done' => "status IN ('done','refunded','cancelled')", 'all' => '1=1'][$f] ?? "status = 'paid'";
         $rows = array_map('shop_order_row', $pdo->query("SELECT * FROM shop_orders WHERE $where ORDER BY created DESC LIMIT 200")->fetchAll());
         json_out(['ok' => true, 'orders' => $rows, 'sum' => shop_summary(), 'cfg' => shop_cfg_admin(), 'line_st' => SHOP_LINE_ST]);
     case 'adm_get': $o = $order(); if ($o['status'] === 'pending') shop_check_paid($o); $detail((int) $o['id']);
@@ -287,7 +292,8 @@ switch ($a) {
     case 'adm_order':   // order-level status / private notes
         $o = $order();
         if (isset($in['notes'])) $pdo->prepare('UPDATE shop_orders SET notes = ?, updated = ? WHERE id = ?')->execute([$str('notes', 4000), now(), (int) $o['id']]);
-        if (isset($in['status']) && in_array($in['status'], ['paid', 'done', 'cancelled'], true) && $in['status'] !== $o['status'] && $o['status'] !== 'pending') {
+        if (($in['status'] ?? '') === 'paid' && $o['status'] === 'check') { shop_ev((int) $o['id'], 'Payment checked in Stripe by the owner', 0, 'owner'); shop_mark_paid((int) $o['id'], '', true); }   // a mismatch the owner has checked: now paid, with invoice and emails
+        elseif (isset($in['status']) && in_array($in['status'], ['paid', 'done', 'cancelled'], true) && $in['status'] !== $o['status'] && $o['status'] !== 'pending' && !($o['status'] === 'check' && $in['status'] !== 'cancelled')) {
             $pdo->prepare('UPDATE shop_orders SET status = ?, updated = ? WHERE id = ?')->execute([$in['status'], now(), (int) $o['id']]);
             shop_ev((int) $o['id'], 'Order marked ' . SHOP_ORDER_ST[$in['status']], 0, 'owner');
         }

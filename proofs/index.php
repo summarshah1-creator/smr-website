@@ -23,6 +23,11 @@ $logo = preg_replace('/<svg /', '<svg aria-hidden="true" ', (string) @file_get_c
 $data = $s ? proof_public($s, false) + ['owner' => $owner, 'url' => proof_url($s), 'area' => $area] : null;
 // print shop order line: the delivery date note (approve by … to keep this date; approving late moves it on) and the person-check line
 if ($s && (int) ($s['shop_line'] ?? 0)) { try { require_once dirname(__DIR__) . '/demo-lib/shop.php'; $sl = shop_line((int) $s['shop_line']); if ($sl) $data['ship'] = shop_approval_note($sl) + ['team' => 'One of our team checks every file before it goes to print.']; } catch (Throwable $e) {} }
+// contact shown on the page: SMR Admin proofs keep WhatsApp; a print-shop order line follows the shop's contact setting
+// (blank WhatsApp = hidden, email instead; owner 1 Dec)
+$ct = ['wa' => '447931814538', 'tel' => '07931814538', 'email' => 'summar@smrgraphics.co.uk'];
+if ($s && (int) ($s['shop_line'] ?? 0) && function_exists('shop_contact')) { $k = shop_contact(); $ct = ['wa' => $k['whatsapp'] !== '' ? preg_replace('/^0/', '44', $k['whatsapp']) : '', 'tel' => $k['phone'], 'email' => $k['email']]; }
+elseif ($s && (int) ($s['shop_line'] ?? 0)) $ct = ['wa' => '', 'tel' => '', 'email' => 'summar@smrgraphics.co.uk'];
 $og = '';
 if ($s) foreach ($data['items'] as $it) if ($it['vers']) { $og = proof_host() . end($it['vers'])['pages'][0]['src']; break; }
 ?><!doctype html>
@@ -106,11 +111,11 @@ label.f{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin
 </head>
 <body>
 <header class="hd"><a class="lg" href="https://smrgraphics.co.uk" target="_blank" rel="noopener" aria-label="SMR"><?= $logo ?></a>
-  <a class="hwa" href="https://wa.me/447931814538?text=<?= rawurlencode($s ? 'Hi Summar, about my proof for ' . $s['title'] . ': ' : 'Hi Summar, ') ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>Ask a question</a></header>
+  <?php $q = $s ? 'Hi Summar, about my proof for ' . $s['title'] . ': ' : 'Hi Summar, '; if ($ct['wa'] !== ''): ?><a class="hwa" href="https://wa.me/<?= $ct['wa'] ?>?text=<?= rawurlencode($q) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>Ask a question</a><?php else: ?><a class="hwa" style="background:#1d1d1f" href="mailto:<?= htmlspecialchars($ct['email']) ?>?subject=<?= rawurlencode($s ? 'My proof: ' . $s['title'] : 'My proof') ?>">Ask a question</a><?php endif; ?></header>
 <main id="m">
 <?php if (!$s): ?>
   <div class="gone"><h1>This proof isn't available</h1><p>It may have been replaced. Message Summar for an up-to-date link.</p>
-  <a class="btn wa" href="https://wa.me/447931814538?text=<?= rawurlencode('Hi Summar, my proof link isn\'t working. Could you send it again please?') ?>" target="_blank" rel="noopener">Message on WhatsApp</a></div>
+  <a class="btn wa" href="https://wa.me/<?= $ct['wa'] ?>?text=<?= rawurlencode('Hi Summar, my proof link isn\'t working. Could you send it again please?') ?>" target="_blank" rel="noopener">Message on WhatsApp</a></div>
 <?php endif; ?>
 </main>
 <div class="scrim" id="scrim"></div><div class="sheet" id="sheet"></div>
@@ -155,7 +160,7 @@ var render=function(){
     h+='</section>';
   });
   if(n&&ok===n)h+='<div class="done"><b>All signed off. Thank you!</b>We\'ll get it made exactly as approved.</div>';
-  h+='<p class="foot">SMR · Luton · <a href="tel:07931814538">07931 814538</a> · <a href="mailto:summar@smrgraphics.co.uk">summar@smrgraphics.co.uk</a></p>';
+  h+='<p class="foot">SMR · Luton<?= $ct['tel'] !== '' ? ' · <a href="tel:' . $ct['tel'] . '">' . preg_replace('/^(\d{5})(\d+)$/', '$1 $2', $ct['tel']) . '</a>' : '' ?> · <a href="mailto:<?= htmlspecialchars($ct['email']) ?>"><?= htmlspecialchars($ct['email']) ?></a></p>';
   $('m').innerHTML=h;
   var w=waiting();var bar=$('bar');if(bar)bar.remove();
   if(w.length>1){bar=document.createElement('div');bar.className='bar';bar.id='bar';bar.innerHTML='<button class="btn pri" data-all>Sign off all '+w.length+' items</button>';document.body.appendChild(bar)}

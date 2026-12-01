@@ -53,11 +53,7 @@ function proof_items(int $setId): array { $st = proofs_db()->prepare('SELECT * F
 function proof_item(int $id): ?array { $st = proofs_db()->prepare('SELECT * FROM proof_items WHERE id = ?'); $st->execute([$id]); return $st->fetch() ?: null; }
 function proof_vers(int $itemId): array { $st = proofs_db()->prepare('SELECT * FROM proof_vers WHERE item_id = ? AND ready = 1 ORDER BY v'); $st->execute([$itemId]); return $st->fetchAll(); }
 function proof_ver(int $id): ?array { $st = proofs_db()->prepare('SELECT * FROM proof_vers WHERE id = ?'); $st->execute([$id]); return $st->fetch() ?: null; }
-function proof_host(): string {
-    $host = preg_replace('/^www\./', '', preg_replace('/[^A-Za-z0-9.:-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
-    if ($host === '') $host = 'smrgraphics.co.uk';
-    return (preg_match('/^(127\.|localhost)/', $host) ? 'http' : 'https') . '://' . $host;
-}
+function proof_host(): string { return site_base(); }   // fixed address, never the request's Host header (bootstrap.php)
 function proof_url(array $s): string { return proof_host() . '/p/' . $s['token']; }
 function proof_first(array $s): string { $n = trim((string) ($s['person'] !== '' ? $s['person'] : $s['client'])); return $n !== '' ? preg_split('/[\s,(]+/', $n)[0] : 'there'; }
 function proof_ev(int $setId, string $kind, string $text = '', int $item = 0, int $ver = 0, string $name = '', string $hash = ''): void {

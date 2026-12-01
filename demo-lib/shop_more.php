@@ -116,7 +116,7 @@ function shop_ends_ok(int $n, array $m): bool { return in_array((($n % 10) + 10)
 function shop_floor_price(float $cost, array $m): int {
     $min = max(3.0, min(6.0, 0.3 * $cost));
     for ($n = max(1, (int) floor($cost)); $n < $cost + 100000; $n++)
-        if (shop_ends_ok($n, $m) && $n - (float) $m['cardFixed'] - (float) $m['cardPct'] / 100 * $n - $cost >= $min - 1e-9) return $n;
+        if (shop_ends_ok($n, $m) && $n - (float) ($m['cardFixed'] ?? 0) - (float) ($m['cardPct'] ?? 0) / 100 * $n - $cost >= $min - 1e-9) return $n;
     return PHP_INT_MAX;
 }
 function shop_up59(int $n, array $m): int { while (!shop_ends_ok($n, $m)) $n++; return $n; }
