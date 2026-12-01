@@ -581,7 +581,7 @@ return json_decode(<<<'JSON'
  },
  {
   "slug": "fobe",
-  "version": "2026-12-01b",
+  "version": "2026-12-01c",
   "ver": "1.0",
   "name": "FOBE Website",
   "accent": "#00AEEF",
@@ -599,7 +599,7 @@ return json_decode(<<<'JSON'
  },
  {
   "slug": "fobe-family",
-  "version": "2026-12-01a",
+  "version": "2026-12-01c",
   "ver": "1.0",
   "name": "FOBE Family App",
   "accent": "#EC008C",
@@ -616,7 +616,7 @@ return json_decode(<<<'JSON'
  },
  {
   "slug": "fobe-game-show",
-  "version": "2026-12-01a",
+  "version": "2026-12-01c",
   "ver": "1.0",
   "name": "FOBE Game Show",
   "accent": "#EC008C",

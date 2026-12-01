@@ -577,7 +577,7 @@
  },
  {
   "slug": "fobe",
-  "version": "2026-12-01b",
+  "version": "2026-12-01c",
   "ver": "1.0",
   "name": "FOBE Website",
   "accent": "#00AEEF",
@@ -595,7 +595,7 @@
  },
  {
   "slug": "fobe-family",
-  "version": "2026-12-01a",
+  "version": "2026-12-01c",
   "ver": "1.0",
   "name": "FOBE Family App",
   "accent": "#EC008C",
@@ -612,7 +612,7 @@
  },
  {
   "slug": "fobe-game-show",
-  "version": "2026-12-01a",
+  "version": "2026-12-01c",
   "ver": "1.0",
   "name": "FOBE Game Show",
   "accent": "#EC008C",
