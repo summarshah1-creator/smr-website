@@ -532,7 +532,7 @@ $ssel = array_combine($PN['opts'], explode('|', $sk)); $sq2 = $try('promotional-
 ok(is_array($sq2) && !isset($sq2['lines'][0]['sel'][SHOP_COL_K]), 'a model with no colours read yet (Stone) needs none and drops a stray one');
 $pq2 = $try('posters', [SHOP_COL_K => 'Red'] + $sel, $qty); ok(is_array($pq2) && !isset($pq2['lines'][0]['sel'][SHOP_COL_K]), 'products without colours ignore a colour');
 $CI = shop_read_json('index.json')['colours']; $allIn = true;
-foreach ($CI as $cp => $cd) { $pp = shop_product($cp); $oi2 = array_search($cd['o'], $pp['opts'], true); foreach ($cd['m'] as $mv => $L) if (!in_array($mv, $pp['values'][$oi2], true) || !$L) $allIn = false; }
+foreach ($CI as $cp => $cd) { $pp = shop_product($cp); $os = (array) $cd['o']; foreach ($cd['m'] as $mv => $L) { $parts = explode('|', $mv); if (count($parts) !== count($os) || !$L) $allIn = false; foreach ($os as $j => $o) { $oi2 = array_search($o, $pp['opts'], true); if ($oi2 === false || !in_array($parts[$j] ?? null, $pp['values'][$oi2], true)) $allIn = false; } } }   // model = one option or several joined with |
 ok($allIn, 'every model in the colours map is a real option value with colours');
 $cr = shop_create(['customer' => $cust, 'lines' => [['pid' => 'printed-umbrellas', 'sel' => [SHOP_COL_K => 'Royal Blue'] + $usel, 'qty' => $uq, 'artMode' => 'later']], 'terms' => 1], $NOW);
 $crow = shop_order_row(shop_order((int) $cr['order']['id']), true)['lines'][0];
@@ -583,6 +583,23 @@ $bad = null; try { shop_quote([['pid' => 'ready-made-lanyards', 'sel' => ['Wordi
 ok($bad !== null, 'a colour the item is not listed in is refused');
 ok(shop_noart('badge-reels') && shop_noart('id-card-holders') && !shop_noart('custom-printed-lanyards'), 'ready-made items need no artwork; custom lanyards do');
 ok(shop_sup_delivery('WPL', 25) === 548 && shop_sup_delivery('WPL', 5000) === 1525 && shop_sup_delivery('IP', 25) === 0, 'SMR Admin shows the lanyard delivery inside the cost');
+
+$lc = shop_product('custom-printed-lanyards'); $pairs = 0; $prem = true;
+foreach ($lc['prices'] as $wk => $r) foreach ($r as $q => $es) { $t = shop_entries('custom-printed-lanyards', ['Width' => $wk], (int) $q); $ex = $st = null;
+    foreach ($t as $e) { if ((int) $e[0] === 4) $ex = $e[6]; if ((int) $e[0] === 7) $st = $e[6]; }
+    if ($ex !== null) { $pairs++; if (!($st !== null && $ex > $st)) $prem = false; } }
+ok($pairs === 19 && $prem, "express costs the customer more than standard at every width and quantity ($pairs pairs)");
+
+section('Water bottle colours (Type + Capacity)');
+$wb = shop_product('printed-water-bottles'); $wsel = null;
+foreach ($wb['prices'] as $k => $r) { $v = array_combine($wb['opts'], explode('|', $k)); if ($v['Type'] === 'Sport Water Bottles' && $v['Capacity'] === '500ml') { $wsel = $v; $wq = (int) array_key_first($r); break; } }
+ok($wsel && count(shop_colour_def($wb, $wsel)['list']) === 25, 'Sport Water Bottles 500ml get their own page colour list (25)');
+$w2 = $wsel; $w2['Capacity'] = '650ml'; $w2['Type'] = 'Sport Bottles';
+ok(count(shop_colour_def($wb, $w2)['list'] ?? []) === 21, 'Sport Bottles 650ml get a different list (21)');
+$Qw = shop_quote([['pid' => 'printed-water-bottles', 'sel' => $wsel + ['Chosen colour' => 'Orange'], 'qty' => $wq]], '', $NOW);
+ok($Qw && $Qw['lines'][0]['sell'] > 0 && strpos(shop_colour_txt($wb, $wsel + ['Chosen colour' => 'Orange']), 'Orange') !== false, 'a bottle in one of its listed colours can be priced');
+$bad = null; try { shop_quote([['pid' => 'printed-water-bottles', 'sel' => $wsel + ['Chosen colour' => 'Gold'], 'qty' => $wq]], '', $NOW); } catch (Throwable $e) { $bad = $e->getMessage(); }
+ok($bad !== null, 'a colour that bottle does not come in is refused');
 
 section('Tick');
 $log = shop_tick();

@@ -146,6 +146,15 @@ function shop_ladder(array $byQ, array $c): array {
         foreach ($L as $q => $lp) foreach ($info[$q] as $i => $x) if ($x[0] === $d)
             $out[$q][$i] = [$lp < $x[2] ? max($lp, shop_floor_price($x[1], $m)) : max($lp, $x[2]), $x[2]];
     }
+    // speed premium (owner 1 Dec, lanyards): a faster We Print Lanyards speed always costs the customer more than a slower one at the
+    // same quantity; where rounding makes them equal, the faster one goes up to the next price ending in 5 or 9. Same as ladder() in app.js.
+    foreach ($info as $q => $l) {
+        uasort($l, function ($a, $b) { return $b[0] - $a[0]; });   // slowest first
+        $top = null;
+        foreach ($l as $i => $x) { if ((string) ($byQ[$q][$i][2] ?? '') !== 'WPL') continue;
+            if ($top !== null && $x[0] < $top[0] && $out[$q][$i][0] <= $top[1]) $out[$q][$i][0] = shop_up59($top[1] + 1, $m);
+            if ($top === null || $x[0] < $top[0]) $top = [$x[0], max($top[1] ?? 0, $out[$q][$i][0])]; else $top[1] = max($top[1], $out[$q][$i][0]); }
+    }
     return $out;
 }
 /* One price entry, customer view: [days, price on its own, tag, '', cut-off, price when it rides with another line from the same supplier]. */

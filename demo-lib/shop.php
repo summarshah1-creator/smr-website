@@ -334,7 +334,7 @@ function shop_colour_def(array $p, array $sel): ?array {
     if ($C === null) { $j = shop_read_json('index.json'); $C = is_array($j['colours'] ?? null) ? $j['colours'] : []; }
     foreach ([(string) ($p['id'] ?? ''), (string) ($p['base'] ?? '')] as $id) {
         $c = $C[$id] ?? null; if (!is_array($c)) continue;
-        $L = $c['m'][(string) ($sel[$c['o']] ?? '')] ?? null;
+        $L = $c['m'][implode('|', array_map(function ($o) use ($sel) { return (string) ($sel[$o] ?? ''); }, (array) $c['o']))] ?? null;   // model = one option, or several joined with | (water bottles: Type + Capacity)
         return is_array($L) && $L ? $c + ['list' => $L] : null;
     }
     return null;

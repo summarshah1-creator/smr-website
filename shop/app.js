@@ -82,6 +82,9 @@ function ladder(byQ) {
       L[q] = Math.max(nb, Math.min(t, cap)); }
     for (const q of lq) for (const e of byQ[q]) if (e[0] === d) e[6] = L[q] < e[7] ? Math.max(L[q], floorPrice(e._c, M)) : Math.max(L[q], e[7]);
   }
+  // speed premium (owner 1 Dec, lanyards): a faster WPL speed always costs more than a slower one at the same quantity (next price ending 5/9). Same as shop_ladder().
+  for (const q of qs) { const W = (byQ[q] || []).filter(e => e[2] === 'WPL').sort((a, b) => b[0] - a[0]); let top = null;
+    for (const e of W) { if (top && e[0] < top[0] && e[6] <= top[1]) e[6] = up59(top[1] + 1, M); top = top && e[0] === top[0] ? [top[0], Math.max(top[1], e[6])] : [e[0], Math.max(top ? top[1] : 0, e[6])]; } }
 }
 // a ladder cut never takes a line under the ladder floor on what it really costs (a bundled line carries no delivery). Same as shop_quote().
 const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && e[7] != null && !SHOWCOST && !C.served ? Math.max(1, v + e[6] - e[7], e[6] < e[7] ? floorPrice(c, C.markup) : 0) : v; };
@@ -360,7 +363,7 @@ function basketCtx(skipId) {
 // colour is a choice outside the price key: index.json "colours" {product: {o: model option, sup: supplier option it replaces, label,
 // m: {model: [[supplier name, hex, shown name?]]}}}; kept in sel under COL_K (server: SHOP_COL_K in demo-lib/shop.php)
 const COL_K = 'Chosen colour';
-function colDef(pid, sel) { const c = INDEX && INDEX.colours && INDEX.colours[pid], L = c && sel && c.m[sel[c.o]]; return L && L.length ? { o: c.o, sup: c.sup, label: c.label, list: L } : null; }
+function colDef(pid, sel) { const c = INDEX && INDEX.colours && INDEX.colours[pid], L = c && sel && c.m[[].concat(c.o).map(o => sel[o]).join('|')]; return L && L.length ? { o: [].concat(c.o)[0], os: [].concat(c.o), sup: c.sup, label: c.label, list: L } : null; }
 const colName = c => c[2] || c[0];   // "Biege" shows as "Beige"; the supplier's spelling stays in sel and the supplier spec
 // a line's options as the customer reads them: the chosen colour replaces the colour the supplier's price was read in
 function selShown(pid, sel) { const d = colDef(pid, sel), o = {}; const c = d && d.list.find(c => c[0] === sel[COL_K]);
@@ -805,7 +808,7 @@ async function viewProduct(id, q = '') {
   function colHTML() {
     const d = colDef(p.id, st.sel); if (!d) return '';
     const on = st.sel[COL_K], head = `<div class="opt" id="colpick"><span class="ol" id="colpick-l">${esc(d.label)}</span>`;
-    if (!on && !st.picked.has(d.o)) return head + `<p class="qhint">Choose the ${esc(label(d.o).toLowerCase())} first to see the colours it comes in.</p></div>`;
+    if (!on && !d.os.some(o => st.picked.has(o))) return head + `<p class="qhint">Choose the ${esc(label(d.o).toLowerCase())} first to see the colours it comes in.</p></div>`;
     return head + `<div class="tiles cols" role="radiogroup" aria-labelledby="colpick-l">${d.list.map(c => `<button type="button" class="tile col${on === c[0] ? ' on' : ''}" role="radio" aria-checked="${on === c[0]}" data-col="${esc(c[0])}">${/^#[0-9a-f]{6}$/i.test(c[1] || '') ? `<i class="sw" style="background:${c[1]}"></i>` : ''}<b>${esc(colName(c))}</b></button>`).join('')}</div>`
       + `<p class="qhint">${on ? 'Every colour is the same price.' : `Please choose a colour. ${d.list.length > 1 ? 'Every colour is the same price.' : 'This one comes in one colour only.'}`}</p></div>`;
   }
