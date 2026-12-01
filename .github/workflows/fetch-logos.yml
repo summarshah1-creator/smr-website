@@ -1,0 +1,56 @@
+name: Fetch logos from websites
+on:
+  push:
+    branches: ['fetch/logos-*']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download logo candidates
+        run: |
+          mkdir -p out
+          python3 - <<'P'
+          import re,os,urllib.request,urllib.parse,html,json
+          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36','Accept-Language':'en-GB'}
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read()
+          rep={}
+          for line in open('logo-urls.txt'):
+              p=line.split()
+              if len(p)<2 or 'facebook.com' in p[1]: continue
+              slug,url=p[0],p[1]; d=f'out/{slug}'; os.makedirs(d,exist_ok=True); got=[]
+              try: h=get(url).decode('utf8','ignore')
+              except Exception as e: rep[slug]='page fail '+str(e)[:80]; continue
+              open(f'{d}/page.html','w').write(h)
+              c=[]
+              for m in re.finditer(r'<img[^>]+>',h,re.I):
+                  t=m.group(0)
+                  if re.search(r'logo|brand|header',t,re.I):
+                      s=re.search(r'(?:data-src|src)=["\']([^"\']+)',t)
+                      if s: c.append(s.group(1))
+                      ss=re.search(r'srcset=["\']([^"\']+)',t)
+                      if ss: c.append(ss.group(1).split(',')[-1].strip().split(' ')[0])
+              for pat in [r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)',r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image',r'<link[^>]+rel=["\'][^"\']*apple-touch-icon[^"\']*["\'][^>]+href=["\']([^"\']+)',r'<link[^>]+rel=["\'][^"\']*icon[^"\']*["\'][^>]+href=["\']([^"\']+)']:
+                  c+=re.findall(pat,h,re.I)
+              seen=[]
+              for u in c:
+                  u=urllib.parse.urljoin(url,html.unescape(u))
+                  if u in seen or u.startswith('data:'): continue
+                  seen.append(u)
+              for i,u in enumerate(seen[:6]):
+                  try:
+                      b=get(u); ext=os.path.splitext(urllib.parse.urlparse(u).path)[1][:5] or '.img'
+                      fn=f'{d}/{i}{ext}'; open(fn,'wb').write(b); got.append([fn,u,len(b)])
+                  except Exception as e: got.append(['fail',u,str(e)[:60]])
+              rep[slug]=got
+          json.dump(rep,open('out/report.json','w'),indent=1)
+          P
+      - name: Push results
+        run: |
+          cd out && git init -q && git checkout -q -b fetched/logos
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Logo candidates"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fetched/logos
