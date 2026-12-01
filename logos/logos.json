@@ -48327,6 +48327,118 @@
      "made": true
     }
    ]
+  },
+  {
+   "slug": "terrence-higgins-trust",
+   "name": "Terrence Higgins Trust",
+   "aliases": [
+    "THT",
+    "Terrence Higgins",
+    "THT Direct"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/terrence-higgins-trust/",
+   "styles": [
+    "logo",
+    "logo-white",
+    "logo-black",
+    "logo-blue"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {
+    "address": "439 Caledonian Road, London",
+    "postcode": "N7 9BG",
+    "website": "https://www.tht.org.uk/",
+    "phone": "0808 802 1221 (THT Direct, free)",
+    "note": "National HIV and sexual health charity (reg. 288527). No Luton centre (checked 1 Dec 2026)"
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "terrence-higgins-trust-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "terrence-higgins-trust-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1600,
+     "h": 1600
+    },
+    {
+     "file": "terrence-higgins-trust-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo-white",
+     "vector": true
+    },
+    {
+     "file": "terrence-higgins-trust-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo-white",
+     "w": 1496,
+     "h": 1456
+    },
+    {
+     "file": "terrence-higgins-trust-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo-black",
+     "vector": true
+    },
+    {
+     "file": "terrence-higgins-trust-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo-black",
+     "w": 1496,
+     "h": 1456
+    },
+    {
+     "file": "terrence-higgins-trust-logo-blue.svg",
+     "variant": "logo-blue",
+     "style": "logo-blue",
+     "vector": true
+    },
+    {
+     "file": "terrence-higgins-trust-logo-blue.png",
+     "variant": "logo-blue",
+     "style": "logo-blue",
+     "w": 1496,
+     "h": 1456
+    },
+    {
+     "file": "terrence-higgins-trust-logo-blue-black.png",
+     "variant": "logo-blue-black",
+     "style": "logo-blue",
+     "w": 1496,
+     "h": 1456,
+     "made": true
+    },
+    {
+     "file": "terrence-higgins-trust-logo-blue-white.png",
+     "variant": "logo-blue-white",
+     "style": "logo-blue",
+     "w": 1496,
+     "h": 1456,
+     "made": true
+    },
+    {
+     "file": "terrence-higgins-trust-logo-blue-black.svg",
+     "variant": "logo-blue-black",
+     "style": "logo-blue",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "terrence-higgins-trust-logo-blue-white.svg",
+     "variant": "logo-blue-white",
+     "style": "logo-blue",
+     "vector": true,
+     "made": true
+    }
+   ]
   }
  ]
 }

@@ -668,3 +668,4 @@ M['houghton-regis-tc']=('community','Houghton Regis Town Council',['HRTC','Hough
 M['augb-luton']=('community','Association of Ukrainians in Great Britain (Luton branch)',['AUGB Luton','Association of Ukrainians in Great Britain','Luton Ukrainian community'],[('hand/augb-luton-logo.svg','logo')])
 M['hockwell-ring'][3][:]=[('hand/hockwell-ring-logo.png','logo'), ('hand/hockwell-ring-logo-on-dark.png','logo-on-dark')]  # owner's new HRM logo, 30 Nov 2026
 M['ghosia-trust'][3][:]=[('hand/ghosia-trust-logo.svg','logo'), ('hand/ghosia-trust-logo-on-dark.svg','logo-on-dark')]  # owner's new logo, 30 Nov 2026 (web address removed)
+M['terrence-higgins-trust']=('charities','Terrence Higgins Trust',['THT','Terrence Higgins','THT Direct'],[('hand/terrence-higgins-trust.svg','logo'),('hand/terrence-higgins-trust-white.svg','logo-white'),('hand/terrence-higgins-trust-black.svg','logo-black'),('hand/terrence-higgins-trust-blue.svg','logo-blue')])

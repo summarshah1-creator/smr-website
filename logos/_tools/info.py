@@ -160,3 +160,4 @@ json.dump(I,open('info.json','w'),indent=1)
 I['luton-gymnastics-club']['note']='Logo remade in HD by SMR Digital from a small original.'
 I['sunshine-riding-school']={'address': 'Warden Hill Road, next to South Beds Golf Club', 'postcode': 'LU2 7AE', 'note': 'New logo designed by SMR Digital (Nov 2026) from the old sunshine and horse concept.'}
 json.dump(I,open('info.json','w'),indent=1)
+I['terrence-higgins-trust']={'address':'439 Caledonian Road, London','postcode':'N7 9BG','website':'https://www.tht.org.uk/','phone':'0808 802 1221 (THT Direct, free)','note':'National HIV and sexual health charity (reg. 288527). No Luton centre (checked 1 Dec 2026); owner supplied the square logo, traced to vector'}
