@@ -421,6 +421,7 @@ h1[tabindex="-1"]:focus{outline:none}
 .tile{display:block;text-align:left;padding:9px 11px;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;line-height:1.3}
 .tile b{display:block;font-size:14.5px;font-weight:700}.tile small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
 .tile:hover{border-color:#9fd8b8}.tile.on{border-color:var(--gd);background:#f2faf5;box-shadow:inset 0 0 0 1px var(--gd)}
+.tiles.cols{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.tile.col{display:flex;align-items:center;gap:9px;min-height:44px}.tile.col b{font-size:14px}.tile .sw{flex:0 0 22px;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}   /* promo colours (owner 1 Dec) */
 .tile:disabled{cursor:not-allowed;opacity:.5;background:#fafafa}.tile:focus-visible{outline:3px solid #9fe0bd;outline-offset:1px}
 .startnote{margin:0 0 6px;font-size:13px;color:var(--ink2)}.qhint{margin:0 0 8px;font-size:13px;color:var(--mut)}
 .card .mm{display:block;font-size:13px;font-weight:700;color:var(--ink2)}.card .use{display:block;font-size:13px;line-height:1.35;color:var(--mut);margin:2px 0 4px}

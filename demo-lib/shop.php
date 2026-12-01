@@ -293,7 +293,41 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
     foreach ($t as $i => $e) { $x = $lad[$qty][$i] ?? $lad[(string) $qty][$i] ?? null; if ($x) { $t[$i][6] = $x[0]; $t[$i][7] = $x[1]; } }
     return $t;
 }
-function shop_spec_text(array $p, array $sel): string { $o = []; foreach ($p['opts'] as $k) $o[] = $k . ': ' . ($sel[$k] ?? ''); return implode('; ', $o); }
+/* Promo colours (owner 1 Dec 2026): umbrellas, power banks and pens come in the supplier's own colours, which don't change the
+   price, so colour is a choice outside the price key: index.json "colours" {product: {o: model option, sup: the supplier option
+   it replaces, label, m: {model: [[supplier name, hex, shown name?], ...]}}}; the line's sel carries it under SHOP_COL_K. */
+const SHOP_COL_K = 'Chosen colour';
+function shop_colour_def(array $p, array $sel): ?array {
+    static $C = null;
+    if ($C === null) { $j = shop_read_json('index.json'); $C = is_array($j['colours'] ?? null) ? $j['colours'] : []; }
+    foreach ([(string) ($p['id'] ?? ''), (string) ($p['base'] ?? '')] as $id) {
+        $c = $C[$id] ?? null; if (!is_array($c)) continue;
+        $L = $c['m'][(string) ($sel[$c['o']] ?? '')] ?? null;
+        return is_array($L) && $L ? $c + ['list' => $L] : null;
+    }
+    return null;
+}
+/* the chosen colour [supplier name, hex, shown name?] (null = not chosen or not one of that model's colours) */
+function shop_colour_pick(array $p, array $sel): ?array {
+    $d = shop_colour_def($p, $sel); $v = $sel[SHOP_COL_K] ?? null; if (!$d || !is_string($v)) return null;
+    foreach ($d['list'] as $c) if ($c[0] === $v) return $c;
+    return null;
+}
+/* "Canopy colour: Royal Blue" for emails and lists ('' when the line has no colour choice) */
+function shop_colour_txt(array $p, array $sel): string { $c = shop_colour_pick($p, $sel); $d = $c ? shop_colour_def($p, $sel) : null; return $c ? $d['label'] . ': ' . ($c[2] ?? $c[0]) : ''; }
+/* the supplier's own spec with the chosen colour in the supplier's words and spelling ("Colour: Royal Blue (#0033A0)") */
+function shop_colour_sup_spec(string $spec, array $p, array $sel): string {
+    $c = shop_colour_pick($p, $sel); if (!$c) return $spec; $d = shop_colour_def($p, $sel);
+    $seg = $d['sup'] . ': ' . $c[0] . (!empty($c[1]) ? ' (' . $c[1] . ')' : ''); $parts = $spec === '' ? [] : explode('; ', $spec); $done = false;
+    foreach ($parts as &$x) if (preg_match('/^(' . preg_quote($d['sup'], '/') . '|' . preg_quote($d['label'], '/') . '): /', $x)) { $x = $seg; $done = true; } unset($x);
+    if (!$done) $parts[] = $seg;
+    return implode('; ', $parts);
+}
+function shop_spec_text(array $p, array $sel): string {
+    $d = shop_colour_def($p, $sel); $c = $d ? shop_colour_pick($p, $sel) : null; $o = [];
+    foreach ($p['opts'] as $k) $o[] = $d && $k === $d['sup'] ? $d['label'] . ': ' . ($c ? ($c[2] ?? $c[0]) : 'not chosen') : $k . ': ' . ($sel[$k] ?? '');   // the colour the price was read in never reaches the spec
+    return implode('; ', $o);
+}
 /* Which of two options for one line is better: item + the delivery it carries on its own (a dearer, faster option can be
    cheaper overall once it passes a supplier's free-delivery threshold), then the lower customer price (quantity ladder),
    then the later order deadline. Same order as candBetter() / cell() in shop/app.js, so the page and the server pick the same option. */
@@ -400,6 +434,8 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
         $p = shop_product($pid);
         $ent = $p ? shop_entries($pid, $sel, $qty) : null;
         if (!$ent) throw new RuntimeException('One item in your basket can no longer be priced (' . ($p['name'] ?? $pid) . '). Please remove it and add it again.');
+        if ($p && shop_colour_def($p, $sel)) { if (!shop_colour_pick($p, $sel)) throw new RuntimeException('Please choose a colour for the ' . $p['name'] . ' in your basket (tap Change).'); }
+        else unset($sel[SHOP_COL_K]);   // only products with supplier colours carry one
         $days = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($l['days'] ?? '')) ? (string) $l['days'] : '2999-12-31';
         $late = false;
         $cands[$i] = shop_candidates($ent, $days, $now, $late, $rules); $ents[$i] = $ent;
@@ -749,7 +785,7 @@ function shop_msg(array $o, string $kind, array $x = []): array {
     $hi = 'Hi ' . ($o['first'] !== '' ? $o['first'] : 'there') . ',';
     $link = shop_order_url($o); $sig = "\n\nThanks,\nSummar\nSMR Graphics & Print\n07931 814538 · summar@smrgraphics.co.uk";
     $lines = shop_lines((int) $o['id']);
-    $list = implode("\n", array_map(function ($l) { return '• ' . $l['name'] . ' × ' . number_format((int) $l['qty']) . ' · ' . (($l['new_arrive'] ?: $l['arrive']) && in_array($l['status'], ['to_place', 'placed', 'printing', 'dispatched'], true) ? 'arriving ' . shop_fdate($l['new_arrive'] ?: $l['arrive']) : SHOP_LINE_ST[$l['status']] ?? ''); }, $lines));
+    $list = implode("\n", array_map(function ($l) { $pp = shop_product((string) $l['pid']); $ct = $pp ? shop_colour_txt($pp, json_decode((string) $l['sel'], true) ?: []) : ''; return '• ' . $l['name'] . ($ct !== '' ? ' (' . $ct . ')' : '') . ' × ' . number_format((int) $l['qty']) . ' · ' . (($l['new_arrive'] ?: $l['arrive']) && in_array($l['status'], ['to_place', 'placed', 'printing', 'dispatched'], true) ? 'arriving ' . shop_fdate($l['new_arrive'] ?: $l['arrive']) : SHOP_LINE_ST[$l['status']] ?? ''); }, $lines));
     switch ($kind) {
         case 'received':
             $need = array_filter($lines, function ($l) { return in_array($l['status'], ['art', 'proof'], true); });
@@ -999,6 +1035,7 @@ function shop_line_row(array $l): array {
 function shop_order_row(array $o, bool $full = false): array {
     $lines = array_map('shop_line_row', shop_lines((int) $o['id']));
     if ($full) foreach ($lines as &$ln) $ln += shop_sup_link($ln['price_id'], $ln['qty']); unset($ln);   // owner only: where to place it
+    if ($full) foreach ($lines as &$ln) { $pp = shop_product((string) $ln['pid']); if ($pp && $ln['supplier_spec'] !== '' && shop_colour_pick($pp, $ln['sel'])) $ln['supplier_spec'] = shop_colour_sup_spec($ln['supplier_spec'], $pp, $ln['sel']); } unset($ln);   // the colour to order, supplier's spelling
     $r = ['id' => (int) $o['id'], 'no' => $o['no'], 'token' => $o['token'], 'status' => $o['status'], 'status_label' => SHOP_ORDER_ST[$o['status']] ?? $o['status'], 'name' => trim($o['first'] . ' ' . $o['last']),
         'company' => $o['company'], 'email' => $o['email'], 'phone' => $o['phone'], 'total' => (int) $o['total'], 'cost' => (int) $o['cost'] + (int) $o['sup_delivery'], 'paid_at' => (int) $o['paid_at'],
         'margin' => (int) $o['total'] - (int) $o['cost'] - (int) $o['sup_delivery'] - (int) $o['refunded'], 'refunded' => (int) $o['refunded'], 'created' => (int) $o['created'],

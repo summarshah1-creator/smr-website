@@ -343,7 +343,16 @@ function basketCtx(skipId) {
   R.pick.forEach((e, i) => { subs[e[2]] = (subs[e[2]] || 0) + e[1]; (names[e[2]] = names[e[2]] || []).push(L[i].name.toLowerCase()); });
   return { subs, names };
 }
-function lineSpec(l) { let sd = 0; return Object.entries(l.sel).filter(([o, v]) => v !== '—' && !(/^standard$/i.test(v) && sd++)).map(([o, v]) => vlabel(o, v)).join(' · '); }
+// promo colours (owner 1 Dec): umbrellas, power banks, pens come in the supplier's own colours, which don't change the price, so the
+// colour is a choice outside the price key: index.json "colours" {product: {o: model option, sup: supplier option it replaces, label,
+// m: {model: [[supplier name, hex, shown name?]]}}}; kept in sel under COL_K (server: SHOP_COL_K in demo-lib/shop.php)
+const COL_K = 'Chosen colour';
+function colDef(pid, sel) { const c = INDEX && INDEX.colours && INDEX.colours[pid], L = c && sel && c.m[sel[c.o]]; return L && L.length ? { o: c.o, sup: c.sup, label: c.label, list: L } : null; }
+const colName = c => c[2] || c[0];   // "Biege" shows as "Beige"; the supplier's spelling stays in sel and the supplier spec
+// a line's options as the customer reads them: the chosen colour replaces the colour the supplier's price was read in
+function selShown(pid, sel) { const d = colDef(pid, sel), o = {}; const c = d && d.list.find(c => c[0] === sel[COL_K]);
+  for (const [k, v] of Object.entries(sel || {})) { if (k === COL_K) continue; if (d && k === d.sup) o[d.label] = c ? colName(c) : 'not chosen'; else o[k] = v; } return o; }
+function lineSpec(l) { let sd = 0; const d = colDef(l.pid, l.sel); return Object.entries(selShown(l.pid, l.sel)).filter(([o, v]) => v !== '—' && !(/^standard$/i.test(v) && sd++)).map(([o, v]) => d && o === d.label ? o + ': ' + v : vlabel(o, v)).join(' · '); }
 // owner 30 Nov: customer-facing names for supplier values everywhere (index.json display._all.labels, e.g. "C-fold (roll fold)" reads "Tri-fold")
 function vlabel(o, v, dflt) { const L = INDEX && INDEX.display && INDEX.display._all && INDEX.display._all.labels; return (L && L[o] && L[o][v]) || (dflt ? dflt(v) : v); }   // QA 30 Nov: no '—' or repeated 'Standard' in the spec line
 /* ---------------- views ---------------- */
@@ -658,7 +667,8 @@ async function viewProduct(id, q = '') {
   // an option whose value always follows from an earlier one (e.g. "Options" repeating "Type") isn't a real choice
   const DET = p.opts.map((o, i) => { for (let j = 0; j < i; j++) { const m = {}; let ok = true; for (const k of keys) { if (m[k[j]] === undefined) m[k[j]] = k[i]; else if (m[k[j]] !== k[i]) { ok = false; break; } } if (ok && new Set(keys.map(k => k[j])).size > 1) return j; } return -1; });
   function infoLine() {
-    const L = p.opts.map((o, i) => DET[i] >= 0 && !HIDE.test(o) && !PH(st.sel[o]) && new Set(keys.map(k => k[i])).size > 1 ? `${label(o)}: ${dshow(o, st.sel[o])}` : '').filter(Boolean);
+    const CD = colDef(p.id, st.sel);   // the colour the price was read in isn't shown: the customer picks theirs below
+    const L = p.opts.map((o, i) => DET[i] >= 0 && !(CD && o === CD.sup) && !HIDE.test(o) && !PH(st.sel[o]) && new Set(keys.map(k => k[i])).size > 1 ? `${label(o)}: ${dshow(o, st.sel[o])}` : '').filter(Boolean);
     return L.length ? `<p class="optinfo">${esc(L.join(' · '))}</p>` : '';
   }
   // size / fold switch on a listing: every value in the family (only values some listing sells); one from another listing opens that listing
@@ -754,7 +764,7 @@ async function viewProduct(id, q = '') {
   // main choices as tiles with a one-line note; the (hidden) select underneath still does the work
   const TILE_O = /^(size|flat size|fold|paper|card|cover|printed sides|sides printed|lamination)/i;
   function tileNote(o, v, kind) {
-    if (kind === 'w' && v === 'Other') { const oi = p.opts.indexOf(o), ns = [...new Set(keys.map(k => k[oi]).filter(x => PSPLIT(x).w === 'Other'))]; return ns.some(x => !/^standard$/i.test(x)) ? ns.filter(x => !/^standard$/i.test(x)).slice(0, 3).join(', ') : 'Our usual paper for this product'; }   // sweep 1 Dec: say which stocks "Other" means
+    if (kind === 'w' && v === 'Other') { const oi = p.opts.indexOf(o), ns = [...new Set(keys.map(k => k[oi]).filter(x => PSPLIT(x).w === 'Other' && !finStock(o, x)).map(x => dshow(o, x)))]; return ns.some(x => !/^standard$/i.test(x)) ? ns.filter(x => !/^standard$/i.test(x)).slice(0, 3).join(', ') : 'Our usual paper for this product'; }   // sweep 1 Dec: say which stocks "Other" means
     if (kind === 'w') return wNote(v);
     if (kind === 't') return tNote(v);
     if (/^standard$/i.test(v) && PRIMARY.test(o)) return /^fold$/i.test(o) ? 'Flat, no fold' : 'The usual option for this product';
@@ -778,8 +788,17 @@ async function viewProduct(id, q = '') {
       s.closest('.selw').after(g);
     });
   }
+  // promo colours: a required choice from that model's supplier colours, shown once the model is picked (none pre-selected)
+  function colHTML() {
+    const d = colDef(p.id, st.sel); if (!d) return '';
+    const on = st.sel[COL_K], head = `<div class="opt" id="colpick"><span class="ol" id="colpick-l">${esc(d.label)}</span>`;
+    if (!on && !st.picked.has(d.o)) return head + `<p class="qhint">Choose the ${esc(label(d.o).toLowerCase())} first to see the colours it comes in.</p></div>`;
+    return head + `<div class="tiles cols" role="radiogroup" aria-labelledby="colpick-l">${d.list.map(c => `<button type="button" class="tile col${on === c[0] ? ' on' : ''}" role="radio" aria-checked="${on === c[0]}" data-col="${esc(c[0])}">${/^#[0-9a-f]{6}$/i.test(c[1] || '') ? `<i class="sw" style="background:${c[1]}"></i>` : ''}<b>${esc(colName(c))}</b></button>`).join('')}</div>`
+      + `<p class="qhint">${on ? 'Every colour is the same price.' : `Please choose a colour. ${d.list.length > 1 ? 'Every colour is the same price.' : 'This one comes in one colour only.'}`}</p></div>`;
+  }
   let rid = 0;
   async function render() {
+    { const d = colDef(p.id, st.sel); if (st.sel[COL_K] && !(d && d.list.some(c => c[0] === st.sel[COL_K]))) delete st.sel[COL_K]; }   // a new model keeps the colour only if it comes in it
     const my = ++rid; try { await ensurePrices(p, st.sel); } catch (e) { if (my === rid) loadFail(true); return; } if (my !== rid) return;
     await recFind(); if (my !== rid) return;
     const t = table(); const qsAll = Object.keys(t).map(Number).sort((a, b) => a - b);
@@ -823,7 +842,7 @@ async function viewProduct(id, q = '') {
         <h1>${esc(NAME)}</h1>
         <p class="lede" style="margin-left:0">${esc(LEDE)}</p>
         ${p.details && p.details.length ? `<ul class="spec-list">${p.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-        ${recHTML()}${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}${st.changed ? `<p class="note info" id="optchg" role="status">${esc(st.changed)}</p>` : ''}${finNote()}
+        ${recHTML()}${p.opts.map((o, i) => optHTML(o, i)).join('')}${infoLine()}${colHTML()}${st.changed ? `<p class="note info" id="optchg" role="status">${esc(st.changed)}</p>` : ''}${finNote()}
         <div class="opt"><label class="ol" for="o-qty">Quantity</label><div class="selw"><select id="o-qty" class="osel">${qs.map(q => `<option value="${q}"${q === st.qty ? ' selected' : ''}>${q.toLocaleString('en-GB')}</option>`).join('')}</select></div></div>
         <div class="opt"><span class="ol">Price and delivery date</span>${startNote()}<p class="qhint">Tap a price to choose the quantity and delivery date in one go.</p>
           <div class="qwrap"><table class="qtable"><thead><tr><th>Qty</th>${ds.map(d => { const dl = dlFor(d); return `<th>${fmtD(dt(d))}<small>${speedName(dt(d))}</small>${dl ? `<small class="abd">Approve by ${fmtDeadline(dl, true)}</small>` : ''}</th>`; }).join('')}</tr></thead>
@@ -879,6 +898,7 @@ async function viewProduct(id, q = '') {
     app.querySelectorAll('select.osel[data-o]').forEach(b => b.onchange = () => { if (b.classList.contains('psel')) st.picked.add(b.dataset.o + (/w$/.test(b.id) ? '#w' : '#t')); choose(b.dataset.o, b.value); });
     $('#o-qty').onchange = e => { st.qty = +e.target.value; if (!cell(t, st.qty, st.days)) st.days = null; render(); };
     app.querySelectorAll('.qtable td button').forEach(b => b.onclick = () => { st.qty = +b.dataset.q; st.days = b.dataset.d; render(); });
+    app.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { st.sel[COL_K] = b.dataset.col; render(); });
     tileize(); { const rb = $('#recbtn'), ru = $('#recundo'); if (rb) rb.onclick = applyRec; if (ru) ru.onclick = undoRec; }
     app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => $('#add').click());
     $('#bsum').onclick = () => { if (matchMedia('(min-width:900px)').matches) return; st.buyOpen = !st.buyOpen; const bx = $('#buy'); bx.classList.toggle('open', st.buyOpen); $('#bsum').setAttribute('aria-expanded', st.buyOpen); };
@@ -887,6 +907,7 @@ async function viewProduct(id, q = '') {
     wireArt(p, st, mm, render);
     const ab = $('#about-p'); if (ab) ab.ontoggle = () => { ABOUT_OPEN = ab.open; };
     $('#add').onclick = async () => {
+      { const d = colDef(p.id, st.sel); if (d && !st.sel[COL_K]) { toast('Please choose a ' + d.label.toLowerCase()); const e = $('#colpick'); e && e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } }
       if (st.artMode === 'design' && !briefOK(st)) { toast('Please fill in the design brief'); const e = $('#brief'); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const lid = 'L' + Date.now().toString(36);
       const up = st.artMode === 'upload' && st.art;
@@ -1276,7 +1297,7 @@ async function lineProof(i) {
   const l = basket[i]; if (isLogo(l.pid)) return; const got = await lineJob(l);
   if (!got) { toast('Please upload your file again: this browser didn’t keep a copy.'); l.art = null; l.artMode = 'later'; l.proof = null; saveBasket(); routeTo(); return; }
   if (got.art.job.hash !== (l.art && l.art.hash)) l.proof = null;
-  Proof.open(got.art.job, { title: l.name + ' · ' + lineSpec(l), options: { ...l.sel, Quantity: l.qty }, team: TEAM_CHECK,
+  Proof.open(got.art.job, { title: l.name + ' · ' + lineSpec(l), options: { ...selShown(l.pid, l.sel), Quantity: l.qty }, team: TEAM_CHECK,
     when: () => { const R = route(basket), W = when(R.pick[i]), A = lineArrive(R, i); return l.days && iso(A) > l.days ? `The approval time for ${fmtD(new Date(l.days + 'T12:00:00'))} has passed, so if you approve now your order arrives on ${fmtD(A)}. Your order waits for you: nothing is cancelled.` : `Approve by ${fmtDeadline(W.deadline)} to keep this date: delivery ${fmtD(A)}.`; }, onDone: r => { l.proof = r; saveBasket(); routeTo(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
     onRedesign: ideas => { l.artMode = 'design'; l.brief = { mode: 'improve', ideas, current: got.files.map(f => f.name) }; l.proof = null; saveBasket(); routeTo(); toast('Our designer will contact you about improving it'); },
     onReplace: () => { const f = document.createElement('input'); f.type = 'file'; f.multiple = true; f.accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'; f.onchange = () => lineUpload(i, [...f.files]); f.click(); } });

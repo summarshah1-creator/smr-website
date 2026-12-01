@@ -509,6 +509,37 @@ shop_signout($s2['sess']); ok(shop_sess_acct($s2['sess'], $NOW + 800) === null, 
 $api = file_get_contents($repo . '/shop/api.php');
 ok(strpos($api, "too_many(\$ipk . ':al', 6, 3600)") !== false && strpos($api, "'/shop/', 'Lax'") !== false, 'api: per-IP limit on links; httpOnly cookie limited to /shop/');
 
+section('Promo colours (owner 1 Dec: the supplier colours, not priced)');
+$U = shop_product('printed-umbrellas'); $uk = null;
+foreach (array_keys($U['prices']) as $k) if (strpos($k, '23-Inch Umbrellas|') === 0) $uk = $k;
+$usel = array_combine($U['opts'], explode('|', $uk)); $uq = (int) array_key_first($U['prices'][$uk]);
+$try = function ($pid, $sel, $q) use ($NOW) { try { return shop_quote([['pid' => $pid, 'sel' => $sel, 'qty' => $q, 'days' => '2999-12-31']], '', $NOW); } catch (Throwable $e) { return $e->getMessage(); } };
+$r0 = $try('printed-umbrellas', $usel, $uq); ok(is_string($r0) && stripos($r0, 'colour') !== false, 'umbrella with no canopy colour is refused');
+$r0 = $try('printed-umbrellas', [SHOP_COL_K => 'Magenta'] + $usel, $uq); ok(is_string($r0), 'a colour that model doesn\'t come in (Magenta on 23-inch) is refused');
+$qa = $try('printed-umbrellas', [SHOP_COL_K => 'White'] + $usel, $uq); $qb = $try('printed-umbrellas', [SHOP_COL_K => 'Royal Blue'] + $usel, $uq);
+ok(is_array($qa) && is_array($qb) && $qa['total'] === $qb['total'] && $qa['lines'][0]['price_id'] === $qb['lines'][0]['price_id'], 'colour doesn\'t change the price or the supplier price ID');
+ok(is_array($qb) && strpos($qb['lines'][0]['spec'], 'Canopy colour: Royal Blue') !== false && strpos($qb['lines'][0]['spec'], '#FFFFFF') === false, 'spec names the chosen canopy colour, not the colour the price was read in');
+ok(is_array($qb) && ($qb['lines'][0]['sel'][SHOP_COL_K] ?? '') === 'Royal Blue', 'the quote line keeps the colour');
+$PB = shop_product('power-banks'); $pk = null; foreach (array_keys($PB['prices']) as $k) if (strpos($k, 'Wheat Straw') === 0) $pk = $k;
+$psel = array_combine($PB['opts'], explode('|', $pk)) + [SHOP_COL_K => 'Biege']; $pq = $try('power-banks', $psel, (int) array_key_first($PB['prices'][$pk]));
+ok(is_array($pq) && strpos($pq['lines'][0]['spec'], 'Colour: Beige') !== false, 'wheat straw power bank: shown as Beige');
+ok(shop_colour_sup_spec('Options: Wheat Straw Power Banks; Colour: Biege; Capacity: 5000 mAh', $PB, $psel) === 'Options: Wheat Straw Power Banks; Colour: Biege; Capacity: 5000 mAh', '...but the supplier\'s spelling "Biege" goes to the supplier');
+$PN = shop_product('promotional-pens'); $nk = null; foreach (array_keys($PN['prices']) as $k) if (strpos($k, 'Ball Pen Leek|') === 0) $nk = $k;
+$nsel = array_combine($PN['opts'], explode('|', $nk)); $nq = (int) array_key_first($PN['prices'][$nk]);
+ok(is_array($try('promotional-pens', [SHOP_COL_K => 'Aqua'] + $nsel, $nq)) && is_string($try('promotional-pens', [SHOP_COL_K => 'Black'] + $nsel, $nq)), 'Leek pen: Aqua accepted, Black (not a Leek colour) refused');
+$sk = null; foreach (array_keys($PN['prices']) as $k) if (strpos($k, 'Stone Ballpoint') === 0) $sk = $k;
+$ssel = array_combine($PN['opts'], explode('|', $sk)); $sq2 = $try('promotional-pens', [SHOP_COL_K => 'Red'] + $ssel, (int) array_key_first($PN['prices'][$sk]));
+ok(is_array($sq2) && !isset($sq2['lines'][0]['sel'][SHOP_COL_K]), 'a model with no colours read yet (Stone) needs none and drops a stray one');
+$pq2 = $try('posters', [SHOP_COL_K => 'Red'] + $sel, $qty); ok(is_array($pq2) && !isset($pq2['lines'][0]['sel'][SHOP_COL_K]), 'products without colours ignore a colour');
+$CI = shop_read_json('index.json')['colours']; $allIn = true;
+foreach ($CI as $cp => $cd) { $pp = shop_product($cp); $oi2 = array_search($cd['o'], $pp['opts'], true); foreach ($cd['m'] as $mv => $L) if (!in_array($mv, $pp['values'][$oi2], true) || !$L) $allIn = false; }
+ok($allIn, 'every model in the colours map is a real option value with colours');
+$cr = shop_create(['customer' => $cust, 'lines' => [['pid' => 'printed-umbrellas', 'sel' => [SHOP_COL_K => 'Royal Blue'] + $usel, 'qty' => $uq, 'artMode' => 'later']], 'terms' => 1], $NOW);
+$crow = shop_order_row(shop_order((int) $cr['order']['id']), true)['lines'][0];
+ok(($crow['sel'][SHOP_COL_K] ?? '') === 'Royal Blue' && strpos($crow['spec'], 'Canopy colour: Royal Blue') !== false, 'order line (SMR Admin) keeps the canopy colour');
+ok(strpos($crow['supplier_spec'], 'Colour: Royal Blue (#0033A0)') !== false && strpos($crow['supplier_spec'], 'White') === false, 'Copy spec for the supplier says Colour: Royal Blue (#0033A0)');
+[$ms, $mt] = shop_msg(shop_order((int) $cr['order']['id']), 'received'); ok(strpos($mt, 'Printed Umbrellas (Canopy colour: Royal Blue)') !== false, 'order email names the colour');
+
 section('Tick');
 $log = shop_tick();
 ok(is_array($log), 'tick runs (' . implode('; ', $log) . ')');
