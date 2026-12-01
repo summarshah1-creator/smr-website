@@ -10,16 +10,8 @@ STYLE = ("Flat vector-style editorial illustration for a children's disability c
  "Any people are simple stylised illustrated characters with dot eyes and simple shapes, clearly not photographic, diverse skin tones. "
  "Show disability naturally where it fits (a wheelchair user, ear defenders). No text, no letters, no logos, no watermark. Not photorealistic, no 3D, no gradients.")
 ITEMS = {
- 'yp-arrive': 'A child arriving at an after-school club, waving to a smiling helper at a bright doorway.',
- 'yp-sensory': 'Two children relaxing in a sensory room with bubble tube lights and soft cushions.',
- 'yp-paint': 'Children painting together at a low table, one child in a wheelchair, paint pots and paper.',
- 'yp-garden': 'A child and a helper planting flowers in a raised bed in a sensory garden.',
- 'yp-home': 'A wheelchair-accessible minibus with a ramp, a child waving goodbye from the window.',
- 'parents-call': 'A parent sitting at a kitchen table on the phone, a mug of tea, looking relieved and calm.',
- 'parents-form': 'A parent and child sitting side by side filling in a simple form on a tablet together.',
- 'empty-holiday': 'A simple calendar page with a smiling sun and three magenta rays, holiday feeling.',
- 'empty-wall': 'A few overlapping speech bubbles with a small heart, friendly messages theme.',
- 'pattern': 'Seamless repeating pattern of small three-ray bursts and tiny confetti dots in cyan and magenta on cream.',
+ 'yp-ready': 'A child at the front door of a house putting on a coat and backpack, a parent helping, happy, getting ready to go out.',
+ 'yp-pickup': 'Home time at a club doorway: a parent crouching to hug a happy child who is holding up a painting they made.',
 }
 MODELS = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-3-pro-image-preview']
 def call(model, prompt, ratio):
