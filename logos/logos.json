@@ -48925,6 +48925,145 @@
      "made": true
     }
    ]
+  },
+  {
+   "slug": "nazmin-life-coaching",
+   "name": "Nazmin Life Coaching",
+   "aliases": [
+    "Nazmin",
+    "Nazmin Life Coach"
+   ],
+   "category": "businesses",
+   "category_name": "Businesses & sponsors",
+   "path": "businesses/nazmin-life-coaching/",
+   "styles": [
+    "logo",
+    "logo-stacked"
+   ],
+   "original_vector": true,
+   "quality": "redrawn",
+   "details": {
+    "note": "Life coach (mindset development and NLP); ran a FOBE SEND Friends session, Nov 2026. Logo redesigned by SMR Digital 1 Dec 2026 from an AI-made original: same concept (gold figure, crescent, leaf canopy), \"Empower your journey\" removed at owner request."
+   },
+   "signed_off": false,
+   "files": [
+    {
+     "file": "nazmin-life-coaching-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1920,
+     "h": 582
+    },
+    {
+     "file": "nazmin-life-coaching-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1920,
+     "h": 582,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1920,
+     "h": 582,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1920,
+     "h": 582,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked.svg",
+     "variant": "logo-stacked",
+     "style": "logo-stacked",
+     "vector": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked.png",
+     "variant": "logo-stacked",
+     "style": "logo-stacked",
+     "w": 1920,
+     "h": 1412
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked-on-dark.svg",
+     "variant": "logo-stacked-on-dark",
+     "style": "logo-stacked",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked-on-dark.png",
+     "variant": "logo-stacked-on-dark",
+     "style": "logo-stacked",
+     "w": 1920,
+     "h": 1412,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked-black.svg",
+     "variant": "logo-stacked-black",
+     "style": "logo-stacked",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked-black.png",
+     "variant": "logo-stacked-black",
+     "style": "logo-stacked",
+     "w": 1920,
+     "h": 1412,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked-white.svg",
+     "variant": "logo-stacked-white",
+     "style": "logo-stacked",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "nazmin-life-coaching-logo-stacked-white.png",
+     "variant": "logo-stacked-white",
+     "style": "logo-stacked",
+     "w": 1920,
+     "h": 1412,
+     "made": true
+    }
+   ]
   }
  ]
 }
