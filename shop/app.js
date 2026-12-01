@@ -70,7 +70,7 @@ function floorPrice(cost, M) { const min = M && M.bands ? floorProfit(cost, M) :
   for (let n = Math.max(1, Math.floor(cost)); n < cost + 1e5; n++) if (okE(n, M) && n - (+M.cardFixed || 0) - (+M.cardPct || 0) / 100 * n - cost >= min - 1e-9) return n; return Infinity; }
 const lstep = (below, qa, qb) => Math.max(3, Math.min(10, .4 * below * (qb / Math.max(1, qa) - 1)));
 const LADDERED = new WeakSet();
-function ladder(byQ) {
+function ladder(byQ, ov) {
   if (!byQ || LADDERED.has(byQ) || C.served || !C.markup || C.markup.type !== 'model') return; LADDERED.add(byQ);
   const M = C.markup, qs = Object.keys(byQ).map(Number).sort((a, b) => a - b), days = new Set();
   for (const q of qs) for (const e of byQ[q] || []) { e._c = e[1] + lineFee(e[2], e[1]); e[7] = priceFor(e._c, M); e[6] = e[7]; days.add(e[0]); }
@@ -88,9 +88,28 @@ function ladder(byQ) {
   // speed premium (owner 1 Dec, lanyards): for the suppliers in C.speedPremium a faster speed always costs more than a slower one at the same quantity (next price ending 5/9). Same as shop_ladder().
   for (const q of qs) { const W = (byQ[q] || []).filter(e => (C.speedPremium || []).includes(e[2])).sort((a, b) => b[0] - a[0]); let top = null;
     for (const e of W) { if (top && e[0] < top[0] && e[6] <= top[1]) e[6] = up59(top[1] + 1, M); top = top && e[0] === top[0] ? [top[0], Math.max(top[1], e[6])] : [e[0], Math.max(top ? top[1] : 0, e[6])]; } }
+  if (ov && Object.keys(ov).length) ownerApply(byQ, qs, ov, M);
+}
+/* Owner-set prices (owner, 1 Dec; index.json "ownerPrices", live: SMR Admin): on the standard (lowest-priced) speed the price IS the owner's,
+   faster speeds never under it; below the profit floor only once he has confirmed it; then each bigger quantity stays dearer on every speed.
+   e[8] = 1 marks an owner price (no ladder-floor clamp). Same as shop_owner_apply() in demo-lib/shop_more.php. */
+function ownerFor(ids, sel) { const o = {}; for (const e of (INDEX && INDEX.ownerPrices) || []) if (ids.includes(e.pid) && Object.entries(e.sel || {}).every(([k, v]) => sel[k] === v)) o[e.qty] = { p: +e.price, ok: !!e.ok_below }; return o; }
+function ownerApply(byQ, qs, ov, M) {
+  let hit = false;
+  for (const q in ov) { const es = byQ[q]; if (!es) continue; const o = ov[q], best = {};
+    for (const e of es) if (best[e[0]] == null || e[6] < best[e[0]]) best[e[0]] = e[6];
+    let std = null; for (const d in best) if (std === null || best[d] < best[std] || (best[d] === best[std] && +d > +std)) std = d;
+    for (const e of es) { if (!o.ok && afterFee(o.p, e._c, M) < floorProfit(e._c, M) - 1e-9) continue;
+      e[6] = String(e[0]) === String(std) ? o.p : Math.max(e[6], o.p); e[8] = 1; hit = true; } }
+  if (!hit) return;
+  const ds = [...new Set(qs.flatMap(q => (byQ[q] || []).map(e => e[0])))];
+  for (const d of ds) { let prev = null;
+    for (const q of qs) { const es = (byQ[q] || []).filter(e => e[0] === d); if (!es.length) continue; let mn = Math.min(...es.map(e => e[6]));
+      if (prev !== null && mn <= prev) { const to = up59(prev + 1, M); es.forEach(e => { if (e[6] < to) { e[6] = to; e[8] = 1; } }); mn = to; }
+      prev = mn; } }
 }
 // a ladder cut never takes a line under the ladder floor on what it really costs (a bundled line carries no delivery). Same as shop_quote().
-const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && e[7] != null && !SHOWCOST && !C.served ? Math.max(1, v + e[6] - e[7], e[6] < e[7] ? floorPrice(c, C.markup) : 0) : v; };
+const capSell = (e, c) => { const v = sell(c); return e && e[6] != null && e[7] != null && !SHOWCOST && !C.served ? Math.max(1, v + e[6] - e[7], e[6] < e[7] && !e[8] ? floorPrice(c, C.markup) : 0) : v; };   // e[8] = owner price: as he set it
 const wholePounds = () => !!(C.served || (C.markup && !SHOWCOST));
 function money(v) { return '£' + (wholePounds() ? Number(v).toLocaleString('en-GB', { maximumFractionDigits: 0 }) : Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
 // price per item: "8p each" / "£1.20 each"
@@ -654,7 +673,7 @@ async function viewProduct(id, q = '') {
     render();
   }
   const key = () => p.opts.map(o => st.sel[o]).join('|');
-  function table() { const t = p.prices[key()] || {}; ladder(t); return t; }
+  function table() { const t = p.prices[key()] || {}; ladder(t, ownerFor([p.id, DK], st.sel)); return t; }
   const BX = basketCtx();
   const eff = e => addCost(e, BX);
   // cheapest option (item + delivery) that arrives by d; a tie goes to the lower customer price, then the later deadline (same order as the server)

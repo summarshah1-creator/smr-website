@@ -771,6 +771,36 @@ ok(strpos($js, "Choose a quantity</option>") !== false && strpos($js, 'st.qChose
 ok(strpos($js, 'st.picked = new Set(p.opts); st.qty = ED.qty; st.days = ED.days; st.qChosen = st.dChosen = true;') !== false, 'basket "Change" reopens the line with everything chosen');
 ok(strpos($js, 'st.qty = null; st.days = null; st.qChosen = st.dChosen = false;') !== false, 'the recommended spec fills options only, never the quantity');
 
+section('Owner-set prices (owner, 1 Dec)');
+$rbSel = ['Type' => 'Standard', 'Size' => '800 x 2000 mm', 'Additional Options' => 'Standard', 'Printed sides' => 'Standard', 'Paper' => 'Standard', 'Binding edge' => 'Standard', 'Extras' => '—'];
+$px = function ($sel, $q) { $out = []; foreach (shop_entries('roller-banners', $sel, $q) as $e) { $d = (int) $e[0]; $out[$d] = min($out[$d] ?? PHP_INT_MAX, (int) $e[6]); } ksort($out); return $out; };
+$p1 = $px($rbSel, 1); $p2 = $px($rbSel, 2);
+ok(min($p1) === 55 && min($p2) === 99, 'standard 800 x 2000 mm roller banner: £55 for one, £99 for two (server)');
+ok(min($p1) === 55 && count(array_filter($p1, function ($v) { return $v < 55; })) === 0 && count(array_filter($p2, function ($v) { return $v < 99; })) === 0, 'no faster speed is cheaper than the owner price');
+$Qrb = shop_quote([['pid' => 'roller-banners', 'sel' => $rbSel, 'qty' => 1]], '', $NOW); ok($Qrb['lines'][0]['sell'] === 5500, 'the basket charges £55');
+$rising = true; foreach ([4, 5] as $d) { $prev = 0; foreach ([1, 2, 3, 4, 5, 10] as $q) { $v = $px($rbSel, $q)[$d] ?? null; if ($v === null) continue; if ($v <= $prev) $rising = false; $prev = $v; } }
+ok($rising, 'each bigger quantity still costs more in total on every speed');
+$tw = ['Type' => 'Standard', 'Size' => '800 x 2000 mm', 'Additional Options' => 'Standard', 'Printed sides' => 'Double sided', 'Paper' => 'PVC', 'Binding edge' => 'Long Edge', 'Extras' => '800mm Twin Cassette'];
+ok(min($px($tw, 1)) > 100, 'instantprint\'s double-sided twin-cassette banner (same Type and Size) is not given the £55 price');
+$pub = json_decode(shop_pub_json('roller-banners.json'), true); $pp = []; foreach ($pub['prices'][implode('|', $rbSel)]['1'] as $e) $pp[] = $e[1];
+ok(min($pp) == 55, 'the page gets £55 from the server too');
+// the page's own maths (preview): ownerApply in shop/app.js gives the same
+$jsO = (string) file_get_contents($repo . '/shop/app.js'); $o0 = strpos($jsO, 'function ownerApply('); $o1 = strpos($jsO, "\n}\n", $o0) + 3;
+if ($node !== '' && $o0) { $rows = []; foreach ([1, 2, 3] as $q) foreach (shop_entries('roller-banners', $rbSel, $q) as $e) { $c = (float) $e[1] + shop_line_fee((string) $e[2], (float) $e[1], shop_cfg()['delivery']); $rows[$q][] = [(int) $e[0], (float) $e[1], (string) $e[2], '', 0, 0, (int) $e[7], (int) $e[7], '_c' => $c]; }
+    $code = 'const C={};' . substr($jsP, strpos($jsP, 'function targetProfit('), $a1 - strpos($jsP, 'function targetProfit(')) . substr($jsP, $b0, $b1 - $b0) . substr($jsO, $o0, $o1 - $o0)
+        . 'const M=' . json_encode(SHOP_PRICING) . ';const B=' . json_encode($rows) . ';for(const q in B)B[q]=B[q].map(r=>{const e=[r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]];e._c=r._c;return e});ownerApply(B,[1,2,3],{1:{p:55,ok:false},2:{p:99,ok:false}},M);console.log(JSON.stringify([1,2,3].map(q=>Math.min(...B[q].map(e=>e[6])))));';
+    file_put_contents($tmp . '/own.js', $code); $jo = json_decode((string) shell_exec(escapeshellarg($node) . ' ' . escapeshellarg($tmp . '/own.js')), true);
+    ok($jo && $jo[0] === 55 && $jo[1] === 99 && $jo[2] === min($px($rbSel, 3)), 'the page applies the same owner prices (£55 / £99)'); }
+// under the floor: only with his confirmation
+$chk = shop_owner_check('roller-banners', ['Type' => 'Standard', 'Size' => '800 x 2000 mm', 'Printed sides' => 'Standard'], 1, 39);
+ok($chk && $chk['below'] && $chk['cost'] > 30, 'an owner price under the floor is flagged with its cost and profit (£39: cost £' . ($chk['cost'] ?? '?') . ', profit £' . ($chk['profit'] ?? '?') . ')');
+$cc = shop_cfg(); $cc['owner_prices'] = [['pid' => 'roller-banners', 'sel' => ['Type' => 'Standard', 'Size' => '800 x 2000 mm', 'Printed sides' => 'Standard'], 'qty' => 1, 'price' => 39, 'ok_below' => 0]]; shop_cfg_save($cc);
+ok(min($px($rbSel, 1)) > 39, 'not confirmed: the price under the floor is not used');
+$cc['owner_prices'][0]['ok_below'] = 1; shop_cfg_save($cc);
+ok(min($px($rbSel, 1)) === 39, 'confirmed: it is used, as he set it');
+unset($cc['owner_prices']); shop_cfg_save($cc);
+ok(min($px($rbSel, 1)) === 55, 'SMR Admin list cleared: back to the shop\'s own list (index.json)');
+
 section('Tick');
 $log = shop_tick();
 ok(is_array($log), 'tick runs (' . implode('; ', $log) . ')');

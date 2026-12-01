@@ -310,6 +310,18 @@ switch ($a) {
         $pdo->prepare('UPDATE shop_mail SET handled = 1 WHERE id = ?')->execute([(int) ($in['mid'] ?? 0)]);
         if (!empty($in['order'])) { $pdo->prepare('UPDATE shop_mail SET order_id = ?, line_id = ? WHERE id = ?')->execute([(int) $in['order'], (int) ($in['line'] ?? 0), (int) ($in['mid'] ?? 0)]); }
         json_out(['ok' => true, 'sum' => shop_summary()]);
+    case 'adm_owner_price':   // owner-set prices (owner, 1 Dec): add/replace one, or delete one; under the floor only with his confirmation
+        $c = shop_cfg(); $L = shop_owner_prices();
+        if (isset($in['delete'])) { array_splice($L, (int) $in['delete'], 1); $c['owner_prices'] = array_values($L); shop_cfg_save($c); json_out(['ok' => true, 'cfg' => shop_cfg_admin()]); }
+        $pid = preg_replace('/[^a-z0-9-]/', '', (string) ($in['pid'] ?? '')); $qty = (int) ($in['qty'] ?? 0); $price = (int) round((float) ($in['price'] ?? 0));
+        $sel = []; foreach ((array) ($in['sel'] ?? []) as $o => $v) if (is_string($v) && $v !== '') $sel[mb_substr((string) $o, 0, 80)] = mb_substr($v, 0, 120);
+        $chk = shop_owner_check($pid, $sel, $qty, $price);
+        if (!$chk) $fail('That product, spec or quantity isn\'t on sale. Check the options and the quantity.');
+        if ($chk['below'] && empty($in['confirm'])) json_out(['ok' => false, 'need_confirm' => true, 'check' => $chk]);
+        $L = array_values(array_filter($L, function ($e) use ($pid, $sel, $qty) { return !(($e['pid'] ?? '') === $pid && (array) ($e['sel'] ?? []) == $sel && (int) ($e['qty'] ?? 0) === $qty); }));
+        $L[] = ['pid' => $pid, 'sel' => $sel, 'qty' => $qty, 'price' => $price, 'ok_below' => $chk['below'] ? 1 : 0, 'confirmed_at' => $chk['below'] ? now() : 0, 'at' => now()];
+        $c['owner_prices'] = $L; shop_cfg_save($c);
+        json_out(['ok' => true, 'check' => $chk, 'cfg' => shop_cfg_admin()]);
     case 'adm_cfg':
         $c = shop_cfg();
         if (array_key_exists('markup', $in)) {

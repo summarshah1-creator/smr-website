@@ -224,6 +224,7 @@ function shop_cfg_admin(): array {
         'proof_spent' => round((float) shop_kv('pr-spent-' . date('Y-m'), '0'), 3), 'proof_checks' => (int) shop_kv('pr-n-' . date('Y-m'), '0'),
         'box' => ['host' => $box['host'], 'email' => $box['email'], 'set' => $box['pass'] !== ''], 'push' => (int) $c['push'], 'email_customers' => (int) $c['email_customers'],
         'mail' => (bool) mail_cfg(), 'payable' => shop_payable(), 'suppliers' => SHOP_SUPPLIERS, 'contact' => shop_contact($c),
+        'owner_prices' => array_map(function ($e) { return $e + ['check' => shop_owner_check((string) $e['pid'], (array) ($e['sel'] ?? []), (int) $e['qty'], (int) $e['price'])]; }, shop_owner_prices()),
         // for the discount form: what a code can be limited to (products on sale and their categories)
         'disc_products' => array_values(array_map(function ($e) { return [$e['id'], $e['name'], $e['cat']]; }, array_filter((shop_read_json('index.json')['products'] ?? []), function ($e) { return empty($e['hold']) && empty($e['soon']); }))),
         'disc_cats' => array_values(array_unique(array_map(function ($e) { return $e['cat']; }, array_filter((shop_read_json('index.json')['products'] ?? []), function ($e) { return empty($e['hold']) && empty($e['soon']); }))))];
@@ -352,8 +353,8 @@ function shop_entries(string $pid, array $sel, int $qty): ?array {
     $t = $row[(string) $qty] ?? null;
     if (!is_array($t) || !$t) return null;
     // quantity ladder (shop_ladder): each entry carries [6] = ladder price, [7] = normal price, in whole pounds
-    $lad = shop_ladder($row, shop_cfg());
-    foreach ($t as $i => $e) { $x = $lad[$qty][$i] ?? $lad[(string) $qty][$i] ?? null; if ($x) { $t[$i][6] = $x[0]; $t[$i][7] = $x[1]; } }
+    $lad = shop_ladder($row, shop_cfg(), shop_owner_for([$pid, (string) ($p['id'] ?? ''), (string) ($p['base'] ?? '')], $sel));   // owner-set prices too
+    foreach ($t as $i => $e) { $x = $lad[$qty][$i] ?? $lad[(string) $qty][$i] ?? null; if ($x) { $t[$i][6] = $x[0]; $t[$i][7] = $x[1]; if (!empty($x[2])) $t[$i][8] = 1; } }
     return $t;
 }
 /* Promo colours (owner 1 Dec 2026): umbrellas, power banks and pens come in the supplier's own colours, which don't change the
@@ -554,7 +555,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
         if (isset($e[6], $e[7])) $sell = max(100, $sell + ((int) $e[6] - (int) $e[7]) * 100);   // quantity ladder
         // a ladder cut never takes a line under the ladder floor on what that line really costs (a bundled line has no delivery of its own,
         // so the cut worked out on the price with delivery could leave it at £1-2 profit). Same in shop_pub_entry() and capSell() in shop/app.js.
-        if (isset($e[6], $e[7]) && (int) $e[6] < (int) $e[7]) $sell = max($sell, shop_floor_price($lineCost, $c['markup']) * 100);
+        if (isset($e[6], $e[7]) && (int) $e[6] < (int) $e[7] && empty($e[8])) $sell = max($sell, shop_floor_price($lineCost, $c['markup']) * 100);   // [8] = owner price: as he set it
         $m = $meta[$i];
         $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => shop_line_label((string) $m['p']['id'], $m['sel']), 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],

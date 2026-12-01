@@ -39,8 +39,8 @@ function shop_target_profit(float $c, array $M): float {
 }
 /* the minimum profit after the card fee (owner, 1 Dec): max(£min, cost × the band rate the cost falls in: 20%, or 15% over £300) */
 function shop_floor_profit(float $cost, array $M): float {
-    $pct = 0.0; foreach ($M['bands'] as [$hi, $p]) { $pct = (float) $p; if ($cost <= (float) $hi) break; }
-    return max((float) $M['min'], $cost * $pct / 100);
+    $pct = 0.0; foreach ((array) ($M['bands'] ?? []) as [$hi, $p]) { $pct = (float) $p; if ($cost <= (float) $hi) break; }
+    return max((float) ($M['min'] ?? 0), $cost * $pct / 100);   // (a non-model markup has no floor)
 }
 function shop_after_fee(float $price, float $cost, array $M): float { return $price - $cost - (float) ($M['cardFixed'] ?? 0) - (float) ($M['cardPct'] ?? 0) / 100 * $price; }
 function shop_round_price(float $R, array $M, ?callable $downOk = null): int {
@@ -130,7 +130,7 @@ function shop_floor_price(float $cost, array $m): int {   // the lowest price en
 function shop_up59(int $n, array $m): int { while (!shop_ends_ok($n, $m)) $n++; return $n; }
 function shop_dn59(int $n, array $m): int { while ($n > 0 && !shop_ends_ok($n, $m)) $n--; return $n; }
 function shop_lstep(int $below, float $qa, float $qb): float { return max(3.0, min(10.0, 0.4 * $below * ($qb / max(1.0, $qa) - 1))); }
-function shop_ladder(array $byQ, array $c): array {
+function shop_ladder(array $byQ, array $c, array $ov = []): array {
     $m = $c['markup']; if (!shop_markup_ok($m) || ($m['type'] ?? '') !== 'model') return [];
     $rules = $c['delivery']; $info = []; $days = [];
     foreach ($byQ as $q => $es) { if (!is_array($es)) continue; foreach ($es as $i => $e) {
@@ -163,6 +163,51 @@ function shop_ladder(array $byQ, array $c): array {
             if ($top !== null && $x[0] < $top[0] && $out[$q][$i][0] <= $top[1]) $out[$q][$i][0] = shop_up59($top[1] + 1, $m);
             if ($top === null || $x[0] < $top[0]) $top = [$x[0], max($top[1] ?? 0, $out[$q][$i][0])]; else $top[1] = max($top[1], $out[$q][$i][0]); }
     }
+    return $ov ? shop_owner_apply($info, $out, $ov, $m) : $out;
+}
+/* ---------------- owner-set prices (owner, 1 Dec) ----------------
+   A table of {pid, sel (options that must match; a missing option = any), qty, price, ok_below}: SMR Admin → Print shop → Your own prices
+   (shop settings 'owner_prices'; until he saves one, index.json "ownerPrices"). On the standard speed for that spec and quantity (the one
+   with the lowest price) the price IS the owner's; faster speeds keep their normal price but never go under it. An owner price under the
+   profit floor only applies once he has confirmed it (ok_below). Then the ladder is checked again so a bigger quantity is never cheaper
+   in total than a smaller one on the same speed (raised to the next 5/9 above; listed in $GLOBALS['SHOP_OWNER_ADJ']).
+   Each changed entry carries a third value 1 (owner price: no ladder-floor clamp). Same as ownerApply() in shop/app.js. */
+function shop_owner_prices(): array {
+    $c = shop_cfg();
+    if (isset($c['owner_prices']) && is_array($c['owner_prices'])) return $c['owner_prices'];
+    return (array) (shop_read_json('index.json')['ownerPrices'] ?? []);
+}
+function shop_owner_for(array $ids, array $sel): array {
+    $o = [];
+    foreach (shop_owner_prices() as $e) {
+        if (!in_array((string) ($e['pid'] ?? ''), array_filter($ids), true)) continue;
+        foreach ((array) ($e['sel'] ?? []) as $k => $v) if (($sel[$k] ?? null) !== $v) continue 2;
+        $o[(int) $e['qty']] = ['p' => (int) $e['price'], 'ok' => !empty($e['ok_below'])];
+    }
+    return $o;
+}
+function shop_owner_apply(array $info, array $out, array $ov, array $m): array {
+    $hit = false;
+    foreach ($ov as $q => $o) {
+        if (!isset($info[$q])) continue;
+        $best = []; foreach ($info[$q] as $i => $x) if (!isset($best[$x[0]]) || $out[$q][$i][0] < $best[$x[0]]) $best[$x[0]] = $out[$q][$i][0];
+        $std = null; foreach ($best as $d => $pr) if ($std === null || $pr < $best[$std] || ($pr === $best[$std] && $d > $std)) $std = $d;
+        foreach ($info[$q] as $i => $x) {
+            if (!$o['ok'] && shop_after_fee($o['p'], $x[1], $m) < shop_floor_profit($x[1], $m) - 1e-9) continue;   // below the floor: only once confirmed
+            $out[$q][$i] = [$x[0] === $std ? $o['p'] : max($out[$q][$i][0], $o['p']), $out[$q][$i][1], 1]; $hit = true;
+        }
+    }
+    if (!$hit) return $out;
+    // the ladder again: on each speed, each bigger quantity costs more than the one below it
+    $qs = array_keys($info); usort($qs, function ($a, $b) { return (int) $a - (int) $b; });
+    $ds = []; foreach ($info as $l) foreach ($l as $x) $ds[$x[0]] = 1;
+    foreach (array_keys($ds) as $d) { $prev = null; $pq = null;
+        foreach ($qs as $q) { $mn = null; foreach ($info[$q] as $i => $x) if ($x[0] === $d) $mn = $mn === null ? $out[$q][$i][0] : min($mn, $out[$q][$i][0]);
+            if ($mn === null) continue;
+            if ($prev !== null && $mn <= $prev) { $to = shop_up59($prev + 1, $m);
+                foreach ($info[$q] as $i => $x) if ($x[0] === $d && $out[$q][$i][0] < $to) { $out[$q][$i][0] = $to; $out[$q][$i][2] = 1; }
+                $GLOBALS['SHOP_OWNER_ADJ'][] = "qty $q, $d working days: £$mn → £$to (above qty $pq at £$prev)"; $mn = $to; }
+            $prev = $mn; $pq = $q; } }
     return $out;
 }
 /* One price entry, customer view: [days, price on its own, tag, '', cut-off, price when it rides with another line from the same supplier]. */
@@ -170,25 +215,26 @@ function shop_pub_entry(array $e, array $c, ?array $lad = null): array {
     $rules = $c['delivery']; $s = (string) $e[2]; $cost = (float) $e[1];
     $p1 = shop_sell($cost + shop_line_fee($s, $cost, $rules), $c['markup']) / 100;
     $p2 = !empty($rules[$s]['bundle']) ? shop_sell($cost, $c['markup']) / 100 : $p1;
-    if ($lad) { $p2 += $lad[0] - $lad[1]; $p1 = $lad[0]; if ($lad[0] < $lad[1]) $p2 = max($p2, (float) shop_floor_price($cost, $c['markup'])); }   // quantity ladder: same change on the bundle price, never under the ladder floor on the item's own cost
+    if ($lad) { $p2 += $lad[0] - $lad[1]; $p1 = $lad[0]; if ($lad[0] < $lad[1] && empty($lad[2])) $p2 = max($p2, (float) shop_floor_price($cost, $c['markup'])); }   // owner prices ([2]) aren't clamped   // quantity ladder: same change on the bundle price, never under the ladder floor on the item's own cost
     return [(int) $e[0], $p1, shop_pub_tag($s), '', (float) $e[4], $p2];
 }
-function shop_pub_prices(array $pr, array $c): array {
+function shop_pub_prices(array $pr, array $c, array $ids = [], array $opts = []): array {
     $o = [];
-    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; $byQ = shop_strip_hidden($byQ); if (!$byQ) continue; $lad = shop_ladder($byQ, $c);
+    foreach ($pr as $key => $byQ) { if (!is_array($byQ)) continue; $byQ = shop_strip_hidden($byQ); if (!$byQ) continue;
+        $lad = shop_ladder($byQ, $c, $ids && $opts ? shop_owner_for($ids, array_combine($opts, explode('|', (string) $key)) ?: []) : []);
         foreach ($byQ as $q => $es) { if (!is_array($es)) continue; $o[$key][$q] = []; foreach ($es as $i => $e) $o[$key][$q][] = shop_pub_entry($e, $c, $lad[$q][$i] ?? null); } }
     return $o;
 }
 function shop_pub_product(array $p, array $c): array {
     unset($p['src']);
-    $p['prices'] = shop_pub_prices((array) ($p['prices'] ?? []), $c);
+    $p['prices'] = shop_pub_prices((array) ($p['prices'] ?? []), $c, [(string) ($p['id'] ?? ''), (string) ($p['base'] ?? '')], (array) ($p['opts'] ?? []));
     return $p;
 }
 /* The customer copy of one data file, cached until the file or the pricing changes. */
 function shop_pub_json(string $name): ?string {
     $f = shop_data_file($name); if ($f === '') return null;
     $c = shop_cfg();
-    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v5');
+    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|' . json_encode(shop_owner_prices()) . '|v6');
     $dir = private_dir() . '/shop/pub'; if (!is_dir($dir)) @mkdir($dir, 0750, true);
     $cf = $dir . '/' . $key . '.json';
     if (is_file($cf)) return (string) file_get_contents($cf);
@@ -204,7 +250,8 @@ function shop_pub_json(string $name): ?string {
     } elseif (strpos($name, 'c-') === 0) {
         foreach ($j as $id => $p) if (is_array($p)) $j[$id] = shop_pub_product($p, $c);
     } elseif (strpos($name, '--p') !== false) {
-        $j = isset($j['prices']) ? ['prices' => shop_pub_prices($j['prices'], $c)] : shop_pub_prices($j, $c);
+        $bp = shop_product((string) strstr($name, '--p', true)); $ids = [(string) strstr($name, '--p', true)]; $op = (array) ($bp['opts'] ?? []);
+        $j = isset($j['prices']) ? ['prices' => shop_pub_prices($j['prices'], $c, $ids, $op)] : shop_pub_prices($j, $c, $ids, $op);
     } else $j = shop_pub_product($j, $c);
     $out = json_encode($j, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     foreach (glob($dir . '/*.json') ?: [] as $old) if (filemtime($old) < time() - 7 * 86400) @unlink($old);
@@ -421,3 +468,21 @@ function shop_line_proof_url(array $l): string {
         return $t !== '' ? shop_host() . '/p/' . $t : '';
     } catch (Throwable $e) { return ''; }
 }
+
+/* SMR Admin → Your own prices: what an owner price makes on each spec it covers (the standard, cheapest speed), so a price under the
+   floor can be shown to him with the cost and profit before he confirms it. Returns the worst case. */
+function shop_owner_check(string $pid, array $sel, int $qty, int $price): ?array {
+    $p = shop_product($pid); if (!$p || $qty < 1 || $price < 1) return null;
+    foreach ($sel as $o => $v) { $i = array_search($o, $p['opts'], true); if ($i === false || !in_array($v, $p['values'][$i], true)) return null; }
+    $c = shop_cfg(); $M = $c['markup']; $rules = $c['delivery']; $worst = null; $n = 0;
+    foreach (($p['keys'] ?? array_keys($p['prices'])) as $k) {
+        $m = array_combine($p['opts'], explode('|', $k)); foreach ($sel as $o => $v) if ($m[$o] !== $v) continue 2;
+        if (shop_opt_held([$pid, (string) ($p['base'] ?? '')], $m)) continue;
+        $t = shop_entries($pid, $m, $qty); if (!$t) continue; $n++;
+        $best = null; foreach ($t as $e) { $cost = (float) $e[1] + shop_line_fee((string) $e[2], (float) $e[1], $rules); if (!$best || $cost < $best) $best = $cost; }
+        $r = ['cost' => round($best, 2), 'profit' => round(shop_after_fee($price, $best, $M), 2), 'floor' => round(shop_floor_profit($best, $M), 2)];
+        if (!$worst || $r['profit'] - $r['floor'] < $worst['profit'] - $worst['floor']) $worst = $r;
+    }
+    return $worst ? $worst + ['specs' => $n, 'below' => $worst['profit'] < $worst['floor'] - 0.005] : null;
+}
+
