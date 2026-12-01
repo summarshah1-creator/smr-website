@@ -251,7 +251,7 @@ const ctIc = k => `<svg class="cti" viewBox="0 0 24 24" fill="none" stroke="curr
 const igUrl = v => !v ? '' : /^https?:/.test(v) ? v : 'https://www.instagram.com/' + v.replace(/^@/, '').replace(/\/$/, '') + '/';
 const igName = v => '@' + v.replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '');
 const fbUrl = v => !v ? '' : /^https?:/.test(v) ? v : 'https://www.facebook.com/' + v.replace(/^@/, '');
-const fbName = v => v.replace(/^https?:\/\/(www\.|m\.)?facebook\.com\//, '').replace(/\/$/, '').replace(/^profile\.php\?id=.*/, 'Facebook page') || 'Facebook page';
+const fbName = v => v.replace(/^https?:\/\/(www\.|m\.)?facebook\.com\//, '').replace(/\/$/, '').replace(/^(profile\.php\?id=|share\/|people\/|groups\/|pages\/).*/, 'Facebook page') || 'Facebook page';
 const contactRows = (o, map) => { const r = [];
   if (o.ph) r.push(['ph', o.phs || o.phl ? 'Call · main number' + (o.phl ? ' (' + o.phl + ')' : '') : 'Call', o.ph, 'tel:' + o.ph.replace(/[^\d+]/g, '')]);
   (o.phs || []).forEach(x => { if (x && x.p && x.p !== o.ph) r.push(['ph', x.l || 'Other number', x.p, 'tel:' + x.p.replace(/[^\d+]/g, '')]); });
