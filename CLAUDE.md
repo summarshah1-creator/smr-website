@@ -107,6 +107,9 @@ Owner: Summar (SMR Graphics / SMR Digital / SMR Plates, Luton). He edits the sit
 - smrdigital.co.uk does not resolve in DNS yet; demo links use the host the admin is on (smrgraphics.co.uk).
 - smrstudios.uk + smrstudios.co.uk (owner 28 Nov: the brand's website is smrstudios.co.uk; parked on the smrgraphics.co.uk site in SiteGround): root .htaccess sends it to the same page on smrgraphics.co.uk (302 for now). When it becomes the main address, flip it (smrgraphics.co.uk → smrstudios.uk, 301).
 
+## Downloads (`/downloads/<name>/`, owner 1 Dec)
+- Static client download pages in the site style (noindex): one folder per job with index.html + the files + .webp previews. First one: /downloads/crispy-menu-boards/ (Crispy Chicken & Pizza lightbox menu boards: 5 PDFs + all-in-one PDF, printing instructions: 47.5 × 46.5 cm, 100% scale, backlit film). Copy that folder's index.html for the next job.
+
 ## Designs delivery (`/d/<token>`, SMR Admin → Designs)
 - Finished designs for a client on a private link that works for 14 days (DESIGN_DAYS in demo-lib/designs.php), then the files move to private_dir()/designs-archive and the link shows "This link has expired" + "Ask for a new link on WhatsApp". Live files: private_dir()/designs/<token>/. Tables design_sets, design_files, kv. Sweep (archive ended links, drop unfinished uploads after a day) runs on every designs request.
 - Code: demo-lib/designs.php (shared), designs/index.php (client page), designs/f.php (file gate: ?k&f[&p=1 preview][&dl=1]; only while the link works, owner always), designs/api.php (import from the inbox), admin actions d_* in demo-admin/api.php, Designs tab in demo-admin/index.php. Root .htaccess: ^d/<token> → designs/index.php.
