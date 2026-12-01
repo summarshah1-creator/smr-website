@@ -20,6 +20,7 @@ const SHOP_SUPPLIERS = [
     'VB' => ['name' => 'Vinyl Banners Printing', 'site' => 'https://vinylbannersprinting.co.uk', 'domains' => ['vinylbannersprinting.co.uk']],
     'EE' => ['name' => 'Elegant Event Essentials', 'site' => 'https://www.eleganteventessentials.co.uk', 'domains' => ['eleganteventessentials.co.uk']],
     'VP' => ['name' => 'Vistaprint', 'site' => 'https://www.vistaprint.co.uk', 'domains' => ['vistaprint.co.uk', 'vistaprint.com']],
+    'WPL' => ['name' => 'We Print Lanyards', 'site' => 'https://www.weprintlanyards.com', 'domains' => ['weprintlanyards.com']],
 ];
 /* What SMR pays each supplier for delivery (pounds inc VAT). Same as shop/config.js; editable in SMR Admin → Shop → Settings. */
 /* bundle = the supplier charges once per order (confirmed from its own published wording); otherwise every item is costed with its own charge.
@@ -32,6 +33,7 @@ const SHOP_DELIVERY = [
     'EE' => ['name' => 'Elegant Event Essentials', 'fee' => 5, 'freeOverIncVat' => 100, 'bundle' => true, 'together' => true],
     'VB' => ['name' => 'Vinyl Banners Printing', 'fee' => 14.99, 'bundle' => false],   // £9.99 / £14.99 next day from their page data; owner to confirm
     'VP' => ['name' => 'Vistaprint', 'fee' => 5.99, 'freeOverIncVat' => 55, 'bundle' => false],   // standard delivery (vistaprint.co.uk/delivery, 30 Nov): £5.99, free from £55 inc VAT; 6 business days, order by 8pm; per order or per item not confirmed: costed per item
+    'WPL' => ['name' => 'We Print Lanyards', 'fee' => 0, 'bundle' => false],   // lanyards & ID (owner 1 Dec): their delivery by quantity (inc VAT £3.67 / £5.48 / £10.37 / £15.25) is already inside every price, so 0 here
 ];
 const SHOP_HOL = ['2026-12-25', '2026-12-28', '2027-01-01', '2027-04-02', '2027-04-05', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'];
 /* Mainland UK only for now (owner 30 Nov): Northern Ireland, Highlands & Islands, Isle of Man, Channel Islands, Scilly. */
@@ -264,6 +266,19 @@ function shop_product(string $pid): ?array {
 // index.json "optHold": {product id: [{"o": option, "v": [values], "unless": {option: [values]}}]}
 // Supplier price lines that failed the 30 Nov price check (scraped before the supplier's calculator updated etc.):
 // never sold until re-checked. index.json "hidePid": [price_id, ...]
+/* Supplier delivery that is already inside a line's cost (pence), shown in SMR Admin as "incl. £5.48 delivery".
+   We Print Lanyards' checkout charge by quantity, inc VAT (weprintlanyards/NOTES.md, 1 Dec; same as wpl_lanyards.py). */
+function shop_sup_delivery(string $sup, int $qty): int {
+    if ($sup !== 'WPL') return 0;
+    return $qty <= 10 ? 367 : ($qty <= 1000 ? 548 : ($qty <= 2500 ? 1037 : 1525));
+}
+/* Ready-made items (owner 1 Dec: ready-made lanyards, NHS lanyards, card holders, badge reels): index.json "noart": 1.
+   Nothing is printed, so the line needs no artwork or proof and goes straight to "to place". */
+function shop_noart(string $pid): bool {
+    static $N = null;
+    if ($N === null) { $N = []; $j = shop_read_json('index.json'); foreach (($j['products'] ?? []) as $e) if (!empty($e['noart'])) $N[$e['id']] = 1; }
+    return isset($N[$pid]);
+}
 function shop_hidden_pids(): array {
     static $H = null;
     if ($H === null) { $j = shop_read_json('index.json'); $H = array_fill_keys(array_map('strval', (array) ($j['hidePid'] ?? [])), 1); }
@@ -551,6 +566,8 @@ function shop_create(array $in, int $now = 0): array {
     foreach ($Q['lines'] as $i => $q) {
         $l = $lines[$i];
         $mode = in_array($l['artMode'] ?? '', ['upload', 'later', 'design'], true) ? $l['artMode'] : 'later';
+        if (shop_noart((string) $q['pid'])) $mode = 'none';   // ready-made (lanyards & ID): nothing to print, so no artwork or proof
+        elseif ($mode === 'none') $mode = 'later';
         $files = []; $hashes = [];
         foreach (array_slice((array) ($l['uploads'] ?? []), 0, 10) as $uid) {
             $u = shop_upload_claim((string) $uid, $oid, $dir);
@@ -570,7 +587,7 @@ function shop_create(array $in, int $now = 0): array {
             'print' => shop_print_plan($pr['print'] ?? null)] : [];
         $print = shop_print_file($l, $proof, $files, $oid, $dir);
         $brief = is_array($l['brief'] ?? null) ? array_map(function ($v) { return is_string($v) ? mb_substr($v, 0, 2000) : (is_array($v) ? array_slice($v, 0, 20) : $v); }, array_slice($l['brief'], 0, 30)) : [];
-        $st = $mode === 'design' ? 'design' : ($mode === 'later' ? 'art' : (($proof['status'] ?? '') === 'approved' ? 'to_place' : 'proof'));
+        $st = $mode === 'none' ? 'to_place' : ($mode === 'design' ? 'design' : ($mode === 'later' ? 'art' : (($proof['status'] ?? '') === 'approved' ? 'to_place' : 'proof')));
         $pdo->prepare('INSERT INTO shop_lines (order_id, n, pid, name, sel, spec, qty, supplier, price_id, days, cutoff, cost, sell, arrive, deadline, art_mode, files, art_hash, proof, brief, status, updated, print_file)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$oid, $i + 1, $q['pid'], $q['name'], json_encode($q['sel']), $q['spec'], $q['qty'], $q['supplier'], $q['price_id'], $q['days'],
             $q['cutoff'], $q['cost'], $q['sell'], $q['arrive'], $q['deadline'], $mode, json_encode($files), implode(',', $hashes), json_encode($proof), json_encode($brief), $st, $now, json_encode((object) $print)]);
@@ -1044,7 +1061,7 @@ function shop_line_row(array $l): array {
     $sel = json_decode($l['sel'], true) ?: [];
     return ['id' => (int) $l['id'], 'n' => (int) $l['n'], 'pid' => $l['pid'], 'name' => $l['name'], 'sel' => $sel, 'spec' => $l['spec'], 'qty' => (int) $l['qty'],
         'supplier' => $l['supplier'], 'supplier_name' => SHOP_SUPPLIERS[$l['supplier']]['name'] ?? $l['supplier'], 'supplier_site' => SHOP_SUPPLIERS[$l['supplier']]['site'] ?? '',
-        'price_id' => $l['price_id'], 'days' => (int) $l['days'], 'cutoff' => (float) $l['cutoff'], 'cost' => (int) $l['cost'], 'sell' => (int) $l['sell'], 'arrive' => $l['arrive'], 'new_arrive' => $l['new_arrive'],
+        'price_id' => $l['price_id'], 'days' => (int) $l['days'], 'cutoff' => (float) $l['cutoff'], 'cost' => (int) $l['cost'], 'sup_del' => shop_sup_delivery((string) $l['supplier'], (int) $l['qty']), 'sell' => (int) $l['sell'], 'arrive' => $l['arrive'], 'new_arrive' => $l['new_arrive'],
         'deadline' => (int) $l['deadline'], 'sup_cut' => shop_line_sup_cut($l), 'next' => in_array($l['status'], ['art', 'proof', 'design'], true) && (int) $l['deadline'] <= now() ? (function ($w) { return ['deadline' => $w['deadline'], 'arrive' => $w['key'], 'sup_cut' => $w['sup_cut']]; })(shop_line_when($l)) : null, 'buffer' => shop_buffer((string) $l['supplier']), 'held' => in_array($l['status'], ['art', 'proof'], true) ? (int) shop_kv('aphold-' . $l['id'], '0') : 0, 'art_mode' => $l['art_mode'], 'files' => json_decode($l['files'], true) ?: [], 'print_file' => json_decode((string) ($l['print_file'] ?? '{}'), true) ?: null, 'proof' => json_decode($l['proof'], true) ?: [], 'brief' => json_decode($l['brief'], true) ?: [],
         'status' => $l['status'], 'status_label' => SHOP_LINE_ST[$l['status']] ?? $l['status'], 'sup_no' => $l['sup_no'], 'sup_at' => (int) $l['sup_at'], 'sup_paid' => (int) $l['sup_paid'],
         'tracking' => $l['tracking'], 'notes' => $l['notes']];

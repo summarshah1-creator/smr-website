@@ -152,6 +152,7 @@ async function product(id) {
 // second pictures: our 3D render beside the real-life photo (img/p-<id>-3d.webp)
 const ALT_IMG = Object.fromEntries(['printed-t-shirts', 'branded-clothing-hoodies-sweatshirts-fle', 'lanyards', 'cushions', 'cube-seats', 'roller-banners', 'flags', 'exhibition-stands', 'printed-umbrellas', 'printed-water-bottles', 'compliment-slips', 'presentation-folders', 'letterheads', 'perfect-bound-booklets', 'caf-barrier-banners', 'crowd-barrier-covers', 'diaries', 'heras-fence-covers', 'magnetic-signs', 'usb-sticks', 'partition-screens', 'snap-frames', 'printed-parasols', 'parasol-bases', 'wireless-chargers', 'desk-planners', 'ice-scrapers', 'bag-toppers', 'bottle-neck-tags', 'boxes-with-handles', 'belly-bands', 'box-sleeves', 'pillow-boxes', 'coffee-cup-sleeves', 'magnetic-calendars', 'flyers', 'business-cards', 'postcards', 'greeting-cards', 'posters', 'pvc-banners', 'menus', 'perforated-leaflets-sheets', 'loyalty-cards', 'bookmarks', 'christmas-cards', 'door-hangers', 'gift-vouchers', 'invitations', 'mouse-mats', 'notepads', 'rsvp-cards', 'save-the-date-cards', 'place-cards', 'selfie-frames', 'strut-cards', 'wall-calendars', 'desk-calendars', 'wall-planners', 'envelopes', 'rigid-signs-foamex-foam-board-correx-alu', 'a-boards', 'correx-a-boards', 'light-boxes', 'printed-bags', 'bollard-covers', 'table-talkers'].map(k => [k, [k + '-3d']]));
 // branded chairs: the four chair styles as extra pictures (owner: never a person sitting in a chair)
+ALT_IMG['custom-printed-lanyards'] = ['lanyards-3d'];
 ALT_IMG['branded-chairs'] = ['branded-chairs-deck', 'branded-chairs-deck-arms', 'branded-chairs-alu', 'branded-chairs-director'];
 ALT_IMG['power-banks'] = ['power-banks-all', 'power-banks-4000-red', 'power-banks-2200-red', 'power-banks-1200-red', 'power-banks-wheat-straw', 'power-banks-biodegradable'];
 // one picture per fabric colour (owner 30 Nov): img/p-<id>-c-<colour-slug>.webp, made from the owner's own photos;
@@ -161,7 +162,7 @@ const colourImg = (id, sel) => { const m = COLOUR_IMG[id]; if (!m || !sel) retur
 // size listings (A5 Flyers, A4 Tri-Fold Leaflets…) show their base product's photo/render, not a drawn flat sheet (owner 30 Nov)
 const imgOf = p => p.img || (p.base && INDEX && (INDEX.products.find(x => x.id === p.base) || {}).img) || null;
 // Homepage (owner 30 Nov): each category tile shows a realistic photo of that category's products (img/cat-<slug>.webp)
-const CAT_IMG = { 'Flyers & leaflets': 'flyers-leaflets', 'Folded leaflets': 'folded-leaflets', 'Booklets & brochures': 'booklets-brochures', 'Business cards': 'business-cards', 'Stationery': 'stationery', 'Cards & invitations': 'cards-invitations', 'Posters': 'posters', 'Large format & banners': 'large-format-banners', 'Signs & boards': 'signs-boards', 'Stickers & labels': 'stickers-labels', 'Menus & hospitality': 'menus-hospitality', 'Packaging': 'packaging', 'Event & table': 'event-table', 'Promotional & clothing': 'promotional-clothing' };
+const CAT_IMG = { 'Lanyards & ID': 'lanyards-id', 'Flyers & leaflets': 'flyers-leaflets', 'Folded leaflets': 'folded-leaflets', 'Booklets & brochures': 'booklets-brochures', 'Business cards': 'business-cards', 'Stationery': 'stationery', 'Cards & invitations': 'cards-invitations', 'Posters': 'posters', 'Large format & banners': 'large-format-banners', 'Signs & boards': 'signs-boards', 'Stickers & labels': 'stickers-labels', 'Menus & hospitality': 'menus-hospitality', 'Packaging': 'packaging', 'Event & table': 'event-table', 'Promotional & clothing': 'promotional-clothing' };
 // Homepage best sellers: a realistic photo in place of a plain render, home page only (img/p-<id>-home.webp)
 const HOME_IMG = new Set(['appointment-cards', 'booklets', 'caf-barrier-banners', 'certificates', 'custom-packaging-boxes', 'diaries', 'exhibition-replacement-graphics', 'fabric-displays', 'light-boxes', 'mouse-mats', 'ncr-pads', 'new-address-cards', 'notebooks', 'paper-bags', 'paper-cups', 'partition-screens', 'perforated-leaflets-sheets', 'personalised-keyrings', 'pizza-boxes', 'placemats', 'printed-bags', 'save-the-date-cards', 'snap-frames', 'stickers-labels', 'tickets', 'wall-calendars', 'window-clings-stickers', 'wire-bound-booklets', 'wireless-chargers', 'wrapping-paper']);
 const pimg = (p, size = 400) => imgOf(p) ? `src="img/p-${imgOf(p)}.webp?v=${window.SHOP_BUILD || 1}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(p.id)}" data-size="${size}"`;
@@ -328,7 +329,8 @@ function cdText(ms, f) { const m = Math.max(0, Math.floor(ms / 6e4)), h = Math.f
 setInterval(() => { document.querySelectorAll('.cd[data-dl]').forEach(el => { const ms = +el.dataset.dl - lnow(); if (ms <= 0) { el.removeAttribute('data-dl'); routeTo && routeTo(); } else el.textContent = cdText(ms, el.dataset.for); }); }, 30000);
 const TEAM_CHECK = 'One of our team checks every file before it goes to print.';   // owner-approved wording (30 Nov)
 // a basket line whose date counts from a later approval (artwork after ordering, design service, or a file not approved yet)
-const fromApproval = l => l.artMode === 'later' || l.artMode === 'design' || !l.art || !(l.proof && l.proof.status === 'approved');
+const noArt = pid => !!(INDEX && INDEX.products.some(x => x.id === pid && x.noart));   // ready-made (owner 1 Dec: lanyards & ID): no artwork, no proof
+const fromApproval = l => l.artMode !== 'none' && (l.artMode === 'later' || l.artMode === 'design' || !l.art || !(l.proof && l.proof.status === 'approved'));
 // "Often ordered with": by product id first, then by category
 const ALSO = { 'flyers': ['business-cards', 'posters', 'roller-banners'], 'business-cards': ['flyers', 'letterheads', 'compliment-slips'], 'menus': ['table-talkers', 'flyers', 'business-cards'],
   'table-talkers': ['menus', 'posters', 'stickers-labels'], 'roller-banners': ['pvc-banners', 'flyers', 'business-cards'], 'pvc-banners': ['roller-banners', 'flyers', 'posters'],
@@ -367,7 +369,7 @@ function lineSpec(l) { let sd = 0; const d = colDef(l.pid, l.sel); return Object
 // owner 30 Nov: customer-facing names for supplier values everywhere (index.json display._all.labels, e.g. "C-fold (roll fold)" reads "Tri-fold")
 function vlabel(o, v, dflt) { const L = INDEX && INDEX.display && INDEX.display._all && INDEX.display._all.labels; return (L && L[o] && L[o][v]) || (dflt ? dflt(v) : v); }   // QA 30 Nov: no '—' or repeated 'Standard' in the spec line
 /* ---------------- views ---------------- */
-const CAT_ORDER = ['Flyers & leaflets', 'Folded leaflets', 'Booklets & brochures', 'Order of service', 'Business cards', 'Stationery', 'Cards & invitations', 'Posters', 'Large format & banners', 'Signs & boards', 'Stickers & labels', 'Menus & hospitality', 'Packaging', 'Event & table', 'Promotional & clothing'];
+const CAT_ORDER = ['Flyers & leaflets', 'Folded leaflets', 'Booklets & brochures', 'Order of service', 'Business cards', 'Stationery', 'Cards & invitations', 'Posters', 'Large format & banners', 'Signs & boards', 'Stickers & labels', 'Menus & hospitality', 'Packaging', 'Event & table', 'Lanyards & ID', 'Promotional & clothing'];
 function catList(ix) { const n = {}; ix.shown.forEach(p => [p.cat, ...(p.xcat || [])].forEach(c => n[c] = (n[c] || 0) + 1)); return Object.keys(n).sort((a, b) => (CAT_ORDER.indexOf(a) + 1 || 99) - (CAT_ORDER.indexOf(b) + 1 || 99)).map(c => ({ c, n: n[c] })); }
 const catSlug = c => encodeURIComponent(c);
 function searchBox(v = '') { return `<form class="psearch" role="search" onsubmit="return false"><label for="psq" class="vh">Search products</label><input id="psq" type="search" placeholder="Search ${INDEX ? INDEX.shown.length : ''} products" value="${esc(v)}" autocomplete="off"></form>`; }
@@ -486,7 +488,7 @@ function soonHTML(list) {
 }
 async function viewProducts(cat, q0 = '') {
   const ix = await index(); cat = cat ? decodeURIComponent(cat) : '';
-  const list = ix.shown.filter(p => inCat(p, cat)).sort((a, b) => (cat ? (a.cat !== cat) - (b.cat !== cat) : 0) || (b.img ? 1 : 0) - (a.img ? 1 : 0) || a.name.localeCompare(b.name));
+  const list = ix.shown.filter(p => inCat(p, cat)).sort((a, b) => (cat ? (a.cat !== cat) - (b.cat !== cat) : 0) || (a.ord || 99) - (b.ord || 99) || (b.img ? 1 : 0) - (a.img ? 1 : 0) || a.name.localeCompare(b.name));
   const CL = catList(ix);
   // listings with a group (Flyers by size, Half fold leaflets…) show under headings, in the order they're listed
   const gl = cat && list.some(p => p.grp), gcat = g => ix.shown.find(p => p.grp === g).cat;
@@ -571,7 +573,7 @@ async function viewProduct(id, q = '') {
   const DSP = (INDEX.display || {})[id] || {}, DHV = DSP.hideVals || {};   // owner 30 Nov: how supplier options are laid out (labels, finishes, hidden values)
   const keys = allKeys.filter(k => FOS.every(o => LST.fix[o].includes(k[p.opts.indexOf(o)])) && !isHeld(k) && !Object.entries(DHV).some(([o, vs]) => vs.includes(k[p.opts.indexOf(o)])));
   const DK = LST ? LST.id : id, LEDE = (DESC && DESC[DK] && DESC[DK].line) || BLURB;   // owner 30 Nov: every product has its own one-line description
-  const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: ART[id] && ART[id].art && ART[id].art.logo ? LOGO_PROOF() : null, artMode: 'upload', scene: 0, brief: {} };
+  const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: ART[id] && ART[id].art && ART[id].art.logo ? LOGO_PROOF() : null, artMode: noArt(id) ? 'none' : 'upload', scene: 0, brief: {} };
   if (PENDING_DESIGN === id) { st.artMode = 'design'; PENDING_DESIGN = null; }
   // default selection
   const pref = PREFER_BY[id] || [];
@@ -845,7 +847,7 @@ async function viewProduct(id, q = '') {
         <div class="main" id="g-main"></div>
         <div class="thumbs" id="g-thumbs"></div>
         <div class="gbuy">${cur ? `<div><b class="gp">${money(capSell(cur, eff(cur).c))}</b> <span>${st.qty.toLocaleString('en-GB')} ${esc(unitName(LST ? { id: p.id, name: NAME } : p, st))}</span>${W ? `<small>Arrives <b>${fmtD(W.arrive)}</b> · approve by ${fmtDeadline(W.deadline, true)}</small>` : ''}</div><button class="btn green" type="button" data-add>${ED ? 'Update basket' : 'Add to basket'}</button>` : ''}</div>
-        <div class="see">${MOCKUP_ON && (SCENES_FOR[id] || p.scene) ? '<b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>' : '<b>Check your design</b><p>Upload your design below. We check it in a few seconds and show you a proof to approve.</p>'}
+        <div class="see"${st.artMode === 'none' ? ' style="display:none"' : ''}>${MOCKUP_ON && (SCENES_FOR[id] || p.scene) ? '<b>See it in action</b><p>Upload your design below and it appears on the real product straight away.</p>' : '<b>Check your design</b><p>Upload your design below. We check it in a few seconds and show you a proof to approve.</p>'}
           <button class="btn small ghost" id="go-upload" type="button">Upload my design</button>
           ${MOCKUP_ON && st.art && st.art.img ? '<button class="btn small" id="dl-mock" type="button" style="margin-left:6px">Download mock-up</button>' : ''}</div>
       </div>
@@ -873,6 +875,7 @@ async function viewProduct(id, q = '') {
         <div class="desc">${productInfo(p, st.sel, mm)}</div>
       </div>
     </div>`;
+    if (st.artMode === 'none') orderWords(app);   // ready-made: nothing to approve, so the deadlines are order-by times
     // gallery: one scene that matches the selection
     const gm = $('#g-main'), th = $('#g-thumbs'); th.hidden = true;
     let scene = (SCENES_FOR[id] || (() => p.scene || null))(st.sel);
@@ -940,6 +943,7 @@ async function viewProduct(id, q = '') {
   }
   function artBox() {
     const m = st.artMode, A = st.art;
+    if (m === 'none') return `<div class="art-box" id="artbox"><h3>No artwork needed</h3><p class="team-chk">These come ready-made, exactly as described, so there’s nothing to upload or approve. Your delivery date counts from when you order.</p></div>`;
     if (isLogo(p.id)) return logoBox(st);
     return `<div class="art-box" id="artbox"><h3>Your artwork</h3><p class="team-chk">${TEAM_CHECK}</p>
       <label class="radio ${m === 'upload' ? 'on' : ''}"><input type="radio" name="am" value="upload" ${m === 'upload' ? 'checked' : ''}><div><b>Upload my design now</b><span>PDF, JPG or PNG. We check it in a few seconds and show you a proof to approve, with a free spelling &amp; grammar check.</span></div></label>
@@ -1082,7 +1086,7 @@ function tplFor(pid, sel) {
 window.tplFor = tplFor;
 const fmm = v => (Math.round(v * 10) / 10).toLocaleString('en-GB');
 /* logo-type promo items (pens, mugs, caps…): no template, the customer sends a logo and we send a proof (owner rule 30 Nov) */
-const LOGO_PIDS = ['promotional-pens', 'usb-sticks', 'power-banks', 'caps-hats', 'printed-umbrellas', 'branded-chairs', 'sunglasses', 'lanyards', 'printed-water-bottles', 'cushions', 'cube-seats', 'wireless-chargers', 'ice-scrapers', 'printed-t-shirts', 'branded-clothing-hoodies-sweatshirts-fle', 'personalised-keyrings', 'printed-mugs-tumblers', 'printed-bags', 'paper-bags'];
+const LOGO_PIDS = ['promotional-pens', 'usb-sticks', 'power-banks', 'caps-hats', 'printed-umbrellas', 'branded-chairs', 'sunglasses', 'lanyards', 'custom-printed-lanyards', 'printed-water-bottles', 'cushions', 'cube-seats', 'wireless-chargers', 'ice-scrapers', 'printed-t-shirts', 'branded-clothing-hoodies-sweatshirts-fle', 'personalised-keyrings', 'printed-mugs-tumblers', 'printed-bags', 'paper-bags'];
 const isLogo = pid => LOGO_PIDS.includes(pid) || !!(TPL && TPL._logo && TPL._logo.includes(pid));
 const LOGO_EXT = /\.(ai|eps|pdf|svg|png|jpe?g)$/i, LOGO_ACCEPT = '.ai,.eps,.pdf,.svg,.png,.jpg,.jpeg,application/pdf,image/svg+xml,image/png,image/jpeg,application/postscript,application/illustrator';
 const LOGO_PROOF = () => ({ status: 'proofFirst', logo: true, at: new Date().toISOString() });
@@ -1130,6 +1134,7 @@ function logoBox(st) {
 }
 const WA_TPL = (p, size) => askHref('Artwork template: ' + p.name, `Hi SMR, please can you send me the artwork template for ${p.name}${size ? ' (' + size + ')' : ''}?`);
 function tplGuide(p, sel) {
+  if (noArt(p.id)) return ' ';   // ready-made: no artwork guide or template
   if (isLogo(p.id)) return logoGuide(p, sel);
   const t0 = tplFor(p.id, sel), t = t0 && t0.trim_mm ? t0 : null, size = (t && t.title) || sel.Size || sel['Flat size'] || '';
   const tips = '<p class="tg-s">PDF is best. JPG and PNG work at 300 dpi at the printed size. Use CMYK colours where you can. We check your file as soon as you upload it and show you a proof. Nothing is printed until you approve it.</p>';
@@ -1191,7 +1196,7 @@ async function addSaved(lines, why) {
       if (LS && Object.entries(LS.fix).some(([o, a]) => !a.includes(l.sel[o]))) { gone.push(l.name); continue; }
       const key = p.opts.map(o => l.sel[o]).join('|'), ent = (p.prices[key] || {})[l.qty];
       if (!ent || !ent.length) { gone.push(l.name); continue; }
-      basket.push({ id: Math.random().toString(36).slice(2, 10), pid: p.id, ...(LS ? { listing: LS.id } : {}), name: LS ? LS.name : p.name, img: p.img, sel: { ...l.sel }, qty: +l.qty, days: '2999-12-31', entries: ent, artMode: 'later' });
+      basket.push({ id: Math.random().toString(36).slice(2, 10), pid: p.id, ...(LS ? { listing: LS.id } : {}), name: LS ? LS.name : p.name, img: p.img, sel: { ...l.sel }, qty: +l.qty, days: '2999-12-31', entries: ent, artMode: noArt(p.id) ? 'none' : 'later' });
       added++;
     } catch (e) { gone.push(l.name); }
   }
@@ -1249,9 +1254,9 @@ function viewBasket() {
   const arrive = new Date(Math.max(...P.map(p => p.arrive)));
   const deadline = new Date(Math.min(...basket.map((l, i) => when(R.pick[i]).deadline)));
   app.innerHTML = `<div class="center"><h1>Your basket</h1></div>
-  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img ${l.img ? `src="img/p-${l.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(l.pid)}" data-size="160"`} alt=""><div><b>${esc(lineTitle(l))}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · ${fromApproval(l) ? `delivery from approval: ${fmtD(lineArrive(R, i))} if you approve by ${fmtDeadline(when(R.pick[i]).deadline)}` : `arrives ${fmtD(lineArrive(R, i))}<br><span class="abd">Approve by ${fmtDeadline(when(R.pick[i]).deadline)} to keep this date</span>`} ${countdown(when(R.pick[i]).deadline, lineArrive(R, i))}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
+  <div class="two"><div><div class="lines">${basket.map((l, i) => `<div class="line"><img ${l.img ? `src="img/p-${l.img}.webp"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-thumb="${esc(l.pid)}" data-size="160"`} alt=""><div><b>${esc(lineTitle(l))}</b><div class="spec">${esc(lineSpec(l))}<br>${l.qty.toLocaleString('en-GB')} · ${fromApproval(l) ? `delivery from approval: ${fmtD(lineArrive(R, i))} if you approve by ${fmtDeadline(when(R.pick[i]).deadline)}` : `arrives ${fmtD(lineArrive(R, i))}<br><span class="abd">${l.artMode === 'none' ? 'Order' : 'Approve'} by ${fmtDeadline(when(R.pick[i]).deadline)} to keep this date</span>`} ${countdown(when(R.pick[i]).deadline, lineArrive(R, i))}${bundled(R, i) ? '<br><span class="bok">Bundle deal applied ✓</span>' : ''}</div>${lineArt(l, i)}
       <div class="acts"><button type="button" data-edit="${i}">Change</button><button type="button" data-rm="${i}">Remove</button></div></div><div class="lp">${money(lp(i))}${l.qty > 1 ? `<small>${each(lp(i), l.qty)}</small>` : ''}</div></div>`).join('')}</div>
-      ${basket.some(l => l.artMode !== 'design' && !isLogo(l.pid)) ? designTile('basket').replace('</div></aside>', `<div class="dt-b">${basket.map((l, i) => l.artMode !== 'design' && !isLogo(l.pid) ? `<button type="button" class="btn small ghost" data-wantdesign="${i}">Design for ${esc(l.name)}</button>` : '').join('')}</div></div></aside>`) : ''}
+      ${basket.some(l => l.artMode !== 'design' && l.artMode !== 'none' && !isLogo(l.pid)) ? designTile('basket').replace('</div></aside>', `<div class="dt-b">${basket.map((l, i) => l.artMode !== 'design' && l.artMode !== 'none' && !isLogo(l.pid) ? `<button type="button" class="btn small ghost" data-wantdesign="${i}">Design for ${esc(l.name)}</button>` : '').join('')}</div></div></aside>`) : ''}
       ${alsoBlock([...new Set(basket.map(l => l.pid))], 'Often ordered with')}
       <p class="center" style="margin-top:16px"><a href="#/products">Continue shopping</a></p></div>
     <aside class="sum"><h2>Order summary</h2>
@@ -1287,6 +1292,7 @@ function viewBasket() {
   };
 }
 function lineArt(l, i) {
+  if (l.artMode === 'none') return `<div class="la ok"><div><span class="pc-s ok">✓ No artwork needed</span><span class="pc-n">Ready-made, sent as described.</span></div></div>`;
   if (isLogo(l.pid) && l.artMode !== 'design') return !l.art || l.artMode === 'later'
     ? `<div class="la"><div><span class="pc-s send">Logo: send after ordering</span><span class="pc-n">Or add it now. We’ll send you a proof before anything is made.</span><label class="btn small ghost">Upload logo<input type="file" class="sr" multiple accept="${LOGO_ACCEPT}" data-lup="${i}"></label></div></div>`
     : `<div class="la send">${l.art.thumb ? `<img src="${l.art.thumb}" alt="">` : ''}<div><span class="pc-s send">✓ Logo received</span><span class="pc-n">${esc(l.art.name)} · we’ll send you a proof before anything is made</span></div></div>`;
@@ -1324,6 +1330,8 @@ async function lineUpload(i, files) {
   Proof.spell(A.job, { product: l.name, size: l.sel.Size || l.sel['Flat size'] || '' }, () => A.job._rerender && A.job._rerender());
   setTimeout(() => lineProof(i), 50);
 }
+// ready-made items on the product page: "approve by" becomes "order by" (there’s nothing to approve)
+function orderWords(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (/approve/i.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\bApprove by\b/g, 'Order by').replace(/\bapprove by\b/g, 'order by').replace(/\bApprove later\b/g, 'Order later').replace(/\bif you approve\b/g, 'if you order').replace('for orders with artwork approved by the time shown', 'for orders placed by the time shown').replace('dates depend on your artwork being approved by the time shown', 'dates depend on ordering by the time shown'); }
 const proofDone = l => l.artMode !== 'upload' || !l.art || (l.proof && ['approved', 'fix', 'proofFirst'].includes(l.proof.status));
 /* ---------- checkout ---------- */
 const STEPS = ['Your details', 'Delivery', 'Billing', 'Review & pay'];
@@ -1376,7 +1384,7 @@ function summaryAside() {
 }
 function review(f) {
   const a = p => [f[p + 'line1'], f[p + 'line2'], f[p + 'town'], (f[p + 'postcode'] || '').toUpperCase()].filter(Boolean).map(esc).join(', ');
-  const needArt = basket.some(l => l.artMode !== 'upload' || !l.art || (l.proof && l.proof.status !== 'approved'));
+  const needArt = basket.some(l => l.artMode !== 'none' && (l.artMode !== 'upload' || !l.art || (l.proof && l.proof.status !== 'approved')));
   const waiting = basket.filter(l => !proofDone(l));
   return `<h2>Check and pay</h2>
   <div class="panel" style="padding:12px 14px"><b>${esc(f.first)} ${esc(f.last)}</b>${f.company ? ' · ' + esc(f.company) : ''}<br>${esc(f.email)} · ${esc(f.phone)} <a href="#/checkout/1">Change</a></div>
@@ -1430,12 +1438,12 @@ function viewOrder(no) {
   const o = store.get('orders', []).find(x => x.no === no);
   if (!o && window.SHOP_SERVER) { viewServerOrder(no); return; } //LIVE order
   if (!o) { app.innerHTML = '<div class="empty"><h1>Order not found</h1></div>'; return; }
-  const allOK = o.lines.every(l => l.artMode === 'upload' && l.proof && l.proof.status === 'approved');
+  const allOK = o.lines.every(l => l.artMode === 'none' || (l.artMode === 'upload' && l.proof && l.proof.status === 'approved'));
   const steps = allOK ? [['Order received', 'Thank you. We’ve emailed your confirmation.', 1], ['Proof approved', 'You approved your proof' + (o.lines.length > 1 ? 's' : '') + ' before paying, so your order goes straight into production.', 1], ['Printing', 'Your order goes to print.', 0], ['Dispatched', 'You get a tracking link by email.', 0], ['Delivered', '', 0]]
     : [['Order received', 'Thank you. We’ve emailed your confirmation.', 1], ['Artwork check', 'We check your file and fix anything you asked us to.', 0], ['Proof to approve', 'We email you a proof link. Nothing prints until you approve it, and your delivery date starts from then.', 0], ['Printing', 'Your order goes to print once approved.', 0], ['Dispatched', 'You get a tracking link by email.', 0], ['Delivered', '', 0]];
   app.innerHTML = `<div class="center"><span class="eyebrow">Order ${esc(o.no)}${o.test ? ' · test' : ''}</span><h1>Thank you, ${esc(o.customer.first)}</h1><p class="lede">Your order is in. Here’s what happens next.</p></div>
   <div class="two"><div class="panel"><ol style="padding-left:20px;margin:0">${steps.map(s => `<li style="margin:0 0 12px;${s[2] ? '' : 'color:var(--mut)'}"><b>${s[0]}</b>${s[1] ? '<br><span style="font-size:14px">' + s[1] + '</span>' : ''}</li>`).join('')}</ol>
-  ${o.lines.some(l => l.artMode !== 'upload' || !l.art) ? '<p class="note">We’ll email you a link to upload your artwork or to start your design.</p>' : ''}
+  ${o.lines.some(l => l.artMode !== 'none' && (l.artMode !== 'upload' || !l.art)) ? '<p class="note">We’ll email you a link to upload your artwork or to start your design.</p>' : ''}
   ${o.lines.filter(l => l.proof && l.proof.status === 'approved').map(l => `<p style="font-size:14px;color:var(--ink2)">${esc(l.name)}: proof approved by ${esc(l.proof.by)} on ${new Date(l.proof.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. Reference ${esc((l.proof.hash || '').slice(0, 12))}.</p>`).join('')}
   <p style="font-size:14px;color:var(--ink2)">Your invoice is emailed to ${esc(o.customer.email)} and you can download it from your order link.</p></div>
   <aside class="sum"><h3>Order summary</h3>${o.lines.map(l => `<div class="r"><span>${esc(lineTitle(l))} ×${l.qty.toLocaleString('en-GB')}</span><span>${money(sell(l.cost))}</span></div>`).join('')}<div class="r"><span>Delivery</span><span>${o.deliveryCost ? money(sell(o.deliveryCost)) : 'Free'}</span></div></aside></div>

@@ -555,6 +555,35 @@ ok(shop_cfg_public()['contact']['whatsapp'] === '07123456789', '...and the shop 
 $cc['contact'] = ['whatsapp' => '', 'phone' => '', 'email' => 'summar@smrgraphics.co.uk']; shop_cfg_save($cc);
 ok($noNum(implode(' ', shop_msg($co, 'remind'))), 'blank again = hidden again');
 
+section('Lanyards & ID (We Print Lanyards, owner 1 Dec)');
+ok(shop_product('lanyards') === null && shop_entries('lanyards', ['Type' => 'Fabric Lanyards'], 250) === null, 'old lanyards are gone: not priced or orderable');
+$cm = function ($es, $d) { foreach ((array) $es as $e) if ((int) $e[0] === $d) return (float) $e[1]; return null; };
+$c20 = shop_entries('custom-printed-lanyards', ['Width' => '20 mm'], 25);
+ok($c20 && $cm($c20, 7) !== null && abs($cm($c20, 7) - 66.98) < .005 && $e1 !== null, 'custom 20 mm x25 standard cost = 25 x £2.46 + £5.48 delivery = £66.98');
+ok($cm($c20, 4) !== null && $cm($c20, 4) > $cm($c20, 7), 'express dearer than standard at the same quantity');
+$c1 = shop_entries('custom-printed-lanyards', ['Width' => '20 mm'], 1);
+ok($c1 && abs($cm($c1, 7) - (4.80 + 3.67)) < .005, 'a single 20 mm lanyard: £4.80 + £3.67 delivery');
+$c15 = shop_entries('custom-printed-lanyards', ['Width' => '15 mm'], 100);
+ok($c15 && abs($cm($c15, 7) - 167.48) < .005, 'cost includes delivery: 15 mm x100 = 100 x £1.62 + £5.48');
+ok(shop_entries('custom-printed-lanyards', ['Width' => '15 mm'], 10) === null && shop_entries('custom-printed-lanyards', ['Width' => '25 mm'], 50) === null, 'supplier minimums kept (15 mm from 25, 25 mm from 100)');
+$c25 = shop_entries('custom-printed-lanyards', ['Width' => '25 mm'], 100);
+ok($c25 && count(array_filter($c25, function ($e) { return (int) $e[0] !== 7; })) === 0, '25 mm has no express');
+$lf = json_decode(shop_pub_json('c-lanyards-id.json') ?? '', true); $raw = json_decode(preg_replace('/^<\?php exit; \?>\n/', '', file_get_contents($data . '/c-lanyards-id.json.php')), true);
+$ids = []; array_walk_recursive($raw, function ($v) use (&$ids) { if (is_string($v) && strpos($v, 'WPL-') === 0) $ids[] = $v; });
+$days = []; foreach ($raw['custom-printed-lanyards']['prices'] as $r) foreach ($r as $es) foreach ($es as $e) $days[(int) $e[0]] = 1;
+ok(count($ids) > 300 && !preg_grep('/-V-/', $ids) && array_keys($days) == [4, 7], 'no saver (10-day) entries: custom lanyards come as express or standard only');
+ok($lf && $leak(json_encode($lf)) === '', 'Lanyards & ID file: no supplier names or codes served');
+$rm = shop_entries('ready-made-lanyards', ['Wording' => 'Staff', 'Colour' => '—'], 50);
+ok($rm && abs((float) $rm[0][1] - 47.48) < .005 && (int) $rm[0][0] === 7, 'ready-made: 50 staff lanyards cost 50 x £0.84 + £5.48 = £47.48, 7 working days');
+$ch = shop_entries('id-card-holders', ['Holder' => 'Open faced, landscape', 'Colour' => '—'], 100);
+ok($ch && abs((float) $ch[0][1] - 28.28) < .005, 'card holders: 100 open faced = 100 x £0.228 + £5.48 = £28.28');
+$Ql = shop_quote([['pid' => 'ready-made-lanyards', 'sel' => ['Wording' => 'Staff', 'Colour' => '—', 'Chosen colour' => 'Royal Blue'], 'qty' => 50], ['pid' => 'badge-reels', 'sel' => ['Type' => 'Badge reel (metal clip)', 'Colour' => '—', 'Chosen colour' => 'White'], 'qty' => 25]], '', $NOW);
+ok($Ql && $Ql['lines'][0]['sell'] > 4748 && $Ql['lines'][1]['sell'] > $Ql['lines'][1]['cost'], 'ready-made + reel priced with the usual markup over cost');
+$bad = null; try { shop_quote([['pid' => 'ready-made-lanyards', 'sel' => ['Wording' => 'First Aid', 'Colour' => '—', 'Chosen colour' => 'Royal Blue'], 'qty' => 5]], '', $NOW); } catch (Throwable $e) { $bad = $e->getMessage(); }
+ok($bad !== null, 'a colour the item is not listed in is refused');
+ok(shop_noart('badge-reels') && shop_noart('id-card-holders') && !shop_noart('custom-printed-lanyards'), 'ready-made items need no artwork; custom lanyards do');
+ok(shop_sup_delivery('WPL', 25) === 548 && shop_sup_delivery('WPL', 5000) === 1525 && shop_sup_delivery('IP', 25) === 0, 'SMR Admin shows the lanyard delivery inside the cost');
+
 section('Tick');
 $log = shop_tick();
 ok(is_array($log), 'tick runs (' . implode('; ', $log) . ')');
