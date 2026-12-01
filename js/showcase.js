@@ -16,9 +16,9 @@ const SHOW=[
   ['New item alerts','Launch a new drink and every member sees it first, right on the home screen.'],
   ['Join the club','Customers sign up in seconds and get their own Allure card with their name on it.'],
   ['Stamp card & member QR','They show their QR at the till, stamps go on automatically and rewards are ready to use.']]},
- {id:'kaya',name:'Kaya Lounge',type:'Shisha lounge & live sport',ac:'#d4af37',bg:'#0f0d09',clips:[
+ {id:'kaya',name:'Kaya Lounge',type:'Lounge & live sport',ac:'#d4af37',bg:'#0f0d09',clips:[
   ['Live sport on the big screens','Every fight night and big match, with the club badges and kick-off times, so fans know exactly when to come down.'],
-  ['The full menu','Food, drinks and shisha laid out beautifully, so guests know what they want before they arrive.'],
+  ['The full menu','Food and drinks laid out beautifully, so guests know what they want before they arrive.'],
   ['Reviews & finding you','Google reviews build trust, and directions and opening hours get people through the door.']]}
 ];
 const root=document.getElementById('sc');if(!root)return;
