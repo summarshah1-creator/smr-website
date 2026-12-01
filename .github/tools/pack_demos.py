@@ -2,7 +2,8 @@
 """Pack demo apps into demo-data/seed/<slug>.pack.php (a PHP file that exits when requested,
 followed by a ZIP of the app). The host serves static files directly, so app files must never
 sit in the web root as-is. Usage: pack_demos.py <src_root> [slug ...]
-<src_root>/<slug>/ holds the app (index.html at top); <src_root>/_icons/<slug>.webp its icon."""
+<src_root>/<slug>/ holds the app (index.html at top); <src_root>/_icons/<slug>.webp its icon,
+<src_root>/_icons/<slug>-share.png an optional 1200x630 link preview card."""
 import io, json, os, sys, zipfile
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SEED = os.path.join(REPO, 'demo-data', 'seed')
@@ -23,6 +24,8 @@ def pack(src, slug):
                 z.write(p, 'app/' + rel, compress_type=comp)
         icon = os.path.join(src, '_icons', slug + '.webp')
         if os.path.isfile(icon): z.write(icon, 'icon.webp', compress_type=zipfile.ZIP_STORED)
+        share = os.path.join(src, '_icons', slug + '-share.png')  # optional 1200x630 link preview card
+        if os.path.isfile(share): z.write(share, 'share.png', compress_type=zipfile.ZIP_STORED)
     out = os.path.join(SEED, slug + '.pack.php')
     with open(out, 'wb') as fh: fh.write(HEAD + buf.getvalue())
     print(slug, os.path.getsize(out) // 1024, 'KB')

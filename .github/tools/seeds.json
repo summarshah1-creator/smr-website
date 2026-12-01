@@ -574,5 +574,56 @@
    "Case check: visitors answer a few quick questions and get straight through to the right person.",
    "Everything is styled in Gatsby Law's own black and gold, with their real photos."
   ]
+ },
+ {
+  "slug": "fobe",
+  "version": "2026-12-01b",
+  "ver": "1.0",
+  "name": "FOBE Website",
+  "accent": "#00AEEF",
+  "tagline": "The new Friends of Bright Eyes website, with donations, bookings and a staff portal",
+  "description": "Website for Friends of Bright Eyes (FOBE), the Luton charity for children and young adults with SEND and their families: services, SEND Friends events, built-in donations with Gift Aid, fundraising pages, 32 languages, an accessibility menu and a staff portal where every form lands.",
+  "tips": [
+   "A calm, bright homepage in FOBE's own cyan and magenta, with real photos from the centre and the three-spark logo motif.",
+   "The flag button at the top translates the whole site into 32 languages, and the accessibility menu adds calm mode, bigger text, high contrast and easier reading.",
+   "Give takes one-off and monthly gifts in three steps: Apple Pay, Google Pay or card, Direct Debit, and a Gift Aid tick. Example only, no money is taken.",
+   "Fundraise lets supporters start their own page for a campaign, like the Christmas crafts or the Welsh peaks walk, each with its own link.",
+   "SEND Friends events each have their own page with dates, posters and a very easy booking form.",
+   "Parents get one page with SEND contacts, sessions and simple forms with big fields and clear labels.",
+   "Staff login (in the footer) opens the staff portal: every form, booking and gift arrives in one place, with responses, a form builder, events and fundraising pages to approve."
+  ]
+ },
+ {
+  "slug": "fobe-family",
+  "version": "2026-12-01a",
+  "ver": "1.0",
+  "name": "FOBE Family App",
+  "accent": "#EC008C",
+  "tagline": "Bookings, updates, the child Passport and kids’ learning games for FOBE families",
+  "description": "The FOBE family app: parents book sessions, read messages in their own language, manage consent and keep a My FOBE Passport. Each child gets a picture-password space with 12 calm learning and wellbeing games.",
+  "tips": [
+   "It is set up with an example family, the Khans, and their children Adam and Zara. Nothing you change leaves this device.",
+   "Parents can book sessions, read messages from staff (tap to see them in Urdu), and give consent in a couple of taps.",
+   "My FOBE Passport is a 6-step all-about-me form: likes, allergens, medical needs and how to help. Share it with a QR code or print it on A4.",
+   "Each child signs in with a picture password, then sees only the games their parent has switched on.",
+   "The games include My Day, Story Time, First Words, Talk, Count with Dot, Money Shop, Spark Quest, Light Room, Feelings, Move with FOBE, My Garden and Sparks Together. Tap Play to open one, and Back to FOBE app to return.",
+   "Every game has a calm mode, no timers that punish, and a printed fallback for sessions without screens."
+  ]
+ },
+ {
+  "slug": "fobe-game-show",
+  "version": "2026-12-01a",
+  "ver": "1.0",
+  "name": "FOBE Game Show",
+  "accent": "#EC008C",
+  "tagline": "Staff-led team games for the big screen at the FOBE centre",
+  "description": "The FOBE Game Show: whiteboard and TV team games for SEND groups at the centre, run by staff from one laptop, with a host character, calm mode, read-aloud on request and printed cards as a fallback.",
+  "tips": [
+   "Staff run every game from one laptop on the big screen or whiteboard; the children play in teams.",
+   "Pick a game such as Spark Quiz or Spin the Spark, then a question pack about Luton, the centre or feelings.",
+   "Each game has its own character on the staff bar who reacts as teams score, and pops up big for a team win.",
+   "Settings add calm mode, bigger text, high contrast, still mode (no movement), switch scanning and read-aloud on request (off by default).",
+   "Every game has a printed card set, so a session never depends on the screen. Joining on phones is switched off in this demo."
+  ]
  }
 ]
