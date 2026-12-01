@@ -255,6 +255,7 @@ const fbName = v => v.replace(/^https?:\/\/(www\.|m\.)?facebook\.com\//, '').rep
 const contactRows = (o, map) => { const r = [];
   if (o.ph) r.push(['ph', 'Call', o.ph, 'tel:' + o.ph.replace(/[^\d+]/g, '')]);
   if (o.em) r.push(['em', 'Email', o.em, 'mailto:' + o.em]);
+  (o.ems || []).forEach(x => { if (x && x.e && x.e !== o.em) r.push(['em', x.l || 'Email', x.e, 'mailto:' + x.e]); });
   if (okUrl(o.web)) r.push(['web', 'Website', o.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), okUrl(o.web), 1]);
   if (o.ig) r.push(['ig', 'Instagram', igName(o.ig), igUrl(o.ig), 1]);
   if (o.fb) r.push(['fb', 'Facebook', fbName(o.fb), fbUrl(o.fb), 1]);
