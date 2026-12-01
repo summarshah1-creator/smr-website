@@ -2,10 +2,10 @@
  "key_found": true,
  "key_name": "GEMINI_API_KEY",
  "images": {
-  "parents-call-a": "gemini-2.5-flash-image",
-  "parents-call-b": "gemini-2.5-flash-image",
-  "parents-form-a": "gemini-2.5-flash-image",
-  "parents-form-b": "gemini-2.5-flash-image"
+  "tex-hero": "gemini-2.5-flash-image",
+  "tex-give": "gemini-2.5-flash-image",
+  "tex-parents": "gemini-2.5-flash-image",
+  "tex-young": "gemini-2.5-flash-image"
  },
  "errors": {}
 }
