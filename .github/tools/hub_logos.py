@@ -29,6 +29,13 @@ HUB = os.path.join(ROOT, 'hub')
 
 # Owner-approved matches (listing name, normalised -> library slug). 24-25 Nov 2026.
 MAP = {
+    # independent schools (owner 1 Dec 2026)
+    'jamiatul uloom al-islamia': 'bait-ul-abraar',
+    'al hikmah boys school': 'al-hikmah',
+    'active support education centre': 'active-support',
+    'oakwood primary school': 'oakwood',
+    'claystone school': 'claystone-school',
+    'stannard school': 'stannard-school',
     # nurseries + Hockwell Ring (owner 25 Nov, late)
     'pastures way nursery school': 'pastures-way-nursery',
     'rothesay nursery school': 'rothesay-nursery',
