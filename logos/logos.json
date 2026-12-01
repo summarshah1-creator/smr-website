@@ -48439,6 +48439,202 @@
      "made": true
     }
    ]
+  },
+  {
+   "slug": "stannard-school",
+   "name": "Stannard School",
+   "aliases": [
+    "Stannard School Dunstable"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/stannard-school/",
+   "styles": [
+    "logo",
+    "logo-on-dark"
+   ],
+   "original_vector": false,
+   "quality": "hd",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "stannard-school-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1001,
+     "h": 522
+    },
+    {
+     "file": "stannard-school-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1001,
+     "h": 522
+    },
+    {
+     "file": "stannard-school-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1001,
+     "h": 522,
+     "made": true
+    },
+    {
+     "file": "stannard-school-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1001,
+     "h": 522,
+     "made": true
+    },
+    {
+     "file": "stannard-school-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "stannard-school-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "claystone-school",
+   "name": "Claystone School",
+   "aliases": [
+    "Claystone"
+   ],
+   "category": "schools",
+   "category_name": "Schools & colleges",
+   "path": "schools/claystone-school/",
+   "styles": [
+    "logo",
+    "logo-on-dark",
+    "icon"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "claystone-school-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true,
+     "redrawn": true
+    },
+    {
+     "file": "claystone-school-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1577,
+     "h": 1541
+    },
+    {
+     "file": "claystone-school-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "claystone-school-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1575,
+     "h": 1539
+    },
+    {
+     "file": "claystone-school-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 995,
+     "h": 824,
+     "made": true
+    },
+    {
+     "file": "claystone-school-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1577,
+     "h": 1541,
+     "made": true
+    },
+    {
+     "file": "claystone-school-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1577,
+     "h": 1541,
+     "made": true
+    },
+    {
+     "file": "claystone-school-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "claystone-school-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "claystone-school-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 995,
+     "h": 824,
+     "made": true
+    },
+    {
+     "file": "claystone-school-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 995,
+     "h": 824,
+     "made": true
+    },
+    {
+     "file": "claystone-school-icon-black.svg",
+     "variant": "icon-black",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "claystone-school-icon-white.svg",
+     "variant": "icon-white",
+     "style": "icon",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "claystone-school-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 995,
+     "h": 824,
+     "made": true
+    },
+    {
+     "file": "claystone-school-icon-brand-colour.png",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "w": 995,
+     "h": 824,
+     "made": true
+    }
+   ]
   }
  ]
 }

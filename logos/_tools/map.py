@@ -669,3 +669,5 @@ M['augb-luton']=('community','Association of Ukrainians in Great Britain (Luton 
 M['hockwell-ring'][3][:]=[('hand/hockwell-ring-logo.png','logo'), ('hand/hockwell-ring-logo-on-dark.png','logo-on-dark')]  # owner's new HRM logo, 30 Nov 2026
 M['ghosia-trust'][3][:]=[('hand/ghosia-trust-logo.svg','logo'), ('hand/ghosia-trust-logo-on-dark.svg','logo-on-dark')]  # owner's new logo, 30 Nov 2026 (web address removed)
 M['terrence-higgins-trust']=('charities','Terrence Higgins Trust',['THT','Terrence Higgins','THT Direct'],[('hand/terrence-higgins-trust.svg','logo'),('hand/terrence-higgins-trust-white.svg','logo-white'),('hand/terrence-higgins-trust-black.svg','logo-black'),('hand/terrence-higgins-trust-blue.svg','logo-blue')])
+M['stannard-school']=('schools','Stannard School',['Stannard School Dunstable'],[('hand/stannard-logo.png', 'logo'), ('hand/stannard-logo-on-dark.png', 'logo-on-dark')])
+M['claystone-school']=('schools','Claystone School',['Claystone'],[('hand/claystone-logo.png', 'logo'), ('hand/claystone-logo-on-dark.svg', 'logo-on-dark')])
