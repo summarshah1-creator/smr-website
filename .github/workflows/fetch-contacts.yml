@@ -1,0 +1,53 @@
+name: Scan contact details
+on:
+  push:
+    branches: ['fetch/contacts-*']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan sites
+        run: |
+          mkdir -p out
+          python3 - <<'P'
+          import re,json,urllib.request,urllib.parse,html,concurrent.futures as cf
+          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36','Accept-Language':'en-GB'}
+          def get(u):
+              u=urllib.parse.quote(u,safe=':/?&=%#@+,;~')
+              return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=25).read().decode('utf8','ignore')
+          def scan(line):
+              slug,url=line.split()[:2];pages={};res={'url':url}
+              try: pages[url]=get(url)
+              except Exception as e: res['err']=str(e)[:80]; return slug,res
+              links=re.findall(r'href=["\']([^"\']+)',pages[url],re.I)
+              cand=[]
+              for l in links:
+                  if re.search(r'contact|about|find-us|get-in-touch|visit|location',l,re.I):
+                      u=urllib.parse.urljoin(url,html.unescape(l))
+                      if urllib.parse.urlparse(u).netloc==urllib.parse.urlparse(url).netloc and u not in cand: cand.append(u)
+              for u in cand[:4]:
+                  try: pages[u]=get(u)
+                  except: pass
+              txt=' '.join(pages.values()); t=html.unescape(re.sub(r'<[^>]+>',' ',txt))
+              em=set(re.findall(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+',html.unescape(txt)))
+              em={e for e in em if not re.search(r'\.(png|jpg|webp|gif|svg)$|sentry|wixpress|example|domain\.com|@2x',e,re.I)}
+              ph=set(m.strip() for m in re.findall(r'(?:\+44\s?\(?0?\)?\s?|\b0)(?:\d[\s-]?){9,10}\b',t))
+              pc=set(re.findall(r'\b(?:LU|MK|SG|AL|HP)\d{1,2}\s?\d[A-Z]{2}\b',t))
+              soc=set(re.findall(r'https?://(?:www\.)?(?:facebook|instagram|tiktok|x|twitter|youtube|linkedin)\.com/[^"\'\s<>]+',txt))
+              res.update(em=sorted(em)[:8],ph=sorted(ph)[:8],pc=sorted(pc)[:6],soc=sorted(soc)[:10],pages=list(pages))
+              return slug,res
+          L=[l for l in open('scan.txt') if l.strip()]
+          R={}
+          with cf.ThreadPoolExecutor(12) as ex:
+              for s,r in ex.map(scan,L): R[s]=r
+          json.dump(R,open('out/contacts.json','w'),indent=1)
+          P
+      - name: Push results
+        run: |
+          cd out && git init -q && git checkout -q -b fetched/contacts
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Contacts scan"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fetched/contacts
