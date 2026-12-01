@@ -49592,62 +49592,6 @@
    ]
   },
   {
-   "slug": "luton-roma-trust",
-   "name": "Luton Roma Trust",
-   "aliases": [
-    "Roma Trust"
-   ],
-   "category": "charities",
-   "category_name": "Charities",
-   "path": "charities/luton-roma-trust/",
-   "styles": [
-    "logo"
-   ],
-   "original_vector": false,
-   "quality": "low-res",
-   "details": {},
-   "signed_off": false,
-   "files": [
-    {
-     "file": "luton-roma-trust-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 380,
-     "h": 355
-    },
-    {
-     "file": "luton-roma-trust-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 380,
-     "h": 355,
-     "made": true
-    },
-    {
-     "file": "luton-roma-trust-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 380,
-     "h": 355,
-     "made": true
-    },
-    {
-     "file": "luton-roma-trust-logo-black.svg",
-     "variant": "logo-black",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-roma-trust-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    }
-   ]
-  },
-  {
    "slug": "luton-town-indians-cricket-club",
    "name": "Luton Town & Indians Cricket Club",
    "aliases": [
@@ -50277,6 +50221,62 @@
     },
     {
      "file": "kinship-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
+  },
+  {
+   "slug": "luton-roma-trust",
+   "name": "Luton Roma Trust",
+   "aliases": [
+    "Roma Trust"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-roma-trust/",
+   "styles": [
+    "logo"
+   ],
+   "original_vector": false,
+   "quality": "low-res",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-roma-trust-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 360,
+     "h": 238
+    },
+    {
+     "file": "luton-roma-trust-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 360,
+     "h": 238,
+     "made": true
+    },
+    {
+     "file": "luton-roma-trust-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 360,
+     "h": 238,
+     "made": true
+    },
+    {
+     "file": "luton-roma-trust-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-roma-trust-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
      "vector": true,

@@ -15026,23 +15026,23 @@
      "file": "luton-roma-trust-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 380,
-     "h": 355
+     "w": 360,
+     "h": 238
     },
     {
      "file": "luton-roma-trust-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
-     "w": 380,
-     "h": 355,
+     "w": 360,
+     "h": 238,
      "made": true
     },
     {
      "file": "luton-roma-trust-logo-white.png",
      "variant": "logo-white",
      "style": "logo",
-     "w": 380,
-     "h": 355,
+     "w": 360,
+     "h": 238,
      "made": true
     },
     {
