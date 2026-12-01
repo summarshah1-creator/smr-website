@@ -581,8 +581,8 @@ return json_decode(<<<'JSON'
  },
  {
   "slug": "fobe",
-  "version": "2026-12-01d",
-  "ver": "1.1",
+  "version": "2026-12-01e",
+  "ver": "1.2",
   "name": "FOBE Website",
   "accent": "#00AEEF",
   "tagline": "The new Friends of Bright Eyes website, with donations, bookings and a staff portal",
@@ -599,8 +599,8 @@ return json_decode(<<<'JSON'
  },
  {
   "slug": "fobe-family",
-  "version": "2026-12-01c",
-  "ver": "1.0",
+  "version": "2026-12-01e",
+  "ver": "1.1",
   "name": "FOBE Family App",
   "accent": "#EC008C",
   "tagline": "Bookings, updates, the child Passport and kids’ learning games for FOBE families",
@@ -610,21 +610,21 @@ return json_decode(<<<'JSON'
    "Parents can book sessions, read messages from staff (tap to see them in Urdu), and give consent in a couple of taps.",
    "My FOBE Passport is a 6-step all-about-me form: likes, allergens, medical needs and how to help. Share it with a QR code or print it on A4.",
    "Each child signs in with a picture password, then sees only the games their parent has switched on.",
-   "The games include My Day, Story Time, First Words, Talk, Count with Dot, Money Shop, Spark Quest, Light Room, Feelings, Move with FOBE, My Garden and Sparks Together. Tap Play to open one, and Back to FOBE app to return.",
+   "The games include My Day, Story Time, First Words, Chatterbox, Count with Dot, Money Shop, Quest Island, Light Room, How I Feel, Move with FOBE, My Garden and Side by Side, each with its own logo. Tap Play to open one, and Back to FOBE app to return.",
    "Every game has a calm mode, no timers that punish, and a printed fallback for sessions without screens."
   ]
  },
  {
   "slug": "fobe-game-show",
-  "version": "2026-12-01c",
-  "ver": "1.0",
+  "version": "2026-12-01e",
+  "ver": "1.1",
   "name": "FOBE Game Show",
   "accent": "#EC008C",
   "tagline": "Staff-led team games for the big screen at the FOBE centre",
   "description": "The FOBE Game Show: whiteboard and TV team games for SEND groups at the centre, run by staff from one laptop, with a host character, calm mode, read-aloud on request and printed cards as a fallback.",
   "tips": [
    "Staff run every game from one laptop on the big screen or whiteboard; the children play in teams.",
-   "Pick a game such as Spark Quiz or Spin the Spark, then a question pack about Luton, the centre or feelings.",
+   "Pick a game such as Quiz Blast or Wheel of Wonders, then a question pack about Luton, the centre or feelings.",
    "Each game has its own character on the staff bar who reacts as teams score, and pops up big for a team win.",
    "Settings add calm mode, bigger text, high contrast, still mode (no movement), switch scanning and read-aloud on request (off by default).",
    "Every game has a printed card set, so a session never depends on the screen. Joining on phones is switched off in this demo."
