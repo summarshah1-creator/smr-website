@@ -590,6 +590,11 @@ foreach ($lc['prices'] as $wk => $r) foreach ($r as $q => $es) { $t = shop_entri
     if ($ex !== null) { $pairs++; if (!($st !== null && $ex > $st)) $prem = false; } }
 ok($pairs === 19 && $prem, "express costs the customer more than standard at every width and quantity ($pairs pairs)");
 
+$nhsOk = true; $nn = 0; $NP = shop_product('nhs-lanyards');
+foreach ($NP['prices'] as $k => $r) foreach ($r as $q => $es) foreach ($es as $e) { $u = shop_sup_link((string) $e[3])['supplier_url'] ?? ''; $nn++;
+    if (!preg_match('~^https://www\.weprintlanyards\.com/product/NHS-([A-Za-z-]+-)?Lanyard$~', $u)) $nhsOk = false; }
+ok($nn > 50 && $nhsOk, 'every NHS lanyard links to its NHS- supplier page');
+
 section('Water bottle colours (Type + Capacity)');
 $wb = shop_product('printed-water-bottles'); $wsel = null;
 foreach ($wb['prices'] as $k => $r) { $v = array_combine($wb['opts'], explode('|', $k)); if ($v['Type'] === 'Sport Water Bottles' && $v['Capacity'] === '500ml') { $wsel = $v; $wq = (int) array_key_first($r); break; } }
