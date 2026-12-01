@@ -5,18 +5,14 @@ OUT = os.path.join(os.path.dirname(__file__), 'photos')
 os.makedirs(OUT, exist_ok=True)
 UA = {'User-Agent': 'FOBE-site-photo-fetch/1.0 (charity website build)'}
 Q = {
- 'santa-run': 'Santa fun run',
- 'xmas-jumper': 'Christmas jumper knitted',
- 'bake-sale': 'cupcakes bake sale',
- 'pen-y-fan': 'Pen y Fan summit',
- 'brecon-walk': 'Brecon Beacons hikers ridge',
- 'forget-me-not': 'Myosotis forget-me-not flowers',
- 'birthday': 'birthday cake candles',
- 'minibus': 'wheelchair accessible minibus',
- 'xmas-gifts': 'Christmas presents wrapped',
- 'xmas-lights': 'Christmas lights bokeh',
- 'swimming': 'swimming pool lanes',
- 'gaming': 'video game controller',
+ 'sensory-room': 'sensory room bubble tube',
+ 'crafts': 'arts and crafts paint brushes table',
+ 'play-park': 'accessible playground wheelchair',
+ 'minibus-lift': 'minibus wheelchair lift',
+ 'bowling': 'ten pin bowling alley',
+ 'trampoline': 'trampoline park',
+ 'piggy-bank': 'coins jar donation',
+ 'music': 'children music instruments percussion',
 }
 OK = re.compile(r'^(CC0|Public domain|PD|CC BY(-SA)? [0-9.]+)', re.I)
 def get(u):
