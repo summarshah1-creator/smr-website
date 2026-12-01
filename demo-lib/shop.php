@@ -1034,3 +1034,4 @@ function shop_summary(): array {
         'waiting' => (int) $pdo->query("SELECT COUNT(*) FROM shop_lines l JOIN shop_orders o ON o.id = l.order_id WHERE o.status = 'paid' AND l.status IN ('art','proof','design')")->fetchColumn()];
 }
 require_once __DIR__ . '/shop_more.php';
+require_once __DIR__ . '/shop_account.php';

@@ -102,6 +102,13 @@
       function one() { if (j >= files.length) return Promise.resolve(); return upload(files[j++], function (p) { overlay('Uploading… ' + Math.round(p * 100) + '%'); }).then(function (id) { ids.push(id); return one(); }); }
       return one().then(function () { overlay(null); return post('attach', { k: token, line: line, uploads: ids }); }, function (e) { overlay(null); throw e; });
     },
-    upload: upload
+    upload: upload,
+    // customer accounts: emailed sign-in links, no passwords (demo-lib/shop_account.php)
+    signin: function (email, create) { return post('acct_link', { email: email, create: create ? 1 : 0 }); },
+    acctOpen: function (k) { return post('acct_open', { k: k }); },
+    account: function () { return post('acct', {}); },
+    saveProfile: function (p) { return post('acct_save', { profile: p }); },
+    saveBasket: function (lines) { return post('acct_basket', { lines: lines }); },
+    signout: function () { return post('acct_out', {}); }
   };
 })();

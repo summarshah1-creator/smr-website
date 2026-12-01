@@ -87,6 +87,28 @@ if (!is_array($in)) $in = $_POST;
 
 /* ---------- customer actions ---------- */
 switch ($a) {
+    /* ---------- customer accounts: emailed sign-in links, no passwords (demo-lib/shop_account.php) ---------- */
+    case 'acct_link':   // {email, create}: always the same answer, so it can't be used to test which emails we know
+        if (too_many($ipk . ':al', 6, 3600)) $fail('You’ve asked for a few links already. Please wait a little, or message us on WhatsApp.', 429);
+        note_fail($ipk . ':al');
+        try { shop_signin_request((string) ($in['email'] ?? ''), !empty($in['create'])); } catch (Throwable $e) { $fail($e->getMessage()); }
+        json_out(['ok' => true]);
+    case 'acct_open':   // {k}: the link from the email; signs this device in
+        if (too_many($ipk . ':ao', 20, 3600)) $fail('Please wait a little and try again.', 429);
+        $r = shop_signin_redeem((string) ($in['k'] ?? ''));
+        if (!$r) { note_fail($ipk . ':ao'); $fail('That link has expired or has already been used.', 410); }
+        set_cookie(SHOP_ACCT_COOKIE, $r['sess'], now() + SHOP_SESS_TTL, '/shop/', 'Lax');
+        json_out(['ok' => true, 'email' => $r['acct']['email']]);
+    case 'acct': case 'acct_save': case 'acct_basket': case 'acct_out':
+        $sess = (string) ($_COOKIE[SHOP_ACCT_COOKIE] ?? '');
+        $acct = $sess !== '' ? shop_sess_acct($sess) : null;
+        if ($a === 'acct_out') { if ($sess !== '') shop_signout($sess); set_cookie(SHOP_ACCT_COOKIE, '', 1, '/shop/', 'Lax'); json_out(['ok' => true]); }
+        if (!$acct) json_out(['ok' => true, 'signedIn' => false]);
+        try {
+            if ($a === 'acct_save') { if (too_many($ipk . ':as', 60, 3600)) $fail('Please slow down a little.', 429); note_fail($ipk . ':as'); $acct = shop_acct_save($acct, (array) ($in['profile'] ?? [])); }
+            if ($a === 'acct_basket') { if (too_many($ipk . ':ab', 240, 3600)) $fail('Please slow down a little.', 429); note_fail($ipk . ':ab'); json_out(['ok' => true, 'basket_at' => shop_acct_basket($acct, $in['lines'] ?? []) * 1000]); }
+        } catch (Throwable $e) { $fail($e->getMessage()); }
+        json_out(['ok' => true, 'signedIn' => true] + shop_acct_view($acct));
     case 'quote':   // prices a basket (used on the review step and the basket so the page always shows the server's figures)
         if (too_many($ipk . ':q', 120, 600)) $fail('Please slow down a little.', 429);
         note_fail($ipk . ':q');

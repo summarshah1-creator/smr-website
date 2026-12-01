@@ -2,20 +2,29 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<script>/* app feel on phones (same approach as the main SMR site): no pinch or double-tap zoom, no ctrl+wheel / ctrl+plus zoom */
+(function(){var p=function(e){e.preventDefault()};document.addEventListener('gesturestart',p,{passive:false});document.addEventListener('gesturechange',p,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});var last=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<300&&!(e.target.closest&&e.target.closest('input,textarea,select,button,a,label,[role=button]')))e.preventDefault();last=n},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].indexOf(e.key)>-1)e.preventDefault()});})();</script>
 <meta name="robots" content="noindex,nofollow">
 <title>Print shop · SMR Graphics &amp; Print</title>
-<link rel="stylesheet" href="app.css?v=202611302100">
+<link rel="stylesheet" href="app.css?v=202612010010">
 </head>
 <body>
-<header class="top">
-  <a href="#/" class="brand" aria-label="SMR Graphics &amp; Print, shop home"><img src="img/smr-graphics-print-dark.svg" alt="SMR Graphics &amp; Print"></a>
-  <form class="hsearch" id="hsearch" role="search" action="#" autocomplete="off"><label for="hq" class="vh">Search products</label><input id="hq" type="search" placeholder="Search products, sizes, papers…" enterkeyhint="search" aria-controls="hres" aria-expanded="false"><div id="hres" class="hres" role="listbox" hidden></div></form>
-  <nav class="top-nav">
-    <a href="#/products">Products</a>
-    <a href="#/basket" class="basket-link" aria-label="Basket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h13l-1.4 8.2a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.7L5.6 4.6A1.5 1.5 0 0 0 4.1 3.4H2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20.5" r="1.3" fill="currentColor"/><circle cx="16.5" cy="20.5" r="1.3" fill="currentColor"/></svg><span id="basket-count" hidden>0</span></a>
-  </nav>
+<header class="top" id="top">
+  <div class="tbar">
+    <button type="button" class="tic menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+    <a href="#/" class="brand" aria-label="SMR Graphics &amp; Print, shop home"><img src="img/smr-graphics-print-dark.svg" alt="SMR Graphics &amp; Print" width="3667" height="416"></a>
+    <form class="hsearch" id="hsearch" role="search" action="#" autocomplete="off"><label for="hq" class="vh">Search products</label><input id="hq" type="search" placeholder="Search products, sizes, papers…" enterkeyhint="search" aria-controls="hres" aria-expanded="false"><div id="hres" class="hres" role="listbox" hidden></div></form>
+    <nav class="top-nav" aria-label="Your shop">
+      <a href="#/help" class="tic" aria-label="Help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg></a>
+      <a href="#/account" class="tic acct" aria-label="My account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.6 20c.8-3.9 3.7-5.9 7.4-5.9s6.6 2 7.4 5.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="tic-l">Account</span></a>
+      <a href="#/basket" class="tic basket-link" aria-label="Basket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h13l-1.4 8.2a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.7L5.6 4.6A1.5 1.5 0 0 0 4.1 3.4H2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20.5" r="1.3" fill="currentColor"/><circle cx="16.5" cy="20.5" r="1.3" fill="currentColor"/></svg><span id="basket-count" hidden>0</span></a>
+    </nav>
+  </div>
+  <nav class="catnav" id="catnav" aria-label="Product categories"></nav>
 </header>
+<div class="menu-wrap" id="menu-wrap" hidden><div class="menu-bg" data-mclose></div><div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1"></div></div>
 <main id="app" tabindex="-1"></main>
 <footer class="foot">
   <img src="img/smr-graphics-print-dark.svg" alt="SMR Graphics &amp; Print" class="foot-logo">
@@ -30,6 +39,6 @@
 <script src="mockup.js?v=202611302100"></script>
 <script src="proof.js?v=202611302100"></script>
 <script src="thumbs.js?v=202611302100"></script>
-<script src="app.js?v=202611302100"></script>
+<script src="app.js?v=202612010010"></script>
 </body>
 </html>

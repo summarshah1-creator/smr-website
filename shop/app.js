@@ -216,7 +216,7 @@ function sizeMM(sel, pid) {
   return null;
 }
 /* ---------------- basket ---------------- */
-function saveBasket() { store.set('basket', basket); badge(); }
+function saveBasket() { store.set('basket', basket); badge(); acctPushBasket(); }
 function badge() { const n = basket.length, b = $('#basket-count'); b.hidden = !n; b.textContent = n; }
 // Which of two options for one line is better: item + the delivery it carries on its own (a dearer, faster option can be
 // cheaper overall once it passes a supplier's free-delivery threshold), then the lower customer price (quantity ladder), then the
@@ -394,13 +394,7 @@ async function viewHome() {
   const ix = await index();
   const cats = [...new Set(ix.products.map(p => p.cat))];
   app.innerHTML = `
-  <section class="hero">
-    <span class="eyebrow" style="color:#bff59a;-webkit-text-fill-color:#bff59a">SMR Graphics &amp; Print</span>
-    <h1>Print for your business, done properly</h1>
-    <p>Pick your product, upload your design and approve your proof before anything is printed. Your file is checked straight away, with a free spelling and grammar check, and nothing is printed until you approve your proof.</p>
-    <a class="btn" href="#/products">Browse products</a>
-    <ul class="ticks"><li>See your design in action</li><li>Instant proof</li><li>Free spelling &amp; grammar check</li></ul>
-  </section>
+  ${heroHTML()}
   <section class="section center"><h2>Shop by category</h2>${searchBox()}<div id="hsr"></div>
     <div class="cat-tiles">${catList(ix).map(({ c, n }) => { const first = ix.products.find(p => p.cat === c && p.img) || ix.products.find(p => p.cat === c); return `<a class="ctile" href="#/products/${catSlug(c)}"><img ${CAT_IMG[c] ? `src="img/cat-${CAT_IMG[c]}.webp?v=${window.SHOP_BUILD || 1}"` : pimg(first, 240)} alt="" loading="lazy" width="120" height="120"><b>${esc(c)}</b><span>${n} product${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>
     <p style="margin-top:14px"><a href="#/az">All ${ix.shown.length} products A–Z</a></p></section>
@@ -408,8 +402,54 @@ async function viewHome() {
   ${soonHTML(ix.soon || [])}
   ${heldHTML(ix.held || [])}
   <section class="section">${designTile('home').replace('</div></aside>', '<a class="btn" href="#/products">Choose a product to start</a></div></aside>')}</section>`;
+  heroStart();
   wireSearch(ix, q => { const L = q.trim().length > 1 ? search(ix, q).slice(0, 12) : []; $('#hsr').innerHTML = q.trim().length > 1 ? (L.length ? `<div class="grid">${L.map(x => cardHTML(x.p, resultHref(x.p, q, x.r))).join('')}</div>` : '<p class="empty-s">No products match that. <a href="#/az">See everything A–Z</a>.</p>') : ''; });
 }
+/* ---------- home hero: headline over a slideshow of our product photos (owner 30 Nov, like Banana Print's) ----------
+   Realistic photos only (homepage category photos + the best -home product photos; no flat renders, nothing on hold).
+   First picture loads straight away; each next one is fetched while the current one shows. Pauses when the tab is
+   hidden or the hero is off screen; one still picture for people who ask for less motion. */
+const HERO_IMG = ['cat-business-cards', 'cat-flyers-leaflets', 'cat-large-format-banners', 'p-paper-cups-home', 'cat-packaging', 'p-fabric-displays-home', 'cat-stickers-labels', 'cat-menus-hospitality', 'p-window-clings-stickers-home', 'cat-booklets-brochures', 'p-printed-bags-home', 'cat-event-table'];
+const HERO_MS = 2000;
+const heroSrc = k => `img/${k}.webp?v=${window.SHOP_BUILD || 1}`;
+function heroHTML() {
+  return `<section class="hero hs" aria-labelledby="hs-h">
+    <div class="hs-pics" aria-hidden="true">${HERO_IMG.map((k, i) => `<img alt="" width="800" height="800" decoding="async"${i ? ` data-src="${heroSrc(k)}"` : ` src="${heroSrc(k)}" class="on" fetchpriority="high"`}>`).join('')}</div>
+    <div class="hs-in">
+      <h1 id="hs-h">Print for your business, done properly</h1>
+      <p>Pick a product, upload your design and check your proof. Nothing is printed until you approve it, and UK delivery is free.</p>
+      <a class="btn" href="#/products">Browse products</a>
+    </div>
+  </section>`;
+}
+let HERO = null;
+function heroStop() { if (HERO) { clearTimeout(HERO.t); HERO.io && HERO.io.disconnect(); HERO = null; } }
+function heroStart() {
+  heroStop();
+  const sec = app.querySelector('.hs'); if (!sec) return;
+  const pics = [...sec.querySelectorAll('.hs-pics img')];
+  if (pics.length < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const H = HERO = { i: 0, t: 0, seen: true, io: null };
+  const load = im => { if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } return im.complete && im.naturalWidth ? Promise.resolve() : new Promise(ok => { im.onload = im.onerror = ok; }); };
+  const live = () => HERO === H && sec.isConnected;
+  const tick = () => {
+    if (!live()) { heroStop(); return; }
+    if (document.hidden || !H.seen) { H.t = 0; return; }   // paused: started again by visibility / scroll
+    const nx = (H.i + 1) % pics.length, im = pics[nx];
+    if (!(im.complete && im.naturalWidth) || im.dataset.src) { load(im).then(() => { if (live()) H.t = setTimeout(tick, 200); }); H.t = -1; return; }
+    pics[H.i].classList.remove('on'); im.classList.add('on'); H.i = nx;
+    load(pics[(nx + 1) % pics.length]);                       // fetch the one after while this one shows
+    H.t = setTimeout(tick, HERO_MS);
+  };
+  const resume = () => { if (live() && !H.t && !document.hidden && H.seen) H.t = setTimeout(tick, HERO_MS); };
+  H.vis = resume;
+  if ('IntersectionObserver' in window) { H.io = new IntersectionObserver(es => { H.seen = es[es.length - 1].isIntersecting; if (H.seen) resume(); }, { threshold: 0.15 }); H.io.observe(sec); }
+  const firstReady = load(pics[0]);
+  firstReady.then(() => { if (live()) { load(pics[1]); H.t = setTimeout(tick, HERO_MS); } });
+}
+document.addEventListener('visibilitychange', () => { if (HERO && !document.hidden && HERO.vis) HERO.vis(); });
+addEventListener('hashchange', heroStop);
+
 function cardHTML(p, href, home) {
   return `<a class="card" href="${href || '#/p/' + p.id}"><img ${home && HOME_IMG.has(p.id) ? `src="img/p-${p.id}-home.webp?v=${window.SHOP_BUILD || 1}"` : pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">From <b>${money(sell(p.from))}</b></div></div></a>`;
 }
@@ -435,9 +475,9 @@ async function viewProducts(cat, q0 = '') {
     return `<h2 class="pgrp">${esc(g)}${oc ? ` <a href="#/products/${catSlug(oc)}">See every fold</a>` : ''}</h2>` + I.map(p => lcard(p)).join('') + (g === 'Flyers by size' && cat === 'Flyers & leaflets' ? foldRow('Need more room? Shop by fold') : ''); }).join('')
     + (list.some(p => !p.grp) ? `<h2 class="pgrp">More ${esc(cat.toLowerCase())}</h2>` + list.filter(p => !p.grp).map(p => cardHTML(p)).join('') : '');
   app.innerHTML = `<div class="center"><h1>${esc(cat || 'All products')}</h1>${searchBox(q0).replace('class="psearch"', 'class="psearch big"')}</div>
-  <nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All <small>${ix.shown.length}</small></a>${CL.map(({ c, n }) => `<a href="#/products/${catSlug(c)}" class="${c === cat ? 'on' : ''}">${esc(c)} <small>${n}</small></a>`).join('')}<a href="#/az">A–Z</a></nav>
-  <div class="grid" id="plist">${listHTML()}</div><div id="paperc"></div>
-  ${soonHTML((ix.soon || []).filter(p => !cat || p.cat === cat))}
+  <div class="plwrap"><nav class="cat-row" aria-label="Categories"><a href="#/products" class="${cat ? '' : 'on'}">All <small>${ix.shown.length}</small></a>${CL.map(({ c, n }) => `<a href="#/products/${catSlug(c)}" class="${c === cat ? 'on' : ''}">${esc(c)} <small>${n}</small></a>`).join('')}<a href="#/az">A–Z</a></nav>
+  <div class="plmain"><div class="grid" id="plist">${listHTML()}</div><div id="paperc"></div>
+  ${soonHTML((ix.soon || []).filter(p => !cat || p.cat === cat))}</div></div>
   <section class="section">${designTile('home').replace('</div></aside>', '<p class="dt-s" style="margin-top:8px">Pick a product above, then choose “Design it for me”.</p></div></aside>')}</section>`;
   const show = q => { const L = q.trim() ? search(ix, q).filter(x => inCat(x.p, cat)).map(x => cardHTML(x.p, resultHref(x.p, q, x.r))) : [listHTML()]; $('#plist').innerHTML = L.length ? L.join('') : '<p class="empty-s">No products match that. Try a shorter word, or <a href="#/az">see everything A–Z</a>.</p>'; };
   wireSearch(ix, show); if (q0) show(q0);
@@ -1133,7 +1173,7 @@ function saveQuote(R) {
   box.innerHTML = `<div class="mbox"><h2>Save this quote</h2><p>We’ll hold these prices for 7 days and email you a link, so you can order when you’re ready.</p>
     <div class="field"><label for="qn">Your name</label><input id="qn" autocomplete="name" value="${esc([co.first, co.last].filter(Boolean).join(' '))}"></div>
     <div class="field"><label for="qe">Email</label><input id="qe" type="email" autocomplete="email" value="${esc(co.email || '')}"></div>
-    <div class="field"><label for="qp">Mobile (optional)</label><input id="qp" type="tel" autocomplete="tel" value="${esc(co.phone || '')}"></div>
+    <div class="field"><label for="qp">Mobile (optional)</label><input id="qp" type="tel" autocomplete="tel" value="${esc(co.phone || '')}"></div>${acctMe() ? '' : `<label class="radio acct-tick"><input type="checkbox" id="qacct"><div><b>Create an account with this email too</b><span>Your quotes and orders in one place. We’ll email you a link, no password.</span></div></label>`}
     <div class="mrow"><button class="btn ghost" type="button" id="qx">Cancel</button><button class="btn green" type="button" id="qs">Save quote</button></div><div id="qr"></div></div>`;
   document.body.appendChild(box); $('#qe', box).focus();
   $('#qx', box).onclick = () => box.remove();
@@ -1146,6 +1186,7 @@ function saveQuote(R) {
     $('#qr', box).innerHTML = `<p class="pcm ok">✓ Saved. ${window.SHOP_SERVER ? 'We’ve emailed you this link:' : 'Your link (preview: kept in this browser only):'}</p><p><a href="${esc(url)}">${esc(url)}</a></p><button class="btn small ghost" type="button" id="qc">Copy link</button>`;
     $('#qc', box).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
     $('#qs', box).remove();
+    const qa = $('#qacct', box); if (qa && qa.checked) acctCreate(email);
   };
 }
 async function viewQuote(id) {
@@ -1154,6 +1195,7 @@ async function viewQuote(id) {
   else q = store.get('quotes', {})[id] || null;
   if (!q) { app.innerHTML = '<div class="empty"><h1>Quote not found</h1><p>This link may have expired. Prices are held for 7 days.</p><a class="btn" href="#/products">Browse products</a></div>'; return; }
   const live = q.until > Date.now(), total = q.lines.reduce((a, l) => a + (+l.price || 0), 0);
+  if (window.SHOP_SERVER) rememberMine('q', { id, at: q.at || 0, until: q.until, total: Math.round(total * 100) });
   app.innerHTML = `<div class="center"><h1>Your saved quote</h1><p class="lede">${live ? 'Prices held until ' + new Date(q.until).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'This quote has expired, so prices may have changed.'}</p></div>
   <div class="two"><div class="lines">${q.lines.map(l => `<div class="line"><div><b>${esc(lineTitle(l))}</b><div class="spec">${esc(lineSpec(l))}<br>${(+l.qty).toLocaleString('en-GB')}</div></div><div class="lp">${money(l.price)}${l.qty > 1 ? `<small>${each(l.price, l.qty)}</small>` : ''}</div></div>`).join('')}</div>
   <aside class="sum"><div class="r t"><span>Total</span><span>${money(total)}</span></div><div class="r"><span>UK delivery</span><span>Free</span></div>${assure()}
@@ -1254,10 +1296,10 @@ const STEPS = ['Your details', 'Delivery', 'Billing', 'Review & pay'];
 function viewCheckout(step) {
   if (!basket.length) { location.hash = '#/basket'; return; }
   step = Math.min(4, Math.max(1, +step || 1));
-  const f = store.get('checkout', { sameBilling: true });
+  const f = store.get('checkout', { sameBilling: true }); acctFill(f);
   const inp = (k, label, type = 'text', ac = '', req = true, hint = '') => `<div class="field"><label for="f-${k}">${label}${req ? '' : ' <span style="font-weight:500;color:var(--mut)">(optional)</span>'}</label><input id="f-${k}" name="${k}" type="${type}" ${ac ? `autocomplete="${ac}"` : ''} value="${esc(f[k] || '')}" ${req ? 'required' : ''}>${hint ? `<div class="hint">${hint}</div>` : ''}<div class="err" id="e-${k}"></div></div>`;
   let body = '';
-  if (step === 1) body = `<h2>Your details</h2><p class="guest">No account needed. Your order link and updates come by email.</p><div class="grid2">${inp('first', 'First name', 'text', 'given-name')}${inp('last', 'Last name', 'text', 'family-name')}</div>${inp('email', 'Email', 'email', 'email', true, 'We send your proof, order updates and invoice here.')}${inp('phone', 'Mobile number', 'tel', 'tel', true, 'For delivery updates and quick questions about your artwork.')}${inp('company', 'Business name', 'text', 'organization', false)}`;
+  if (step === 1) body = `<h2>Your details</h2>${acctLine(f)}<div class="grid2">${inp('first', 'First name', 'text', 'given-name')}${inp('last', 'Last name', 'text', 'family-name')}</div>${inp('email', 'Email', 'email', 'email', true, 'We send your proof, order updates and invoice here.')}${acctTick(f)}${inp('phone', 'Mobile number', 'tel', 'tel', true, 'For delivery updates and quick questions about your artwork.')}${inp('company', 'Business name', 'text', 'organization', false)}`;
   if (step === 2) body = `<h2>Delivery address</h2>${addr('d', f)}<div class="field"><label for="f-dnotes">Delivery instructions <span style="font-weight:500;color:var(--mut)">(optional)</span></label><input id="f-dnotes" name="dnotes" value="${esc(f.dnotes || '')}" placeholder="For example: leave with reception"></div><div id="remote"></div>`;
   if (step === 3) body = `<h2>Billing</h2><label class="radio ${f.sameBilling ? 'on' : ''}"><input type="checkbox" id="same" ${f.sameBilling ? 'checked' : ''}><div><b>Billing address is the same as delivery</b></div></label>${f.sameBilling ? '' : addr('b', f)}${inp('po', 'Purchase order or reference', 'text', '', false, 'Shown on your invoice.')}`;
   if (step === 4) body = review(f);
@@ -1280,6 +1322,8 @@ function viewCheckout(step) {
     if (f.email) f.email = f.email.toLowerCase();
     store.set('checkout', f);
     if (!ok) { const first = form.querySelector('.err:not(:empty)'); first && first.previousElementSibling && first.parentElement.querySelector('input').focus(); return; }
+    if (step === 2) acctAddAddr(f);
+    const mk = $('#mkacct'); if (mk) { f.makeAcct = mk.checked; store.set('checkout', f); if (mk.checked && f.acctSent !== f.email) { f.acctSent = f.email; store.set('checkout', f); acctCreate(f.email); } }
     location.hash = '#/checkout/' + (step + 1);
   };
   if (step === 4) wireReview(f);
@@ -1363,12 +1407,14 @@ function viewOrder(no) {
   <aside class="sum"><h3>Order summary</h3>${o.lines.map(l => `<div class="r"><span>${esc(lineTitle(l))} ×${l.qty.toLocaleString('en-GB')}</span><span>${money(sell(l.cost))}</span></div>`).join('')}<div class="r"><span>Delivery</span><span>${o.deliveryCost ? money(sell(o.deliveryCost)) : 'Free'}</span></div></aside></div>
   <p class="center"><button class="btn green" type="button" id="reorder">Order this again</button> <a class="btn ghost" href="#/products">Back to the shop</a></p>`;
   $('#reorder').onclick = () => addSaved(o.lines, 'Added again. Prices are today’s');
+  acctCard(o.customer.email, 'order');
 }
 async function viewServerOrder(token) {
   app.innerHTML = '<div class="empty"><h1>Loading your order…</h1></div>';
   let j; try { j = await SHOP_SERVER.orderInfo(token); } catch (e) { j = { ok: false }; }
   if (!j.ok) { app.innerHTML = '<div class="empty"><h1>Order not found</h1><p>Please check the link in your email, or message us on WhatsApp.</p></div>'; return; }
   const o = j.order, pend = store.get('pending', null);
+  if (o.status !== 'pending') { rememberMine('o', { id: token, no: o.no, at: o.created ? o.created * 1000 : Date.now() }); setTimeout(() => acctCard(o.email, 'order'), 0); }
   if (o.status !== 'pending' && pend && pend.token === token) { basket = []; saveBasket(); store.set('discount', null); store.set('pending', null); store.set('quoteRef', null); }
   const fd = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   const st = { art: 'We need your artwork', proof: 'We’re checking your file and will send a proof', design: 'Our designer will be in touch', to_place: 'Going to print', placed: 'Being printed', printing: 'Being printed', dispatched: 'On its way', delivered: 'Delivered', issue: 'We’re looking into the problem you reported and will be in touch', cancelled: 'Cancelled' };
@@ -1445,9 +1491,175 @@ function viewHelp(k) {
     artwork: ['Artwork guide', '<ul><li>PDF is best. JPG and PNG work if they’re 300 dpi at the printed size.</li><li>Add 3 mm bleed on every edge. Keep text at least 3 mm inside the trim.</li><li>Use CMYK colours where you can.</li><li>Outline your fonts or embed them in the PDF.</li><li>Your file is checked as soon as you upload it, with a free spelling and grammar check. The check is done automatically: it’s very good, but not perfect, so please read your proof carefully.</li><li>Nothing is printed until you approve your proof.</li></ul>'],
     terms: ['Terms', '<p class="note">Draft: SMR to confirm the final wording (returns, reprints, cancellations) before launch.</p><p>Nothing is printed until you approve your proof. You’re responsible for checking spelling, numbers, sizes and colours on the proof. Colours can vary slightly between screens and print.</p><h3>If something’s wrong</h3><p>Please report it from your order page within ' + (C.issueDays || 7) + ' days of delivery, with photos of the whole item and a close-up of the problem (and of the parcel and its label if it was damaged in delivery). Please keep the items until it’s sorted.</p><p>Every claim is checked by our printer, and reprints or refunds follow their decision. Mistakes that were on a proof you approved aren’t covered, and nor are small colour differences between screens and print.</p>'],
     problems: ['Something wrong with your order?', '<p>Sorry about that. Open your order from the link in your confirmation email and tap <b>Report a problem</b> next to the item.</p><ul><li>Report within ' + (C.issueDays || 7) + ' days of delivery.</li><li>Add photos of the whole item and a close-up of the problem. If the parcel was damaged, add the parcel and its label too.</li><li>Keep the items until we’ve sorted it.</li></ul><p>We send everything to our printer to check and usually come back to you within 1–2 working days.</p>']
-  }[k] || ['Help', ''];
+  }[k] || null;
+  if (k === 'templates') { viewTemplates(); return; }
+  if (k === 'contact') { app.innerHTML = `<div class="panel" style="max-width:760px;margin:0 auto"><h1 class="center">Contact us</h1>${contactHTML()}</div>`; return; }
+  if (!H) { app.innerHTML = `<div class="center"><h1>Help</h1><p class="lede">Quick answers, or get in touch and a real person will help.</p></div><div class="helpi">${HELP_LINKS.map(([h, t, s]) => `<a href="${h}"><b>${t}</b><span>${s}</span></a>`).join('')}</div><div class="panel" style="max-width:760px;margin:18px auto 0"><h2>Talk to us</h2>${contactHTML()}</div>`; return; }
   app.innerHTML = `<div class="panel" style="max-width:760px;margin:0 auto"><h1 class="center">${H[0]}</h1>${H[1]}</div>`;
 }
+const WA_URL = 'https://wa.me/447931814538';
+const HELP_LINKS = [['#/help/delivery', 'Delivery', 'Free UK mainland delivery and how dates work'], ['#/help/artwork', 'Artwork guide', 'File types, bleed and getting your file print-ready'], ['#/help/templates', 'Templates', 'Artwork templates at the exact size, with bleed'], ['#/help/problems', 'Report a problem', 'Something wrong with an order you’ve received'], ['#/account', 'My orders and quotes', 'Find an order or a saved quote'], ['#/help/terms', 'Terms', 'Proofs, reprints and refunds']];
+function contactHTML() {
+  return `<ul class="contact"><li><a href="${WA_URL}" target="_blank" rel="noopener"><b>WhatsApp</b><span>07931 814538</span></a></li><li><a href="tel:+447931814538"><b>Call</b><span>07931 814538</span></a></li><li><a href="mailto:summar@smrgraphics.co.uk"><b>Email</b><span>summar@smrgraphics.co.uk</span></a></li></ul>`;
+}
+async function viewTemplates() {
+  await loadTpl(); const ix = INDEX, T = TPL || {};
+  const L = ix.shown.filter(p => T[p.id] && !T[p.id]._logo).sort((a, b) => a.name.localeCompare(b.name));
+  app.innerHTML = `<div class="center"><h1>Templates</h1><p class="lede">Each product page has its artwork template at the exact size, with bleed and safe area marked. Pick your product, choose your size, then download the template under “Your artwork”.</p></div>
+  ${L.length ? `<div class="also-g">${L.map(p => `<a href="#/p/${p.id}"><img ${pimg(p, 120)} alt="" width="64" height="64" loading="lazy"><span><b>${esc(p.name)}</b><small>${esc(p.cat)}</small></span></a>`).join('')}</div>` : ''}
+  <p class="center" style="margin-top:18px">Can’t see your product? <a href="${WA_URL}" target="_blank" rel="noopener">Message us on WhatsApp</a> and we’ll send you the right template.</p>`;
+}
+/* ---------- My account: no passwords. Orders and saved quotes found by email (we send a private sign-in link),
+   or straight from the order and quote links this device has already opened. ---------- */
+const ORDER_STAGE = { art: 'We need your artwork', proof: 'Proof on its way', design: 'Being designed', to_place: 'Going to print', placed: 'Being printed', printing: 'Being printed', dispatched: 'On its way', delivered: 'Delivered', issue: 'Problem being looked at', cancelled: 'Cancelled' };
+function rememberMine(kind, item) { const k = kind === 'q' ? 'myquotes' : 'myorders', L = store.get(k, []).filter(x => x.id !== item.id); L.unshift({ ...item, seen: Date.now() }); store.set(k, L.slice(0, 30)); }
+const fday = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+async function viewAccount(k) {
+  const S = window.SHOP_SERVER;
+  if (k && S && S.acctOpen) {
+    app.innerHTML = '<div class="empty"><h1>Signing you in…</h1></div>';
+    const r = await S.acctOpen(k).catch(() => ({ ok: false }));
+    if (!r.ok) { app.innerHTML = `<div class="empty"><h1>That sign-in link has expired</h1><p>Each link works once, for 30 minutes. Please ask for a new one.</p><a class="btn" href="#/account">Get a new link</a></div>`; return; }
+    history.replaceState(null, '', '#/account'); toast('You’re signed in');
+  }
+  let A = null;
+  if (S && S.account) { app.innerHTML = '<div class="empty"><h1>My account</h1><p>Loading…</p></div>'; A = await S.account().catch(() => null); if (!A || !A.ok || !A.signedIn) A = null; }
+  if (S) acctKeep(A);
+  const devO = store.get('myorders', []), devQ = store.get('myquotes', []);
+  const prevO = !S ? store.get('orders', []).map(o => ({ id: o.no, no: o.no, at: Date.parse(o.at) || 0, total: null, stage: 'Test order (preview)', items: o.lines.map(l => l.name) })) : [];
+  const prevQ = !S ? Object.entries(store.get('quotes', {})).map(([id, q]) => ({ id, at: q.at, until: q.until, total: null, items: q.lines.map(l => l.name) })) : [];
+  const more = it => it && it.length ? ' · ' + esc(it.slice(0, 2).join(', ')) + (it.length > 2 ? ' and ' + (it.length - 2) + ' more' : '') : '';
+  const oRow = (o, i) => `<div class="arow"><a href="#/order/${esc(o.token || o.id)}"><b>Order ${esc(o.no || '')}</b><small>${o.at ? fday(o.at) : ''}${more(o.items)}</small></a><span class="ar-r">${o.total != null ? `<b>${money(o.total / 100)}</b>` : ''}<small>${esc(o.stage || '')}</small>${o.lines && o.lines.length ? `<button type="button" class="linkb" data-again="${i}">Order again</button>` : ''}</span></div>`;
+  const qRow = q => `<a class="arow" href="#/quote/${esc(q.token || q.id)}"><span><b>Saved quote</b><small>${q.at ? fday(q.at) : ''}${more(q.items)}</small></span><span class="ar-r">${q.total != null ? `<b>${money(q.total / 100)}</b>` : ''}<small>${q.until ? (q.until > Date.now() ? 'Prices held until ' + fday(q.until) : 'Expired') : ''}</small></span></a>`;
+  const list = (title, rows, empty) => `<section class="acard"><h2>${title}</h2>${rows.length ? rows.join('') : `<p class="hint">${empty}</p>`}</section>`;
+  const fld = (id, label, v, type = 'text', ac = '') => `<div class="field"><label for="ap-${id}">${label}</label><input id="ap-${id}" type="${type}" ${ac ? `autocomplete="${ac}"` : ''} value="${esc(v || '')}"></div>`;
+  let body;
+  if (A) {
+    const bk = A.basket && A.basket.length && A.basket_at ? `<section class="acard"><h2>Your saved basket</h2><p>${A.basket.length} item${A.basket.length === 1 ? '' : 's'}, saved ${fday(A.basket_at)}. Artwork you added stays on the device you added it on.</p><button type="button" class="btn small ghost" id="a-bk">Use this basket here</button></section>` : '';
+    body = `<p class="center lede">Signed in as <b>${esc(A.email)}</b>. <button type="button" class="linkb" id="a-out">Sign out</button></p>
+    ${list('My orders', A.orders.map(oRow), 'No orders yet. Orders you place with this email address show here, including any you placed as a guest.')}
+    ${list('My saved quotes', A.quotes.map(qRow), 'No saved quotes for this email address.')}${bk}
+    <section class="acard"><h2>Your details</h2><p class="hint" style="margin:0 0 10px">Filled in for you at checkout.</p><div class="grid2">${fld('first', 'First name', A.first, 'text', 'given-name')}${fld('last', 'Last name', A.last, 'text', 'family-name')}</div>${fld('company', 'Business name', A.company, 'text', 'organization')}${fld('phone', 'Mobile number', A.phone, 'tel', 'tel')}
+      <h3 style="margin-top:14px">Delivery addresses</h3><div id="a-addr">${(A.addresses || []).map((a, i) => `<div class="aaddr"><span>${esc([a.name, a.line1, a.line2, a.town, a.postcode].filter(Boolean).join(', '))}</span><button type="button" class="linkb" data-rmaddr="${i}">Remove</button></div>`).join('') || '<p class="hint">No saved addresses yet. Addresses you use at checkout are saved here.</p>'}</div>
+      <details class="aadd"><summary>Add an address</summary>${fld('aname', 'Name for delivery', '', 'text', 'name')}${fld('aline1', 'Address line 1', '', 'text', 'address-line1')}${fld('aline2', 'Address line 2 (optional)', '', 'text', 'address-line2')}<div class="grid2">${fld('atown', 'Town or city', '', 'text', 'address-level2')}${fld('apc', 'Postcode', '', 'text', 'postal-code')}</div></details>
+      <button type="button" class="btn green" id="a-save" style="margin-top:12px">Save my details</button></section>`;
+  } else {
+    const dO = S ? devO.map(o => ({ token: o.id, no: o.no, at: o.at })) : prevO, dQ = S ? devQ.map(q => ({ token: q.id, at: q.at, until: q.until, total: q.total })) : prevQ;
+    body = `<section class="acard asign"><h2>Sign in or create an account</h2><p>Enter your email address and we’ll email you a private sign-in link. There’s no password. Orders you’ve placed as a guest with the same email are added to your account.</p>
+      <form id="a-form" novalidate><label for="a-email">Email address</label><div class="a-in"><input id="a-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" required placeholder="you@yourbusiness.co.uk"><button class="btn green" type="submit" id="a-go">Email me a link</button></div></form>
+      <div id="a-msg" role="status" aria-live="polite">${S ? '' : '<p class="note">Preview: sign-in works on the live shop. Nothing is emailed from this preview.</p>'}</div>
+      <p class="hint">The link works once, for 30 minutes, and keeps you signed in on that device for 30 days.</p>
+      <ul class="trust"><li>Your orders and saved quotes in one place</li><li>Your details and delivery addresses filled in at checkout</li><li>Your basket on your phone and your computer</li><li>Order again in a couple of taps</li></ul></section>
+      ${dO.length || dQ.length ? `<h2 class="center" style="margin-top:26px">Opened on this device</h2>${dO.length ? list('Orders', dO.map(oRow), '') : ''}${dQ.length ? list('Saved quotes', dQ.map(qRow), '') : ''}` : ''}`;
+  }
+  app.innerHTML = `<div class="acct-pg"><div class="center"><h1>My account</h1></div>${body}
+    <p class="center hint" style="margin-top:22px">Need a hand? <a href="${WA_URL}" target="_blank" rel="noopener">WhatsApp 07931 814538</a> or <a href="mailto:summar@smrgraphics.co.uk">summar@smrgraphics.co.uk</a></p></div>`;
+  if (A) {
+    $('#a-out').onclick = async () => { await S.signout().catch(() => {}); acctKeep(null); toast('Signed out'); viewAccount(); };
+    app.querySelectorAll('[data-again]').forEach(b => b.onclick = () => addSaved(A.orders[+b.dataset.again].lines, 'Added again. Prices are today’s. Please add your artwork'));
+    const bkb = $('#a-bk'); if (bkb) bkb.onclick = () => { basket = A.basket.filter(l => l.entries && l.entries.length); saveBasket(); toast('Basket restored'); location.hash = '#/basket'; };
+    let addr = (A.addresses || []).slice();
+    app.querySelectorAll('[data-rmaddr]').forEach(b => b.onclick = () => { addr.splice(+b.dataset.rmaddr, 1); b.closest('.aaddr').remove(); });
+    $('#a-save').onclick = async () => {
+      const v = id => $('#ap-' + id).value.trim();
+      if (v('aline1')) { if (!pcValid(v('apc'))) { toast('Please enter a UK postcode'); return; } addr.push({ name: v('aname'), line1: v('aline1'), line2: v('aline2'), town: v('atown'), postcode: fmtPC(v('apc')) }); }
+      const r = await S.saveProfile({ first: v('first'), last: v('last'), company: v('company'), phone: v('phone'), addresses: addr }).catch(() => ({ ok: false }));
+      if (r.ok && r.signedIn) { acctKeep(r); toast('Details saved'); viewAccount(); } else toast(r.error || 'That didn’t save. Please try again.');
+    };
+    return;
+  }
+  const f = $('#a-form'); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault(); const em = $('#a-email').value.trim(), msg = $('#a-msg'), go = $('#a-go');
+    if (!emailOK(em)) { msg.innerHTML = '<p class="note bad">Please check your email address.</p>'; $('#a-email').focus(); return; }
+    if (!S || !S.signin) { msg.innerHTML = `<p class="note">Preview: on the live shop we’d now email a sign-in link to <b>${esc(em)}</b>.</p>`; return; }
+    go.disabled = true; go.textContent = 'Sending…';
+    const r = await S.signin(em, false).catch(() => ({ ok: false }));
+    go.disabled = false; go.textContent = 'Email me a link';
+    msg.innerHTML = r.ok ? `<p class="note ok">If we have orders, quotes or an account for <b>${esc(em)}</b>, a sign-in link is on its way. It can take a minute or two, so check your junk folder too. New here? <button type="button" class="linkb" id="a-new">Create an account with this email</button></p>` : `<p class="note bad">${esc(r.error || 'That didn’t send. Please try again, or message us on WhatsApp.')}</p>`;
+    const nb = $('#a-new'); if (nb) nb.onclick = () => acctCreate(em);
+  };
+}
+/* account helpers: signed-in details kept on this device (cleared on sign out), the "create an account" prompts
+   (basket/checkout, order confirmation, saving a quote: offered, never forced) and basket progress across devices */
+const emailOK = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const acctMe = () => window.SHOP_SERVER ? store.get('acct', null) : null;
+function acctKeep(A) { store.set('acct', A ? { email: A.email, first: A.first, last: A.last, company: A.company, phone: A.phone, addresses: A.addresses || [] } : null); }
+async function acctCreate(email) {
+  const S = window.SHOP_SERVER;
+  if (!S || !S.signin) { toast('Preview: on the live shop we’d email a link to create the account'); return false; }
+  const r = await S.signin(email, true).catch(() => ({ ok: false }));
+  toast(r.ok ? 'Check your email: we’ve sent a link to finish your account' : (r.error || 'That didn’t send. Please try again.'));
+  return r.ok;
+}
+function acctFill(f) {
+  const A = acctMe(); if (!A || f.email) return;
+  ['first', 'last', 'company', 'phone'].forEach(k => { if (!f[k] && A[k]) f[k] = A[k]; }); f.email = A.email;
+  const a = (A.addresses || [])[0]; if (a && !f.dline1) { f.dname = a.name || [A.first, A.last].filter(Boolean).join(' '); f.dline1 = a.line1; f.dline2 = a.line2 || ''; f.dtown = a.town; f.dpostcode = a.postcode; }
+}
+function acctLine(f) {
+  const A = acctMe();
+  if (A) return `<p class="guest">Signed in as <b>${esc(A.email)}</b>. Your details are filled in from your account.</p>`;
+  return `<p class="guest">No account needed: you can check out as a guest.</p>`;
+}
+function acctTick(f) {
+  if (acctMe()) return '';
+  return `<label class="radio acct-tick ${f.makeAcct ? 'on' : ''}"><input type="checkbox" id="mkacct" ${f.makeAcct ? 'checked' : ''}><div><b>Save your details for next time</b><span>We’ll email you a link to create your account with this email. No password, and you can still check out as a guest.</span></div></label>`;
+}
+function acctCard(email, where) {
+  if (acctMe() || !email || !app) return;
+  const t = where === 'order' ? ['Create your account to track this order and reorder', 'Your orders, saved quotes and details in one place. One tap and we’ll email a link to <b>' + esc(email) + '</b>. No password.'] : ['Save your details for next time', ''];
+  const at = app.querySelector('.two') || app.lastElementChild; if (!at || app.querySelector('.acta')) return;
+  at.insertAdjacentHTML('afterend', `<section class="acard acta"><div><h2>${t[0]}</h2><p>${t[1]}</p></div><button type="button" class="btn green" id="acta-go">Create my account</button></section>`);
+  $('#acta-go').onclick = async e => { e.currentTarget.disabled = true; if (await acctCreate(email)) e.currentTarget.textContent = 'Link sent'; else e.currentTarget.disabled = false; };
+}
+function acctAddAddr(f) {   // signed in: a new delivery address used at checkout is kept on the account (up to 5)
+  const A = acctMe(); if (!A || !window.SHOP_SERVER || !f.dline1) return;
+  const L = (A.addresses || []).slice(), same = a => (a.line1 || '').toLowerCase() === f.dline1.toLowerCase() && (a.postcode || '').replace(/\s/g, '') === (f.dpostcode || '').toUpperCase().replace(/\s/g, '');
+  if (L.some(same)) return;
+  L.unshift({ name: f.dname || '', line1: f.dline1, line2: f.dline2 || '', town: f.dtown || '', postcode: f.dpostcode || '' });
+  SHOP_SERVER.saveProfile({ addresses: L.slice(0, 5) }).then(r => { if (r && r.ok && r.signedIn) acctKeep(r); }).catch(() => {});
+}
+let acctBT = 0;
+function acctPushBasket() {
+  if (!acctMe() || !window.SHOP_SERVER || !SHOP_SERVER.saveBasket) return;
+  clearTimeout(acctBT); acctBT = setTimeout(() => {
+    const lines = JSON.parse(JSON.stringify(basket, (k, v) => k === 'art' || k === 'files' || (typeof v === 'string' && v.length > 4000) ? undefined : v));
+    SHOP_SERVER.saveBasket(lines).catch(() => {});
+  }, 1500);
+}
+/* ---------- header: menu (slides in from the left on phones, drops down on desktop) + category row ---------- */
+const CAT_ICON = { 'Order of service': 'booklets-brochures' };
+function buildNav(ix) {
+  const CL = catList(ix), cimg = c => CAT_IMG[c] || CAT_ICON[c];
+  const nav = $('#catnav');
+  if (nav && !nav.dataset.done) { nav.dataset.done = 1; nav.innerHTML = `<div class="cn-l"><a href="#/products">All products</a>${CL.map(({ c }) => `<a href="#/products/${catSlug(c)}">${esc(c)}</a>`).join('')}</div>`; }
+  const m = $('#menu'); if (!m || m.dataset.done) return; m.dataset.done = 1;
+  m.innerHTML = `<div class="mn-h"><b>Menu</b><button type="button" class="tic" data-mclose aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="mn-b"><h3>Products</h3><ul class="mn-cats"><li><a href="#/products"><span class="mn-i mn-all" aria-hidden="true"></span><span>All products <small>${ix.shown.length}</small></span></a></li>${CL.map(({ c, n }) => `<li><a href="#/products/${catSlug(c)}">${cimg(c) ? `<img src="img/cat-${cimg(c)}.webp?v=${window.SHOP_BUILD || 1}" alt="" width="40" height="40" loading="lazy" class="mn-i">` : '<span class="mn-i" aria-hidden="true"></span>'}<span>${esc(c)} <small>${n}</small></span></a></li>`).join('')}<li><a href="#/az"><span class="mn-i mn-az" aria-hidden="true">A–Z</span><span>Every product A–Z</span></a></li></ul>
+  <div class="mn-side"><h3>Help</h3><ul class="mn-links"><li><a href="#/account">My account</a></li><li><a href="#/help/templates">Templates</a></li><li><a href="#/help/artwork">Artwork guide</a></li><li><a href="#/help/delivery">Delivery</a></li><li><a href="#/help">Help</a></li><li><a href="#/help/contact">Contact us</a></li></ul>
+  <div class="mn-ct"><a class="btn green" href="${WA_URL}" target="_blank" rel="noopener">WhatsApp 07931 814538</a><a href="mailto:summar@smrgraphics.co.uk">summar@smrgraphics.co.uk</a></div></div></div>`;
+}
+(function menu() {
+  const wrap = $('#menu-wrap'), m = $('#menu'), btn = $('#menu-btn'); if (!wrap) return;
+  let last = null;
+  const triggers = () => document.querySelectorAll('#menu-btn,[data-menu]');
+  const open = async from => { last = from || btn; await index().then(buildNav).catch(() => {}); wrap.hidden = false; document.body.classList.add('menu-open'); requestAnimationFrame(() => wrap.classList.add('on')); triggers().forEach(b => b.setAttribute('aria-expanded', 'true')); m.focus({ preventScroll: true }); };
+  const close = () => { if (wrap.hidden) return; wrap.classList.remove('on'); document.body.classList.remove('menu-open'); triggers().forEach(b => b.setAttribute('aria-expanded', 'false')); setTimeout(() => { if (!wrap.classList.contains('on')) wrap.hidden = true; }, 260); last && last.focus && last.focus({ preventScroll: true }); };
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#menu-btn,[data-menu]'); if (t) { e.preventDefault(); wrap.hidden ? open(t) : close(); return; } if (e.target.closest && (e.target.closest('[data-mclose]') || (e.target.closest('#menu a') ))) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('hashchange', close);
+  // swipe left to close on phones
+  let sx = null; m.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); m.addEventListener('touchend', e => { if (sx != null && e.changedTouches[0].clientX - sx < -60) close(); sx = null; }, { passive: true });
+  index().then(buildNav).catch(() => {});
+})();
+/* highlight the current place in the header */
+function markNav() {
+  const h = location.hash || '#/';
+  document.querySelectorAll('#catnav .cn-l a, #menu .mn-cats a').forEach(a => a.classList.toggle('on', h === a.getAttribute('href')));
+  const ac = $('.top .acct'); if (ac) ac.classList.toggle('on', /^#\/account/.test(h));
+}
+addEventListener('hashchange', markNav);
 /* ---------------- header search (every page) ---------------- */
 (function () {
   const f = $('#hsearch'), i = $('#hq'), box = $('#hres'); if (!f) return;
@@ -1487,9 +1699,11 @@ async function routeTo() {
     else if (h[0] === 'order') viewOrder(h[1]);
     else if (h[0] === 'help') viewHelp(h[1]);
     else if (h[0] === 'quote') await viewQuote(h[1]);
+    else if (h[0] === 'account') await viewAccount(h[1]);
     else await viewHome();
   } catch (e) { console.error(e); app.innerHTML = `<div class="empty"><h1>${h[0] === 'p' ? 'This product didn’t load' : 'This page didn’t load'}</h1><p>It’s usually a weak signal. Tap to try again.</p><button class="btn green" type="button" id="retry">Try again</button> <a class="btn ghost" href="#/products">All products</a></div>`; $('#retry').onclick = async () => { INDEX = null; for (const k in PROD) delete PROD[k]; for (const k in BUNDLES) delete BUNDLES[k]; try { await index(true); } catch (x) { } routeTo(); }; }
   const h1 = app.querySelector('h1'); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  markNav();
 }
 window.addEventListener('hashchange', routeTo);
 new MutationObserver(() => { if (app.querySelector('img[data-thumb]')) fillThumbs(); }).observe(app, { childList: true, subtree: true });
