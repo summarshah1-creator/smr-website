@@ -286,6 +286,13 @@ function demo_icon_path(array $d): ?string {
     }
     return $p && is_file($p) ? $p : null;
 }
+/* Optional 1200x630 link preview card shipped in a seed pack (share.png). */
+function demo_share_path(array $d): ?string {
+    if (!$d['icon'] || strpos((string) $d['icon'], 'seed:') !== 0) return null;
+    $c = seed_cache($d['slug'], (string) $d['seed_version']);
+    $p = $c ? realpath($c . '/share.png') : false;
+    return $p && is_file($p) ? $p : null;
+}
 /* Features presentation (deck) for a demo: slide images in private_dir()/decks/<slug>/, optional deck.pdf. */
 function deck_dir(string $slug): string { return private_dir() . '/decks/' . $slug; }
 function deck_row(string $slug): ?array {

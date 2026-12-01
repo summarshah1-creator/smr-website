@@ -86,7 +86,8 @@ if ($link && !$preview) {
     else $pageTitle = 'App Demos - SMR Digital';
     $scheme = is_https() || !preg_match('/^(127\.|localhost)/', (string) ($_SERVER['HTTP_HOST'] ?? '')) ? 'https' : 'http';
     $base = $scheme . '://' . preg_replace('/[^A-Za-z0-9.:-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'smrgraphics.co.uk'));
-    $og = ['title' => $pageTitle, 'url' => $base . link_path($link),
+    $ogCard = count($names) === 1 && ($sd = demo_by_slug(link_apps($link)[0] ?? '')) && demo_share_path($sd);
+    $og = ['card' => $ogCard, 'title' => $pageTitle, 'url' => $base . link_path($link),
         'image' => $base . '/demo/og.php?k=' . rawurlencode($link['token']) . '&v=' . substr(md5($link['apps']), 0, 6),
         'desc' => (count($names) === 1 && ($od = demo_by_slug(link_apps($link)[0] ?? '')) && trim((string) ($od['tagline'] ?: $od['description'])) !== '') ? 'Demo · ' . trim((string) ($od['tagline'] ?: $od['description'])) . '. Designed & built by SMR Digital.' : (count($names) === 1 ? 'A private demo of the ' . $names[0] . ' app' : 'Private demos of ' . (count($names) > 1 ? implode(', ', array_slice($names, 0, -1)) . ' and ' . end($names) : 'our apps')) . ', designed & built by SMR Digital.'];
 }
@@ -107,8 +108,10 @@ $boot = ['auto' => $autoOpen, 'nolimit' => $expires > now() + 50 * 365 * 86400, 
 <meta name="theme-color" content="#08080f">
 <title><?= h($pageTitle) ?></title>
 <?php if ($og): ?>
+<?php if (!$og['card']): ?>
 <link rel="icon" href="<?= h($og['image']) ?>">
 <link rel="apple-touch-icon" href="<?= h($og['image']) ?>">
+<?php endif; ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SMR Digital">
 <meta property="og:title" content="<?= h($og['title']) ?>">
@@ -116,9 +119,12 @@ $boot = ['auto' => $autoOpen, 'nolimit' => $expires > now() + 50 * 365 * 86400, 
 <meta property="og:url" content="<?= h($og['url']) ?>">
 <meta property="og:image" content="<?= h($og['image']) ?>">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="600">
-<meta property="og:image:height" content="600">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:width" content="<?= $og['card'] ? 1200 : 600 ?>">
+<meta property="og:image:height" content="<?= $og['card'] ? 630 : 600 ?>">
+<meta name="twitter:card" content="<?= $og['card'] ? 'summary_large_image' : 'summary' ?>">
+<meta name="twitter:title" content="<?= h($og['title']) ?>">
+<meta name="twitter:description" content="<?= h($og['desc']) ?>">
+<meta name="twitter:image" content="<?= h($og['image']) ?>">
 <meta name="description" content="<?= h($og['desc']) ?>">
 <?php else: ?>
 <link rel="icon" href="/assets/icon.png">

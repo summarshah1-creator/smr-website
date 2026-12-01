@@ -7,6 +7,14 @@ $l = link_by_token((string) ($_GET['k'] ?? ''));
 $paths = [];
 if ($l) foreach (link_apps($l) as $slug) { $d = demo_by_slug($slug); if ($d && ($p = demo_icon_path($d))) $paths[] = $p; }
 if (!$paths) { http_response_code(404); exit; }
+if ($l && count(link_apps($l)) === 1 && ($d1 = demo_by_slug(link_apps($l)[0])) && ($sp = demo_share_path($d1))) {
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=86400');
+    header('Content-Type: image/png');
+    header('Content-Length: ' . filesize($sp));
+    readfile($sp);
+    exit;
+}
 
 $cache = private_dir() . '/og';
 if (!is_dir($cache)) @mkdir($cache, 0750, true);
