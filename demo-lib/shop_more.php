@@ -180,7 +180,7 @@ function shop_pub_product(array $p, array $c): array {
 function shop_pub_json(string $name): ?string {
     $f = shop_data_file($name); if ($f === '') return null;
     $c = shop_cfg();
-    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v4');
+    $key = sha1($name . '|' . filemtime($f) . '|' . filesize($f) . '|' . json_encode($c['markup']) . '|' . json_encode($c['delivery']) . '|v5');
     $dir = private_dir() . '/shop/pub'; if (!is_dir($dir)) @mkdir($dir, 0750, true);
     $cf = $dir . '/' . $key . '.json';
     if (is_file($cf)) return (string) file_get_contents($cf);
@@ -188,8 +188,11 @@ function shop_pub_json(string $name): ?string {
     if ($name === 'desc.json') {
         // product descriptions: plain text only, no prices or suppliers, served as written
     } elseif ($name === 'index.json') {
-        foreach ($j['products'] as &$e) { if (isset($e['from'])) $e['from'] = shop_sell((float) $e['from'], $c['markup']) / 100; unset($e['src']); }
-        unset($e);
+        // owner-only things never leave the server (verification 1 Dec): products on hold, the internal "why" notes and the
+        // hidden supplier price IDs (the served prices are already stripped of them, and carry no price IDs at all)
+        $j['products'] = array_values(array_filter($j['products'], function ($e) { return empty($e['hold']); }));
+        foreach ($j['products'] as &$e) { if (isset($e['from'])) $e['from'] = shop_sell((float) $e['from'], $c['markup']) / 100; unset($e['src'], $e['why']); }
+        unset($e, $j['hidePid'], $j['optHoldWhy'], $j['reviewNotes']);
     } elseif (strpos($name, 'c-') === 0) {
         foreach ($j as $id => $p) if (is_array($p)) $j[$id] = shop_pub_product($p, $c);
     } elseif (strpos($name, '--p') !== false) {

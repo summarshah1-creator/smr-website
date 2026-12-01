@@ -77,6 +77,7 @@
           function print() {
             var plan = l.proof && l.proof.status === 'approved' && l.proof.print;
             if (!plan) return Promise.resolve();
+            if (plan.manual) { L[k].print_manual = String(plan.manual).slice(0, 160); return Promise.resolve(); }   // crop marks / margin and no trim box
             if (plan.orig) { L[k].print_orig = 1; return Promise.resolve(); }
             if (!Proof.printFile) { L[k].print_manual = 'not made on this device'; return Promise.resolve(); }
             overlay('Making the print file for ' + l.name + '…');

@@ -524,8 +524,12 @@ async function analyse(files, sp, onProgress) {
       // The customer's own PDF goes to the supplier untouched when it already matches: one PDF, every page printed, cut read
       // from its boxes or real size, full bleed, same scale, nothing refitted. Otherwise printFile() makes one from the proof.
       const isPdf = files.length === 1 && (/pdf/i.test(files[0].type) || /\.pdf$/i.test(files[0].name));
-      const orig = isPdf && n === pc && total === pc && job.pages.every(p => p.fr.kind === 'bleed' && (p.fr.via === 'box' || p.fr.via === 'size') && p.fr.realBleed >= b - .05 && Math.abs(p.printScale - 1) < .01)
+      // a page with more round the cut than the bleed (crop marks, a white margin) is never sent as it is (verification 1 Dec): with a
+      // trim/bleed box printFile() crops it to trim + bleed (vectors kept); without boxes it's made by hand, never sent with its marks
+      const extra = p => p.fr.kind === 'bleed' && p.fr.realBleed > b + .6;
+      const orig = isPdf && n === pc && total === pc && job.pages.every(p => p.fr.kind === 'bleed' && (p.fr.via === 'box' || p.fr.via === 'size') && p.fr.realBleed >= b - .05 && !extra(p) && Math.abs(p.printScale - 1) < .01)
         && !job.issues.some(x => ['grow', 'fit', 'scaled'].includes(x.key));
+      const manual = job.pages.slice(0, n).some(p => extra(p) && p.fr.via !== 'box') ? 'The file has a margin or crop marks round the artwork and no trim box: make the print file by hand at trim + ' + b + ' mm bleed, with no marks' : '';
       // where the print area sits in the customer's file, in words, for making it by hand if the browser can't
       const how = (p, i) => {
         const [W, H] = p.fr.rotated ? [sp.mm[1], sp.mm[0]] : sp.mm, A = p.fr.area, f1 = v => (Math.round(v * 10) / 10).toLocaleString('en-GB');
@@ -535,7 +539,7 @@ async function analyse(files, sp, onProgress) {
           `${sc ? `, scale ${f1(sc * 100)}%` : ''}, onto a ${f1(W + 2 * b)} × ${f1(H + 2 * b)} mm page (cut ${W} × ${H} mm, ${b} mm bleed)${A[0] < 0 || A[1] < 0 || A[0] + A[2] > 1 || A[1] + A[3] > 1 ? '; extend the edge colour where it runs short' : ''}.`;
       };
       const effs = job.pages.slice(0, n).map(p => p.effDpi).filter(v => v != null);
-      job.print = { v: 1, mm: sp.mm.slice(), bleed: b, shape: sp.shape, large: !!sp.large, hash: job.hash, orig, eff: effs.length ? Math.min(...effs) : null,
+      job.print = { v: 1, mm: sp.mm.slice(), bleed: b, shape: sp.shape, large: !!sp.large, hash: job.hash, orig, manual, eff: effs.length ? Math.min(...effs) : null,
         pages: job.pages.slice(0, n).map((p, i) => ({ f: p.fi, p: p.pi, k: p.fr.kind, r: p.fr.rotated ? 1 : 0, a: p.fr.area.map(r5), t: p.fr.trim.map(r5), d: p.effDpi == null ? null : p.effDpi, how: how(p, i) })) };
     }
   });

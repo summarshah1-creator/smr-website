@@ -255,7 +255,7 @@ ok($ipA4 && isset($ixp['a2-half-fold-leaflets']) && !isset($ixp['dl-tri-fold-lea
 ok($odd && $odd[2] && shop_entries('folded-leaflets', $odd[0], $odd[1]) === null, 'instantprint odd flat sheets (630 x 297 mm) are hidden and refused');
 // owner's on-hold paper weights (30 Nov): never priced online, except where kept (150gsm silk on A5 / A2 folded and on concertina + cross folds, re-checked after the flat-sheet fix)
 $h150 = fullsel('folded-leaflets', ['Flat size' => 'A4', 'Fold' => 'Half fold']); $h150['Paper'] = '150gsm Silk';
-$k150 = fullsel('folded-leaflets', ['Flat size' => 'A5', 'Fold' => 'Half fold', 'Paper' => '150gsm Silk']);
+$k150 = fullsel('folded-leaflets', ['Flat size' => 'A5', 'Fold' => 'Half fold', 'Paper' => '150gsm Standard']);   // instantprint's untyped 150gsm reads "Standard" since 1 Dec (owner rule)
 ok(shop_entries('folded-leaflets', $h150, 500) === null && shop_opt_held(['flyers'], ['Paper' => '150gsm Silk']) && !shop_opt_held(['flyers'], ['Paper' => '130gsm Silk']) && $k150 && shop_entries('folded-leaflets', $k150, 500) !== null, 'on-hold paper weights are refused, kept ones still price');
 $bad = false; try { shop_quote([['pid' => 'a5-flyers', 'sel' => fullsel('flyers', ['Size' => 'A4']), 'qty' => 100]], '', $NOW); } catch (Throwable $e) { $bad = true; }
 ok($bad, 'another size on a listing is refused');
@@ -679,6 +679,45 @@ foreach (SHOP_SUPPLIERS as $code => $sp) { if (stripos($js, $sp['name']) !== fal
 ok($leakJs === '' && stripos($js, 'banana') === false, 'public app.js names no supplier (' . trim($leakJs) . ')');
 $warn = ''; set_error_handler(function ($n, $m) use (&$warn) { $warn = $m; return true; }); shop_floor_price(12.0, ['type' => 'percent', 'value' => 50]); restore_error_handler();
 ok($warn === '', 'no PHP warnings from the floor price with a non-model markup');
+
+section('Untyped paper reads "Standard" (owner rule; verification 1 Dec)');
+$fx = shop_product('flyers'); $bad = 0; $std = 0; $chk = 0;
+foreach (array_slice($fx['keys'], 0, 4000) as $k) { $m = array_combine($fx['opts'], explode('|', $k)); if (!preg_match('/ (Silk|Standard)$/', $m['Paper'])) continue;
+    foreach ((array) (shop_entries('flyers', $m, (int) 500) ?? []) as $e) { if (($e[2] ?? '') !== 'IP') continue; $chk++; $sl = shop_sup_link((string) $e[3]);
+        if (substr($m['Paper'], -4) === 'Silk' && preg_match('/^Material: \d+gsm;/', $sl['supplier_spec'])) $bad++; if (substr($m['Paper'], -8) === 'Standard') $std++; } }
+ok($chk > 0 && $bad === 0 && $std > 0, "no 'Silk' flyer is priced on a row whose supplier gives no paper type ($chk rows checked)");
+ok(shop_opt_held(['flyers'], ['Paper' => '150gsm Standard']) && shop_opt_held(['folded-leaflets'], ['Paper' => '120gsm Standard']), 'the owner\'s held weights stay held under their "Standard" name too');
+
+section('Verification fixes (1 Dec)');
+// A1: a line is promised the date the customer chose, never an earlier one (basket = order = SMR Admin)
+$pk = fullsel('posters', []); $pe = shop_entries('posters', $pk, (int) array_key_first(shop_product('posters')['prices'][implode('|', $pk)] ?? [1 => 1]));
+$pq0 = (int) array_key_first(shop_product('posters')['prices'][implode('|', $pk)]); $late = '2027-03-01';
+$Qd = shop_quote([['pid' => 'posters', 'sel' => $pk, 'qty' => $pq0, 'days' => $late]], '', $NOW);
+ok($Qd['lines'][0]['arrive'] === $late, 'a faster option at the same price never makes the order promise an earlier date than the customer chose');
+$Qe = shop_quote([['pid' => 'posters', 'sel' => $pk, 'qty' => $pq0, 'days' => '2999-12-31']], '', $NOW); ok($Qe['lines'][0]['arrive'] < '2999', 'no date chosen: the real arrival date');
+ok(strpos($js, 'promised(R, i, when(e).arrive)') !== false, 'the basket uses the same rule');
+// A2: square-corner cards never priced on rounded-corner rows
+$bcp = shop_product('business-cards'); $rnd = 0;
+foreach ($bcp['prices'] as $k => $r) { if (strpos($k, 'Square corners') === false) continue; foreach (shop_strip_hidden($r) as $q => $es) foreach ($es as $e) if (strpos(shop_sup_link((string) $e[3])['supplier_spec'], 'Rounded Corners') !== false) $rnd++; }
+ok($rnd === 0, 'no square-corner business card is bought as a rounded-corner card');
+// A4: the "A7 Notebooks" sold as A5 is hidden until checked
+$nbp = shop_product('notebooks'); $nb = 0; foreach ($nbp['prices'] as $k => $r) foreach (shop_strip_hidden($r) as $es) foreach ($es as $e) if (preg_match('/^SP-0060(3[3-9]|4[0-6])-/', (string) $e[3])) $nb++;
+ok($nb === 0 && count(shop_read_json('index.json')['reviewNotes'] ?? []) >= 2, 'the A5/A7 notebook spec is hidden and listed for the owner to check');
+// C: the public product list carries nothing owner-only
+$pubIx = json_decode(shop_pub_json('index.json'), true);
+ok(!isset($pubIx['hidePid']) && !isset($pubIx['optHoldWhy']) && !isset($pubIx['reviewNotes']) && !array_filter($pubIx['products'], function ($e) { return !empty($e['hold']) || isset($e['why']); }), 'public index: no hidden price IDs, internal notes or products on hold');
+ok(isset($pubIx['optHold']), '...but keeps the held options so the page hides them (the server refuses them too)');
+// B: labels, guide wording, holidays, listing descriptions
+ok(strpos($js, "'2027-12-27', '2027-12-28'") !== false && in_array('2027-12-27', SHOP_HOL, true), 'page and server bank holidays match (27-28 Dec 2027)');
+ok(strpos($js, "vlabel('Fold', x)") !== false, 'artwork guide uses the customer\'s fold names (Tri-fold)');
+ok(strpos($js, 'Math.max(5, sf)') !== false, 'artwork guide states the 5 mm safe area');
+$dsc2 = shop_read_json('desc.json'); $ls31 = array_filter(shop_read_json('index.json')['products'], function ($e) { return in_array($e['base'] ?? '', ['flyers', 'folded-leaflets'], true); });
+$okd = count($ls31) === 31; foreach ($ls31 as $e) if (empty($dsc2[$e['id']]['intro'])) $okd = false;
+ok($okd && strpos(json_encode($dsc2['a5-flyers']), '80gsm') === false && strpos(json_encode($dsc2['a5-flyers']), 'from 25 up to') !== false && strpos(json_encode($dsc2['a2-half-fold-leaflets']), '250,000') === false, 'each of the 31 listings has its own description from its own data');
+ok(shop_read_json('index.json')['display']['flat-tablecloths']['labels']['Background Colour']['Standard'] === 'No colour to choose', 'tablecloths: "No colour to choose", not "None"');
+ok(strpos(shop_spec_text(['opts' => ['Foil', 'Foil sides']], ['Foil' => 'No foil', 'Foil sides' => '—']), '—') === false, 'blank options left out of the order spec ("Foil sides: —")');
+$pjs = (string) file_get_contents($repo . '/shop/proof.js'); $sap = (string) file_get_contents($repo . '/shop/shop-api.js');
+ok(strpos($pjs, '!extra(p)') !== false && strpos($sap, 'plan.manual') !== false, 'a PDF with crop marks or a margin is cropped to trim + bleed, or made by hand if it has no trim box: never sent with its marks');
 
 section('Lanyards journey fixes (1 Dec)');
 ok(strpos($js, 'first to see the colours it comes in') === false, 'colour choice shows straight away for the model the page opens on');

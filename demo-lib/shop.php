@@ -392,7 +392,7 @@ function shop_spec_readable(string $spec, string $sep = ' · '): string {
 }
 function shop_spec_text(array $p, array $sel): string {
     $d = shop_colour_def($p, $sel); $c = $d ? shop_colour_pick($p, $sel) : null; $o = [];
-    foreach ($p['opts'] as $k) $o[] = $d && $k === $d['sup'] ? $d['label'] . ': ' . ($c ? ($c[2] ?? $c[0]) : 'not chosen') : $k . ': ' . ($sel[$k] ?? '');   // the colour the price was read in never reaches the spec
+    foreach ($p['opts'] as $k) if (($sel[$k] ?? '') !== '—' || ($d && $k === $d['sup'])) $o[] = $d && $k === $d['sup'] ? $d['label'] . ': ' . ($c ? ($c[2] ?? $c[0]) : 'not chosen') : $k . ': ' . ($sel[$k] ?? '');   // the colour the price was read in never reaches the spec
     return implode('; ', $o);
 }
 /* Which of two options for one line is better: item + the delivery it carries on its own (a dearer, faster option can be
@@ -471,9 +471,10 @@ function shop_route(array $cands, array $rules, array $entries = []): ?array {
     return $best;
 }
 /* Parcels: suppliers marked together send an order as one parcel, on its slowest item's date. Returns the arrival key per line. */
-function shop_arrivals(array $pick, array $rules, int $now): array {
+// $promise: the date each line was chosen for; a line is never promised an earlier one (same as promised() in shop/app.js)
+function shop_arrivals(array $pick, array $rules, int $now, array $promise = []): array {
     $arr = []; $grp = [];
-    foreach ($pick as $i => $e) { $arr[$i] = shop_when($e, $now)['key']; if (!empty($rules[$e[2]]['together'])) $grp[$e[2]][] = $i; }
+    foreach ($pick as $i => $e) { $arr[$i] = shop_when($e, $now)['key']; $p = (string) ($promise[$i] ?? ''); if (preg_match('/^\d{4}-\d\d-\d\d$/', $p) && $p < '2999' && $p > $arr[$i]) $arr[$i] = $p; if (!empty($rules[$e[2]]['together'])) $grp[$e[2]][] = $i; }
     foreach ($grp as $ids) { $m = max(array_map(function ($i) use ($arr) { return $arr[$i]; }, $ids)); foreach ($ids as $i) $arr[$i] = $m; }
     return $arr;
 }
@@ -512,7 +513,7 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
     $R = shop_route($cands, $rules, $ents);
     if (!$R) throw new RuntimeException('Your basket could not be priced. Please try again.');
     // what the customer pays: each line's markup price with the supplier delivery it carries (delivery is shown as free)
-    $out = []; $items = 0; $cost = 0; $arr = shop_arrivals($R['pick'], $rules, $now);
+    $out = []; $items = 0; $cost = 0; $arr = shop_arrivals($R['pick'], $rules, $now, array_map(function ($m) { return $m['late'] ? '' : $m['days']; }, $meta));
     foreach ($R['pick'] as $i => $e) {
         $lineCost = (float) $e[1] + (float) $R['per'][$i];
         $sell = shop_sell($lineCost, $c['markup']);
@@ -520,8 +521,8 @@ function shop_quote(array $lines, string $code = '', int $now = 0, string $qtok 
         // a ladder cut never takes a line under the ladder floor on what that line really costs (a bundled line has no delivery of its own,
         // so the cut worked out on the price with delivery could leave it at £1-2 profit). Same in shop_pub_entry() and capSell() in shop/app.js.
         if (isset($e[6], $e[7]) && (int) $e[6] < (int) $e[7]) $sell = max($sell, shop_floor_price($lineCost, $c['markup']) * 100);
-        $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $m = $meta[$i];
+        $w = shop_when($e, $now); $w['key'] = $arr[$i];
         $out[] = ['i' => $i, 'pid' => $m['p']['id'], 'name' => shop_line_label((string) $m['p']['id'], $m['sel']), 'sel' => $m['sel'], 'spec' => shop_spec_text($m['p'], $m['sel']), 'qty' => $m['qty'],
             'supplier' => $e[2], 'price_id' => (string) $e[3], 'days' => (int) $e[0], 'cutoff' => (float) $e[4], 'cost' => shop_p((float) $e[1]), 'sell' => $sell,
             'arrive' => $w['key'], 'deadline' => $w['deadline'], 'late' => $m['late'], 'delivery_cost' => shop_p((float) $R['per'][$i]),

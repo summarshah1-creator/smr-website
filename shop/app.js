@@ -97,7 +97,7 @@ const BUILD = window.SHOP_BUILD || '';
 const dataUrl = f => (C.dataUrl ? C.dataUrl + encodeURIComponent(f) : 'data/' + f) + (BUILD ? (C.dataUrl ? '&' : '?') + 'v=' + BUILD : '');
 async function getJSON(f, fresh) { const r = await fetch(dataUrl(f) + (fresh ? (dataUrl(f).includes('?') ? '&' : '?') + 'r=' + Date.now() : ''), fresh ? { cache: 'no-store' } : {}); if (!r.ok) throw new Error('missing ' + f); return r.json(); }
 /* ---------------- dates ---------------- */
-const HOL = ['2026-12-25', '2026-12-28', '2027-01-01', '2027-04-02', '2027-04-05', '2027-05-03', '2027-05-31', '2027-08-30'];
+const HOL = ['2026-12-25', '2026-12-28', '2027-01-01', '2027-04-02', '2027-04-05', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'];   // same list as SHOP_HOL in demo-lib/shop.php
 const isWD = d => d.getDay() % 6 !== 0 && !HOL.includes(iso(d));
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function nextWD(d) { const x = new Date(d); do { x.setDate(x.getDate() + 1); } while (!isWD(x)); return x; }
@@ -296,19 +296,22 @@ function route(lines) {
     if (i === lines.length) { n++; const t = total(); if (t && (!best || t.items + t.del < best.items + best.del - 1e-9)) best = t; return; }
     for (const c of cands[i].slice(0, 4)) { pick[i] = c; rec(i + 1); }
   })(0);
+  if (best) best.lines = lines;
   return best;
 }
 // Parcels: suppliers that send an order together arrive on their slowest item's date.
 function parcels(R) {
   const g = []; const by = {};
   R.pick.forEach((e, i) => {
-    const r = C.delivery[e[2]] || {}; const w = when(e).arrive;
+    const r = C.delivery[e[2]] || {}; const w = promised(R, i, when(e).arrive);
     if (r.together) { if (!by[e[2]]) { by[e[2]] = { idx: [], arrive: w }; g.push(by[e[2]]); } by[e[2]].idx.push(i); if (w > by[e[2]].arrive) by[e[2]].arrive = w; }
     else g.push({ idx: [i], arrive: w });
   });
   return g;
 }
 const lineArrive = (R, i) => parcels(R).find(p => p.idx.includes(i)).arrive;
+// a line is promised the date the customer chose, never an earlier one (a faster option at the same price may be picked): same as shop_arrivals()
+const promised = (R, i, w) => { const L = R.lines && R.lines[i]; return L && !L.late && /^\d{4}-\d\d-\d\d$/.test(L.days || '') && L.days < '2999' && L.days > iso(w) ? new Date(L.days + 'T00:00:00') : w; };
 // a line rides along with another line's delivery (no charge of its own although its supplier normally charges)
 const bundled = (R, i) => C.served ? !!(C.delivery[R.pick[i][2]] || {}).bundle && R.pick.findIndex(e => e[2] === R.pick[i][2]) !== i && R.pick[i][5] < R.pick[i][1]
   : R.per[i] === 0 && (C.delivery[R.pick[i][2]] || {}).bundle && lineFee(R.pick[i][2], R.pick[i][1]) > 0;
@@ -369,7 +372,8 @@ const colName = c => c[2] || c[0];   // "Biege" shows as "Beige"; the supplier's
 // a line's options as the customer reads them: the chosen colour replaces the colour the supplier's price was read in
 function selShown(pid, sel) { const d = colDef(pid, sel), o = {}; const c = d && d.list.find(c => c[0] === sel[COL_K]);
   for (const [k, v] of Object.entries(sel || {})) { if (k === COL_K) continue; if (d && k === d.sup) o[d.label] = c ? colName(c) : 'not chosen'; else o[k] = v; } return o; }
-function lineSpec(l) { let sd = 0; const d = colDef(l.pid, l.sel); return Object.entries(selShown(l.pid, l.sel)).filter(([o, v]) => v !== '—' && !(/^standard$/i.test(v) && sd++)).map(([o, v]) => d && o === d.label ? o + ': ' + v : vlabel(o, v)).join(' · '); }
+// spec line: no blanks, a bare "Standard" only when it's the first (type) option, and no value twice (verification 1 Dec)
+function lineSpec(l) { const d = colDef(l.pid, l.sel), seen = new Set(); return Object.entries(selShown(l.pid, l.sel)).filter(([o, v], k) => v !== '—' && !(/^standard$/i.test(v) && k > 0) && !seen.has(v) && seen.add(v)).map(([o, v]) => d && o === d.label ? o + ': ' + v : vlabel(o, v)).join(' · '); }
 // owner 30 Nov: customer-facing names for supplier values everywhere (index.json display._all.labels, e.g. "C-fold (roll fold)" reads "Tri-fold")
 function vlabel(o, v, dflt) { const L = INDEX && INDEX.display && INDEX.display._all && INDEX.display._all.labels; return (L && L[o] && L[o][v]) || (dflt ? dflt(v) : v); }   // QA 30 Nov: no '—' or repeated 'Standard' in the spec line
 /* ---------------- views ---------------- */
@@ -482,9 +486,10 @@ function cardHTML(p, href, home) {
 // Owner (30 Nov): products put aside for him to look at again later. Never shown on the live site; preview only.
 function heldHTML(list) {
   const OH = Object.entries((INDEX && INDEX.optHold) || {});
-  if (C.server || (!list.length && !OH.length)) return '';
+  const RN = (INDEX && INDEX.reviewNotes) || [], rn = RN.length ? `<div class="center" style="margin:10px auto 18px;max-width:640px;text-align:left"><b>Specs hidden until checked</b><ul>${RN.map(n => `<li><b>${esc(n.what)}</b>: ${esc(n.why)}</li>`).join('')}</ul></div>` : '';
+  if (C.server || (!list.length && !OH.length && !RN.length)) return '';
   const opt = OH.length ? `<div class="center" style="margin:10px auto 18px;max-width:640px;text-align:left"><b>Options on hold</b> (bespoke quotes only, hidden from customers)${INDEX.optHoldWhy ? `<p class="hint" style="margin:4px 0 0">${esc(INDEX.optHoldWhy)}</p>` : ''}<ul>${OH.map(([id, hs]) => hs.map(h => `<li>${esc(id)}: ${esc(h.o)} ${esc(h.v.join(', '))}${h.unless ? ' (except ' + esc(Object.entries(h.unless).map(([o, v]) => o + ' ' + v.join('/')).join('; ')) + ')' : ''}</li>`).join('')).join('')}</ul></div>` : '';
-  return `<section class="section soon held"><h2 class="center">Things to review</h2><p class="center lede">Only you can see this (preview). Customers can't see or order these ${list.length} product${list.length === 1 ? '' : 's'} or the options below.</p>${opt}<div class="grid">${list.map(p => `<a class="card soon-c" href="#/p/${p.id}"><span class="soon-tag">On hold</span><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">${esc(p.why || 'On hold')}</div></div></a>`).join('')}</div></section>`;
+  return `<section class="section soon held"><h2 class="center">Things to review</h2><p class="center lede">Only you can see this (preview). Customers can't see or order these ${list.length} product${list.length === 1 ? '' : 's'} or the options below.</p>${rn}${opt}<div class="grid">${list.map(p => `<a class="card soon-c" href="#/p/${p.id}"><span class="soon-tag">On hold</span><img ${pimg(p)} alt="" loading="lazy" width="400" height="400"><div class="b"><h3>${esc(p.name)}</h3><div class="from">${esc(p.why || 'On hold')}</div></div></a>`).join('')}</div></section>`;
 }
 function soonHTML(list) {
   if (!list.length) return '';
@@ -578,6 +583,7 @@ async function viewProduct(id, q = '') {
   const keys = allKeys.filter(k => FOS.every(o => LST.fix[o].includes(k[p.opts.indexOf(o)])) && !isHeld(k) && !Object.entries(DHV).some(([o, vs]) => vs.includes(k[p.opts.indexOf(o)])));
   const DK = LST ? LST.id : id, LEDE = (DESC && DESC[DK] && DESC[DK].line) || BLURB;   // owner 30 Nov: every product has its own one-line description
   const st = { sel: {}, qty: null, days: null, art: ART[id] ? ART[id].art : null, files: ART[id] ? ART[id].files : null, proof: ART[id] && ART[id].art && ART[id].art.logo ? LOGO_PROOF() : null, artMode: noArt(id) ? 'none' : 'upload', scene: 0, brief: {} };
+  st.title = NAME;   // the listing's own name ("A5 Flyers") on the proof, not the base product's
   if (PENDING_DESIGN === id) { st.artMode = 'design'; PENDING_DESIGN = null; }
   // default selection
   const pref = PREFER_BY[id] || [];
@@ -640,7 +646,7 @@ async function viewProduct(id, q = '') {
   async function reproof() {
     if (isLogo(p.id)) { render(); return; }
     const had = st.proof && st.proof.status === 'approved';
-    const A = await makeProof(st.files, p.id, st.sel, p.name);
+    const A = await makeProof(st.files, p.id, st.sel, st.title || p.name);
     if (A) { st.art = A; st.proof = null; ART[p.id] = { art: A, files: st.files }; Proof.spell(A.job, { product: p.name, size: st.sel.Size || st.sel['Flat size'] || '' }, () => { A.job._rerender && A.job._rerender(); if (st.art === A) render(); }); if (had) toast('You changed the options, so we’ve checked your artwork again. Please approve the new proof.'); }
     render();
   }
@@ -1043,7 +1049,7 @@ function wireArt(p, st, mm, render) {
     const files = [...list].filter(Boolean); if (!files.length) return;
     if (isLogo(p.id) ? files.some(f => !LOGO_EXT.test(f.name)) : files.some(f => !/pdf|jpe?g|png/i.test(f.type + f.name))) { toast(isLogo(p.id) ? 'Please choose an AI, EPS, PDF, SVG, PNG or JPG file' : 'Please choose a PDF, JPG or PNG'); return; }
     if (files.reduce((a, f) => a + f.size, 0) > 200 * 1024 * 1024) { toast('That’s over 200 MB. Please send a smaller file.'); return; }
-    const A = await makeProof(files, p.id, st.sel, p.name); if (!A) return;
+    const A = await makeProof(files, p.id, st.sel, st.title || p.name); if (!A) return;
     if (A.logo) { st.files = files; st.art = A; st.proof = LOGO_PROOF(); ART[p.id] = { art: A, files }; render(); return; }
     st.files = files; st.art = A; st.proof = null; ART[p.id] = { art: A, files }; render();
     Proof.spell(A.job, { product: p.name, size: st.sel.Size || st.sel['Flat size'] || '' }, () => { A.job._rerender && A.job._rerender(); if (st.art === A) render(); });
@@ -1056,7 +1062,7 @@ function wireArt(p, st, mm, render) {
 }
 function openStProof(p, st, render) {
   if (!st.art || !st.art.job) return;
-  Proof.open(st.art.job, { title: p.name + (st.sel.Size || st.sel['Flat size'] ? ' · ' + (st.sel.Size || st.sel['Flat size']) : ''),
+  Proof.open(st.art.job, { title: (st.title || p.name) + (st.sel.Size || st.sel['Flat size'] ? ' · ' + (st.sel.Size || st.sel['Flat size']) : ''),
     when: () => { if (!st.cur) return ''; const W = when(st.cur); return `Approve by ${fmtDeadline(W.deadline)} to keep this date: delivery ${fmtD(W.arrive)}.`; }, team: TEAM_CHECK,
     onDone: r => { st.proof = r; render(); toast(r.status === 'approved' ? 'Proof approved' : 'Thanks. We’ll send you a proof to approve'); },
     onReplace: () => { const f = $('#art-file'); if (f) { f.value = ''; f.click(); } }, options: { ...st.sel, Quantity: st.qty },
@@ -1100,7 +1106,11 @@ function logoFacts(p, sel) {
   for (const [label, opts] of LOGO_FACTS) for (const o of opts) {
     const i = p.opts.indexOf(o); if (i < 0) continue;
     const ok = x => x && x !== '—' && !/^standard$/i.test(x);
-    const cur = sel && ok(sel[o]) ? [sel[o]] : (p.values[i] || []).filter(ok);
+    // supplier colours (umbrellas, pens…): the colour the customer picked, or nothing when this model has no colours to pick (verification 1 Dec)
+    const CM = INDEX && INDEX.colours && INDEX.colours[p.id];
+    if (CM && o === CM.sup) { const d = colDef(p.id, sel); if (!d) continue; const c = d.list.find(c => c[0] === (sel || {})[COL_K]); out.push(`<li><b>${esc(d.label)}:</b> ${c ? esc(colName(c)) : 'choose above'}</li>`); continue; }
+    // only what this model comes in: with a model chosen, its own value (none = nothing to list)
+    const cur = sel && o in sel ? (ok(sel[o]) ? [sel[o]] : []) : (p.values[i] || []).filter(ok);
     if (!cur.length) continue;
     const lab = o === 'Colour' && p.opts.includes('Bag Colour') ? 'Print colour' : o === 'Colour' || o === 'Print Area' || o === 'Print Style' ? label : o === 'Bag Colour' ? 'Bag colour' : o === 'Lid Colour' ? 'Lid colour' : o === 'Grip Colour' ? 'Grip colour' : label;
     out.push(`<li><b>${esc(lab)}:</b> ${esc(cur.join(', '))}${cur.length > 1 ? ' (choose above)' : ''}</li>`);
@@ -1140,7 +1150,7 @@ const WA_TPL = (p, size) => askHref('Artwork template: ' + p.name, `Hi SMR, plea
 function tplGuide(p, sel) {
   if (noArt(p.id)) return ' ';   // ready-made: no artwork guide or template
   if (isLogo(p.id)) return logoGuide(p, sel);
-  const t0 = tplFor(p.id, sel), t = t0 && t0.trim_mm ? t0 : null, size = (t && t.title) || sel.Size || sel['Flat size'] || '';
+  const t0 = tplFor(p.id, sel), t = t0 && t0.trim_mm ? t0 : null, size = (t && t.title ? String(t.title).split(' · ').map(x => vlabel('Fold', x)).join(' · ') : '') || sel.Size || sel['Flat size'] || '';   // fold names as customers see them (C-fold reads Tri-fold)
   const tips = '<p class="tg-s">PDF is best. JPG and PNG work at 300 dpi at the printed size. Use CMYK colours where you can. We check your file as soon as you upload it and show you a proof. Nothing is printed until you approve it.</p>';
   const wait = `<p class="tg-wait">Template being checked — message us for the exact template.</p><a class="btn small ghost tg-wa" href="${WA_TPL(p, size)}" target="_blank" rel="noopener">${CT.wa ? 'Message us on WhatsApp' : 'Email us for the template'}</a>`;
   // nothing is pre-selected: until the size (and a door hanger's type) is chosen there is no template to show
@@ -1153,7 +1163,8 @@ function tplGuide(p, sel) {
   const rows = [];
   rows.push(`<li><b>${folded ? 'Flat size (before folding)' : t.shape === 'circle' ? 'Diameter' : 'Finished size'}:</b> ${t.shape === 'circle' ? fmm(W) + ' mm' : fmm(W) + ' × ' + fmm(H) + ' mm'}</li>`);
   rows.push(b ? `<li><b>Bleed:</b> ${fmm(b)} mm on every edge, so your artwork is ${fmm(W + 2 * b)} × ${fmm(H + 2 * b)} mm. Run background colours and photos right to the outer edge.</li>` : '<li><b>Bleed:</b> not confirmed yet for this size. Message us before you start.</li>');
-  rows.push(sf ? `<li><b>Safe area:</b> keep text and logos at least ${fmm(sf)} mm inside the cut.</li>` : '<li><b>Safe area:</b> not confirmed yet. Keep text and logos well inside the cut.</li>');
+  // owner rule: one standard, words and logos 5 mm inside the cut (as the proof checks); templates drawn at the printer's 3 mm limit say so
+  rows.push(sf ? `<li><b>Safe area:</b> keep text and logos at least ${fmm(Math.max(5, sf))} mm inside the cut.${sf < 5 ? ` (The green line on the template is the printer’s ${fmm(sf)} mm limit.)` : ''}</li>` : '<li><b>Safe area:</b> not confirmed yet. Keep text and logos well inside the cut.</li>');
   if (folded) t.folds.forEach((f, i) => rows.push(`<li><b>Fold${t.folds.length > 1 ? ' ' + (i + 1) : ''}:</b> ${f.axis === 'x' ? 'upright line ' + fmm(f.at_mm) + ' mm from the left edge' : 'across, ' + fmm(f.at_mm) + ' mm from the top edge'} of the flat sheet. Keep text away from the fold.</li>`));
   (t.holes || []).forEach(h => rows.push(`<li><b>Hole:</b> ${fmm(h.diameter_mm)} mm, ${esc(h.position)}${h.drawn ? '' : ' (exact position not marked on the template)'}. Keep this area clear.</li>`));
   if (t.shape === 'circle') rows.push('<li><b>Shape:</b> round. The cut follows the circle, so keep important parts away from the edge.</li>');
