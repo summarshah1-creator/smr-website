@@ -1,89 +1,93 @@
-"""Nazmin Life Coaching logo, redrawn as a clean vector (SMR Digital, Dec 2026).
-Mark: a gold figure rising from a crescent, arms opening into a canopy of leaves.
-Wordmark: NAZMIN (Cormorant Garamond 600) over LIFE COACHING (Jost 500, tracked)."""
-import os, sys, math
+"""Nazmin Life Coaching logo (redone 1 Dec 2026 at owner request: keep it close to her original): faithful clean-up of her original (SMR Digital, Dec 2026).
+The mark is traced from her own logo (nazmin-life-coaching-source.jpg; body traced with potrace, leaves/head/stars refitted as clean shapes at their traced positions), so the figure, leaves, crescent and stars keep their exact shapes.
+Wordmark: NAZMIN (Cinzel 600) over LIFE COACHING (Montserrat 500) with rules, as in the original."""
+import os, sys, json, math
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-
 D = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(D, 'ttf') if os.path.isdir(os.path.join(D, 'ttf')) else os.path.join(D, 'fonts')
+DATA = os.path.join(D, 'nazmin-life-coaching-data') if os.path.isdir(os.path.join(D, 'nazmin-life-coaching-data')) else D
 
 def text_path(txt, font, size, track=0.0):
     f = TTFont(os.path.join(FONTS, font)); gs = f.getGlyphSet(); cmap = f.getBestCmap(); upm = f['head'].unitsPerEm
     s = size / upm; out = []; x = 0
     for i, ch in enumerate(txt):
-        g = cmap[ord(ch)]
-        pen = SVGPathPen(gs); gs[g].draw(TransformPen(pen, (s, 0, 0, -s, x, 0)))
-        out.append(pen.getCommands())
-        x += gs[g].width * s + (size * track if i < len(txt) - 1 else 0)
+        g = cmap[ord(ch)]; pen = SVGPathPen(gs); gs[g].draw(TransformPen(pen, (s, 0, 0, -s, x, 0)))
+        out.append(pen.getCommands()); x += gs[g].width * s + (size * track if i < len(txt) - 1 else 0)
     return ' '.join(out), x
 
-def leaf(cx, cy, ang, L=30, W=11):
-    # pointed leaf, base at (cx,cy), pointing along ang (deg)
+ITEMS = json.load(open(os.path.join(DATA, 'naz_items.json')))
+BODY = open(os.path.join(DATA, 'naz_body.txt')).read()
+PAL = {'dg': '#2e6b4e', 'sg': '#5f9068', 'ol': '#a3ae76', 'pg': '#e3c283', 'dgold': '#d1a159'}
+def klass(rgb):
+    r, g, b = rgb
+    if g > r and r < 75: return 'dg'
+    if g > r and r < 125: return 'sg'
+    if g > r: return 'ol'
+    return 'pg' if r > 208 else 'dgold'
+def leaves():
+    out = []
+    for it in ITEMS:
+        if it['i'] in (5, 7, 11, 13, 14, 15): continue
+        x, y, w, h, a = it['ell']
+        L, Wd, ang = (h, w, a + 90) if h > w else (w, h, a)
+        out.append((x, y, L * 1.12, min(Wd * .72, L * .5), ang, klass(it['rgb'])))
+    out += [(227.7, 103.3, 54, 23, -57, 'ol'), (248.5, 124.2, 52, 23, -36.5, 'pg'),
+            (397.5, 187.7, 62, 27, 2, 'dg'), (365.2, 219, 50, 22, 41.5, 'pg')]
+    return out
+def leaf_path(cx, cy, L, W, ang):
     a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); px, py = -uy, ux
-    tip = (cx + ux * L, cy + uy * L)
-    c1 = (cx + ux * L * .45 + px * W, cy + uy * L * .45 + py * W)
-    c2 = (cx + ux * L * .45 - px * W, cy + uy * L * .45 - py * W)
-    return f'M{cx:.1f} {cy:.1f}Q{c1[0]:.1f} {c1[1]:.1f} {tip[0]:.1f} {tip[1]:.1f}Q{c2[0]:.1f} {c2[1]:.1f} {cx:.1f} {cy:.1f}Z'
+    P = lambda t, n: (cx + ux * t + px * n, cy + uy * t + py * n)
+    t0, t1 = P(-L / 2, 0), P(L / 2, 0)
+    c1, c2 = P(-L * .05, W * 1.02), P(L * .3, W * .7)
+    c3, c4 = P(L * .3, -W * .7), P(-L * .05, -W * 1.02)
+    f = lambda p: f'{p[0]:.1f} {p[1]:.1f}'
+    rib = f'M{f(P(-L*.42,0))}Q{f(P(0,W*.08))} {f(P(L*.36,0))}'
+    return f'M{f(t0)}C{f(c1)} {f(c2)} {f(t1)}C{f(c3)} {f(c4)} {f(t0)}Z', rib
+def star(cx, cy, r):
+    k = r * .2
+    return (f'M{cx} {cy-r}C{cx+k*.4} {cy-k} {cx+k} {cy-k*.4} {cx+r} {cy}C{cx+k} {cy+k*.4} {cx+k*.4} {cy+k} {cx} {cy+r}'
+            f'C{cx-k*.4} {cy+k} {cx-k} {cy+k*.4} {cx-r} {cy}C{cx-k} {cy-k*.4} {cx-k*.4} {cy-k} {cx} {cy-r}Z')
+def mark(mode='colour'):
+    one = mode != 'colour'
+    g = mode if one else 'url(#ng)'
+    out = [f'<path d="{BODY}" fill="{g}" fill-rule="evenodd"/>',
+           f'<circle cx="265.8" cy="180.6" r="24.5" fill="{mode if one else "url(#nh)"}"/>',
+           f'<path d="{star(395.2, 91.5, 27)}" fill="{mode if one else "#d9ae62"}"/>',
+           f'<path d="{star(437.5, 125.5, 13.5)}" fill="{mode if one else "#d9ae62"}"/>']
+    for cx, cy, L, W, ang, k in leaves():
+        d, rib = leaf_path(cx, cy, L, W, ang)
+        out.append(f'<path d="{d}" fill="{mode if one else PAL[k]}"/>')
+        if not one: out.append(f'<path d="{rib}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>')
+    return f'<g transform="translate(-40 -26)">{"".join(out)}</g>'
 
-def mark(gold='url(#g)', greens=('#2e6a4b', '#5d9461'), gold2='#d9b56c'):
-    # crescent: outer circle minus offset inner circle, opened at the top
-    cx, cy, R = 150, 158, 128
-    def arc_pt(r, ang, ox=0, oy=0):
-        a = math.radians(ang); return cx + ox + r * math.cos(a), cy + oy + r * math.sin(a)
-    a0, a1 = 200, -20  # open between -20 and 200 deg through the top (angles in SVG: y down)
-    o0 = arc_pt(R, a0); o1 = arc_pt(R, a1 + 360)
-    i1 = arc_pt(R - 13, a1 + 360, 0, -9); i0 = arc_pt(R - 13, a0, 0, -9)
-    cres = (f'M{o0[0]:.1f} {o0[1]:.1f}A{R} {R} 0 1 0 {o1[0]:.1f} {o1[1]:.1f}'
-            f'Q{o1[0]+3:.1f} {o1[1]-8:.1f} {i1[0]:.1f} {i1[1]:.1f}'
-            f'A{R-13} {R-13} 0 1 1 {i0[0]:.1f} {i0[1]:.1f}Q{o0[0]-3:.1f} {o0[1]-8:.1f} {o0[0]:.1f} {o0[1]:.1f}Z')
-    # figure: two ribbons rising from the base of the crescent, crossing at the waist
-    left = 'M150 284C118 250 176 214 140 172C126 156 104 136 82 108C112 126 136 148 152 168C176 198 132 246 150 284Z'
-    right = 'M150 284C178 246 128 204 160 168C176 150 198 128 222 104C202 132 182 152 170 172C150 206 184 248 150 284Z'
-    head = '<circle cx="151" cy="128" r="15"/>'
-    leaves = []
-    k = 0
-    for r, a_from, a_to, cnt, L, W in [(84, 203, 337, 10, 36, 13), (56, 218, 322, 6, 31, 11.5)]:
-        for j in range(cnt):
-            ang = a_from + (a_to - a_from) * j / (cnt - 1)
-            a = math.radians(ang); x = 151 + r * math.cos(a); y = 136 + r * math.sin(a)
-            col = [greens[0], gold2, greens[1]][k % 3]; k += 1
-            leaves.append(f'<path d="{leaf(x, y, ang + (8 if j % 2 else -8), L, W)}" fill="{col}"/>')
-    star = '<path d="M258 40l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="{}"/>'.format(gold2)
-    star2 = '<path d="M276 70l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" fill="{}"/>'.format(gold2)
-    return (f'<g><path d="{cres}" fill="{gold}"/>'
-            f'<g fill="{gold}" stroke="{gold}" stroke-width="3.5" stroke-linejoin="round"><path d="{left}"/><path d="{right}"/>{head}</g>'
-            f'{"".join(leaves)}{star}{star2}</g>')
+DEFS = ('<defs><linearGradient id="ng" x1="0" y1="0" x2=".9" y2="1">'
+        '<stop offset="0" stop-color="#e8c886"/><stop offset=".5" stop-color="#cf9f55"/><stop offset="1" stop-color="#a9772f"/></linearGradient><radialGradient id="nh" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#efd39a"/><stop offset="1" stop-color="#c2913f"/></radialGradient></defs>')
 
-DEFS = ('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#e3c07a"/><stop offset=".55" stop-color="#c39543"/><stop offset="1" stop-color="#9c6f2a"/></linearGradient></defs>')
-
-def build(layout='h', word='#3a2a1f', sub='#5b4a3d', rule='#c39543', gold='url(#g)', greens=('#2e6a4b', '#5d9461'), gold2='#d9b56c'):
-    n, nw = text_path('NAZMIN', 'cormorant-600.ttf', 150, 0.06)
-    l, lw = text_path('LIFE COACHING', 'jost-500.ttf', 40, 0.22)
-    m = mark(gold, greens, gold2)
+def build(layout='h', word='#3b2a1e', sub='#3b2a1e', rule='#3b2a1e', mode='colour'):
+    n, nw = text_path('NAZMIN', 'cinzel.ttf', 200, 0.02)
+    l, lw = text_path('LIFE COACHING', 'montserrat6.ttf', 84, 0.04)
+    m = mark(mode)
     if layout == 'h':
-        tx = 330; W = tx + nw + 20
-        lx = tx + (nw - lw) / 2
-        rules = (f'<path d="M{tx+4:.1f} 204H{lx-22:.1f}M{lx+lw+22:.1f} 204H{tx+nw-4:.1f}" stroke="{rule}" stroke-width="3" stroke-linecap="round"/>')
-        body = (f'<g transform="translate(0 0)">{m}</g>'
-                f'<path transform="translate({tx} 160)" d="{n}" fill="{word}"/>'
-                f'<path transform="translate({lx:.1f} 218)" d="{l}" fill="{sub}"/>{rules}')
-        return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} 300">{DEFS}{body}</svg>'
-    # stacked
-    W = max(nw, 300) + 40; mx = (W - 300) / 2
-    nx = (W - nw) / 2; lx = (W - lw) / 2
-    rules = (f'<path d="M{nx+4:.1f} 468H{lx-22:.1f}M{lx+lw+22:.1f} 468H{nx+nw-4:.1f}" stroke="{rule}" stroke-width="3" stroke-linecap="round"/>')
-    body = (f'<g transform="translate({mx:.1f} 0)">{m}</g>'
-            f'<path transform="translate({nx:.1f} 428)" d="{n}" fill="{word}"/>'
-            f'<path transform="translate({lx:.1f} 482)" d="{l}" fill="{sub}"/>{rules}')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} 500">{DEFS}{body}</svg>'
+        tx = 500; cx = tx + nw / 2; lx = cx - lw / 2; R = 95
+        W = tx + nw + 20
+        rules = f'<path d="M{lx-26-R:.1f} 307H{lx-26:.1f}M{lx+lw+26:.1f} 307H{lx+lw+26+R:.1f}" stroke="{rule}" stroke-width="6" stroke-linecap="round"/>'
+        W = max(W, lx + lw + 26 + R + 10)
+        body = (f'{m}<path transform="translate({tx} 228)" d="{n}" fill="{word}"/>'
+                f'<path transform="translate({lx:.1f} 338)" d="{l}" fill="{sub}"/>{rules}')
+        return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} 430">{DEFS}{body}</svg>'
+    W = max(nw, lw + 300) + 60; mx = (W - 460) / 2
+    cx = W / 2; lx = cx - lw / 2; R = 110
+    rules = f'<path d="M{lx-24-R:.1f} 646H{lx-24:.1f}M{lx+lw+24:.1f} 646H{lx+lw+24+R:.1f}" stroke="{rule}" stroke-width="5" stroke-linecap="round"/>'
+    body = (f'<g transform="translate({mx:.1f} 0)">{m}</g><path transform="translate({(W-nw)/2:.1f} 600)" d="{n}" fill="{word}"/>'
+            f'<path transform="translate({lx:.1f} 672)" d="{l}" fill="{sub}"/>{rules}')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} 700">{DEFS}{body}</svg>'
 
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for lay, suf in [('h', ''), ('v', '-stacked')]:
         open(f'{out}/nazmin-life-coaching-logo{suf}.svg', 'w').write(build(lay))
-        open(f'{out}/nazmin-life-coaching-logo{suf}-on-dark.svg', 'w').write(build(lay, word='#fbf3e4', sub='#efe2cc', greens=('#6fb185', '#9bd0a0')))
-        open(f'{out}/nazmin-life-coaching-logo{suf}-white.svg', 'w').write(build(lay, '#fff', '#fff', '#fff', '#fff', ('#fff', '#fff'), '#fff'))
-        open(f'{out}/nazmin-life-coaching-logo{suf}-black.svg', 'w').write(build(lay, '#111', '#111', '#111', '#111', ('#111', '#111'), '#111'))
+        open(f'{out}/nazmin-life-coaching-logo{suf}-on-dark.svg', 'w').write(build(lay, '#fbf3e4', '#efe2cc', '#efe2cc'))
+        open(f'{out}/nazmin-life-coaching-logo{suf}-white.svg', 'w').write(build(lay, '#fff', '#fff', '#fff', '#fff'))
+        open(f'{out}/nazmin-life-coaching-logo{suf}-black.svg', 'w').write(build(lay, '#111', '#111', '#111', '#111'))
