@@ -2,10 +2,11 @@
  "key_found": true,
  "key_name": "GEMINI_API_KEY",
  "images": {
-  "tex-hero": "gemini-2.5-flash-image",
-  "tex-give": "gemini-2.5-flash-image",
-  "tex-parents": "gemini-2.5-flash-image",
-  "tex-young": "gemini-2.5-flash-image"
+  "prop-easel-a": "gemini-2.5-flash-image",
+  "prop-easel-b": "gemini-2.5-flash-image",
+  "prop-coins": "gemini-2.5-flash-image",
+  "prop-piggy": "gemini-2.5-flash-image",
+  "prop-crafts": "gemini-2.5-flash-image"
  },
  "errors": {}
 }
