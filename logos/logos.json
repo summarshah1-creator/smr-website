@@ -48635,6 +48635,82 @@
      "made": true
     }
    ]
+  },
+  {
+   "slug": "luton-islamic-community-forum",
+   "name": "Luton Islamic Community Forum",
+   "aliases": [
+    "LICF"
+   ],
+   "category": "charities",
+   "category_name": "Charities",
+   "path": "charities/luton-islamic-community-forum/",
+   "styles": [
+    "logo",
+    "logo-on-dark"
+   ],
+   "original_vector": true,
+   "quality": "vector",
+   "details": {},
+   "signed_off": false,
+   "files": [
+    {
+     "file": "luton-islamic-community-forum-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "luton-islamic-community-forum-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 1486,
+     "h": 801
+    },
+    {
+     "file": "luton-islamic-community-forum-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "vector": true
+    },
+    {
+     "file": "luton-islamic-community-forum-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo-on-dark",
+     "w": 1486,
+     "h": 801
+    },
+    {
+     "file": "luton-islamic-community-forum-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 1486,
+     "h": 801,
+     "made": true
+    },
+    {
+     "file": "luton-islamic-community-forum-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 1486,
+     "h": 801,
+     "made": true
+    },
+    {
+     "file": "luton-islamic-community-forum-logo-black.svg",
+     "variant": "logo-black",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    },
+    {
+     "file": "luton-islamic-community-forum-logo-white.svg",
+     "variant": "logo-white",
+     "style": "logo",
+     "vector": true,
+     "made": true
+    }
+   ]
   }
  ]
 }
