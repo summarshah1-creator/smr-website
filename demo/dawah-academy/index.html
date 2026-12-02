@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-<head><meta name="robots" content="noindex, nofollow"><script>(function(){var r=document.documentElement;function f(){if(r.getAttribute("data-theme")!=="light")r.setAttribute("data-theme","light")}f();try{localStorage.removeItem("dawah-theme")}catch(e){}new MutationObserver(f).observe(r,{attributes:true,attributeFilter:["data-theme"]})})()</script>
+<head>
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex, nofollow"><script>(function(){var r=document.documentElement;function f(){if(r.getAttribute("data-theme")!=="light")r.setAttribute("data-theme","light")}f();try{localStorage.removeItem("dawah-theme")}catch(e){}new MutationObserver(f).observe(r,{attributes:true,attributeFilter:["data-theme"]})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dawah Academy · International Islamic University, Islamabad</title>
@@ -1112,7 +1113,7 @@ function drawPL(){$('#plist').innerHTML=PL.map(p=>`<a href="https://www.youtube.
 function drawHV(){$('#homeV').innerHTML=V.slice(0,4).map(vcard).join('');$('#jumV').innerHTML=V.filter(v=>v.c!=='c').slice(0,8).map(vcard).join('');reveal()}drawHV();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=V.find(x=>x.id===b.dataset.v);if(!v)return;
  $('#mdT').textContent=v.t;$('#mdS').textContent=`${v.by} · ${locDate(v.d)}`;$('#mdL').href=vurl(v);$('#mdL').textContent=tr(v.src==='yt'?'Watch on YouTube':'Watch on Facebook');
- if(LIVE){$('#mdF').innerHTML=v.src==='yt'?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(v.t)}"></iframe>`:`<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(vurl(v))}&show_text=false" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(v.t)}"></iframe>`}
+ if(LIVE){$('#mdF').innerHTML=v.src==='yt'?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="${esc(v.t)}"></iframe>`:`<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(vurl(v))}&show_text=false" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="${esc(v.t)}"></iframe>`}
  else $('#mdF').innerHTML=`<div><div style="font-family:'Reem Kufi',serif;font-size:24px;margin-bottom:8px">${esc(v.by)}</div><div style="opacity:.8">${esc(tr('The video plays here on the live site.'))}<br>${esc(tr('In this preview, use the button below.'))}</div></div>`;
  $('#md').classList.add('on');$('#mdX').focus()});
 const closeM=()=>{$('#md').classList.remove('on');setTimeout(()=>$('#mdF').innerHTML='',300)};

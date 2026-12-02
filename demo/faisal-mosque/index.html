@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-<head><meta name="robots" content="noindex, nofollow">
+<head>
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1553,7 +1554,7 @@ const thumb=v=>v.src==='yt'?`<img loading="lazy" alt="" src="https://i.ytimg.com
 const vth=v=>`<div class="th">${thumb(v)}<span class="sp">${esc(v.by)}</span><span class="du">${esc(v.du||'')}</span></div>`;
 const vcard=(v,i)=>`<button class="vc rv" style="--i:${i%4}" type="button" data-v="${esc(v.id)}">${vth(v)}<b>${esc(v.t)}</b><small>${esc(v.d)} · ${v.src==='yt'?'YouTube':'Facebook'}</small></button>`;
 let vcat='all';let cv0=V[0];
-function playV(v,box){if(!LIVE){box.querySelector('.msg')?.remove();box.insertAdjacentHTML('beforeend',`<div class="msg"><div><p>${xe(C.m_live)}</p><a class="btn w" href="${vurl(v)}" target="_blank" rel="noopener">${xe(C.m_open)} ${ic('ext')}</a></div></div>`);return}box.innerHTML=`<iframe src="${emb(v)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}
+function playV(v,box){if(!LIVE){box.querySelector('.msg')?.remove();box.insertAdjacentHTML('beforeend',`<div class="msg"><div><p>${xe(C.m_live)}</p><a class="btn w" href="${vurl(v)}" target="_blank" rel="noopener">${xe(C.m_open)} ${ic('ext')}</a></div></div>`);return}box.innerHTML=`<iframe src="${emb(v)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`}
 function screenHTML(v){return `<div class="screen" id="scr0">${thumb(v)}<button class="pb" type="button" aria-label="Play">${ic('play')}</button><div class="cap"><span class="vtag">${v.src==='yt'?'YouTube':'Facebook'}</span><h3>${esc(v.t)}</h3><span class="small" style="color:rgba(255,255,255,.8)">${esc(v.by)} · ${esc(v.d)}</span></div></div>`}
 function drawPlayer(){$$('.player').forEach(p=>{const list=V.filter(v=>v.src==='yt').slice(0,+p.dataset.n||6);p.innerHTML=`${screenHTML(cv0)}<div class="plist">${list.map(v=>`<button type="button" data-pv="${esc(v.id)}" class="${v.id===cv0.id?'on':''}"><div class="th">${thumb(v)}</div><div><b>${esc(v.by)}</b><span>${esc(v.t)} · ${esc(v.d)}</span></div></button>`).join('')}</div>`})}
 document.addEventListener('click',e=>{const pv=e.target.closest('[data-pv]');if(pv){cv0=V.find(v=>v.id===pv.dataset.pv);drawPlayer();return}const pb=e.target.closest('.screen .pb');if(pb){playV(cv0,pb.closest('.screen'));return}const vc=e.target.closest('[data-v]');if(vc){const v=V.find(q=>q.id===vc.dataset.v);openModal(`<div class="screen" style="width:100%">${thumb(v)}<div class="cap"><span class="vtag">${v.src==='yt'?'YouTube':'Facebook'}</span><h3>${esc(v.t)}</h3><span class="small" style="color:rgba(255,255,255,.8)">${esc(v.by)} · ${esc(v.d)}</span></div></div>`);playV(v,$('#mdB .screen'))}});
