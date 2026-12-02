@@ -629,6 +629,24 @@ return json_decode(<<<'JSON'
    "Settings add calm mode, bigger text, high contrast, still mode (no movement), switch scanning and read-aloud on request (off by default).",
    "Every game has a printed card set, so a session never depends on the screen. Joining on phones is switched off in this demo."
   ]
+ },
+ {
+  "slug": "luton-central-mosque",
+  "version": "2026-12-02a",
+  "ver": "1.0",
+  "name": "Luton Central Mosque",
+  "accent": "#0E3B1F",
+  "tagline": "Mosque website remake · Luton",
+  "description": "Phone-first website remake for Luton Central Mosque: today's prayer and jama'ah times with a live sky, Jumu'ah, card and bank giving, services and bookings, madrasah, visiting, news and an easy staff back end.",
+  "tips": [
+   "Opens with the mosque's logo building up, then today's prayers: begins and jama'ah times, the next prayer highlighted with a countdown, and Jumu'ah times underneath.",
+   "The sky strip over the times follows the real sun and moon through the day, from Fajr to Isha.",
+   "Give opens a pop-up to donate by card inside the site (SumUp) or copy the bank details, with a fund for each cause.",
+   "Services groups funerals, bookings and community help, with the office phone options shown as a simple keypad list.",
+   "Hall hire, nikah, meeting an imam, madrasah and visits can all be booked with online forms that land in one staff inbox.",
+   "A language button with flags translates the site, and the bottom bar works like an app: Home, Times, Give, Services and Menu.",
+   "Staff log in to update prayer times, Jumu'ah, events, notices and news posts without touching any code (demo PIN 1234 on admin.html)."
+  ]
  }
 ]
 JSON
