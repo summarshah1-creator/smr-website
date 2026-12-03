@@ -14,5 +14,18 @@
   "aspect": "16:9",
   "size": "2K",
   "count": 2
+ },
+ {
+  "name": "set-house-v2",
+  "prompt": "Edit the FIRST attached picture (set-house-2). Keep its exact art style: bold cartoon, thick clean dark outlines, smooth cel shading, bright midday sun, blue sky. Keep the same house exactly: cream pebbledash upper floor, red brick ground floor, white bay windows, tiled porch canopy, dark green front door with no number, front lawns, the street and houses behind. No people anywhere.\n\nThis picture is a fixed background set for an animated trailer: a character will later run out of the front door, down the path, through the gate, turn right along the pavement and stop in front of the van. Make these changes:\n\n1. CAMERA: pull the camera slightly lower and further back so the pavement along the bottom of the picture becomes a wide, clear strip, deep enough for a person to stand and run along it at full height. The whole house, the driveway, the van and the pavement must all be in frame. Leave clear blue sky across the top third.\n2. FRONT PATH: the small front gate stands OPEN. The paved path from the front door to the pavement is completely clear. The front door is SHUT with nothing in front of it.\n3. BINS: move the black and green wheelie bins back against the house wall beside the driveway, out of the path and out of the driveway mouth.\n4. DRIVEWAY WALL: the driveway is walled off on BOTH sides. Add a low red-brick wall (same brick and coping as the front garden wall) along the whole RIGHT-HAND side of the driveway, running from the garage all the way to the pavement, ending in a brick pillar at the pavement. The only way in or out of the driveway is its open end at the pavement.\n5. THE CAR: the silver saloon stays on the driveway, parked nose-in towards the garage, rear facing us. Its yellow rear number plate reads exactly \"LT06 786\" in black letters. Remove ALL badges and logos from the car.\n6. THE VAN: move the white van onto the ROAD and turn it SIDE-ON (parallel to the kerb, facing right), parked tight against the kerb directly across the open end of the driveway, right behind the car's rear bumper, so the car is completely blocked in. We see the van's full left-hand side. Plain white van: no badges, no logos, no writing, no number plate visible.\n\nNo text anywhere except the car's number plate.",
+  "refs": [
+   "out/set-house-2.png",
+   "refs/van.png",
+   "refs/avensis-rear.png",
+   "refs/hero.png"
+  ],
+  "aspect": "16:9",
+  "size": "2K",
+  "count": 1
  }
 ]
