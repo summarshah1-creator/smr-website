@@ -1,0 +1,45 @@
+name: Nano Banana pictures
+
+# Makes pictures with Google's Nano Banana (Gemini image models) for Claude chats.
+# Push a branch (e.g. gen/<name>) with gen-inbox/jobs.json + gen-inbox/refs/*, then run this workflow with that branch.
+# Pictures are committed back to the same branch in gen-inbox/out/. Needs the repository secret GEMINI_API_KEY.
+# `gh api -X POST repos/summarshah1-creator/smr-website/actions/workflows/nano-banana.yml/dispatches -f ref=main -f "inputs[branch]=gen/<name>"`
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch with the gen-inbox folder'
+        required: true
+      model:
+        description: 'Model (blank = gemini-3-pro-image, Nano Banana Pro)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nano-banana-${{ inputs.branch }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - name: Get the main branch's generator
+        run: git fetch -q origin main && git show origin/main:.github/tools/nano_banana.py > /tmp/nano_banana.py
+      - name: Make the pictures
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NB_MODEL: ${{ inputs.model }}
+        run: |
+          pip install -q pillow
+          python3 /tmp/nano_banana.py gen-inbox
+      - name: Save them to the branch
+        if: always()
+        run: |
+          git config user.name "smr-bot"; git config user.email "summar@smrgraphics.co.uk"
+          git add gen-inbox/out || true
+          git diff --cached --quiet || { git commit -qm "Nano Banana pictures"; git push -q origin HEAD:${{ inputs.branch }}; }
