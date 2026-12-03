@@ -17,5 +17,12 @@
    "file": "set-house-v2.png",
    "text": []
   }
+ ],
+ "set-door-view": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "set-door-view.png",
+   "text": []
+  }
  ]
 }
