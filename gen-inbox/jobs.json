@@ -1,0 +1,18 @@
+[
+ {
+  "name": "set-house",
+  "prompt": "Make a 16:9 widescreen image in EXACTLY the same art style as the attached character picture and bedroom picture: bold cartoon game-trailer style, thick clean dark outlines, smooth cel shading, bright midday sunlight, soft blue sky with white clouds. Everything is drawn as a cartoon, not a photo. No people at all.\n\nSetting: a typical residential street in Luton, UK, like the attached street photo: 1930s semi-detached houses with bay windows and porches, cars parked along the kerbs, a telegraph pole and wires.\n\nCamera: on the pavement directly across the road, eye level, looking straight at the front of one house. The whole house, its front garden, the full driveway and the road in front are in frame.\n\nLayout from left to right, exactly:\n- LEFT HALF: the house. Our own 1930s semi (the attached house photo is only inspiration for the type of house, do not copy it): red brick ground floor, cream pebbledash upper floor, white bay windows upstairs and downstairs, a small tiled porch canopy over a dark green front door. A short straight paved path from the front door to a small gate in a low red-brick wall at the pavement. Small lawn either side of the path. No house number.\n- RIGHT HALF: the driveway, directly to the right of the house, running straight back from the pavement to a closed garage. Block-paved, one car wide, with a dropped kerb where it meets the road.\n- ON THE DRIVEWAY: a silver Toyota Avensis saloon in exactly the shape of the attached car photos, parked nose-in towards the garage so we see its REAR: red rear lights, boot, a made-up yellow number plate, no badges.\n- ON THE ROAD: a white panel van in exactly the shape of the attached van photo, no badge, made-up number plate, parked tight against the kerb, side-on, directly across the mouth of the driveway, completely blocking the Avensis in.\n- A black wheelie bin and a green wheelie bin between the house and the driveway.\n- The neighbouring semi just visible at the far left edge; other houses and parked cars continue down the street.\n\nNo text except the number plates.",
+  "refs": [
+   "refs/hero.png",
+   "refs/style-bedroom.png",
+   "refs/house.png",
+   "refs/street.png",
+   "refs/avensis-rear.png",
+   "refs/avensis-front.png",
+   "refs/van.png"
+  ],
+  "aspect": "16:9",
+  "size": "2K",
+  "count": 2
+ }
+]
