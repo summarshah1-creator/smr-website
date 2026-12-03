@@ -10,5 +10,12 @@
    "file": "set-house-2.png",
    "text": []
   }
+ ],
+ "set-house-v2": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "set-house-v2.png",
+   "text": []
+  }
  ]
 }
