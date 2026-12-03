@@ -1,0 +1,35 @@
+[
+ {
+  "name": "eb-hero",
+  "aspect": "4:5",
+  "size": "2K",
+  "prompt": "Documentary-style photograph in a modest UK home kitchen in the evening. On a worn wooden kitchen table sits a plain unbranded brown kraft cardboard takeaway meal box with a hinged lid (the classic UK takeaway clamshell box), no logos, no printing, lid open, completely EMPTY inside except a few crumbs and a faint grease mark. A young child's small hands (about 7 years old, sleeves of a school jumper visible) rest on the table either side of the box; only the hands and forearms are in frame, the child's face is NOT in the picture. Cold, dim blue-grey evening light from a window on the left, one weak warm light source on the box so the box is the warmest tone in the frame. Muted colours, quiet and emotional, shallow depth of field, 50mm lens, kitchen softly blurred behind. Leave generous empty dark space in the top third of the frame for a headline. No text, no logos, no brand names, no watermarks. No child's face visible. Photo-realistic, natural, not staged-looking, not cartoon."
+ },
+ {
+  "name": "eb-full",
+  "aspect": "4:5",
+  "size": "2K",
+  "refs": [
+   "out/eb-hero.png"
+  ],
+  "prompt": "Use the same kitchen table, the same takeaway box and the same camera angle as the reference photo, but now the scene is hopeful: the box is FULL of a generous, warm home-cooked meal (fluffy rice, a chicken and vegetable curry, a piece of naan bread and an apple on the side), with gentle steam rising. Warm golden kitchen light now fills the room. A young child's small hand reaches in eagerly from the bottom of the frame; only the hand and forearm are visible, the child's face is NOT in the picture. Bright, warm, hopeful, shallow depth of field. Leave space in the top third for a headline. No text, no logos, no brand names, no watermarks. No child's face visible. Photo-realistic, natural, not staged-looking, not cartoon."
+ },
+ {
+  "name": "eb-doorstep",
+  "aspect": "1:1",
+  "size": "2K",
+  "refs": [
+   "out/eb-hero.png"
+  ],
+  "prompt": "Cinematic night photograph on the doorstep of a terraced house in Luton, England. A brown paper takeaway delivery bag stands on the doorstep, and on top of it sits the same takeaway box as in the reference photo, lid open and completely EMPTY. Wet pavement with reflections, a warm porch light above the door casting a pool of light, the rest of the street dark and blue. Moody, quiet, cinematic, 35mm lens. No people in the frame. No text, no logos, no brand names, no watermarks. No child's face visible. Photo-realistic, natural, not staged-looking, not cartoon."
+ },
+ {
+  "name": "eb-counter",
+  "aspect": "4:5",
+  "size": "2K",
+  "refs": [
+   "out/eb-hero.png"
+  ],
+  "prompt": "Photograph inside a busy, friendly independent UK takeaway shop (chicken and pizza style), shot from the customer side of the counter. On the counter next to the card machine is a neat stack of the same empty takeaway boxes as in the reference photo, with one box at the front standing open and EMPTY, and a small blank white card propped against it (leave the card blank for a QR code to be added later). Warm shop lighting, menu boards blurred in the background with no readable text, a staff member's hands in an apron just visible behind the counter, face not shown. Inviting and community-minded. No text, no logos, no brand names, no watermarks. No child's face visible. Photo-realistic, natural, not staged-looking, not cartoon."
+ }
+]
