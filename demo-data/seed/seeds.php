@@ -564,8 +564,8 @@ return json_decode(<<<'JSON'
  },
  {
   "slug": "gatsby",
-  "version": "2026-12-03a",
-  "ver": "2.0",
+  "version": "2026-12-03b",
+  "ver": "2.1",
   "name": "Gatsby Law",
   "accent": "#D4AF61",
   "tagline": "Criminal defence solicitors website · Hertfordshire",
