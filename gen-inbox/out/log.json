@@ -1,0 +1,14 @@
+{
+ "set-house": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "set-house.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "set-house-2.png",
+   "text": []
+  }
+ ]
+}
