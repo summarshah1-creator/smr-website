@@ -3,7 +3,6 @@ name: Nano Banana pictures
 # Makes pictures with Google's Nano Banana (Gemini image models) for Claude chats.
 # Push a branch (e.g. gen/<name>) with gen-inbox/jobs.json + gen-inbox/refs/*, then run this workflow with that branch.
 # OWNER RULE (3 Dec): never run this without the owner's explicit go-ahead in chat for each job; pass those job names as `approved`.
-# OWNER RULE (3 Dec): never run this without the owner's explicit go-ahead in chat for each job; pass those job names as `approved`.
 # Pictures are committed back to the same branch in gen-inbox/out/. Needs the repository secret GEMINI_API_KEY.
 # `gh api -X POST repos/summarshah1-creator/smr-website/actions/workflows/nano-banana.yml/dispatches -f ref=main -f "inputs[branch]=gen/<name>"`
 on:
@@ -11,9 +10,6 @@ on:
     inputs:
       branch:
         description: 'Branch with the gen-inbox folder'
-        required: true
-      approved:
-        description: 'Job names the owner said yes to in chat (comma-separated). Only these are made.'
         required: true
       approved:
         description: 'Job names the owner said yes to in chat (comma-separated). Only these are made.'
@@ -42,7 +38,6 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NB_MODEL: ${{ inputs.model }}
-          NB_APPROVED: ${{ inputs.approved }}
           NB_APPROVED: ${{ inputs.approved }}
         run: |
           pip install -q pillow
