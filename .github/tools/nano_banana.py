@@ -20,6 +20,12 @@ if not KEY:
     sys.exit('GEMINI_API_KEY secret is missing')
 
 jobs = json.load(open(os.path.join(ROOT, 'jobs.json'), encoding='utf-8'))
+# Owner rule (3 Dec): only jobs he has approved by name in chat are ever made.
+APPROVED = {a.strip() for a in os.environ.get('NB_APPROVED', '').split(',') if a.strip()}
+skipped = [j['name'] for j in jobs if j['name'] not in APPROVED]
+jobs = [j for j in jobs if j['name'] in APPROVED]
+if skipped: print('Not approved, skipped:', ', '.join(skipped))
+if not jobs: print('Nothing approved: no pictures made.'); sys.exit(0)
 out_dir = os.path.join(ROOT, 'out'); os.makedirs(out_dir, exist_ok=True)
 log_path = os.path.join(out_dir, 'log.json')
 log = json.load(open(log_path)) if os.path.exists(log_path) else {}
