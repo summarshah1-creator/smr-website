@@ -560,19 +560,21 @@
  },
  {
   "slug": "gatsby",
-  "version": "2026-11-21b",
-  "ver": "1.0",
+  "version": "2026-12-03a",
+  "ver": "2.0",
   "name": "Gatsby Law",
   "accent": "#D4AF61",
   "tagline": "Criminal defence solicitors website · Hertfordshire",
-  "description": "A new website for Gatsby Law, criminal defence solicitors: 24-hour police station help, serious crime services, results, the team, their media and a quick case check, all in Gatsby Law's black and gold.",
+  "description": "A new website for Gatsby Law, criminal defence solicitors: serious crime services, results, the team, their media and a quick case check, plus a client & staff portal, court reminders, an enquiry inbox, a claims tracker, compliance pages and accessibility tools in 32 languages, all in Gatsby Law's black and gold.",
   "tips": [
-   "The 24-hour line sits at the bottom of every page on phones, so anyone arrested can call in one tap.",
-   "Each service has its own page: police station, serious crime, court and more.",
-   "Results and the team build trust before someone picks up the phone.",
-   "The media section shows fight nights, court days and podcasts, so people get to know Aamer and Saf.",
-   "Case check: visitors answer a few quick questions and get straight through to the right person.",
-   "Everything is styled in Gatsby Law's own black and gold, with their real photos."
+  "\"Call us\" sits at the bottom of every page on phones, so anyone can reach the office in one tap.",
+  "Client login: clients see their next date, case progress, bail conditions, documents and messages, and sign their client care letter on screen.",
+  "Court reminders: clients get texts before every date; staff see court dates, paperwork deadlines and prep in one diary.",
+  "Enquiry inbox: the contact form, case check and chat all land in one list, showing where each person found the firm.",
+  "Claims tracker: every job shows as due, waiting for payment, overdue or paid, so nothing goes unclaimed.",
+  "Compliance pages: SRA details, pricing, complaints and the Legal Ombudsman, privacy and cookies, all ready.",
+  "Accessibility: 32 languages, bigger text, high contrast, colour-blind modes and a dyslexia-friendly font.",
+  "Local area pages and plain-English guides help the firm show up on Google."
   ]
  },
  {
