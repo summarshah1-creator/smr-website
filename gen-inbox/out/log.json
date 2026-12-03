@@ -1,0 +1,30 @@
+{
+ "eb-hero": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "eb-hero.png",
+   "text": []
+  }
+ ],
+ "eb-full": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "eb-full.png",
+   "text": []
+  }
+ ],
+ "eb-doorstep": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "eb-doorstep.png",
+   "text": []
+  }
+ ],
+ "eb-counter": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "eb-counter.png",
+   "text": []
+  }
+ ]
+}
