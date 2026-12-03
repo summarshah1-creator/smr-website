@@ -27,5 +27,20 @@
   "aspect": "16:9",
   "size": "2K",
   "count": 1
+ },
+ {
+  "name": "set-door-view",
+  "prompt": "Make a NEW 16:9 picture in EXACTLY the same art style as the attached pictures: bold cartoon, thick clean dark outlines, smooth cel shading, bright midday sun, blue sky with white clouds. No people anywhere.\n\nThe FIRST attached picture (set-house-v3) shows the house, its driveway and walls from the street. This new picture is the SAME place seen from a different angle: the camera stands in the OPEN FRONT DOORWAY of that house, at head height, looking OUT towards the road, slightly turned towards the driveway.\n\nWhat we see:\n- FOREGROUND: the front porch step and the edge of the open dark green front door / door frame at one side, so it is clear we are looking out from the doorway. Leave clear space on the porch step and path for a person to run into the shot later.\n- The paved front path running away from us to the open front gate in the low red-brick front wall, with the small lawns beside it.\n- The block-paved DRIVEWAY beside the path, boxed in by low red-brick walls on both sides with brick pillars at the pavement end (same brick as in set-house-v3).\n- On the driveway: the SAME silver saloon car as in the attached car photos and set-house-v3, but REVERSE-PARKED: its FRONT faces the road (away from us, towards the van). We see the car from behind/three-quarter or its side as the angle needs. Its white FRONT number plate and yellow rear plate both read exactly \"LT06 786\". NO badges or logos on the car at all.\n- On the ROAD at the end of the driveway: a plain white panel van like the attached van photo, SIDE-ON, parked tight against the kerb directly across the end of the driveway, right in front of the car's nose, completely blocking it in. The van's long side fills the driveway opening. No badges, no logos, no writing, no visible number plate.\n- BEHIND the van, across the road: the opposite side of the street, 1930s semi-detached houses with bay windows, a telegraph pole, a couple of parked cars. Blue sky above.\n\nThe picture must make it instantly obvious that the car cannot get out because the van is blocking the driveway. No text anywhere except the car's number plate.",
+  "refs": [
+   "refs/set-house-v3.png",
+   "refs/avensis-front.png",
+   "refs/avensis-rear.png",
+   "refs/van.png",
+   "refs/street.png",
+   "refs/hero.png"
+  ],
+  "aspect": "16:9",
+  "size": "2K",
+  "count": 1
  }
 ]
