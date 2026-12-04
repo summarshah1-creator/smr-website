@@ -1,11 +1,6 @@
 {
  "approved": [
-  "v1_brunch_wide",
-  "v2_brunch_close",
-  "v3_tawah",
-  "v4_dinner",
-  "v5_comfort",
-  "v6_dessert"
+  "v7_karahi"
  ],
  "jobs": [
   {
@@ -85,6 +80,19 @@
     "generate_audio": false,
     "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
    }
+  },
+  {
+   "name": "v7_karahi",
+   "image": "vin/v7_karahi.jpg",
+   "endpoint": "fal-ai/veo3.1/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   },
+   "prompt": "Very slow, smooth push in towards the black iron karahi of lamb curry on its stand, the karahi becoming the focus. Only a very subtle, thin, slow wisp of steam rises gently from the hot curry, barely visible, drifting softly upwards; no thick smoke, no bubbling. The naan basket, parmo and steak stay softly in the frame. The camera moves very slowly and smoothly, like a professional gimbal shot for a high-end restaurant advert: steady, no shake, no cuts. Everything stays exactly as in the image: the food, pans, plates, naan, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic. No people, no hands, no text."
   }
  ],
  "run": 2
