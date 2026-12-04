@@ -152,5 +152,27 @@
       "refs/parmo_real.png"
     ],
     "prompt": "Recreate image 1 as a sharp, high-resolution photograph. Keep it IDENTICAL: the same composition, framing, camera angle, room, velvet booth, round table, the same steak board with fries, bread, salad and the sliced steak in the cast-iron skillet with sauce, the same parmo plate with fries and coleslaw, the same cutlery, the same positions, sizes, colours and lighting. Do not add, remove or move anything. Only increase detail and clarity. Use image 2 for the exact look of the steak board (steak slices, sauce, fries, bread, salad) and image 3 (a real photo) for the parmo: golden melted cheese with browned patches, peppers, red onion and parsley. Crisp natural textures on the steak, sauce, bread, fries, salad, the board and table wood grain and the velvet. Photorealistic, like a real high-end phone photo; not over-sharpened, not CGI, not glossy."
+  },
+  {
+    "name": "dinner-hd-parmo",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K",
+    "refs": [
+      "out/dinner-hd.png"
+    ],
+    "prompt": "Edit this photo. Keep everything exactly the same (room, booth, table, the steak board with fries, bread, salad and steak, the cutlery, camera angle, lighting) except one thing: the white plate with the parmo, fries and coleslaw at the back is too big. Make that whole plate and everything on it 20% smaller, keeping it in the same place on the table, lying flat with the same perspective as the table, with a soft contact shadow, and not overlapping anything. Do not change anything else. Photorealistic."
+  },
+  {
+    "name": "comfort",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K",
+    "refs": [
+      "refs/table_comfort.jpg",
+      "refs/lasagne.jpg",
+      "refs/cheeseflan.jpg"
+    ],
+    "prompt": "Edit image 1, a real phone photo of an empty two-seater restaurant table in an olive-green velvet booth by a textured wall, with the restaurant aisle behind. Keep the room, the booth, the table, the camera angle, the lens and the lighting exactly as they are. Only place food on the table top.\n\nOn the table, two comfort-food plates for two people, each on a plain white round dinner plate:\n- Lasagne: a generous rectangular portion of beef lasagne with visible layers of pasta, meat sauce and bechamel, golden bubbling melted cheese on top, served with chips and baked beans (image 2 shows the dish).\n- Cheese flan: a wedge of baked cheese flan (savoury cheese quiche) with a golden crust and set cheesy filling, served with chips and baked beans (image 3 shows the dish).\n- Cutlery and folded white napkins.\n\nImages 2 and 3 only show what the dishes look like. Do NOT copy or paste them; redraw each plate as if physically placed on this table and photographed with this camera: same perspective (round plates appear as ellipses matching the table top), same light direction and colour, correct real-world size for a two-seater table, sitting flat and fully on the table with soft contact shadows, not overlapping. Real restaurant food photography, natural detail; not glossy, not CGI. No text, no logos, no people, no hands. Do not change anything in the room."
   }
 ]
