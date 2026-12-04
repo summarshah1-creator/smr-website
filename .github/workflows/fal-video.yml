@@ -1,0 +1,31 @@
+name: fal video clips
+
+# Grill House opening video: makes clips on fal.ai from gen-inbox/videos.json when that file is pushed
+# to a gen/ branch (lives on the branch only, never on main). Only jobs listed in "approved" run.
+on:
+  push:
+    branches: ['gen/grillhouse-video']
+    paths: ['gen-inbox/videos.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fal-video-${{ github.ref }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the clips
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: python3 .github/tools/fal_video.py
+      - name: Save them to the branch
+        if: always()
+        run: |
+          git config user.name "smr-bot"; git config user.email "summar@smrgraphics.co.uk"
+          git add gen-inbox/vout || true
+          git diff --cached --quiet || { git commit -qm "fal video clips"; git pull -q --rebase origin ${{ github.ref_name }}; git push -q origin HEAD:${{ github.ref_name }}; }
