@@ -106,5 +106,29 @@
    "file": "brownie-close-2.png",
    "text": []
   }
+ ],
+ "sweet2-wide": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "sweet2-wide.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "sweet2-wide-2.png",
+   "text": []
+  }
+ ],
+ "sweet2-close": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "sweet2-close.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "sweet2-close-2.png",
+   "text": []
+  }
  ]
 }
