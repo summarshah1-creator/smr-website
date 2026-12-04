@@ -48,6 +48,13 @@
    "model": "gemini-3.1-flash-image",
    "file": "01-ali-s4-flat-2x3.png",
    "text": []
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s4-flat-2x3.png",
+   "text": [
+    "I have generated this illustration following your specific guidelines for a modern Persian miniature. \n\nIt depicts the holy figure from behind, standing on the edge of the trench in the outskirts of Madinah. As requested, I replaced the head and face area entirely with a soft oval of warm light spilling gently onto the shoulders, ensuring no facial features or profiles are visible. I\u2019ve also paid close attention to the spatial composition, utilizing the flat, tilted, and stacked perspective, along with characteristic cypress trees and curling ribbon-like clouds. The color palette leads with turquoise and gold against the desert tones of Mount Uhud. I have ensured that the critical elements are contained within the central vertical band, with the bottom quarter left open for captions as required for your app."
+   ]
   }
  ],
  "01-ali-s4-flat-3x2": [
@@ -62,6 +69,11 @@
    "model": "gemini-3.1-flash-image",
    "file": "01-ali-s5-flat-2x3.png",
    "text": []
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s5-flat-2x3.png",
+   "text": []
   }
  ],
  "01-ali-s5-flat-3x2": [
@@ -72,6 +84,11 @@
   }
  ],
  "01-ali-s6-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s6-flat-2x3.png",
+   "text": []
+  },
   {
    "model": "gemini-3.1-flash-image",
    "file": "01-ali-s6-flat-2x3.png",
