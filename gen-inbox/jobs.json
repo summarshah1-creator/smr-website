@@ -1,0 +1,17 @@
+[
+ {
+  "name": "snw-hotshot-parmo",
+  "prompt": "Photorealistic overhead bird's-eye food photo, shot straight down like an iPhone photo in a takeaway restaurant, matching the table, lighting and angle of the attached Smash N Wings photos (snw-table1, snw-table2). White painted wooden table with soft, slightly cool natural light and gentle shadows.\nIn the centre: an open square white bagasse (sugarcane paper) clamshell takeaway box, lid hinged open at the top, with fine ribbed edges, exactly like the box in the attached parmo poster.\nInside the box, filling most of it: a Hot Shot chicken parmo. A large flattened breaded fried chicken breast covered in creamy béchamel sauce and thick melted golden cheddar, lightly browned and bubbling in spots. It's topped with small diced red peppers, sliced green jalapeño rings, round pepperoni slices that are slightly crisped at the edges, and a sprinkle of red chilli flakes. Make the cheese and toppings look like the attached parmo reference photos (parmo-ref1, parmo-ref2, parmo-ref3): glossy, melted and real.\nNext to it in the box: a generous pile of golden straight-cut chips, and a scoop of creamy coleslaw made with shredded white cabbage, purple cabbage and orange carrot.\nAround the box on the table: three small clear plastic dip pots with round purple \"SMASH N WINGS\" lid stickers (exactly like the stickers in the Smash N Wings photos), one with orange chipotle sauce, one with garlic mayo and one with red chilli sauce. In one top corner, a mojito in a clear plastic cup with crushed ice, lime wedges and fresh mint, also with a round purple sticker. Add a few stray crumbs and chilli flakes on the table for realism.\nUltra-realistic, high detail, sharp focus on the parmo, natural colours, no text, no hands, no logos other than the stickers. Vertical 9:16, 4K.\n",
+  "refs": [
+   "refs/snw-table1.jpg",
+   "refs/snw-table2.jpg",
+   "refs/poster.jpg",
+   "refs/parmo-ref1.jpg",
+   "refs/parmo-ref2.jpg",
+   "refs/parmo-ref3.jpg"
+  ],
+  "aspect": "9:16",
+  "size": "4K",
+  "count": 1
+ }
+]
