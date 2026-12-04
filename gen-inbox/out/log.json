@@ -142,5 +142,29 @@
    "file": "dinner-hd-2.png",
    "text": []
   }
+ ],
+ "dinner-hd-parmo": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "dinner-hd-parmo.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "dinner-hd-parmo-2.png",
+   "text": []
+  }
+ ],
+ "comfort": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "comfort.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "comfort-2.png",
+   "text": []
+  }
  ]
 }
