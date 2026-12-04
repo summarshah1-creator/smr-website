@@ -1,0 +1,11 @@
+[
+ {
+  "name": "stay-and-play",
+  "prompt": "Using the attached reference photo of this community room, create a bright, natural photograph of the same room set up for a toddler Stay & Play session. Keep the same camera angle, the white walls, grey floor, white door on the left, the pool table in the background, the purple armchair and the large window with daylight.\nReplace the tables with soft colourful play mats on the floor, a wooden train track, stacking blocks, a small wooden play kitchen and a few picture books.\nShow two or three toddlers playing on the mats, seen from behind or the side with no faces visible, and a parent sitting on the floor with them.\nSoft daylight, warm and welcoming, realistic photo, 4:3, no text.",
+  "refs": [
+   "refs/room.jpg"
+  ],
+  "aspect": "4:3",
+  "size": "2K"
+ }
+]
