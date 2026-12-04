@@ -1,0 +1,25 @@
+[
+ {
+  "name": "snw-post-moody",
+  "prompt": "Photorealistic, moody, high-end food advert photo for a smash burger and wings takeaway, square 1:1.\nScene: the real Smash N Wings food from the attached photos (parmo box with chips and coleslaw, the loaded fries box with the sesame burger and glazed wings, the mac and cheese bowl, the dip pots with round purple stickers) arranged on a dark, deep-purple painted wooden table, shot from about 45 degrees.\nLighting: dramatic low-key studio light, a warm golden-yellow key light from the right and a soft purple rim light from behind, real steam rising from the hot food, a few chilli flakes and fried onion bits frozen mid-air above the food as if just sprinkled, slight cheese stretch on a chip being lifted out of the mac and cheese by a fork.\nKeep the food looking exactly like the attached photos: same bagasse boxes, same toppings, same glossy wing glaze, same golden chips with parsley.\nComposition: food fills the bottom two-thirds; leave the top third clean, dark purple and empty (soft out-of-focus purple background with a faint warm glow) for a logo to be added later.\nUltra-realistic, shallow depth of field, rich colour, sharp on the food, natural textures. No text, no logos, no hands, no extra stickers with writing.",
+  "refs": [
+   "refs/parmo-box.jpg",
+   "refs/loaded-box.jpg",
+   "refs/mac-cheese.jpg",
+   "refs/table-flatlay.jpg"
+  ],
+  "aspect": "1:1",
+  "size": "2K"
+ },
+ {
+  "name": "snw-post-pull",
+  "prompt": "Photorealistic, creative social media photo for a takeaway, square 1:1.\nScene: a real person's hand (natural, well-groomed, short neat nails) lifting a long, golden, parsley-sprinkled chip with a stretchy pull of melted cheese and orange chipotle sauce from the attached loaded fries box (minced beef, garlic mayo and chipotle drizzle, crispy onions, chilli flakes), with the sesame burger and the glazed Korean-style wings in the same white bagasse box, exactly like the attached photo.\nSetting: the white painted wooden table from the attached Smash N Wings photos, overhead-ish angle about 60 degrees, with two clear dip pots with plain round purple lid stickers and a mojito cup at the edges, slightly out of focus.\nLighting: bright, fresh daylight from a window on the left, soft shadows, a little lens flare, iPhone portrait-mode look with creamy background blur.\nComposition: the cheese pull and chip are the hero, in the centre-right; keep a clean, uncluttered strip across the top of the frame (white table, softly blurred) where a logo will be added later.\nUltra-realistic, natural colours, appetising, no text, no logos, no writing on stickers.",
+  "refs": [
+   "refs/loaded-box.jpg",
+   "refs/table-flatlay.jpg",
+   "refs/parmo-box.jpg"
+  ],
+  "aspect": "1:1",
+  "size": "2K"
+ }
+]
