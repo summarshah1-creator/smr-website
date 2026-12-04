@@ -1,0 +1,32 @@
+{
+ "v1_brunch_wide": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 112,
+  "bytes": 20767928
+ },
+ "v2_brunch_close": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 101,
+  "bytes": 11609268
+ },
+ "v3_tawah": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 152,
+  "bytes": 22038398
+ },
+ "v4_dinner": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 132,
+  "bytes": 17587155
+ },
+ "v5_comfort": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 111,
+  "bytes": 14275326
+ },
+ "v6_dessert": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 112,
+  "bytes": 11575043
+ }
+}
