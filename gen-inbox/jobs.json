@@ -1,0 +1,23 @@
+[
+ {
+  "name": "amanah-scales",
+  "prompt": "Photorealistic still life: an antique brass balance scale with two shallow pans, perfectly level and balanced, standing on a dark walnut shop counter. One pan holds a few dates, the other a small brass weight. Deep, warm low-key lighting from the side, golden highlights on the brass, a very faint purple glow in the dark background, gentle dust in the light. Elegant, calm, premium, like a fine-art advert. Scale sits in the lower half of the frame. Vertical 4:5. Leave the top 45% of the frame calm, dark and empty (soft out-of-focus background, no objects) for text to be added later. Ultra-realistic photography, natural textures, no text, no letters, no logos, no people's faces.",
+  "aspect": "4:5",
+  "size": "2K",
+  "refs": []
+ },
+ {
+  "name": "amanah-counter",
+  "prompt": "Photorealistic close-up of two hands over a wooden shop counter in a small family-run corner shop: the shopkeeper's hand passing a brown paper bag of groceries to a customer's hand, and a few coins and a receipt resting on the counter. Warm evening light from the shop window, shelves softly blurred in the dark background, a sense of trust and fairness. Only hands and forearms visible, no faces. Hands and counter in the lower half of the frame. Vertical 4:5. Leave the top 45% of the frame calm, dark and empty (soft out-of-focus background, no objects) for text to be added later. Ultra-realistic photography, natural textures, no text, no letters, no logos, no people's faces.",
+  "aspect": "4:5",
+  "size": "2K",
+  "refs": []
+ },
+ {
+  "name": "amanah-growth",
+  "prompt": "Photorealistic macro still life: a small healthy green sapling with fresh leaves growing out of a neat stack of old gold and silver coins on a dark slate surface, a little rich soil between the coins, water droplets on the leaves. Soft warm light from above-left, deep dark background with a faint purple and green glow. Symbol of provision growing from honest work. Subject in the lower half of the frame. Vertical 4:5. Leave the top 45% of the frame calm, dark and empty (soft out-of-focus background, no objects) for text to be added later. Ultra-realistic photography, natural textures, no text, no letters, no logos, no people's faces.",
+  "aspect": "4:5",
+  "size": "2K",
+  "refs": []
+ }
+]
