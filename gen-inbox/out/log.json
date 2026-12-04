@@ -34,5 +34,17 @@
    "file": "brunch-wide-fix-2.png",
    "text": []
   }
+ ],
+ "brunch-wide-fix2": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "brunch-wide-fix2.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "brunch-wide-fix2-2.png",
+   "text": []
+  }
  ]
 }
