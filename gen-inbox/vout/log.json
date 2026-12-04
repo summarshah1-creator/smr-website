@@ -33,5 +33,35 @@
   "endpoint": "fal-ai/veo3.1/image-to-video",
   "seconds": 123,
   "bytes": 16245427
+ },
+ "r1_chandeliers": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 113,
+  "bytes": 15120522
+ },
+ "r2_mirrors": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 114,
+  "bytes": 16309431
+ },
+ "r3_bay": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 103,
+  "bytes": 12940115
+ },
+ "r4_entrance": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 113,
+  "bytes": 11489022
+ },
+ "r5_lamps": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 123,
+  "bytes": 15429503
+ },
+ "r6_function": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 123,
+  "bytes": 18119115
  }
 }
