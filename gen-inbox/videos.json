@@ -1,0 +1,90 @@
+{
+ "approved": [
+  "v1_brunch_wide",
+  "v2_brunch_close",
+  "v3_tawah",
+  "v4_dinner",
+  "v5_comfort",
+  "v6_dessert"
+ ],
+ "jobs": [
+  {
+   "name": "v1_brunch_wide",
+   "image": "vin/v1_brunch_wide.jpg",
+   "prompt": "Slow smooth sideways tracking shot gliding left to right along the breakfast table, gentle parallax between the plates and the velvet booth behind, faint steam rising from the chai and the latte. The camera moves very slowly and smoothly, like a professional gimbal or slider shot for a high-end restaurant advert: steady, no shake, no zoom jumps, no cuts. Everything stays exactly as in the image: the food, plates, glasses, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic, shallow natural depth of field. No people, no hands, no text.",
+   "endpoint": "fal-ai/veo3.1/fast/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   }
+  },
+  {
+   "name": "v2_brunch_close",
+   "image": "vin/v2_brunch_close.jpg",
+   "prompt": "Slow smooth arc around the glass of chai and the latte, moving a little to the right and slightly closer, delicate wisps of steam rising and curling gently from the hot chai and latte, the French toast softly behind. The camera moves very slowly and smoothly, like a professional gimbal or slider shot for a high-end restaurant advert: steady, no shake, no zoom jumps, no cuts. Everything stays exactly as in the image: the food, plates, glasses, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic, shallow natural depth of field. No people, no hands, no text.",
+   "endpoint": "fal-ai/veo3.1/fast/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   }
+  },
+  {
+   "name": "v3_tawah",
+   "image": "vin/v3_tawah.jpg",
+   "prompt": "Slow smooth arc around the large sharing tawah platter on the long table, gradually moving closer, light wisps of steam rising from the hot grilled meats and curries, warm wall lamps glowing softly behind. The camera moves very slowly and smoothly, like a professional gimbal or slider shot for a high-end restaurant advert: steady, no shake, no zoom jumps, no cuts. Everything stays exactly as in the image: the food, plates, glasses, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic, shallow natural depth of field. No people, no hands, no text.",
+   "endpoint": "fal-ai/veo3.1/fast/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   }
+  },
+  {
+   "name": "v4_dinner",
+   "image": "vin/v4_dinner.jpg",
+   "prompt": "Slow smooth push in and gentle arc towards the steak board, the sliced steak in its sauce becoming the focus, a light wisp of steam rising from the hot steak and sauce, the parmo plate softly behind. The camera moves very slowly and smoothly, like a professional gimbal or slider shot for a high-end restaurant advert: steady, no shake, no zoom jumps, no cuts. Everything stays exactly as in the image: the food, plates, glasses, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic, shallow natural depth of field. No people, no hands, no text.",
+   "endpoint": "fal-ai/veo3.1/fast/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   }
+  },
+  {
+   "name": "v5_comfort",
+   "image": "vin/v5_comfort.jpg",
+   "prompt": "Slow smooth push in towards the two plates of lasagne and cheese flan with chips and beans, drifting slightly to the side, a faint wisp of steam rising from the hot lasagne. The camera moves very slowly and smoothly, like a professional gimbal or slider shot for a high-end restaurant advert: steady, no shake, no zoom jumps, no cuts. Everything stays exactly as in the image: the food, plates, glasses, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic, shallow natural depth of field. No people, no hands, no text.",
+   "endpoint": "fal-ai/veo3.1/fast/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   }
+  },
+  {
+   "name": "v6_dessert",
+   "image": "vin/v6_dessert.jpg",
+   "prompt": "Slow smooth arc around the brownie plate and the cookie dough, gradually moving closer, the scoop of vanilla ice cream on the warm cookie dough very slowly softening and starting to melt, the milkshake and iced matcha softly behind. The camera moves very slowly and smoothly, like a professional gimbal or slider shot for a high-end restaurant advert: steady, no shake, no zoom jumps, no cuts. Everything stays exactly as in the image: the food, plates, glasses, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic, shallow natural depth of field. No people, no hands, no text.",
+   "endpoint": "fal-ai/veo3.1/fast/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   }
+  }
+ ]
+}
