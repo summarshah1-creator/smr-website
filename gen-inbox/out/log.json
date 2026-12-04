@@ -1,0 +1,16 @@
+{
+ "snw-post-moody": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-post-moody.png",
+   "text": []
+  }
+ ],
+ "snw-post-pull": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-post-pull.png",
+   "text": []
+  }
+ ]
+}
