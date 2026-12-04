@@ -1,6 +1,11 @@
 {
  "approved": [
-  "v7_karahi"
+  "r1_chandeliers",
+  "r2_mirrors",
+  "r3_bay",
+  "r4_entrance",
+  "r5_lamps",
+  "r6_function"
  ],
  "jobs": [
   {
@@ -93,6 +98,84 @@
     "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
    },
    "prompt": "Very slow, smooth push in towards the black iron karahi of lamb curry on its stand, the karahi becoming the focus. Only a very subtle, thin, slow wisp of steam rises gently from the hot curry, barely visible, drifting softly upwards; no thick smoke, no bubbling. The naan basket, parmo and steak stay softly in the frame. The camera moves very slowly and smoothly, like a professional gimbal shot for a high-end restaurant advert: steady, no shake, no cuts. Everything stays exactly as in the image: the food, pans, plates, naan, table and room keep their exact shape, size, position and colours; nothing appears, disappears or morphs. Real-world physics, natural restaurant lighting, photorealistic, cinematic. No people, no hands, no text."
+  },
+  {
+   "name": "r1_chandeliers",
+   "image": "vin/r1_chandeliers.jpg",
+   "endpoint": "fal-ai/veo3.1/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   },
+   "prompt": "Slow smooth glide forward into the room under the crystal chandeliers, past the lit arches and olive trees, towards the round velvet booth. Real interior footage of a newly fitted restaurant, filmed on a professional gimbal: very slow, smooth, steady movement, no shake, no cuts, no zoom jumps. The room must stay exactly as in the image: walls, arches, chandeliers, mirrors, furniture, sofas, tables, chairs and lights keep their exact shape, position and colours; straight lines stay straight; nothing bends, warps, appears or disappears. Lights glow steadily. Warm evening atmosphere, photorealistic, cinematic. No people, no hands, no text."
+  },
+  {
+   "name": "r2_mirrors",
+   "image": "vin/r2_mirrors.jpg",
+   "endpoint": "fal-ai/veo3.1/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   },
+   "prompt": "Slow smooth sideways slide along the olive velvet booths and the gold-framed arch mirrors on the olive wall. Real interior footage of a newly fitted restaurant, filmed on a professional gimbal: very slow, smooth, steady movement, no shake, no cuts, no zoom jumps. The room must stay exactly as in the image: walls, arches, chandeliers, mirrors, furniture, sofas, tables, chairs and lights keep their exact shape, position and colours; straight lines stay straight; nothing bends, warps, appears or disappears. Lights glow steadily. Warm evening atmosphere, photorealistic, cinematic. No people, no hands, no text."
+  },
+  {
+   "name": "r3_bay",
+   "image": "vin/r3_bay.jpg",
+   "endpoint": "fal-ai/veo3.1/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   },
+   "prompt": "Slow smooth push in towards the curved bay-window booth under the gold globe chandelier. Real interior footage of a newly fitted restaurant, filmed on a professional gimbal: very slow, smooth, steady movement, no shake, no cuts, no zoom jumps. The room must stay exactly as in the image: walls, arches, chandeliers, mirrors, furniture, sofas, tables, chairs and lights keep their exact shape, position and colours; straight lines stay straight; nothing bends, warps, appears or disappears. Lights glow steadily. Warm evening atmosphere, photorealistic, cinematic. No people, no hands, no text."
+  },
+  {
+   "name": "r4_entrance",
+   "image": "vin/r4_entrance.jpg",
+   "endpoint": "fal-ai/veo3.1/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   },
+   "prompt": "Slow smooth pan from left to right across the dining room from near the entrance, revealing the booths and tables. Real interior footage of a newly fitted restaurant, filmed on a professional gimbal: very slow, smooth, steady movement, no shake, no cuts, no zoom jumps. The room must stay exactly as in the image: walls, arches, chandeliers, mirrors, furniture, sofas, tables, chairs and lights keep their exact shape, position and colours; straight lines stay straight; nothing bends, warps, appears or disappears. Lights glow steadily. Warm evening atmosphere, photorealistic, cinematic. No people, no hands, no text."
+  },
+  {
+   "name": "r5_lamps",
+   "image": "vin/r5_lamps.jpg",
+   "endpoint": "fal-ai/veo3.1/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   },
+   "prompt": "Slow smooth sideways slide along the long olive velvet bench, past the glowing gold wall lamps and arched mirrors. Real interior footage of a newly fitted restaurant, filmed on a professional gimbal: very slow, smooth, steady movement, no shake, no cuts, no zoom jumps. The room must stay exactly as in the image: walls, arches, chandeliers, mirrors, furniture, sofas, tables, chairs and lights keep their exact shape, position and colours; straight lines stay straight; nothing bends, warps, appears or disappears. Lights glow steadily. Warm evening atmosphere, photorealistic, cinematic. No people, no hands, no text."
+  },
+  {
+   "name": "r6_function",
+   "image": "vin/r6_function.jpg",
+   "endpoint": "fal-ai/veo3.1/image-to-video",
+   "args": {
+    "resolution": "1080p",
+    "duration": "6s",
+    "aspect_ratio": "16:9",
+    "generate_audio": false,
+    "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
+   },
+   "prompt": "Slow smooth push forward down the long tables with cream and gold chairs, the gold wall lamps glowing along the wall. Real interior footage of a newly fitted restaurant, filmed on a professional gimbal: very slow, smooth, steady movement, no shake, no cuts, no zoom jumps. The room must stay exactly as in the image: walls, arches, chandeliers, mirrors, furniture, sofas, tables, chairs and lights keep their exact shape, position and colours; straight lines stay straight; nothing bends, warps, appears or disappears. Lights glow steadily. Warm evening atmosphere, photorealistic, cinematic. No people, no hands, no text."
   }
  ],
  "run": 2
