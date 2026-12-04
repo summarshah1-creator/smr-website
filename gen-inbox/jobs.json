@@ -174,5 +174,17 @@
       "refs/cheeseflan.jpg"
     ],
     "prompt": "Edit image 1, a real phone photo of an empty two-seater restaurant table in an olive-green velvet booth by a textured wall, with the restaurant aisle behind. Keep the room, the booth, the table, the camera angle, the lens and the lighting exactly as they are. Only place food on the table top.\n\nOn the table, two comfort-food plates for two people, each on a plain white round dinner plate:\n- Lasagne: a generous rectangular portion of beef lasagne with visible layers of pasta, meat sauce and bechamel, golden bubbling melted cheese on top, served with chips and baked beans (image 2 shows the dish).\n- Cheese flan: a wedge of baked cheese flan (savoury cheese quiche) with a golden crust and set cheesy filling, served with chips and baked beans (image 3 shows the dish).\n- Cutlery and folded white napkins.\n\nImages 2 and 3 only show what the dishes look like. Do NOT copy or paste them; redraw each plate as if physically placed on this table and photographed with this camera: same perspective (round plates appear as ellipses matching the table top), same light direction and colour, correct real-world size for a two-seater table, sitting flat and fully on the table with soft contact shadows, not overlapping. Real restaurant food photography, natural detail; not glossy, not CGI. No text, no logos, no people, no hands. Do not change anything in the room."
+  },
+  {
+    "name": "comfort-v2",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K",
+    "refs": [
+      "refs/table_comfort.jpg",
+      "refs/lasagne_real.jpg",
+      "refs/cheeseflan_real.jpg"
+    ],
+    "prompt": "Edit image 1, a real phone photo of an empty two-seater restaurant table in an olive-green velvet booth by a textured wall. Keep the room, the booth, the table, the camera angle, the lens and the lighting exactly as they are. Only place food on the table top.\n\nOn the table, two plates side by side, one for each seat, each on a plain white rectangular plate with rounded corners (white ceramic, not dark):\n- Lasagne exactly like image 2 (a real photo of this restaurant's dish): a thick slab of beef lasagne with clearly visible layers of minced beef sauce and pasta, a golden melted cheese top, chunky chips and baked beans in tomato sauce beside it.\n- Cheese flan exactly like image 3 (a real photo of this restaurant's dish): a rectangular slab of baked cheese flan with a golden blistered top and soft set cheesy filling, chunky chips and baked beans beside it.\n- Next to each plate: a folded white paper napkin with a knife and fork on it.\n\nThe dishes must look like the real ones in images 2 and 3 (same food, same portion), but on white plates. Images 2 and 3 only show the food: do NOT copy or paste them. Redraw each plate as if physically placed on this table and photographed with this camera: same perspective as the table top, same light direction and colour, correct real-world size for a two-seater table, sitting flat and fully on the table with soft contact shadows, not overlapping, not hanging off the edge. Real restaurant food photography, natural detail; not glossy, not CGI. No text, no logos, no people, no hands. Do not change anything in the room."
   }
 ]
