@@ -22,6 +22,9 @@ jobs:
       - name: Make the clips
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
+          FAL_API_KEY: ${{ secrets.FAL_API_KEY }}
+          FAL_AI_KEY: ${{ secrets.FAL_AI_KEY }}
+          FALAI_KEY: ${{ secrets.FALAI_KEY }}
         run: python3 .github/tools/fal_video.py
       - name: Save them to the branch
         if: always()

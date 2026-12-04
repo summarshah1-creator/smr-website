@@ -8,9 +8,12 @@ A job whose gen-inbox/vout/<name>.mp4 already exists is skipped. Needs the repos
 import base64, json, os, sys, time, urllib.request, urllib.error
 
 ROOT = 'gen-inbox'
-KEY = os.environ.get('FAL_KEY', '').strip()
+KEY = ''
+for _n in ('FAL_KEY', 'FAL_API_KEY', 'FAL_AI_KEY', 'FALAI_KEY'):
+    if os.environ.get(_n, '').strip():
+        KEY = os.environ[_n].strip(); print('using secret', _n); break
 if not KEY:
-    sys.exit('FAL_KEY secret is missing')
+    sys.exit('no fal key secret found (tried FAL_KEY, FAL_API_KEY, FAL_AI_KEY, FALAI_KEY)')
 cfg = json.load(open(os.path.join(ROOT, 'videos.json')))
 approved = set(cfg.get('approved', []))
 out = os.path.join(ROOT, 'vout'); os.makedirs(out, exist_ok=True)
