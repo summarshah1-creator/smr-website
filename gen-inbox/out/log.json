@@ -1,0 +1,123 @@
+{
+ "01-ali-s1-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s1-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s1-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s1-flat-3x2.png",
+   "text": []
+  }
+ ],
+ "01-ali-s2-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s2-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s2-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s2-flat-3x2.png",
+   "text": [
+    "I have crafted a serene, flat-lay illustration in a modern Persian miniature style, using your specified warm and dignified color palette. The central figures are a tall man and a boy, depicted with light-presence to honor the holy nature of the scene, standing side-by-side in prayer against the backdrop of a Makkah courtyard at dawn."
+   ]
+  }
+ ],
+ "01-ali-s3-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s3-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s3-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s3-flat-3x2.png",
+   "text": []
+  }
+ ],
+ "01-ali-s4-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s4-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s4-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s4-flat-3x2.png",
+   "text": []
+  }
+ ],
+ "01-ali-s5-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s5-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s5-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s5-flat-3x2.png",
+   "text": []
+  }
+ ],
+ "01-ali-s6-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s6-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s6-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s6-flat-3x2.png",
+   "text": []
+  }
+ ],
+ "01-ali-s7-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s7-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s7-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s7-flat-3x2.png",
+   "text": []
+  }
+ ],
+ "01-ali-s8-flat-2x3": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s8-flat-2x3.png",
+   "text": []
+  }
+ ],
+ "01-ali-s8-flat-3x2": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-s8-flat-3x2.png",
+   "text": []
+  }
+ ],
+ "01-ali-cover-1x1": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "01-ali-cover-1x1.png",
+   "text": []
+  }
+ ]
+}
