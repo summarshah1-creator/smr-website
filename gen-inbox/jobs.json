@@ -140,5 +140,17 @@
       "refs/shake.jpg"
     ],
     "prompt": "Edit image 1, a real close-up phone photo of an empty round wooden table in an olive-green velvet booth. Keep the table, the booth, the camera angle, the lens, the focus and the lighting exactly as they are, and place on the table, with the Magnum brownie closest to the camera as the hero and the rest slightly behind it, softly out of focus:\n- Magnum brownie on a plain white 26 cm dessert plate: a warm square chocolate brownie with a mini chocolate-coated ice cream bar on a wooden stick on top, white and dark chocolate drizzle, chocolate crumb, a few strawberries, raspberries and blueberries (image 2 shows the dessert; no logo).\n- Cookie dough on a plain white 26 cm dessert plate or shallow white bowl: a warm, gooey baked cookie dough with melting chocolate chunks and a scoop of vanilla ice cream starting to melt on top.\n- An iced matcha latte in a clear ribbed glass about 13 cm tall with a bamboo lid and a clear glass straw, bright green matcha over milk and ice (the left-hand glass in image 3).\n- A chocolate hazelnut milkshake in a tall clear sundae glass about 20 cm tall, whipped cream, chopped hazelnuts, chocolate sauce running down the inside of the glass, one chocolate hazelnut truffle on top (image 4; no logo, no wrapper).\n- Dessert spoons and folded white napkins.\n\nIMPORTANT: images 2-4 only show what each dessert and drink looks like. Do NOT copy, cut out or paste them. Redraw every item from scratch as if it was physically placed on this table and photographed with this camera: the same viewing angle and perspective as the table (round plates appear as ellipses matching the table top), the same lens, the same light direction, colour and softness as the room, with matching reflections and highlights. Sizes must be correct real-world sizes relative to the table, which seats four. Every item sits flat and fully on the table top, with a soft contact shadow, and nothing overlaps. Real restaurant food photography with natural detail and small imperfections; not glossy, not CGI, not over-styled. No text, no logos, no people, no hands. Natural phone-portrait depth of field, the brownie sharp. Do not change anything in the room."
+  },
+  {
+    "name": "dinner-hd",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K",
+    "refs": [
+      "refs/dinner_summar.png",
+      "refs/steak_board_summar.png",
+      "refs/parmo_real.png"
+    ],
+    "prompt": "Recreate image 1 as a sharp, high-resolution photograph. Keep it IDENTICAL: the same composition, framing, camera angle, room, velvet booth, round table, the same steak board with fries, bread, salad and the sliced steak in the cast-iron skillet with sauce, the same parmo plate with fries and coleslaw, the same cutlery, the same positions, sizes, colours and lighting. Do not add, remove or move anything. Only increase detail and clarity. Use image 2 for the exact look of the steak board (steak slices, sauce, fries, bread, salad) and image 3 (a real photo) for the parmo: golden melted cheese with browned patches, peppers, red onion and parsley. Crisp natural textures on the steak, sauce, bread, fries, salad, the board and table wood grain and the velvet. Photorealistic, like a real high-end phone photo; not over-sharpened, not CGI, not glossy."
   }
 ]
