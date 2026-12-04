@@ -86,5 +86,6 @@
     "negative_prompt": "people, hands, fingers, text, logos, watermark, morphing, warping, melting plates, extra objects, flicker, jitter, camera shake, fast motion, cartoon, CGI look, oversaturated"
    }
   }
- ]
+ ],
+ "run": 2
 }
