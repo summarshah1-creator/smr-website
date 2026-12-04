@@ -166,5 +166,17 @@
    "file": "comfort-2.png",
    "text": []
   }
+ ],
+ "comfort-v2": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "comfort-v2.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "comfort-v2-2.png",
+   "text": []
+  }
  ]
 }
