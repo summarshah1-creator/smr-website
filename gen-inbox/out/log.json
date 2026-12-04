@@ -46,5 +46,65 @@
    "file": "brunch-wide-fix2-2.png",
    "text": []
   }
+ ],
+ "tawah": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "tawah.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "tawah-2.png",
+   "text": []
+  }
+ ],
+ "dinner-wide": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "dinner-wide.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "dinner-wide-2.png",
+   "text": []
+  }
+ ],
+ "steak-close": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "steak-close.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "steak-close-2.png",
+   "text": []
+  }
+ ],
+ "sweet-wide": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "sweet-wide.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "sweet-wide-2.png",
+   "text": []
+  }
+ ],
+ "brownie-close": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "brownie-close.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "brownie-close-2.png",
+   "text": []
+  }
  ]
 }
