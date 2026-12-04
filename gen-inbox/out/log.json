@@ -1,0 +1,23 @@
+{
+ "amanah-scales": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "amanah-scales.png",
+   "text": []
+  }
+ ],
+ "amanah-counter": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "amanah-counter.png",
+   "text": []
+  }
+ ],
+ "amanah-growth": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "amanah-growth.png",
+   "text": []
+  }
+ ]
+}
