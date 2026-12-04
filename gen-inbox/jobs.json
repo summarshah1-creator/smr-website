@@ -38,5 +38,15 @@
       "refs/chai.jpg"
     ],
     "prompt": "Edit image 1. Keep everything exactly the same: the room, the booth, the walls, the table, every plate and its position, the camera angle, the composition. Change only these four things:\n1. The bacon on the English breakfast: replace it with two or three lean, deep-red seared LAMB bacon rashers (halal lamb bacon: dark red meat with light browning at the edges, flat, lean, no white fat stripes, not curly, not crispy streaky pork bacon).\n2. The chai glass: make it much smaller. It is a small clear tulip-shaped tea glass with a handle, about 7-8 cm tall, clearly shorter than the latte cup beside it, filled with milky doodh patti chai (see image 2). Keep it in the same spot, sitting flat on the table with a soft contact shadow.\n3. Add a second golden hash brown on the English breakfast plate next to the first one.\n4. Make the food and plates very slightly warmer and less bright so they match the warm light of the room; keep soft natural shadows under every plate and cup.\nDo not move, add or remove anything else. Photorealistic, natural, not CGI."
+  },
+  {
+    "name": "brunch-wide-fix2",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K",
+    "refs": [
+      "out/brunch-wide-fix-2.png"
+    ],
+    "prompt": "Edit this photo. Keep everything exactly the same (the room, the booth, the walls, the table, the English breakfast plate, the French toast plate, the latte, the cutlery, the camera angle and framing) except these two things:\n\n1. The Desi breakfast plate at the back left (two parathas, the omelette and the two small bowls of chana and keema): it is too large and its perspective is wrong, it looks like it is floating. Make the whole plate and everything on it about 25-30% smaller, the same diameter as the English breakfast plate, and redraw it lying perfectly flat on the table top with the same perspective and viewing angle as the other plates (seen from the same high three-quarter angle, so the round plate appears as a flatter ellipse). It must sit fully on the table, fully inside the table edge, with a soft natural contact shadow underneath, and not overlap any other plate.\n\n2. The glass of chai on the right: make it 30% smaller in height and width, keeping it in the same spot, standing flat on the table with its shadow, clearly shorter than the latte cup.\n\nPhotorealistic, natural lighting matching the room. Do not change anything else."
   }
 ]
