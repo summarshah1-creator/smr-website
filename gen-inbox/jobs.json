@@ -48,5 +48,71 @@
       "out/brunch-wide-fix-2.png"
     ],
     "prompt": "Edit this photo. Keep everything exactly the same (the room, the booth, the walls, the table, the English breakfast plate, the French toast plate, the latte, the cutlery, the camera angle and framing) except these two things:\n\n1. The Desi breakfast plate at the back left (two parathas, the omelette and the two small bowls of chana and keema): it is too large and its perspective is wrong, it looks like it is floating. Make the whole plate and everything on it about 25-30% smaller, the same diameter as the English breakfast plate, and redraw it lying perfectly flat on the table top with the same perspective and viewing angle as the other plates (seen from the same high three-quarter angle, so the round plate appears as a flatter ellipse). It must sit fully on the table, fully inside the table edge, with a soft natural contact shadow underneath, and not overlap any other plate.\n\n2. The glass of chai on the right: make it 30% smaller in height and width, keeping it in the same spot, standing flat on the table with its shadow, clearly shorter than the latte cup.\n\nPhotorealistic, natural lighting matching the room. Do not change anything else."
+  },
+  {
+    "name": "tawah",
+    "refs": [
+      "refs/table_tawah.jpg",
+      "refs/tawah_45.jpg",
+      "refs/tawah_top.jpg",
+      "refs/tawah_real.jpg"
+    ],
+    "prompt": "Edit image 1, a real phone photo of a long empty restaurant table with cream and gold chairs, an olive velvet bench and gold wall lamps. Keep the room, the furniture, the walls, the table, the camera angle, the lens and the lighting exactly as they are. Only place food and drink on the table top, at the correct real-world scale for this table and in the same perspective as the table (round plates appear as ellipses matching the table's viewing angle). Every item must sit fully on the table top, flat, inside the table edge, with soft natural contact shadows and faint reflections in the table finish, and must not overlap other items.\n\nIn the middle of the table place ONE large round black cast-iron Pakistani tawah sharing platter with two metal handles, exactly like images 2 and 3 (the same dish and arrangement): masala fish, a quarter tandoori chicken, lamb chops, chicken and lamb seekh kebabs, chicken and lamb tikka, lamb curry, chicken curry, daal, plain pilau rice (no carrots), chips, naan, sliced onion, green chilli, coriander and lemon. Use image 4 (a real photo) for realism: char on the meats, oil on the curries, natural slightly imperfect piling. The tawah is about 60 cm across, sized correctly for a table that seats 6-8, with both handles visible. Beside it on the table: a few plain white side plates, cutlery and folded white napkins for the diners.\n\nLighting, white balance and shadows must match the room. Real restaurant food photography with natural detail and small imperfections; not glossy, not CGI, not over-styled, not over-saturated. Food piled at a natural height. No text, no logos, no people, no hands. Do not add, remove or change anything in the room.",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K"
+  },
+  {
+    "name": "dinner-wide",
+    "refs": [
+      "refs/table_dinner_wide.jpg",
+      "refs/karahi1.jpg",
+      "refs/karahi2.jpg",
+      "refs/parmo.jpg",
+      "refs/steak_real.jpg",
+      "refs/steak_styled.jpg"
+    ],
+    "prompt": "Edit image 1, a real phone photo of an empty round wooden table in a curved olive-green velvet booth. Keep the room, the furniture, the walls, the table, the camera angle, the lens and the lighting exactly as they are. Only place food and drink on the table top, at the correct real-world scale for this table and in the same perspective as the table (round plates appear as ellipses matching the table's viewing angle). Every item must sit fully on the table top, flat, inside the table edge, with soft natural contact shadows and faint reflections in the table finish, and must not overlap other items.\n\nOn the table, a dinner spread for two to three people:\n- Lamb karahi in a black iron karahi pan sitting on a small metal karahi stand: tender lamb on the bone in a glossy red tomato-ginger-chilli gravy, topped with julienned ginger, sliced green chillies and fresh coriander (images 2 and 3 for style only).\n- Hot Shot Parmo on a plain white plate: a large breaded chicken parmo covered in golden melted cheese with browned patches, topped with red, yellow and green peppers, red onion and parsley, with chips and a small pot of coleslaw on the plate (image 4 is a real photo of this dish; copy its look).\n- Tuscan butter beef steak: a seared, sliced steak in a small black cast-iron skillet resting on a wooden board, covered in a creamy Tuscan butter sauce with herbs, with a side of chips (images 5 and 6 show the real pan and board).\n- A basket or plate of naan, plain white side plates, cutlery and folded white napkins.\n\nLighting, white balance and shadows must match the room. Real restaurant food photography with natural detail and small imperfections; not glossy, not CGI, not over-styled, not over-saturated. Food piled at a natural height. No text, no logos, no people, no hands. Do not add, remove or change anything in the room.",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K"
+  },
+  {
+    "name": "steak-close",
+    "refs": [
+      "refs/table_dinner_close.jpg",
+      "refs/steak_real.jpg",
+      "refs/steak_styled.jpg"
+    ],
+    "prompt": "Edit image 1, a real close-up phone photo of an empty round wooden table in an olive-green velvet booth. Keep the room, the furniture, the walls, the table, the camera angle, the lens and the lighting exactly as they are. Only place food and drink on the table top, at the correct real-world scale for this table and in the same perspective as the table (round plates appear as ellipses matching the table's viewing angle). Every item must sit fully on the table top, flat, inside the table edge, with soft natural contact shadows and faint reflections in the table finish, and must not overlap other items.\n\nClose to the camera, as the hero: a Tuscan butter beef steak, seared and sliced into thick slices showing a juicy medium centre, in a small black cast-iron skillet resting on a rustic wooden board (images 2 and 3 show the real pan and board), generously covered in a glossy creamy Tuscan butter sauce with herbs pooling around it, a little chopped parsley on top, a few chips on the board. A plain white side plate and cutlery slightly behind. Natural phone-portrait depth of field, the steak sharp.\n\nLighting, white balance and shadows must match the room. Real restaurant food photography with natural detail and small imperfections; not glossy, not CGI, not over-styled, not over-saturated. Food piled at a natural height. No text, no logos, no people, no hands. Do not add, remove or change anything in the room.",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K"
+  },
+  {
+    "name": "sweet-wide",
+    "refs": [
+      "refs/table_sweet.jpg",
+      "refs/brownie.jpg",
+      "refs/brownie2.jpg",
+      "refs/icedlatte.jpg",
+      "refs/shake.jpg"
+    ],
+    "prompt": "Edit image 1, a real phone photo of an empty round wooden table with a cream velvet chair and an olive velvet booth, the restaurant behind. Keep the room, the furniture, the walls, the table, the camera angle, the lens and the lighting exactly as they are. Only place food and drink on the table top, at the correct real-world scale for this table and in the same perspective as the table (round plates appear as ellipses matching the table's viewing angle). Every item must sit fully on the table top, flat, inside the table edge, with soft natural contact shadows and faint reflections in the table finish, and must not overlap other items.\n\nOn the table, a dessert and drinks moment for two:\n- Magnum brownie on a plain white plate (no coloured or gold rim): a warm square chocolate brownie with a mini chocolate-coated Magnum-style ice cream bar on a wooden stick on top, white and dark chocolate drizzle, chocolate crumb, a few strawberries, raspberries and blueberries on the side (images 2 and 3 for the dessert only; no logo on the ice cream).\n- An iced Spanish latte in a clear ribbed glass with a bamboo lid and a clear glass straw, coffee swirling down into milk with ice (the right-hand glass in image 4).\n- A chocolate hazelnut Ferrero-style milkshake in a tall clear sundae glass, whipped cream, chopped hazelnuts, chocolate drizzle running down the inside, one gold-foil-free chocolate hazelnut truffle on top (image 5; no logo, no wrapper).\n- Spoons and a folded white napkin.\n\nLighting, white balance and shadows must match the room. Real restaurant food photography with natural detail and small imperfections; not glossy, not CGI, not over-styled, not over-saturated. Food piled at a natural height. No text, no logos, no people, no hands. Do not add, remove or change anything in the room.",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K"
+  },
+  {
+    "name": "brownie-close",
+    "refs": [
+      "out/sweet-wide.png",
+      "refs/brownie.jpg",
+      "refs/brownie2.jpg"
+    ],
+    "prompt": "Image 1 is a photo of a dessert table in a restaurant. Create a new photo of the SAME table, the same brownie plate, the same drinks and the same room and lighting, taken closer: the camera is about 40 cm from the brownie at a 35-degree angle, the brownie plate fills the centre of the frame, the iced latte and milkshake soft and out of focus behind it, the restaurant background softly blurred. The brownie must match image 1 exactly (warm square chocolate brownie with a mini chocolate-coated ice cream bar on a stick on top, white and dark chocolate drizzle, crumb, berries, plain white plate). Natural phone-portrait depth of field. Lighting, white balance and shadows must match the room. Real restaurant food photography with natural detail and small imperfections; not glossy, not CGI, not over-styled, not over-saturated. Food piled at a natural height. No text, no logos, no people, no hands. Do not add, remove or change anything in the room.",
+    "count": 2,
+    "aspect": "16:9",
+    "size": "2K"
   }
 ]
