@@ -28,5 +28,10 @@
   "endpoint": "fal-ai/veo3.1/image-to-video",
   "seconds": 112,
   "bytes": 11575043
+ },
+ "v7_karahi": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 123,
+  "bytes": 16245427
  }
 }
