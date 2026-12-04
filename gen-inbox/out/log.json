@@ -130,5 +130,17 @@
    "file": "sweet2-close-2.png",
    "text": []
   }
+ ],
+ "dinner-hd": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "dinner-hd.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "dinner-hd-2.png",
+   "text": []
+  }
  ]
 }
