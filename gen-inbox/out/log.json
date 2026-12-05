@@ -1,0 +1,9 @@
+{
+ "snw-hooks": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-hooks.png",
+   "text": []
+  }
+ ]
+}
