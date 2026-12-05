@@ -1,0 +1,160 @@
+{
+ "snw-burger": [
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-2.5-flash-image",
+   "file": "snw-burger.png",
+   "text": []
+  }
+ ],
+ "snw-food": [
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-2.5-flash-image",
+   "file": "snw-food.png",
+   "text": []
+  }
+ ],
+ "snw-booths": [
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "noimage": [],
+   "feedback": null
+  },
+  {
+   "model": "gemini-2.5-flash-image",
+   "file": "snw-booths.png",
+   "text": [
+    "`"
+   ]
+  }
+ ]
+}
