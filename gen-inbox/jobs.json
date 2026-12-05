@@ -1,4 +1,4 @@
 [
- {"name":"snw-hooks","aspect":"9:16","size":"4K","refs":["refs/wall.jpg","refs/hooks.jpg"],
+ {"name":"snw-hooks","aspect":"9:16","size":"2K","refs":["refs/wall.jpg","refs/hooks.jpg"],
   "prompt":"Edit the first photo. Change ONLY the four thick round wooden pegs sticking out of the purple wall rail: replace them with four normal-size double coat hooks shaped like the hooks in the second image (curved metal double hooks with a small upper hook and a larger lower hook), painted the same purple as the rail, evenly spaced along the rail with equal gaps. Keep each item hanging from its hook: the hammer's brown leather strap loops over the first hook, the white and blue jacket hangs by its label loop from the second hook, the third hook is empty, the brown coat hangs from the fourth hook. Leave everything else exactly identical: same rail, wall graffiti, paint splatters, hammer, jacket, coat, window, lighting, framing, colours and camera angle. Photorealistic, sharp, natural shadows from the hooks on the rail."}
 ]
