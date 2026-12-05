@@ -63,5 +63,10 @@
   "endpoint": "fal-ai/veo3.1/image-to-video",
   "seconds": 123,
   "bytes": 18119115
+ },
+ "r2_mirrors_v2": {
+  "endpoint": "fal-ai/veo3.1/image-to-video",
+  "seconds": 114,
+  "bytes": 16561892
  }
 }
