@@ -1,0 +1,23 @@
+{
+ "ltp-boy-qunut": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "ltp-boy-qunut.png",
+   "text": []
+  }
+ ],
+ "ltp-boy-ruku": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "ltp-boy-ruku.png",
+   "text": []
+  }
+ ],
+ "ltp-boy-sajdah": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "ltp-boy-sajdah.png",
+   "text": []
+  }
+ ]
+}
