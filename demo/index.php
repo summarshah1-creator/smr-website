@@ -98,7 +98,10 @@ $waAsk = 'https://wa.me/' . WHATSAPP . '?text=' . rawurlencode("Hi Summar, I'd l
 $waHelp = 'https://wa.me/' . WHATSAPP . '?text=' . rawurlencode("Hi Summar, I'm looking at the SMR Digital demos and have a question.");
 if (!$deckOn) foreach ($demos as &$dm) $dm['deck'] = null;
 unset($dm);
-$boot = ['auto' => $autoOpen, 'nolimit' => $expires > now() + 50 * 365 * 86400, 'direct' => $direct, 'view' => $view, 'token' => $token, 'preview' => $preview, 'now' => now(), 'expires' => $expires, 'tips' => $tips, 'demos' => $demos];
+/* Apps built for tablets as well as phones: on any touch device (phone or tablet, incl. iPadOS that reports a Mac) they open
+   full screen, never inside the phone mock-up (owner 6 Dec). Other demos keep the phone frame on wide screens as before. */
+$touchFull = ['masjid-e-ali'];
+$boot = ['touchFull' => $touchFull, 'auto' => $autoOpen, 'nolimit' => $expires > now() + 50 * 365 * 86400, 'direct' => $direct, 'view' => $view, 'token' => $token, 'preview' => $preview, 'now' => now(), 'expires' => $expires, 'tips' => $tips, 'demos' => $demos];
 ?><!doctype html>
 <html lang="en-GB">
 <head>
@@ -277,7 +280,7 @@ body.appmode .hd{transition:margin-top .35s cubic-bezier(.32,.72,0,1)}body.appfu
 .autoopen #pinform{visibility:hidden}.autold{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#07070c}.autold .lg{display:flex;align-items:center;gap:8px}.autold .lg svg{height:24px;width:auto;display:block}.autold .lg>span{display:inline;font-size:25px}.autold i{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#c86bff;animation:aspin .8s linear infinite}@keyframes aspin{to{transform:rotate(360deg)}}
 .dhd .brand{margin-right:auto}.dtag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:600 11.5px/1 Manrope,sans-serif;color:#cfc4ff;white-space:nowrap}.dtag i{width:6px;height:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84}.dtag b{color:#fff;font-weight:700}
 .dhd{gap:8px}.dhd .hbtn.wa{background:#25d366;color:#fff;box-shadow:0 6px 18px -8px rgba(37,211,102,.8)}.dhd .hbtn.wa svg{width:18px;height:18px}@media(max-width:560px){.dhd .hbtn.wa{width:38px;padding:0;justify-content:center}.dhd .hbtn.wa span{display:none}.dhd .timer{min-width:0;padding:5px 8px}.dhd .timer small{display:none}.dhd .timer b{margin-top:0;font-size:14px;white-space:nowrap}.dhd .dtag{padding:0 8px;gap:5px}}@media(max-width:370px){.dhd .lg>span{display:none}}
-@media(min-width:900px){.viewsw{display:inline-flex}}
+@media(min-width:900px){.viewsw{display:inline-flex}}body.touchfull .viewsw{display:none!important}
 /* tips */
 .pinapps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin:16px auto 0;max-width:360px}
 .pinapps span{display:flex;flex-direction:column;align-items:center;gap:6px;width:66px}
@@ -639,7 +642,9 @@ if(B.direct&&withDeck.length){var d0=withDeck[0];db0.hidden=false;$('hd').classL
     $('dwopen').addEventListener('click',function(){dw();openDeck(d0.slug)});$('dwapp').addEventListener('click',dw)}}
 var stage=$('stage'),frame=$('frame'),home=$('home'),current=null;
 var phone=true;try{phone=localStorage.getItem('smrDemoView')!=='full'}catch(e){}
-var setPhone=function(){stage.classList.toggle('phone',phone)};setPhone();
+var touchDev=(function(){var q=function(x){try{return matchMedia(x).matches}catch(e){return false}},n=navigator,t=n.maxTouchPoints||0;return q('(pointer: coarse)')||q('(any-hover: none)')||(n.platform==='MacIntel'&&t>1)||(t>0&&!q('(any-pointer: fine)'))})();
+var touchFull=function(){return touchDev&&!!current&&(B.touchFull||[]).indexOf(current)>=0};
+var setPhone=function(){var tf=touchFull();stage.classList.toggle('phone',phone&&!tf);document.body.classList.toggle('touchfull',tf)};setPhone();
 $('viewsw').addEventListener('click',function(){phone=!phone;setPhone();try{localStorage.setItem('smrDemoView',phone?'phone':'full')}catch(e){}});
 
 /* Each time an app is opened it starts from scratch (intro, empty basket). */
@@ -653,7 +658,7 @@ var show=function(slug){
   if(stopped)return;
   closeMenu();
   if(slug&&bySlug[slug]){
-    if(current!==slug){fresh();frame.src='/demo/run/'+encodeURIComponent(slug)+'/';current=slug}
+    if(current!==slug){fresh();frame.src='/demo/run/'+encodeURIComponent(slug)+'/';current=slug}setPhone();
     stage.classList.add('on');home.style.display='none';document.body.classList.add('locked','appmode');window.scrollTo(0,0);
     document.title=bySlug[slug].name+' Demo - SMR Digital';
     startTips(slug,false);deckUi();
