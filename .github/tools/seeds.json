@@ -645,5 +645,21 @@
    "A language button with flags translates the site, and the bottom bar works like an app: Home, Times, Give, Services and Menu.",
    "Staff log in to update prayer times, Jumu'ah, events, notices and news posts without touching any code (demo PIN 1234 on admin.html)."
   ]
+ },
+ {
+  "slug": "masjid-e-ali",
+  "version": "2026-12-06a",
+  "ver": "1.0",
+  "name": "Masjid-e-Ali",
+  "accent": "#198FA0",
+  "tagline": "Mosque app & website · prayer, giving, learning · Luton",
+  "description": "Phone-first app and website for Masjid-e-Ali in Luton: a live prayer widget with jamaat times, card giving with khums and fitra, Learn to Pray, the 12 Imams stories, MeA Kids games, the madressa portal and a Shia toolkit of duas, qadha, khums, Hijri and zakat apps.",
+  "tips": [
+   "Home opens on the prayer widget: today's times, the next jamaat with a countdown and a short weather line.",
+   "Give lets people donate by card to each fund, and pay khums, fitra and fidya from the same place.",
+   "Learn has Learn to Pray step by step, the 12 Imams stories with pictures, and bedtime stories to read aloud.",
+   "MeA Kids has safe, simple games for children, and parents and teachers use the madressa portal for classes and progress.",
+   "The Apps screen holds the Shia toolkit: duas by Hijri date, qadha tracker, khums, fitra and zakat calculators, and Qibla."
+  ]
  }
 ]
