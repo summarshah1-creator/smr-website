@@ -652,8 +652,8 @@ return json_decode(<<<'JSON'
  },
  {
   "slug": "masjid-e-ali",
-  "version": "2026-12-06c",
-  "ver": "1.3",
+  "version": "2026-12-06d",
+  "ver": "1.4",
   "name": "Masjid-e-Ali",
   "accent": "#198FA0",
   "tagline": "Mosque app & website · prayer, giving, learning · Luton",
