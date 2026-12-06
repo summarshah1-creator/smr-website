@@ -440,6 +440,7 @@ document.addEventListener('keydown',function(e){if(/^\d$/.test(e.key))press(e.ke
         <label class="toggle" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="deckopt" style="flex:none;margin-top:1px"><span>Include the features deck in the link<small style="display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:2px" id="decknote">They'll see a clear "Open presentation" button with the app.</small></span></label>
       </div>
       <label class="toggle" style="margin-top:16px;align-items:flex-start"><input type="checkbox" id="direct" style="flex:none;margin-top:1px"><span>Open straight into it<small style="display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:2px">For one app or website. No demo list or menus, just an SMR Digital Demo bar with the version number, your website and WhatsApp. Always shows the latest version.</small></span></label>
+      <label class="toggle" style="margin-top:10px;align-items:flex-start"><input type="checkbox" id="cleanv" style="flex:none;margin-top:1px"><span>Clean preview (no SMR branding)<small style="display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:2px">With "Open straight into it": just a slim "SMR Digital Preview" bar with a Website | App switch.</small></span></label>
       <label class="toggle" style="margin-top:16px;align-items:flex-start"><input type="checkbox" id="usepin" checked style="flex:none;margin-top:1px"><span>Ask for a PIN<small style="display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:2px">Turn off to send just the link. They tap Open and they're in (with "Open straight into it" there's no tap at all).</small></span></label>
       <div class="err" id="lerr"></div>
       <button class="btn pri big" type="submit">Create link</button>
@@ -737,7 +738,7 @@ $('linkform').addEventListener('submit',function(e){e.preventDefault();$('lerr')
   var apps=[].map.call(document.querySelectorAll('#pick input:checked'),function(i){return i.value});
   if(!apps.length){$('lerr').textContent='Choose at least one app.';return}
   var mode=document.querySelector('[name=mode]:checked').value,phone=$('ph').value;
-  api('link_create',{label:$('lb').value,apps:apps,mode:mode,max_uses:+$('maxu').value,duration:dur,tips:$('tips').checked,nopin:!$('usepin').checked,direct:$('direct').checked,deck:$('deckopt').checked&&!$('deckrow').classList.contains('hidden')?1:0}).then(function(j){
+  api('link_create',{label:$('lb').value,apps:apps,mode:mode,max_uses:+$('maxu').value,duration:dur,tips:$('tips').checked,nopin:!$('usepin').checked,direct:$('direct').checked,clean:$('direct').checked&&$('cleanv').checked,deck:$('deckopt').checked&&!$('deckrow').classList.contains('hidden')?1:0}).then(function(j){
     $('lb').value='';$('ph').value='';document.querySelectorAll('#pick input').forEach(function(i){i.checked=false});
     load().then(function(){showMessage(j.link,phone)})}).catch(function(er){$('lerr').textContent=er.message})});
 

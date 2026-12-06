@@ -83,6 +83,14 @@ function migrate(PDO $pdo): void {
     add_col($pdo, 'demos', 'ver', "TEXT DEFAULT '1.0'");
     add_col($pdo, 'demos', 'seed_ver', "TEXT DEFAULT ''");
     add_col($pdo, 'links', 'deck', 'INTEGER DEFAULT 1');
+    // Clean preview (owner 6 Dec): the direct link opens with only a slim "SMR Digital Preview" bar + Website | App switch.
+    // Opt-in per link; the Masjid-e-Ali short link (/masjideali) gets it when the column is first added.
+    $hasClean = false;
+    foreach ($pdo->query('PRAGMA table_info(links)') as $c) if ($c['name'] === 'clean') $hasClean = true;
+    if (!$hasClean) {
+        add_col($pdo, 'links', 'clean', 'INTEGER DEFAULT 0');
+        $pdo->prepare('UPDATE links SET clean = 1 WHERE token = ?')->execute(['f7ZcuGrbEY9Xw1KbEZt74I6Y']);
+    }
     $pdo->exec("CREATE TABLE IF NOT EXISTS decks (slug TEXT PRIMARY KEY, pages INTEGER DEFAULT 0, title TEXT DEFAULT '', pdf INTEGER DEFAULT 0, ratio REAL DEFAULT 1.7778, ready INTEGER DEFAULT 0, updated_at INTEGER)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS admin_tokens (id TEXT PRIMARY KEY, csrf TEXT NOT NULL, created_at INTEGER, expires_at INTEGER)");
 }

@@ -17,6 +17,7 @@ $pinApps = [];
 $pinLen = 4;
 $noPin = false;
 $direct = false;
+$clean = false;
 $autoOpen = false;
 $deckOn = true;
 $pinDeck = false;
@@ -41,7 +42,9 @@ if ($preview) {
                 $expires = session_expiry($l, $s);
                 $tips = (bool) $l['tips'];
                 $direct = (int) ($l['direct'] ?? 0) === 1;
-                $deckOn = (int) ($l['deck'] ?? 1) === 1;
+                $clean = (int) ($l['clean'] ?? 0) === 1 && count(link_apps($l)) === 1; // clean preview: slim bar only
+                if ($clean) { $direct = true; $tips = false; }
+                $deckOn = (int) ($l['deck'] ?? 1) === 1 && !$clean;
                 $allowed = link_apps($l);
                 $all = [];
                 foreach (db()->query('SELECT * FROM demos WHERE enabled = 1 ORDER BY sort, name') as $d) $all[$d['slug']] = $d;
@@ -55,12 +58,13 @@ if ($preview) {
             if ($view === 'pin') {
                 $pinLen = max(4, strlen((string) $link['pin']));
                 $noPin = (string) $link['pin'] === '';
+                $clean = (int) ($link['clean'] ?? 0) === 1 && count(link_apps($link)) === 1;
                 $autoOpen = false; // owner rule: no-PIN links always show the landing page with an Enter button first
                 $all = [];
                 foreach (db()->query('SELECT * FROM demos WHERE enabled = 1') as $d) $all[$d['slug']] = $d;
                 foreach (link_apps($link) as $slug) if (isset($all[$slug])) {
                     $pd = demo_public($all[$slug]);
-                    if ($pd['deck'] && (int) ($link['deck'] ?? 1) === 1) { $pinDeck = true; $pinDecks[] = ['slug' => $pd['slug'], 'name' => $pd['name'], 'tagline' => $pd['tagline']] + $pd['deck']; }
+                    if ($pd['deck'] && (int) ($link['deck'] ?? 1) === 1 && !$clean) { $pinDeck = true; $pinDecks[] = ['slug' => $pd['slug'], 'name' => $pd['name'], 'tagline' => $pd['tagline']] + $pd['deck']; }
                     $pinApps[] = ['name' => $pd['name'], 'icon' => $pd['icon'] . '&k=' . rawurlencode($token)];
                 }
             }
@@ -101,7 +105,7 @@ unset($dm);
 /* Apps built for tablets as well as phones: on any touch device (phone or tablet, incl. iPadOS that reports a Mac) they open
    full screen, never inside the phone mock-up (owner 6 Dec). Other demos keep the phone frame on wide screens as before. */
 $touchFull = ['masjid-e-ali'];
-$boot = ['touchFull' => $touchFull, 'auto' => $autoOpen, 'nolimit' => $expires > now() + 50 * 365 * 86400, 'direct' => $direct, 'view' => $view, 'token' => $token, 'preview' => $preview, 'now' => now(), 'expires' => $expires, 'tips' => $tips, 'demos' => $demos];
+$boot = ['touchFull' => $touchFull, 'clean' => $clean, 'auto' => $autoOpen, 'nolimit' => $expires > now() + 50 * 365 * 86400, 'direct' => $direct, 'view' => $view, 'token' => $token, 'preview' => $preview, 'now' => now(), 'expires' => $expires, 'tips' => $tips, 'demos' => $demos];
 ?><!doctype html>
 <html lang="en-GB">
 <head>
@@ -281,6 +285,28 @@ body.appmode .hd{transition:margin-top .35s cubic-bezier(.32,.72,0,1)}body.appfu
 .dhd .brand{margin-right:auto}.dtag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:600 11.5px/1 Manrope,sans-serif;color:#cfc4ff;white-space:nowrap}.dtag i{width:6px;height:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84}.dtag b{color:#fff;font-weight:700}
 .dhd{gap:8px}.dhd .hbtn.wa{background:#25d366;color:#fff;box-shadow:0 6px 18px -8px rgba(37,211,102,.8)}.dhd .hbtn.wa svg{width:18px;height:18px}@media(max-width:560px){.dhd .hbtn.wa{width:38px;padding:0;justify-content:center}.dhd .hbtn.wa span{display:none}.dhd .timer{min-width:0;padding:5px 8px}.dhd .timer small{display:none}.dhd .timer b{margin-top:0;font-size:14px;white-space:nowrap}.dhd .dtag{padding:0 8px;gap:5px}}@media(max-width:370px){.dhd .lg>span{display:none}}
 @media(min-width:900px){.viewsw{display:inline-flex}}body.touchfull .viewsw{display:none!important}
+/* clean preview (links.clean): one slim bar, "SMR Digital Preview" + Website | App switch, nothing else */
+body.clean{--hh:44px}
+.chd{gap:10px;background:#0b0b12;-webkit-backdrop-filter:none;backdrop-filter:none}
+.chd::after{opacity:.3}
+.cbrand{display:flex;align-items:center;gap:6px;margin-right:auto;min-width:0;white-space:nowrap}
+.cbrand svg{height:13px;width:auto;display:block;flex:none}
+.cbrand .cd{font:300 15px/1.35 Poppins,sans-serif;padding-bottom:.15em;margin-bottom:-.15em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cbrand .cp{font:600 11.5px/1 Manrope,sans-serif;color:var(--muted);margin-left:3px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}
+.vsw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);flex:none}
+.vsw button{position:relative;z-index:1;height:30px;min-width:72px;padding:0 12px;border-radius:999px;font:700 12.5px/1 Manrope,sans-serif;color:#b4b4ca;transition:color .25s}
+.vsw button[aria-pressed=true]{color:#fff}
+.vsw i{position:absolute;z-index:0;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:999px;background:var(--grad);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.vsw.app i{transform:translateX(100%)}
+@media(prefers-reduced-motion:reduce){.vsw i{transition:none}}
+@media(max-width:360px){.cbrand .cd{display:none}.vsw button{min-width:64px;padding:0 9px}}
+body.clean .stage.cweb{overflow:hidden}
+body.clean .stage.cweb .dev{transform-origin:0 0}
+body.clean .stage.capp{background:#0b0b12}
+body.clean .stage.capp .dev{width:min(440px,100%);margin:0 auto;border-left:1px solid rgba(255,255,255,.08);border-right:1px solid rgba(255,255,255,.08)}
+body.clean .center{padding-top:calc(var(--hh) + 30px)}
+.cpanel h1{margin-top:14px}.cpanel .pinapps img{width:96px;height:96px;border-radius:22px}
+
 /* tips */
 .pinapps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin:16px auto 0;max-width:360px}
 .pinapps span{display:flex;flex-direction:column;align-items:center;gap:6px;width:66px}
@@ -337,11 +363,18 @@ body.appmode .hd{transition:margin-top .35s cubic-bezier(.32,.72,0,1)}body.appfu
 @media print{body *{display:none!important}body::after{content:"SMR Digital demos are not available to print.";display:block;padding:40px;font:16px sans-serif}}
 </style>
 </head>
-<body<?= $preview ? ' class="owner"' : ($autoOpen ? ' class="autoopen"' : '') ?>>
+<body<?= $preview ? ' class="owner"' : ($autoOpen ? ' class="autoopen"' : ($clean ? ' class="clean"' : '')) ?>>
 <?php if ($autoOpen): ?><div class="autold" id="autold"><span class="lg"><?= $mark ?><span>Digital</span></span><i></i></div><?php endif; ?>
 <div class="glow"></div>
 
-<?php if ($view === 'showroom' && $direct): $dd = $demos[0] ?? null; ?>
+<?php if ($view === 'showroom' && $clean): ?>
+<header class="hd chd" id="hd">
+  <span class="cbrand"><?= $mark ?><span class="cd">Digital</span><span class="cp">Preview</span></span>
+  <div class="vsw" id="vsw" role="group" aria-label="Choose the view"><i></i><button type="button" data-v="web" aria-pressed="false">Website</button><button type="button" data-v="app" aria-pressed="false">App</button></div>
+  <span id="timer" hidden><b id="clock"></b></span><button id="deckbtn" type="button" hidden></button><button id="viewsw" type="button" hidden></button>
+</header>
+<main id="home" style="display:none"><div id="grid"></div></main>
+<?php elseif ($view === 'showroom' && $direct): $dd = $demos[0] ?? null; ?>
 <header class="hd dhd" id="hd">
   <a class="brand" href="<?= h(MAIN_SITE) ?>" target="_blank" rel="noopener" aria-label="SMR Digital website">
     <span class="lg"><?= $mark ?><span>Digital</span></span>
@@ -446,20 +479,26 @@ body.appmode .hd{transition:margin-top .35s cubic-bezier(.32,.72,0,1)}body.appfu
 <?php endif; ?>
 
 <?php if ($view === 'pin'): ?>
+<?php if ($clean): ?><header class="hd chd"><span class="cbrand"><?= $mark ?><span class="cd">Digital</span><span class="cp">Preview</span></span></header><?php endif; ?>
 <div class="center">
-  <form class="panel" id="pinform" autocomplete="off">
+  <form class="panel<?= $clean ? ' cpanel' : '' ?>" id="pinform" autocomplete="off">
+    <?php if ($clean): ?>
+    <div class="pinapps"><?php foreach ($pinApps as $pa): ?><span><img src="<?= h($pa['icon']) ?>" alt="" width="96" height="96" draggable="false"></span><?php endforeach; ?></div>
+    <h1><?= h($pinApps[0]['name'] ?? 'App preview') ?></h1>
+    <?php else: ?>
     <div class="big"><small>Designed &amp; Built by</small><span class="lg"><?= $mark ?><span>Digital</span></span></div>
     <span class="eyebrow"><i></i>Private preview</span>
     <h1><?= count($pinApps) === 1 ? 'Your app <em>preview</em>' : 'Your app <em>previews</em>' ?></h1>
-    <?php if ($pinApps): ?>
+    <?php endif; ?>
+    <?php if ($pinApps && !$clean): ?>
     <p class="lead"><?= count($pinApps) === 1 ? 'Shared with you by SMR Digital:' : 'The ' . count($pinApps) . ' apps shared with you by SMR Digital:' ?></p>
     <div class="pinapps"><?php foreach ($pinApps as $pa): ?><span><img src="<?= h($pa['icon']) ?>" alt="" width="52" height="52" draggable="false"><small><?= h($pa['name']) ?></small></span><?php endforeach; ?></div>
     <?php if ($pinDeck && !$noPin): ?><p class="pindeck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Includes a features presentation</p><?php endif; ?>
     <?php endif; ?>
     <?php if ($noPin): ?>
-    <p class="lead" style="margin-top:14px">Tap <b>Enter</b> to start. This link was made just for you.</p>
+    <p class="lead" style="margin-top:14px"><?= $clean ? 'Tap <b>Open</b> to start.' : 'Tap <b>Enter</b> to start. This link was made just for you.' ?></p>
     <div class="err" id="err" role="alert"></div>
-    <button class="btn pri" id="go" type="submit" style="margin-top:18px">Enter</button>
+    <button class="btn pri" id="go" type="submit" style="margin-top:18px"><?= $clean ? 'Open' : 'Enter' ?></button>
     <?php foreach ($pinDecks as $pdk): $web = preg_match('/website/i', $pdk['tagline'] . ' ' . $pdk['name']) && !preg_match('/\bapp\b/i', $pdk['tagline']); ?>
     <div class="deckc lp" style="margin-top:18px;text-align:left">
       <span class="dk-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Slides for you</span>
@@ -469,11 +508,13 @@ body.appmode .hd{transition:margin-top .35s cubic-bezier(.32,.72,0,1)}body.appfu
       <div class="dk-btns"><button class="dk-open" type="button" data-lpdeck="<?= h($pdk['slug']) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Open the slides</button></div>
     </div>
     <?php endforeach; ?>
+    <?php if (!$clean): ?>
     <a class="wa-direct" style="text-align:left" href="https://wa.me/<?= WHATSAPP ?>" target="_blank" rel="noopener">
       <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg></span>
       <span class="tx"><b>Message me on WhatsApp</b><small>Questions or want to go ahead? Chat to Summar at SMR Digital directly.</small></span>
     </a>
     <p class="small">Some apps open signed in to a demo account, so you can see all the features.</p>
+    <?php endif; ?>
     <?php else: ?>
     <p class="lead" style="margin-top:14px">Enter the <?= $pinLen ?>-digit PIN that came with your link to open <?= count($pinApps) === 1 ? 'it' : 'them' ?>. This link was made just for you.</p>
     <p class="small" style="margin-top:6px">Some apps open signed in to a demo account, so you can see all the features.</p>
@@ -483,7 +524,7 @@ body.appmode .hd{transition:margin-top .35s cubic-bezier(.32,.72,0,1)}body.appfu
     </label>
     <div class="err" id="err" role="alert"></div>
     <button class="btn pri" id="go" type="submit" disabled>Open</button>
-    <p class="small">Your session starts as soon as the PIN is accepted. No PIN? <a href="<?= h($waAsk) ?>" target="_blank" rel="noopener">Request one</a></p>
+    <?php if (!$clean): ?><p class="small">Your session starts as soon as the PIN is accepted. No PIN? <a href="<?= h($waAsk) ?>" target="_blank" rel="noopener">Request one</a></p><?php endif; ?>
     <?php endif; ?>
   </form>
 </div>
@@ -644,7 +685,24 @@ var stage=$('stage'),frame=$('frame'),home=$('home'),current=null;
 var phone=true;try{phone=localStorage.getItem('smrDemoView')!=='full'}catch(e){}
 var touchDev=(function(){var q=function(x){try{return matchMedia(x).matches}catch(e){return false}},n=navigator,t=n.maxTouchPoints||0;return q('(pointer: coarse)')||q('(any-hover: none)')||(n.platform==='MacIntel'&&t>1)||(t>0&&!q('(any-pointer: fine)'))})();
 var touchFull=function(){return touchDev&&!!current&&(B.touchFull||[]).indexOf(current)>=0};
-var setPhone=function(){var tf=touchFull();stage.classList.toggle('phone',phone&&!tf);document.body.classList.toggle('touchfull',tf)};setPhone();
+var setPhone=function(){var tf=touchFull();stage.classList.toggle('phone',phone&&!tf&&!B.clean);document.body.classList.toggle('touchfull',tf)};setPhone();
+/* clean preview: Website | App switch. Default App on touch devices, Website on desktop with a mouse.
+   Website = the desktop website layout (scaled to fit when the screen is narrower than 1024px); App = the phone app on
+   phones, the tablet app layout on tablets, a centred app column on desktop. The app reads data-mea-layout on the frame. */
+var cleanMode=touchDev?'app':'web',cleanFit=function(){},setClean=function(){};
+if(B.clean&&$('vsw')){
+  var vsw=$('vsw'),dev=stage.querySelector('.dev');
+  cleanFit=function(){var w=stage.clientWidth,h=stage.clientHeight;
+    if(cleanMode==='web'&&w>0&&w<1024){var k=w/1280;dev.style.width='1280px';dev.style.height=(h/k)+'px';dev.style.transform='scale('+k+')'}
+    else{dev.style.width='';dev.style.height='';dev.style.transform=''}};
+  setClean=function(mode,reload){cleanMode=mode;vsw.classList.toggle('app',mode==='app');
+    [].forEach.call(vsw.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===mode?'true':'false')});
+    stage.classList.toggle('cweb',mode==='web');stage.classList.toggle('capp',mode==='app'&&!touchDev);
+    if(mode==='web')frame.setAttribute('data-mea-layout','website');else if(touchDev)frame.setAttribute('data-mea-layout','app');else frame.removeAttribute('data-mea-layout');
+    cleanFit();if(reload&&current)frame.src='/demo/run/'+encodeURIComponent(current)+'/?view='+mode+'&t='+Date.now()};
+  vsw.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b&&b.getAttribute('data-v')!==cleanMode)setClean(b.getAttribute('data-v'),true)});
+  addEventListener('resize',cleanFit);setClean(cleanMode,false);
+}
 $('viewsw').addEventListener('click',function(){phone=!phone;setPhone();try{localStorage.setItem('smrDemoView',phone?'phone':'full')}catch(e){}});
 
 /* Each time an app is opened it starts from scratch (intro, empty basket). */
@@ -659,8 +717,8 @@ var show=function(slug){
   closeMenu();
   if(slug&&bySlug[slug]){
     if(current!==slug){fresh();frame.src='/demo/run/'+encodeURIComponent(slug)+'/';current=slug}setPhone();
-    stage.classList.add('on');home.style.display='none';document.body.classList.add('locked','appmode');window.scrollTo(0,0);
-    document.title=bySlug[slug].name+' Demo - SMR Digital';
+    stage.classList.add('on');home.style.display='none';document.body.classList.add('locked','appmode');window.scrollTo(0,0);cleanFit();
+    document.title=bySlug[slug].name+(B.clean?' Preview':' Demo - SMR Digital');
     startTips(slug,false);deckUi();
   }else{
     if(current){frame.src='about:blank';current=null}
