@@ -1,13 +1,11 @@
 [
  {
-  "name": "nv-s8-behind-v7",
-  "aspect": "9:16",
+  "name": "nv-cubs-candid",
+  "aspect": "16:9",
   "size": "2K",
   "refs": [
-   "refs/s8v5.jpg",
-   "refs/product-photo.jpg",
-   "refs/p0a-boy.jpg"
+   "refs/cubs-style.jpg"
   ],
-  "prompt": "Same boy, headphones, tablet case (with the wide handle opening exactly as in references 1 and 2), plain green screen and lived-in living room as reference image 1. Change only the camera position: it moves round to be directly behind him, centred, just above his head, looking straight forward over him. The boy faces AWAY from the camera: we see the back of his curly head in the centre of the frame, the headband of the headphones across the back of his head, his back and both shoulders evenly, the top of the sofa back cushion just below the camera. He sits upright and square, cross-legged, facing straight ahead (not twisted or turned to the side), and his knees stick out a little on both sides beyond his body. He holds the tablet centred and straight in front of him at chest height with both hands, screen facing the camera over his head, so we see the screen and his hands and thumbs on its sides. He is relaxed, watching a video, thumbs still. The case is about 26 x 21 cm, narrower than his shoulders. The screen shows a plain, flat, evenly lit bright green colour only. The room beyond him is slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural window light, realistic anatomy, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+  "prompt": "A frame from the same children's cartoon as the reference image: the same three bear cubs in exactly the same handmade clay/plasticine stop-motion style, same caps and clothes, same warm rooftop at sunset with lanterns, mosque domes in the distance. This is a candid mid-scene moment from the episode, not a poster or thumbnail: the cubs are about to eat together. The bear in the blue cap holds a date up near his mouth, eyes closed, mid-word, softly saying Bismillah before his first bite; the bear in the green cap is caught mid-movement passing the bowl of dates across the low table to the cream-capped bear, who reaches for it with one paw while looking at his friend. A small jug of water and three cups on the mat. Natural, slightly off-centre composition like a frame paused from an animation, characters not looking at the camera, shallow depth of field, soft lantern light, gentle motion in the poses. Leave the bottom fifth of the frame calm and uncluttered. No text, no letters, no Arabic script, no subtitles, no logos, no user interface. Landscape 16:9."
  }
 ]
