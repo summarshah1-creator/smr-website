@@ -43,5 +43,16 @@
    "refs/kitchen-mum.jpg"
   ],
   "prompt": "Exactly the same moment, people and kitchen as reference image 1, with only the camera moved: the camera is now just behind the boy, slightly above and behind his head, looking over the back of his head and his right shoulder towards his mum. Mother and boy keep almost exactly the same positions and poses as in reference 1: he stands on the left looking up at her, she stands on the right turned towards him, his hand gently holds her cardigan sleeve the same way. Foreground: the back of his curly dark head (same hair as reference 2), the back of his ear, and his upper back and shoulders in the football shirt seen from behind exactly as in reference 3: white with green patterned horizontal hoops and black side panels and black collar, no logos, no text. Little of his arm is visible. We do not see his mouth. His mum, seen over his head in the background, is in sharp focus from the chest up: exactly the same woman as references 1 and 4, same face, dusty-rose hijab, oatmeal knit cardigan, cream dress. Her expression is subtle: slightly guilty and hesitant, a small unsure half-smile, eyebrows just a little raised. Not crying, not exaggerated. Same white glossy cabinets, window light and countertop as reference 1. Hyper-realistic candid photograph, 35mm lens, natural window light, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+ },
+ {
+  "name": "nv-k2-v3",
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "out/nv-k2-end-mum-v2.png",
+   "refs/shirt-back-photo.jpg",
+   "refs/kitchen-mum.jpg"
+  ],
+  "prompt": "Recreate reference image 1 as a natural, hyper-realistic photograph: same camera angle, same framing, same boy and mum in the same positions and poses, same kitchen, same light, same mum's face and subtle unsure half-smile. Fix only the boy's football shirt: it must look like real fabric worn on a child's back, exactly the design of reference 2 seen from behind: white with wide green keffiyeh-patterned horizontal hoops that run straight and continuous across his whole back, each hoop one even band with clean printed edges, wrapping naturally around his shoulders and back with the fabric's soft folds, creases and shading, black collar and black sleeve cuffs. Do NOT include any sponsor logos, words or numbers from reference 2: the back is plain apart from the hoops. Natural depth of field like a real 35mm photo: both mother and boy reasonably sharp, background kitchen gently soft. Subtle film grain, natural window light. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
