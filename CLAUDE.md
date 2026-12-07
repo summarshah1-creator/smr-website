@@ -18,6 +18,7 @@ Owner: Summar (SMR Graphics / SMR Digital / SMR Plates, Luton). He edits the sit
 
 ## Nano Banana pictures (owner 3 Dec)
 - Workflow "Nano Banana pictures" (nano-banana.yml + .github/tools/nano_banana.py, secret GEMINI_API_KEY; the sandbox can't reach Google): branch gen/<name> with gen-inbox/jobs.json + refs/, outputs committed to gen-inbox/out/. OWNER RULE: never generate any image without his explicit go-ahead in chat for that exact job; the workflow only makes jobs named in its required `approved` input.
+- Workflow "Google video clips" (google-video.yml + .github/tools/google_video.py, same GEMINI_API_KEY): gen-inbox/video-jobs.json [{name,start,end,prompt,aspect,resolution,seconds}] on a branch, clips to gen-inbox/out/<name>.mp4. Model gemini-omni-1.1-flash (Interactions API), fallback Veo 3.1 Fast. Same OWNER RULE: required `approved` input, paid per second.
 
 ## Badge animation
 - `.github/tools/badge_spin/render.py`: spinning round SMR badge video (owner 24 Nov; words APPS · WEBSITES · MARKETING · DESIGN · PRINTING with drawn round dots in equal gaps, smrgraphics.co.uk under it, moving gradient light). Default 48 s, 1440×2560, 60 fps; `--transparent` = ProRes 4444 with alpha. Loop rule (owner): every animation must loop seamlessly: each motion completes whole cycles per loop and the last frame isn't a copy of the first; the words ring does one full turn per loop.

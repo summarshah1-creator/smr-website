@@ -1,0 +1,48 @@
+name: Google video clips
+
+# Makes short video clips (start + end frame) with Google's video models for Claude chats.
+# Push a branch with gen-inbox/video-jobs.json + gen-inbox/refs/*, then run this workflow with that branch.
+# OWNER RULE: never run without the owner's explicit go-ahead in chat for each clip; pass those job names as `approved`.
+# Clips are committed back to the same branch in gen-inbox/out/<name>.mp4. Needs the repository secret GEMINI_API_KEY.
+# `gh api -X POST repos/summarshah1-creator/smr-website/actions/workflows/google-video.yml/dispatches -f ref=main -f "inputs[branch]=<branch>" -f "inputs[approved]=<names>"`
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch with the gen-inbox folder'
+        required: true
+      approved:
+        description: 'Clip names the owner said yes to in chat (comma-separated). Only these are made.'
+        required: true
+      model:
+        description: 'Model (blank = gemini-omni-1.1-flash, falls back to Veo 3.1 Fast)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: google-video-${{ inputs.branch }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - name: Get the main branch's generator
+        run: git fetch -q origin main && git show origin/main:.github/tools/google_video.py > /tmp/google_video.py
+      - name: Make the clips
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GV_MODEL: ${{ inputs.model }}
+          GV_APPROVED: ${{ inputs.approved }}
+        run: python3 /tmp/google_video.py gen-inbox
+      - name: Save them to the branch
+        if: always()
+        run: |
+          git config user.name "smr-bot"; git config user.email "summar@smrgraphics.co.uk"
+          git add gen-inbox/out || true
+          git diff --cached --quiet || { git commit -qm "Google video clips"; git push -q origin HEAD:${{ inputs.branch }}; }
