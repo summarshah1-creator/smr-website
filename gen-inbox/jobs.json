@@ -1,15 +1,14 @@
 [
  {
-  "name": "nv-s5-go-on-v3",
+  "name": "nv-s8-behind",
   "aspect": "9:16",
   "size": "2K",
   "refs": [
-   "refs/s5-prev.jpg",
    "refs/p0a-boy.jpg",
-   "refs/p0b-mum.jpg",
+   "refs/s6-sofa.jpg",
    "refs/case-back.jpg",
-   "refs/case-stand-open.jpg"
+   "refs/headphones.jpg"
   ],
-  "prompt": "Same scene, people, light and composition as reference image 1 (mum in the foreground on the left smiling with a glass of mint tea, her son at the kitchen table behind her playing on his tablet). Faces as in reference images 2 and 3. SIZE FIX, the most important thing: in reference image 1 the tablet is too big. Make it small and realistic: the case is only about 26 cm wide and 21 cm tall, a little smaller than an A4 sheet. It must be clearly narrower than the boy's shoulders, roughly the width of his head and neck plus a little, with its top edge below his chin so we see his whole face and the top of his sweatshirt above it. It stands on its stand on the table, back of the case facing the camera. It is the kids' tablet in a blue foam case with handle, exactly as in reference images 4 and 5. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos except the NurTab badge, no bottles, no CGI look. Portrait 9:16."
+  "prompt": "Same boy, sofa, light-blue headphones and living room as reference images 1 and 2. Camera directly behind him, just above his head, looking down over his shoulders and the back of his curly head. He sits cross-legged on the grey sofa holding his tablet in landscape at chest height with both hands on its sides, screen facing the camera. The tablet is the kids' tablet in a blue foam case with handle, exactly as in reference image 3, about 26 x 21 cm, no bigger than in reference image 2. The screen shows a plain, flat, evenly lit bright green colour only, nothing else on it. The living room beyond him is softly out of focus with soft window light. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
