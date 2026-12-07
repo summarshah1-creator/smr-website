@@ -218,5 +218,12 @@
    "file": "nv-s8-behind-v3.png",
    "text": []
   }
+ ],
+ "nv-s8-behind-v4": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s8-behind-v4.png",
+   "text": []
+  }
  ]
 }
