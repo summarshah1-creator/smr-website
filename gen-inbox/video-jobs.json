@@ -26,5 +26,14 @@
   "seconds": 6,
   "prompt": "One continuous shot, camera locked off. The boy watching a cartoon on his tablet lets it go: the tablet slides smoothly up and out of his hands, rising gently towards the camera while turning to face us, his hands open and lower as he lets it go. As it rises, the living room and the boy softly fade and dissolve into a plain deep navy background, until only the tablet remains, floating in the centre with its screen facing us, exactly as in the last frame. The cartoon keeps playing on the screen. Smooth, calm, dreamy, never snatched. The tablet keeps exactly the same blue case shape and size throughout. Sound: soft fabric rustle as he lets go and a gentle airy whoosh as the room fades to navy. No music, no speech, no text added.",
   "negative": "snatching, grabbing, warping case, extra hands, extra fingers, morphing face, text, logos"
+ },
+ {
+  "name": "k1c",
+  "start": "refs/k1-start-v2.jpg",
+  "aspect": "9:16",
+  "resolution": "1080p",
+  "seconds": 8,
+  "prompt": "Realistic, detailed home video, one continuous shot, camera on a smooth slider. Nobody walks, steps or changes position: everyone stays exactly where they are for the whole shot, feet planted. On the floor cushion the boy in the mustard hoodie and the girl in the grey hijab laugh and giggle together at their tablets, small natural movements only. The mums chat quietly on the sofa behind. The boy in the white and green football shirt stands still by the window watching them; his face slowly falls and he looks down, feeling left out, only his eyes and head move slightly. The camera does a very slow, smooth pan to the right and gentle push-in towards his face, ending on a medium close-up of him. Faces and clothes stay exactly the same as the first frame. Sound: the two cousins giggling and laughing, faint cartoon and game sounds from their tablets, soft room tone, quiet murmur from the mums. No music, no clear speech, no text.",
+  "negative": "walking, stepping, moving feet, people changing position, morphing faces, extra fingers, music, text, logos, fast camera, shaky camera"
  }
 ]
