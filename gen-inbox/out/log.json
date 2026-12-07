@@ -12,5 +12,19 @@
    "file": "nv-p0b-mum.png",
    "text": []
   }
+ ],
+ "nv-s6-sofa": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s6-sofa.png",
+   "text": []
+  }
+ ],
+ "nv-s7-lift": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s7-lift.png",
+   "text": []
+  }
  ]
 }
