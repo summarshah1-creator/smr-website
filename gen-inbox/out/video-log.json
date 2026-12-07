@@ -11,5 +11,13 @@
    "bytes": 5728652,
    "secs": 51
   }
+ ],
+ "k1b": [
+  {
+   "model": "gemini-omni-1.1-flash",
+   "ok": true,
+   "bytes": 5125336,
+   "secs": 40
+  }
  ]
 }
