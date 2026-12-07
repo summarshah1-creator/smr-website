@@ -65,5 +65,15 @@
    "refs/kitchen-mum.jpg"
   ],
   "prompt": "Same scene, people, shirt and kitchen as reference image 1, but with the boy at his TRUE size from reference image 2: he is a small boy of about 7, much shorter than his mum, the top of his head only reaching about her chest. The camera is low, at about his head height, just behind his right shoulder, so we look past the back of his curly head up at his mum, who looks DOWN at him. He reaches up with his left hand and gently tugs the sleeve of her oatmeal knit cardigan, his small fingers holding the knit, like in reference 2. Keep the shirt exactly as in reference 1: white with clean, continuous green patterned horizontal hoops, black collar and cuffs, no logos or text, real fabric with soft folds. His mum is exactly the same woman as references 2 and 3, same face, dusty-rose hijab, cardigan, cream dress, with a subtle unsure, slightly guilty half-smile as she looks down at him. We never see his mouth. Same white glossy kitchen and window light as reference 2. Real candid photograph, natural proportions, 35mm lens, natural depth of field, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+ },
+ {
+  "name": "nv-k2-v6",
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/k2-white-tee.jpg",
+   "refs/kitchen-mum.jpg"
+  ],
+  "prompt": "Recreate reference image 1 as one natural, real photograph with nothing changed in the composition: same low camera just behind the small boy, same framing, same kitchen and light, the boy at exactly the same small height (top of his head at about his mum's chest), wearing a plain white cotton T-shirt seen from behind with natural folds, his left hand gently tugging her oatmeal knit cardigan exactly as in reference 1. His mum is exactly the same woman as references 1 and 2, same face, dusty-rose hijab, cardigan, cream dress, looking down at him with the same subtle, unsure half-smile. Make the whole picture coherent and photographic: consistent lighting, shadows and grain on the T-shirt, arm and hand, no pasted or edited look. We never see his mouth. Real candid photograph, 35mm lens, natural depth of field, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
