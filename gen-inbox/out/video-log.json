@@ -35,5 +35,22 @@
    "bytes": 13569278,
    "secs": 65
   }
+ ],
+ "k2a": [
+  {
+   "model": "gemini-omni-1.1-flash",
+   "error": 400,
+   "msg": "{\"error\":{\"message\":\"Unable to show the generated video. The video was filtered out because it violated Google's [Generative AI Prohibited Use policy](https://policies.google.com/terms/generative-ai/use-policy). Try rephrasing the prompt. If you think this was an error, [send feedback](https://aistudio.google.com/docs/troubleshooting). Please modify input and try again.\",\"code\":\"safety\"}}"
+  },
+  {
+   "model": "veo-3.1-fast-generate-001",
+   "error": 404,
+   "msg": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"models/veo-3.1-fast-generate-001 is not found for API version v1beta, or is not supported for predictLongRunning. Call ModelService.ListModels to see the list of available models and their supported methods.\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+  },
+  {
+   "model": "veo-3.1-fast-generate-preview",
+   "error": 404,
+   "msg": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"models/veo-3.1-fast-generate-preview is not found for API version v1beta, or is not supported for predictLongRunning. Call ModelService.ListModels to see the list of available models and their supported methods.\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+  }
  ]
 }
