@@ -9,6 +9,15 @@
   "negative": "music, speech, morphing, warping tablet, tablet changing size, extra fingers, distorted hands, face changing, text, logos, flicker, camera shake, fast motion"
  },
  {
+  "name": "k1b",
+  "start": "refs/k1-start.jpg",
+  "aspect": "9:16",
+  "resolution": "720p",
+  "seconds": 4,
+  "prompt": "Realistic home video, one continuous shot. Everyone stays exactly where they are: the boy in the navy sweatshirt stands still on the spot by the wall and does not walk, step or move his feet at all. The two cousins laugh together at their tablets on the sofa. The boy watches them; his smile slowly fades a little and he looks down, feeling left out, only his head and eyes move. The camera does a very slow, gentle push-in towards the boy, ending in a medium shot of him from the waist up. Natural, calm, realistic, faces stay the same. Sound: the cousins giggling and laughing together, faint cartoon and game sounds from their tablets, cosy room tone. No music, no speech, no text.",
+  "negative": "music, speech, morphing, warping tablet, tablet changing size, extra fingers, distorted hands, face changing, text, logos, flicker, camera shake, fast motion, walking, stepping forward, moving feet"
+ },
+ {
   "name": "k6-test",
   "start": "refs/k6-start.jpg",
   "end": "refs/k6-end.jpg",
