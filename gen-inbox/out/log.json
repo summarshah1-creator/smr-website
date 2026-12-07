@@ -26,5 +26,40 @@
    "file": "nv-s7-lift.png",
    "text": []
   }
+ ],
+ "nv-s1-cousins": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s1-cousins.png",
+   "text": []
+  }
+ ],
+ "nv-s2-ask": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s2-ask.png",
+   "text": []
+  }
+ ],
+ "nv-s3-worried": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s3-worried.png",
+   "text": []
+  }
+ ],
+ "nv-s4-smile": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s4-smile.png",
+   "text": []
+  }
+ ],
+ "nv-s5-go-on": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s5-go-on.png",
+   "text": []
+  }
  ]
 }
