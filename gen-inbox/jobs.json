@@ -1,16 +1,14 @@
 [
  {
-  "name": "nv-s8-behind-v2",
+  "name": "nv-s8-behind-v3",
   "aspect": "9:16",
   "size": "2K",
   "refs": [
    "refs/s8-layout.jpg",
    "refs/p0a-boy.jpg",
-   "refs/front-straight.jpg",
-   "refs/front34.jpg",
    "refs/product-photo.jpg",
-   "refs/held-ref.jpg"
+   "refs/held-case-crop.jpg"
   ],
-  "prompt": "Recreate reference image 1 (same boy seen from directly behind and just above his head, same light-blue headphones, same grey sofa and the same lived-in living room) with one correction: the tablet case must match the real product exactly. The case is the kids' tablet in a blue foam case with handle exactly as in reference images 3 and 4 (front, screen side) and reference image 5 (real product photo, back): copy the size of the carry handle, the long rounded handle opening and its rounded inner corners exactly from those references. Real size about 26 x 21 cm, and as small in his hands as in reference image 6. He holds it in landscape at chest height with both hands, thumbs on the front edge, screen facing the camera. The screen shows a plain, flat, evenly lit bright green colour only. Keep the room slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+  "prompt": "Recreate reference image 1 (same boy seen from directly behind and just above his head, same light-blue headphones, same grey sofa, same lived-in living room, same framing) with one correction: the outline of the tablet case and its carry handle must be copied exactly from reference images 3 and 4, which are the real product. The outer outline is the same squarish rounded rectangle as in those photos, and the handle opening is the same long, straight-sided slot with only slightly rounded corners, the same width and height relative to the case as in those photos. Do not make the corners more slanted, tapered or curved than in references 3 and 4. We see the screen side of the same case, blue foam, about 26 x 21 cm, as small in his hands as in reference 4. He holds it in landscape at chest height with both hands, thumbs on the front edge, screen facing the camera. The screen shows a plain, flat, evenly lit bright green colour only. Room slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
