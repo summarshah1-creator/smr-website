@@ -1,16 +1,55 @@
 [
  {
-  "name": "nv-s6-sofa",
+  "name": "nv-s1-cousins",
+  "refs": [
+   "refs/p0a-boy.jpg"
+  ],
+  "prompt": "The boy from reference image 1 (same face, same dark curly hair, same navy sweatshirt) at a weekend family visit in a warm UK living room. He stands slightly to the side, hands at his sides, watching two cousins about his age (a boy and a girl in a light hijab) who sit on floor cushions laughing together at small tablets in plain grey cases, screens facing them. His expression is wistful, a little left out. Low sofa, a brass Arabic coffee pot and a plate of dates on a low table, a small framed Arabic calligraphy on the wall, grey British sky in the window. Adults softly blurred in the background, women in hijab. No NurTab tablet in this shot; the cousins' tablets have no logos. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
   "aspect": "9:16",
-  "size": "2K",
-  "refs": ["refs/p0a-boy.jpg", "refs/layout-sofa.jpg", "refs/case-back.jpg", "refs/headphones.jpg"],
-  "prompt": "The boy from reference image 1 (same face, same dark curly hair, same navy sweatshirt, now with grey joggers) sits cross-legged on a soft grey sofa in a cosy UK living room on a weekend afternoon, smiling down at the tablet he holds at chest height with both hands. He wears the light-blue over-ear wireless headphones from reference image 4 (no cable). Use reference image 2 ONLY for the camera framing, pose and the size of the tablet relative to the child; do not copy that boy, his clothes or his face. The tablet is the blue NurTab kids' tablet exactly as in reference image 3, back of the case facing the camera with the NurTab badge visible, screen facing him; real size, about 26 x 21 cm including the handle, narrower than his chest, top edge at mid-chest. Room: cushions and a knitted throw, a wooden shelf behind with children's books and a Quran resting on a small wooden stand, a potted plant, a white radiator under a window on the left with soft grey British daylight. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos except the NurTab badge, no CGI look. Portrait 9:16."
+  "size": "2K"
  },
  {
-  "name": "nv-s7-lift",
+  "name": "nv-s2-ask",
+  "refs": [
+   "refs/p0a-boy.jpg",
+   "refs/p0b-mum.jpg"
+  ],
+  "prompt": "The boy from reference image 1 and the mum from reference image 2 (same faces, same clothes: navy sweatshirt; dusty-rose hijab and oatmeal cardigan) in a bright UK kitchen in the morning: white units, a radiator, a window with grey daylight, flatbread, labneh and a small bowl of za'atar on the counter. He stands beside her and gently tugs the sleeve of her cardigan, looking up hopefully as if asking for something. She looks down at him, kind but unsure. Shot from the side so his face is in profile. No tablet in the shot. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
   "aspect": "9:16",
-  "size": "2K",
-  "refs": ["out/nv-s6-sofa.png", "refs/p0a-boy.jpg", "refs/case-back.jpg"],
-  "prompt": "The same moment as reference image 1, one second later: same boy (face as in reference image 2), same room, same light, same camera position, same headphones and clothes, still sitting cross-legged on the sofa. He now lifts the tablet up and slightly towards the camera with both hands, arms half extended, grinning with delight as if proudly showing it to us. The back of the case faces the camera with the NurTab badge clearly visible, centred in the upper middle of the frame; its top edge is level with his eyes and his face is still visible just above the handle. The tablet is the blue NurTab kids' tablet exactly as in reference image 3, rigid and the same shape; because it is a little closer to the lens it looks only slightly bigger than in reference image 1, at most about 2.5 times the width of his face, never like a laptop or a tray. Screen faces away from the camera. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, a tiny bit of natural motion, subtle film grain, a real modern UK home. Modest clothing. No text, no logos except the NurTab badge, no CGI look. Portrait 9:16."
+  "size": "2K"
+ },
+ {
+  "name": "nv-s3-worried",
+  "refs": [
+   "refs/p0b-mum.jpg",
+   "refs/layout-worried.jpg"
+  ],
+  "prompt": "The mum from reference image 1 (same face, same dusty-rose hijab, wearing a long dark-grey cardigan over a plain dress) late in the evening, sitting on the edge of her bed in a dim UK bedroom lit by a bedside lamp, curtains drawn, a folded prayer mat on a chair. Her phone rests face-down in her lap; she looks towards the half-open door, thoughtful and a little worried, wondering. Use reference image 2 only for the mood, framing and lighting; do not copy that woman. Quiet, not dramatic. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
+  "aspect": "9:16",
+  "size": "2K"
+ },
+ {
+  "name": "nv-s4-smile",
+  "refs": [
+   "out/nv-s3-worried.png",
+   "refs/p0b-mum.jpg"
+  ],
+  "prompt": "The same moment as reference image 1, a little later: same woman, same bedroom, same lamp light, same clothes, same camera position. She now holds her phone up in both hands and reads it; a small relieved smile is starting and her shoulders have relaxed. The phone screen faces her and is not visible to us. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
+  "aspect": "9:16",
+  "size": "2K"
+ },
+ {
+  "name": "nv-s5-go-on",
+  "refs": [
+   "out/nv-s2-ask.png",
+   "refs/p0a-boy.jpg",
+   "refs/p0b-mum.jpg",
+   "refs/case-back.jpg",
+   "refs/case-stand-open.jpg",
+   "refs/layout-kitchen.jpg"
+  ],
+  "prompt": "The same kitchen as reference image 1, in warm afternoon light. The mum (face as in reference image 3, same dusty-rose hijab and oatmeal cardigan) stands in the foreground holding a glass of mint tea, relaxed, smiling warmly towards her son. Behind her, slightly out of focus, the boy (face as in reference image 2, navy sweatshirt) sits at the kitchen table playing on his tablet, which stands on its own stand on the table, the back of the case facing the camera and the screen facing him. The tablet is the kids' tablet in a blue foam case with handle, exactly as in the case reference images, about 26 x 21 cm, no bigger than a child's chest. Use reference image 6 only for the composition; do not copy those people. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos except the NurTab badge, no CGI look. Portrait 9:16.",
+  "aspect": "9:16",
+  "size": "2K"
  }
 ]
