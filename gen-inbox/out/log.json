@@ -261,5 +261,22 @@
    "file": "nv-s8-behind-v7.png",
    "text": []
   }
+ ],
+ "nv-cubs-candid": [
+  {
+   "model": "gemini-3-pro-image",
+   "error": 503,
+   "msg": "{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "error": 503,
+   "msg": "{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-cubs-candid.png",
+   "text": []
+  }
  ]
 }
