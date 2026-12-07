@@ -1,5 +1,14 @@
 [
  {
+  "name": "k1",
+  "start": "refs/k1-start.jpg",
+  "aspect": "9:16",
+  "resolution": "720p",
+  "seconds": 4,
+  "prompt": "Realistic home video, one continuous shot. The two cousins laugh together at their tablets. The boy in the navy sweatshirt stands to the side watching them; his smile fades a little and he looks down, feeling left out. Very slow push-in towards his face. Natural, calm, realistic, no fast motion, faces stay the same. Sound: the cousins giggling and laughing together, faint cartoon and game sounds from their tablets, cosy room tone. No music, no speech, no text.",
+  "negative": "music, speech, morphing, warping tablet, tablet changing size, extra fingers, distorted hands, face changing, text, logos, flicker, camera shake, fast motion"
+ },
+ {
   "name": "k6-test",
   "start": "refs/k6-start.jpg",
   "end": "refs/k6-end.jpg",
