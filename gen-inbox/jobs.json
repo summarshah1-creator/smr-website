@@ -1,15 +1,16 @@
 [
  {
-  "name": "nv-s8-behind",
+  "name": "nv-s8-behind-v2",
   "aspect": "9:16",
   "size": "2K",
   "refs": [
+   "refs/s8-layout.jpg",
    "refs/p0a-boy.jpg",
-   "refs/s6-sofa.jpg",
-   "refs/front34.jpg",
    "refs/front-straight.jpg",
-   "refs/headphones.jpg"
+   "refs/front34.jpg",
+   "refs/product-photo.jpg",
+   "refs/held-ref.jpg"
   ],
-  "prompt": "Same boy, light-blue headphones and grey sofa as reference images 1 and 2. Camera directly behind him, just above his head, looking down over his shoulders and the back of his curly head at the tablet he is playing on. He sits cross-legged holding it in landscape at chest height with both hands on its sides, thumbs near the screen, screen facing the camera. The tablet is exactly the one in reference images 3 and 4 (front of the blue foam case with the carry handle on top), seen from behind his shoulder, about 26 x 21 cm, no bigger than in reference image 2, clearly narrower than his shoulders. The screen shows a plain, flat, evenly lit bright green colour only, nothing else on it. Beyond him the living room is out of focus and lived-in, not too perfect: a slightly crumpled throw, a toy on the floor, a mug on a side table, soft window daylight. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin, hair and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. No text, no logos, no CGI look. Portrait 9:16."
+  "prompt": "Recreate reference image 1 (same boy seen from directly behind and just above his head, same light-blue headphones, same grey sofa and the same lived-in living room) with one correction: the tablet case must match the real product exactly. The case is the kids' tablet in a blue foam case with handle exactly as in reference images 3 and 4 (front, screen side) and reference image 5 (real product photo, back): copy the size of the carry handle, the long rounded handle opening and its rounded inner corners exactly from those references. Real size about 26 x 21 cm, and as small in his hands as in reference image 6. He holds it in landscape at chest height with both hands, thumbs on the front edge, screen facing the camera. The screen shows a plain, flat, evenly lit bright green colour only. Keep the room slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
