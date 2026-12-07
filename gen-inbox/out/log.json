@@ -1,0 +1,16 @@
+{
+ "nv-p0a-boy": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-p0a-boy.png",
+   "text": []
+  }
+ ],
+ "nv-p0b-mum": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-p0b-mum.png",
+   "text": []
+  }
+ ]
+}
