@@ -316,5 +316,12 @@
    "file": "nv-k2-end-mum-v2.png",
    "text": []
   }
+ ],
+ "nv-k2-v3": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-k2-v3.png",
+   "text": []
+  }
  ]
 }
