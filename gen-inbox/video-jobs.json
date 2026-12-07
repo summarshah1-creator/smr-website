@@ -35,5 +35,14 @@
   "seconds": 8,
   "prompt": "Realistic, detailed home video, one continuous shot, camera on a smooth slider. Nobody walks, steps or changes position: everyone stays exactly where they are for the whole shot, feet planted. On the floor cushion the boy in the mustard hoodie and the girl in the grey hijab laugh and giggle together at their tablets, small natural movements only. The mums chat quietly on the sofa behind. The boy in the white and green football shirt stands still by the window watching them; his face slowly falls and he looks down, feeling left out, only his eyes and head move slightly. The camera does a very slow, smooth pan to the right and gentle push-in towards his face, ending on a medium close-up of him. Faces and clothes stay exactly the same as the first frame. Sound: the two cousins giggling and laughing, faint cartoon and game sounds from their tablets, soft room tone, quiet murmur from the mums. No music, no clear speech, no text.",
   "negative": "walking, stepping, moving feet, people changing position, morphing faces, extra fingers, music, text, logos, fast camera, shaky camera"
+ },
+ {
+  "name": "k1d",
+  "start": "refs/k1-start-v3.jpg",
+  "aspect": "9:16",
+  "resolution": "1080p",
+  "seconds": 8,
+  "prompt": "Realistic, detailed home video, one continuous shot on a smooth camera slider. NOBODY gets up, stands up, sits down, walks or steps: the boy in the mustard hoodie and the girl in the grey hijab stay seated on the floor cushion the whole time, laughing and giggling at their tablets with only small natural movements of their hands and heads. The mums stay seated on the sofa behind, chatting quietly. The boy in the white T-shirt with the watermelon print stands completely still by the window, feet planted, watching them; his face slowly falls and he looks down, feeling left out; only his eyes and head move slightly. The camera moves very slowly and smoothly: a gentle pan to the right and slow push-in towards his face, ending on a medium close-up of him from the chest up. Faces, clothes and the T-shirt print stay exactly the same as the first frame. Sound: the two cousins giggling and laughing, faint cartoon and game sounds from their tablets, soft room tone, quiet murmur from the mums. No music, no clear speech, no text.",
+  "negative": "standing up, getting up, walking, walking backwards, stepping, moving feet, people changing position, morphing faces, changing shirt print, extra fingers, music, text, logos, fast camera, shaky camera"
  }
 ]
