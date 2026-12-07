@@ -1,14 +1,14 @@
 [
  {
-  "name": "nv-s8-behind-v4",
+  "name": "nv-s8-behind-v5",
   "aspect": "9:16",
   "size": "2K",
   "refs": [
-   "refs/s8-layout.jpg",
-   "refs/p0a-boy.jpg",
    "refs/product-photo.jpg",
-   "refs/held-case-crop.jpg"
+   "refs/held-case-crop.jpg",
+   "refs/p0a-boy.jpg",
+   "refs/s6-sofa.jpg"
   ],
-  "prompt": "Recreate reference image 1 (same boy seen from directly behind and just above his head, same light-blue headphones, same grey sofa, same lived-in living room, same framing) with one correction: the outline of the tablet case and its carry handle must be copied exactly from reference images 3 and 4, which are the real product. The outer outline is the same squarish rounded rectangle as in those photos, and the handle opening is the same long, straight-sided slot with only slightly rounded corners, the same width and height relative to the case as in those photos. The handle opening is very wide: it runs across almost the full width of the case, leaving only a thumb-width strip of foam at each end, and its ends are softly rounded like in reference 3. The foam bar above the opening is slim, about the same thickness as the opening is tall. Do not make the corners more slanted, tapered or curved than in references 3 and 4. We see the screen side of the same case, blue foam, about 26 x 21 cm, as small in his hands as in reference 4. He holds it in landscape at chest height with both hands, thumbs on the front edge, screen facing the camera. The screen shows a plain, flat, evenly lit bright green colour only. Room slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+  "prompt": "THE CASE (most important): copy the outline of the blue foam tablet case and its carry handle exactly from reference images 1 and 2, which are photos of the real product: a squarish rounded rectangle, with the carry handle opening running across almost the full width of the case, leaving only a thumb-width strip of foam at each end, softly rounded ends, and a slim foam bar above it. Here we see the screen side of that same case.\nTHE SHOT: the boy from reference image 3 (dark curly hair, navy sweatshirt, grey joggers) wearing the light-blue headphones from reference image 4, sitting cross-legged on a grey sofa in the living room from reference image 4. The camera is directly behind him and just above his head, looking down over the back of his curly head and his shoulders. He holds the tablet in landscape at chest height with both hands, thumbs resting on the front edge, screen facing the camera. The case is about 26 x 21 cm, narrower than his shoulders. The screen shows a plain, flat, evenly lit bright green colour only. The lived-in room beyond him (sofa, crumpled throw, a toy on the floor, a mug) is slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural window light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
