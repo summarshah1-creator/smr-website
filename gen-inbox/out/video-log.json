@@ -1,0 +1,15 @@
+{
+ "_models": [
+  "models/gemini-omni-flash-preview",
+  "models/gemini-omni-1.1-flash",
+  "models/gemini-omni-1.2-flash"
+ ],
+ "k1": [
+  {
+   "model": "gemini-omni-1.1-flash",
+   "ok": true,
+   "bytes": 5728652,
+   "secs": 51
+  }
+ ]
+}
