@@ -44,5 +44,14 @@
   "seconds": 8,
   "prompt": "Realistic, detailed home video, one continuous shot on a smooth camera slider. NOBODY gets up, stands up, sits down, walks or steps: the boy in the mustard hoodie and the girl in the grey hijab stay seated on the floor cushion the whole time, laughing and giggling at their tablets with only small natural movements of their hands and heads. The mums stay seated on the sofa behind, chatting quietly. The boy in the white T-shirt with the watermelon print stands completely still by the window, feet planted, watching them; his face slowly falls and he looks down, feeling left out; only his eyes and head move slightly. The camera moves very slowly and smoothly: a gentle pan to the right and slow push-in towards his face, ending on a medium close-up of him from the chest up. Faces, clothes and the T-shirt print stay exactly the same as the first frame. Sound: the two cousins giggling and laughing, faint cartoon and game sounds from their tablets, soft room tone, quiet murmur from the mums. No music, no clear speech, no text.",
   "negative": "standing up, getting up, walking, walking backwards, stepping, moving feet, people changing position, morphing faces, changing shirt print, extra fingers, music, text, logos, fast camera, shaky camera"
+ },
+ {
+  "name": "k2a",
+  "start": "refs/k2-start.jpg",
+  "aspect": "9:16",
+  "resolution": "1080p",
+  "seconds": 8,
+  "prompt": "Realistic, detailed home video, one continuous shot, camera almost still with a very slow, gentle push-in towards the mum's face. Nobody walks or steps; the boy and his mum stay exactly where they are. The small boy, seen from behind, gently tugs his mum's cardigan sleeve twice and tilts his head up as he asks her something: only a slight movement of his cheek and jaw is visible from behind, we never see his mouth. His mum looks down at him; her expression slowly shifts from a soft smile to a hesitant, slightly guilty, torn look, a small breath out, eyes searching, not answering yet. Natural, subtle acting, faces and clothes stay exactly the same as the first frame. Sound: quiet kitchen room tone, the soft rustle of the knit cardigan, a gentle breath from the mum. No music, no speech, no text.",
+  "negative": "walking, stepping, people changing position, morphing faces, seeing the boy's mouth, extra fingers, exaggerated acting, crying, music, speech, text, logos, fast camera, shaky camera"
  }
 ]
