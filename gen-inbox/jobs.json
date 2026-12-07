@@ -54,5 +54,16 @@
    "refs/kitchen-mum.jpg"
   ],
   "prompt": "Recreate reference image 1 as a natural, hyper-realistic photograph: same camera angle, same framing, same boy and mum in the same positions and poses, same kitchen, same light, same mum's face and subtle unsure half-smile. Fix only the boy's football shirt: it must look like real fabric worn on a child's back, exactly the design of reference 2 seen from behind: white with wide green keffiyeh-patterned horizontal hoops that run straight and continuous across his whole back, each hoop one even band with clean printed edges, wrapping naturally around his shoulders and back with the fabric's soft folds, creases and shading, black collar and black sleeve cuffs. Do NOT include any sponsor logos, words or numbers from reference 2: the back is plain apart from the hoops. Natural depth of field like a real 35mm photo: both mother and boy reasonably sharp, background kitchen gently soft. Subtle film grain, natural window light. No text, no logos, no CGI look. Portrait 9:16."
+ },
+ {
+  "name": "nv-k2-v4",
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/k2-v3-fixed.jpg",
+   "refs/kitchen.jpg",
+   "refs/kitchen-mum.jpg"
+  ],
+  "prompt": "Same scene, people, shirt and kitchen as reference image 1, but with the boy at his TRUE size from reference image 2: he is a small boy of about 7, much shorter than his mum, the top of his head only reaching about her chest. The camera is low, at about his head height, just behind his right shoulder, so we look past the back of his curly head up at his mum, who looks DOWN at him. He reaches up with his left hand and gently tugs the sleeve of her oatmeal knit cardigan, his small fingers holding the knit, like in reference 2. Keep the shirt exactly as in reference 1: white with clean, continuous green patterned horizontal hoops, black collar and cuffs, no logos or text, real fabric with soft folds. His mum is exactly the same woman as references 2 and 3, same face, dusty-rose hijab, cardigan, cream dress, with a subtle unsure, slightly guilty half-smile as she looks down at him. We never see his mouth. Same white glossy kitchen and window light as reference 2. Real candid photograph, natural proportions, 35mm lens, natural depth of field, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
