@@ -330,5 +330,12 @@
    "file": "nv-k2-v4.png",
    "text": []
   }
+ ],
+ "nv-k2-v6": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-k2-v6.png",
+   "text": []
+  }
  ]
 }
