@@ -1,55 +1,11 @@
 [
  {
-  "name": "nv-s1-cousins",
+  "name": "nv-s1-cousins-v2",
+  "aspect": "9:16",
+  "size": "2K",
   "refs": [
    "refs/p0a-boy.jpg"
   ],
-  "prompt": "The boy from reference image 1 (same face, same dark curly hair, same navy sweatshirt) at a weekend family visit in a warm UK living room. He stands slightly to the side, hands at his sides, watching two cousins about his age (a boy and a girl in a light hijab) who sit on floor cushions laughing together at small tablets in plain grey cases, screens facing them. His expression is wistful, a little left out. Low sofa, a brass Arabic coffee pot and a plate of dates on a low table, a small framed Arabic calligraphy on the wall, grey British sky in the window. Adults softly blurred in the background, women in hijab. No NurTab tablet in this shot; the cousins' tablets have no logos. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
-  "aspect": "9:16",
-  "size": "2K"
- },
- {
-  "name": "nv-s2-ask",
-  "refs": [
-   "refs/p0a-boy.jpg",
-   "refs/p0b-mum.jpg"
-  ],
-  "prompt": "The boy from reference image 1 and the mum from reference image 2 (same faces, same clothes: navy sweatshirt; dusty-rose hijab and oatmeal cardigan) in a bright UK kitchen in the morning: white units, a radiator, a window with grey daylight, flatbread, labneh and a small bowl of za'atar on the counter. He stands beside her and gently tugs the sleeve of her cardigan, looking up hopefully as if asking for something. She looks down at him, kind but unsure. Shot from the side so his face is in profile. No tablet in the shot. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
-  "aspect": "9:16",
-  "size": "2K"
- },
- {
-  "name": "nv-s3-worried",
-  "refs": [
-   "refs/p0b-mum.jpg",
-   "refs/layout-worried.jpg"
-  ],
-  "prompt": "The mum from reference image 1 (same face, same dusty-rose hijab, wearing a long dark-grey cardigan over a plain dress) late in the evening, sitting on the edge of her bed in a dim UK bedroom lit by a bedside lamp, curtains drawn, a folded prayer mat on a chair. Her phone rests face-down in her lap; she looks towards the half-open door, thoughtful and a little worried, wondering. Use reference image 2 only for the mood, framing and lighting; do not copy that woman. Quiet, not dramatic. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
-  "aspect": "9:16",
-  "size": "2K"
- },
- {
-  "name": "nv-s4-smile",
-  "refs": [
-   "out/nv-s3-worried.png",
-   "refs/p0b-mum.jpg"
-  ],
-  "prompt": "The same moment as reference image 1, a little later: same woman, same bedroom, same lamp light, same clothes, same camera position. She now holds her phone up in both hands and reads it; a small relieved smile is starting and her shoulders have relaxed. The phone screen faces her and is not visible to us. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16.",
-  "aspect": "9:16",
-  "size": "2K"
- },
- {
-  "name": "nv-s5-go-on",
-  "refs": [
-   "out/nv-s2-ask.png",
-   "refs/p0a-boy.jpg",
-   "refs/p0b-mum.jpg",
-   "refs/case-back.jpg",
-   "refs/case-stand-open.jpg",
-   "refs/layout-kitchen.jpg"
-  ],
-  "prompt": "The same kitchen as reference image 1, in warm afternoon light. The mum (face as in reference image 3, same dusty-rose hijab and oatmeal cardigan) stands in the foreground holding a glass of mint tea, relaxed, smiling warmly towards her son. Behind her, slightly out of focus, the boy (face as in reference image 2, navy sweatshirt) sits at the kitchen table playing on his tablet, which stands on its own stand on the table, the back of the case facing the camera and the screen facing him. The tablet is the kids' tablet in a blue foam case with handle, exactly as in the case reference images, about 26 x 21 cm, no bigger than a child's chest. Use reference image 6 only for the composition; do not copy those people. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos except the NurTab badge, no CGI look. Portrait 9:16.",
-  "aspect": "9:16",
-  "size": "2K"
+  "prompt": "The boy from reference image 1 (same face, same dark curly hair, same navy sweatshirt) appears ONLY ONCE in this picture. He stands slightly to the side, hands at his sides, watching two cousins with a wistful, slightly left-out look. The two cousins look completely different from him: the boy cousin is about 9, taller and stockier, with straight, short, light-brown hair cut close at the sides, lighter skin, wearing a mustard-yellow hoodie; the girl cousin is about 8, in a light grey hijab and a green jumper. They sit on floor cushions laughing together at their own small tablets, screens facing them: his tablet is in a plain grey case, hers is in a plain black case, no logos. Weekend family visit in a warm UK living room: low sofa, a brass Arabic coffee pot and a plate of dates on a low wooden table, a plain framed landscape photo on the wall (no writing anywhere), grey British sky in the window. A couple of adults softly blurred in the background, women in hijab. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
