@@ -68,5 +68,12 @@
    "file": "nv-s1-cousins-v2.png",
    "text": []
   }
+ ],
+ "nv-s5-go-on-v2": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nv-s5-go-on-v2.png",
+   "text": []
+  }
  ]
 }
