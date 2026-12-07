@@ -1,11 +1,14 @@
 [
  {
-  "name": "nv-cubs-candid",
-  "aspect": "16:9",
+  "name": "nv-s8-behind-v8",
+  "aspect": "9:16",
   "size": "2K",
   "refs": [
-   "refs/cubs-style.jpg"
+   "refs/s8-angle-masked.jpg",
+   "refs/product-photo.jpg",
+   "refs/s8v7.jpg",
+   "refs/p0a-boy.jpg"
   ],
-  "prompt": "A frame from the same children's cartoon as the reference image: the same three bear cubs in exactly the same handmade clay/plasticine stop-motion style, same caps and clothes, same warm rooftop at sunset with lanterns, mosque domes in the distance. This is a candid mid-scene moment from the episode, not a poster or thumbnail: the cubs are about to eat together. The bear in the blue cap holds a date up near his mouth, eyes closed, mid-word, softly saying Bismillah before his first bite; the bear in the green cap is caught mid-movement passing the bowl of dates across the low table to the cream-capped bear, who reaches for it with one paw while looking at his friend. A small jug of water and three cups on the mat. Natural, slightly off-centre composition like a frame paused from an animation, characters not looking at the camera, shallow depth of field, soft lantern light, gentle motion in the poses. Leave the bottom fifth of the frame calm and uncluttered. No text, no letters, no Arabic script, no subtitles, no logos, no user interface. Landscape 16:9."
+  "prompt": "Recreate reference image 1 exactly: the same camera angle looking down from behind and above the boy, the same framing, the same lived-in living room with the grey sofa, bookshelf, radiator, mug and toy on the floor, and the same boy reclining back on the sofa cushions with his legs crossed, wearing light blue over-ear headphones and a navy sweatshirt, holding the tablet up in front of him with both hands at the same height and size. The flat grey shape in reference 1 only marks where the tablet goes: fill it with the kids' tablet in the blue foam case with handle, exactly as in references 2 and 3 (same wide handle opening and corners), about 26 x 21 cm, no bigger than the grey shape. The screen faces the camera and shows a plain, flat, evenly lit bright green colour only. His thumbs rest still on the sides of the case; he is relaxed, watching a video. Same boy as reference 4. Hyper-realistic candid photograph, natural window light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
