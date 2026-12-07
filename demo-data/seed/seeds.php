@@ -457,6 +457,24 @@ return json_decode(<<<'JSON'
   ]
  },
  {
+  "slug": "raise-up",
+  "version": "2026-12-07a",
+  "ver": "1.0",
+  "name": "The Raise Up Foundation",
+  "accent": "#081540",
+  "tagline": "Youth charity website · Luton",
+  "description": "Website for The Raise Up Foundation, a Luton youth charity: Get help, the youth club, holiday programmes, study support, mentoring, the Raise Up Cafe with Stay & Play, past events and projects, resources and ways to volunteer or donate.",
+  "tips": [
+   "The Raise Up logo draws itself in when the site opens, then settles into the menu bar.",
+   "Get help sits right at the top of the menu as its own highlighted tile, so families find support straight away.",
+   "Youth club, holiday programmes, study support and mentoring each have their own page with who it's for, when and how to join.",
+   "The Raise Up Cafe page shows the Stay & Play room, refreshments, free baby and kids' clothes and the food bank.",
+   "Projects and past events are filled with Raise Up's own photos and posters from Instagram, so people see what's already happened.",
+   "Resources and reports, including the Islamophobia Awareness Month work with The Courtney Foundation.",
+   "Clear ways to volunteer, donate or partner, and a one-line share bar for WhatsApp, Facebook, X and LinkedIn."
+  ]
+ },
+ {
   "slug": "inspire-fm",
   "version": "2026-11-30a",
   "ver": "4.0",
