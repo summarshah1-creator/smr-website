@@ -31,5 +31,17 @@
    "refs/kitchen-mum.jpg"
   ],
   "prompt": "Exactly the same photograph as reference image 1, identical framing, people, poses, kitchen and light. Change only the focus and her expression: the focus is now on the back of the boy's curly head and his shoulder in the foreground, which are sharp and detailed, while his mum and the kitchen behind are softly out of focus (shallow depth of field, f/1.8). His mum, still recognisably the same woman as reference 2, has a neutral, listening face, looking down at him. Nothing else changes: same composition, same position and size of everyone. Hyper-realistic candid photograph, subtle film grain. No text, no logos. Portrait 9:16."
+ },
+ {
+  "name": "nv-k2-end-mum-v2",
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/kitchen.jpg",
+   "refs/boy-head.jpg",
+   "refs/shirt-back.jpg",
+   "refs/kitchen-mum.jpg"
+  ],
+  "prompt": "Exactly the same moment, people and kitchen as reference image 1, with only the camera moved: the camera is now just behind the boy, slightly above and behind his head, looking over the back of his head and his right shoulder towards his mum. Mother and boy keep almost exactly the same positions and poses as in reference 1: he stands on the left looking up at her, she stands on the right turned towards him, his hand gently holds her cardigan sleeve the same way. Foreground: the back of his curly dark head (same hair as reference 2), the back of his ear, and his upper back and shoulders in the football shirt seen from behind exactly as in reference 3: white with green patterned horizontal hoops and black side panels and black collar, no logos, no text. Little of his arm is visible. We do not see his mouth. His mum, seen over his head in the background, is in sharp focus from the chest up: exactly the same woman as references 1 and 4, same face, dusty-rose hijab, oatmeal knit cardigan, cream dress. Her expression is subtle: slightly guilty and hesitant, a small unsure half-smile, eyebrows just a little raised. Not crying, not exaggerated. Same white glossy cabinets, window light and countertop as reference 1. Hyper-realistic candid photograph, 35mm lens, natural window light, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
