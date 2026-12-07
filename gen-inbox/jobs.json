@@ -10,5 +10,16 @@
    "refs/p0a-boy.jpg"
   ],
   "prompt": "Recreate reference image 1 exactly: the same camera angle looking down from behind and above the boy, the same framing, the same lived-in living room with the grey sofa, bookshelf, radiator, mug and toy on the floor, and the same boy reclining back on the sofa cushions with his legs crossed, wearing light blue over-ear headphones and a navy sweatshirt, holding the tablet up in front of him with both hands at the same height and size. The flat grey shape in reference 1 only marks where the tablet goes: fill it with the kids' tablet in the blue foam case with handle, exactly as in references 2 and 3 (same wide handle opening and corners), about 26 x 21 cm, no bigger than the grey shape. The screen faces the camera and shows a plain, flat, evenly lit bright green colour only. His thumbs rest still on the sides of the case; he is relaxed, watching a video. Same boy as reference 4. Hyper-realistic candid photograph, natural window light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+ },
+ {
+  "name": "nv-k2-ask-low",
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/kitchen.jpg",
+   "refs/kitchen-mum.jpg",
+   "refs/shirt-back.jpg"
+  ],
+  "prompt": "The same moment in the same kitchen as reference image 1, seen from a new camera angle: a low, natural camera just behind and slightly below the boy's shoulder, at his eye level, looking up past him at his mum. The boy is in the near foreground, slightly out of focus, seen from behind and a little to the side: the back of his curly dark hair, his ear and the edge of his cheek, never his mouth or face. He wears the same football shirt seen from the back exactly like reference 3: white with green patterned horizontal stripes and black collar and cuffs, plain back with no logos, no text, no numbers. His hand gently holds his mum's cardigan sleeve. His mum is the sharp focus, framed from the chest up, looking down at him: exactly the same woman as references 1 and 2, same face, same dusty-rose hijab, same oatmeal knit cardigan and cream dress. Her expression is soft, caught off guard, a little hesitant, about to answer. Same white glossy kitchen cabinets, window light and countertop as reference 1, slightly out of focus behind her. Hyper-realistic candid photograph, 35mm lens, f/2, natural window light, realistic skin and hands, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
