@@ -1,14 +1,14 @@
 [
  {
-  "name": "nv-s8-behind-v5",
+  "name": "nv-s8-behind-v6",
   "aspect": "9:16",
   "size": "2K",
   "refs": [
+   "refs/s8v5.jpg",
+   "refs/s6-sofa.jpg",
    "refs/product-photo.jpg",
-   "refs/held-case-crop.jpg",
-   "refs/p0a-boy.jpg",
-   "refs/s6-sofa.jpg"
+   "refs/p0a-boy.jpg"
   ],
-  "prompt": "THE CASE (most important): copy the outline of the blue foam tablet case and its carry handle exactly from reference images 1 and 2, which are photos of the real product: a squarish rounded rectangle, with the carry handle opening running across almost the full width of the case, leaving only a thumb-width strip of foam at each end, softly rounded ends, and a slim foam bar above it. Here we see the screen side of that same case.\nTHE SHOT: the boy from reference image 3 (dark curly hair, navy sweatshirt, grey joggers) wearing the light-blue headphones from reference image 4, sitting cross-legged on a grey sofa in the living room from reference image 4. The camera is directly behind him and just above his head, looking down over the back of his curly head and his shoulders. He holds the tablet in landscape at chest height with both hands, thumbs resting on the front edge, screen facing the camera. The case is about 26 x 21 cm, narrower than his shoulders. The screen shows a plain, flat, evenly lit bright green colour only. The lived-in room beyond him (sofa, crumpled throw, a toy on the floor, a mug) is slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural window light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+  "prompt": "Recreate reference image 1 exactly (same boy, same light-blue headphones, same tablet case with its wide handle opening exactly as in reference images 1 and 3, same plain green screen, same lived-in living room and light) with one change: his sitting pose and the camera angle. He sits square and upright on the sofa facing straight ahead, cross-legged, exactly like the boy in reference image 2, not turned to his side. The camera is directly behind him, centred on the back of his head and just above it, so his head and both shoulders are symmetrical in the frame and the tablet is centred straight in front of him at chest height. He is relaxed, watching a video: both hands holding the sides of the tablet still, thumbs resting on the foam edge, not tapping. The case is about 26 x 21 cm, narrower than his shoulders. The screen shows a plain, flat, evenly lit bright green colour only. Room beyond slightly out of focus. Hyper-realistic candid photograph, 35mm lens, f/2, natural window light, realistic hands with five fingers, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
