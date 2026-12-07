@@ -53,5 +53,14 @@
   "seconds": 8,
   "prompt": "Realistic, detailed home video, one continuous shot, camera almost still with a very slow, gentle push-in towards the mum's face. Nobody walks or steps; the boy and his mum stay exactly where they are. The small boy, seen from behind, gently tugs his mum's cardigan sleeve twice and tilts his head up as he asks her something: only a slight movement of his cheek and jaw is visible from behind, we never see his mouth. His mum looks down at him; her expression slowly shifts from a soft smile to a hesitant, slightly guilty, torn look, a small breath out, eyes searching, not answering yet. Natural, subtle acting, faces and clothes stay exactly the same as the first frame. Sound: quiet kitchen room tone, the soft rustle of the knit cardigan, a gentle breath from the mum. No music, no speech, no text.",
   "negative": "walking, stepping, people changing position, morphing faces, seeing the boy's mouth, extra fingers, exaggerated acting, crying, music, speech, text, logos, fast camera, shaky camera"
+ },
+ {
+  "name": "k2b",
+  "start": "refs/k2-start.jpg",
+  "aspect": "9:16",
+  "resolution": "1080p",
+  "seconds": 8,
+  "prompt": "A warm, everyday family moment at home, filmed like a realistic TV advert. One continuous shot, camera almost still with a very slow push-in towards the mother's face. Her son stands with his back to the camera and holds the edge of her cardigan, looking up at her as he asks her for something; from behind we only see the back of his head move slightly as he talks. The mother looks down at him with a gentle smile that turns thoughtful and a little unsure, as if deciding what to say, then softens again. Both stay in place, natural relaxed movement. Faces and clothes stay the same as the first frame. Sound: quiet kitchen room tone and a soft breath from the mother. No music, no speech, no text.",
+  "negative": "walking, morphing faces, extra fingers, exaggerated acting, crying, music, speech, text, logos, shaky camera"
  }
 ]
