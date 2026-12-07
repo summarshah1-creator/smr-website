@@ -1,13 +1,15 @@
 [
  {
-  "name": "nv-s5-go-on-v2",
+  "name": "nv-s5-go-on-v3",
   "aspect": "9:16",
   "size": "2K",
   "refs": [
    "refs/s5-prev.jpg",
+   "refs/p0a-boy.jpg",
+   "refs/p0b-mum.jpg",
    "refs/case-back.jpg",
    "refs/case-stand-open.jpg"
   ],
-  "prompt": "Recreate reference image 1 exactly: same kitchen, same mum with the glass of mint tea, same boy, same light, same camera position and composition. The ONLY change: the tablet on the table is smaller, about 25% smaller than in reference image 1, so it is clearly narrower than the boy's shoulders and its top edge sits around the boy's chin level, with more of his navy sweatshirt visible on both sides of it. It is the kids' tablet in a blue foam case with handle, exactly as in the case reference images, standing on its stand, back of the case facing the camera, about 26 x 21 cm. No bottles on the counter. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos except the NurTab badge, no CGI look. Portrait 9:16."
+  "prompt": "Same scene, people, light and composition as reference image 1 (mum in the foreground on the left smiling with a glass of mint tea, her son at the kitchen table behind her playing on his tablet). Faces as in reference images 2 and 3. SIZE FIX, the most important thing: in reference image 1 the tablet is too big. Make it small and realistic: the case is only about 26 cm wide and 21 cm tall, a little smaller than an A4 sheet. It must be clearly narrower than the boy's shoulders, roughly the width of his head and neck plus a little, with its top edge below his chin so we see his whole face and the top of his sweatshirt above it. It stands on its stand on the table, back of the case facing the camera. It is the kids' tablet in a blue foam case with handle, exactly as in reference images 4 and 5. Hyper-realistic candid photograph, 35mm lens, f/2, natural light, real skin and fabric texture, realistic hands with five fingers, subtle film grain, a real modern UK home. Modest clothing. No text, no logos except the NurTab badge, no bottles, no CGI look. Portrait 9:16."
  }
 ]
