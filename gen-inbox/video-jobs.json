@@ -62,5 +62,14 @@
   "seconds": 8,
   "prompt": "A warm, everyday family moment at home, filmed like a realistic TV advert. One continuous shot, camera almost still with a very slow push-in towards the mother's face. Her son stands with his back to the camera and holds the edge of her cardigan, looking up at her as he asks her for something; from behind we only see the back of his head move slightly as he talks. The mother looks down at him with a gentle smile that turns thoughtful and a little unsure, as if deciding what to say, then softens again. Both stay in place, natural relaxed movement. Faces and clothes stay the same as the first frame. Sound: quiet kitchen room tone and a soft breath from the mother. No music, no speech, no text.",
   "negative": "walking, morphing faces, extra fingers, exaggerated acting, crying, music, speech, text, logos, shaky camera"
+ },
+ {
+  "name": "k2c",
+  "start": "refs/k2-white-tee-hd.jpg",
+  "aspect": "9:16",
+  "resolution": "1080p",
+  "seconds": 8,
+  "prompt": "Realistic, detailed home video, filmed like a calm TV advert. One continuous shot, camera almost still with a very slow, gentle push-in towards the mother's face. Nobody walks or steps; the boy and his mum stay exactly where they are. The boy in the white T-shirt, seen from behind, gently tugs the edge of his mum's cardigan and tilts his head up towards her as if asking for something; we only see the back of his head move slightly, never his mouth. His mum stays completely silent, her lips closed; she does not speak and does not smile. She looks down at him with a slightly concerned, thoughtful expression, brows a little drawn together, unsure, weighing it up, a small quiet breath out. Subtle natural acting. Faces, hijab, cardigan and the plain white T-shirt stay exactly the same as the first frame. Sound: quiet kitchen room tone, soft rustle of the knit cardigan, a gentle breath. No music, no speech, no talking, no text.",
+  "negative": "talking, lip movement, speech, smiling, grinning, laughing, walking, stepping, morphing faces, extra fingers, exaggerated acting, crying, music, text, logos, print on T-shirt, shaky camera"
  }
 ]
