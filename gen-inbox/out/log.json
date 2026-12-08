@@ -452,5 +452,61 @@
    "file": "hot-wings.png",
    "text": []
   }
+ ],
+ "pizza-margarita": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-margarita.png",
+   "text": []
+  }
+ ],
+ "pizza-vege": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-vege.png",
+   "text": []
+  }
+ ],
+ "pizza-tandoori": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-tandoori.png",
+   "text": []
+  }
+ ],
+ "pizza-hawaiian": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-hawaiian.png",
+   "text": []
+  }
+ ],
+ "pizza-meatfeast": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-meatfeast.png",
+   "text": []
+  }
+ ],
+ "pizza-pepperoni": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-pepperoni.png",
+   "text": []
+  }
+ ],
+ "pizza-krispyspecial": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-krispyspecial.png",
+   "text": []
+  }
+ ],
+ "pizza-chickenfeast": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pizza-chickenfeast.png",
+   "text": []
+  }
  ]
 }
