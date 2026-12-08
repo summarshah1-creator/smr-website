@@ -37,6 +37,11 @@
    "model": "gemini-3-pro-image",
    "file": "fried-chicken-platter.png",
    "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fried-chicken-platter.png",
+   "text": []
   }
  ],
  "fried-chicken-pieces": [
@@ -47,6 +52,11 @@
   }
  ],
  "chicken-wings": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "chicken-wings.png",
+   "text": []
+  },
   {
    "model": "gemini-3-pro-image",
    "file": "chicken-wings.png",
@@ -187,6 +197,11 @@
    "model": "gemini-3-pro-image-preview",
    "file": "nuggets.png",
    "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nuggets.png",
+   "text": []
   }
  ],
  "chicken-thigh": [
@@ -282,6 +297,11 @@
    "model": "gemini-2.5-flash-image",
    "error": 429,
    "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "chicken-mixed-bucket-pieces.png",
+   "text": []
   }
  ],
  "flat-wings-plain": [
@@ -344,6 +364,11 @@
    "model": "gemini-2.5-flash-image",
    "error": 429,
    "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "flat-wings-plain.png",
+   "text": []
   }
  ],
  "hot-wings": [
@@ -389,6 +414,11 @@
   },
   {
    "model": "gemini-3.1-flash-image",
+   "file": "hot-wings.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
    "file": "hot-wings.png",
    "text": []
   }
