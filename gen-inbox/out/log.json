@@ -1,0 +1,9 @@
+{
+ "burger-orange-sauce": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "burger-orange-sauce.png",
+   "text": []
+  }
+ ]
+}
