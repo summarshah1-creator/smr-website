@@ -16,6 +16,11 @@
    "model": "gemini-3-pro-image",
    "file": "krispy-chicken-box.png",
    "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "krispy-chicken-box.png",
+   "text": []
   }
  ],
  "krispy-smash-box": [
@@ -23,9 +28,19 @@
    "model": "gemini-3-pro-image",
    "file": "krispy-smash-box.png",
    "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "krispy-smash-box.png",
+   "text": []
   }
  ],
  "krispy-munch-box": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "krispy-munch-box.png",
+   "text": []
+  },
   {
    "model": "gemini-3-pro-image",
    "file": "krispy-munch-box.png",
@@ -68,9 +83,19 @@
    "model": "gemini-3-pro-image",
    "file": "smash-burger.png",
    "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "smash-burger.png",
+   "text": []
   }
  ],
  "double-cheeseburger": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "double-cheeseburger.png",
+   "text": []
+  },
   {
    "model": "gemini-3-pro-image",
    "file": "double-cheeseburger.png",
@@ -85,6 +110,11 @@
   }
  ],
  "cheeseburger": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "cheeseburger.png",
+   "text": []
+  },
   {
    "model": "gemini-3-pro-image",
    "file": "cheeseburger.png",
