@@ -87,5 +87,16 @@
    "refs/kitchen-mum.jpg"
   ],
   "prompt": "Keep the camera angle, framing, positions, heights, his hand on her cardigan and her expression exactly as in reference image 1, and make it a clean, natural, real photograph. Fix the boy's neck and shoulders: his anatomy must be natural, a slim child's neck rising straight from the centre of a round crew-neck collar, both shoulders level and natural under the fabric, the back of the T-shirt exactly like reference 2 (plain white cotton tee, soft folds, neat ribbed crew neck). His hair, ear and skin tone are the same boy as reference 3 (short dark curly hair). His mum is exactly the same woman as references 1 and 4: same face, dusty-rose hijab, oatmeal knit cardigan, cream dress, a subtle unsure half-smile as she looks down at him. Same kitchen and window light. We never see his mouth. Real candid photograph, 35mm lens, natural depth of field, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
+ },
+ {
+  "name": "nv-k2-v8",
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/k2-white-tee-hd.jpg",
+   "refs/kitchen-mum.jpg",
+   "refs/boy-cousins.jpg"
+  ],
+  "prompt": "Same moment, same kitchen, same light and same two people as reference image 1, but the camera has moved further round behind the small boy: an over-the-shoulder shot from directly behind him and slightly to one side, so we see mostly the back of his head, his short dark curly hair (same boy as reference 3), the back of his plain white cotton T-shirt and his shoulders, with his left hand holding the edge of her oatmeal knit cardigan. We never see his face or mouth. His mum (exactly the same woman as references 1 and 2: same face, dusty-rose hijab, oatmeal knit cardigan, cream dress) faces the camera over his shoulder, looking down at him with an awkward, slightly disappointed, unsure expression, lips closed, no smile. The boy is small, top of his head at about her chest. Real candid photograph, 35mm lens, natural depth of field, subtle film grain. No text, no logos, no CGI look. Portrait 9:16."
  }
 ]
