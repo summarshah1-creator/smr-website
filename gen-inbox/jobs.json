@@ -1,0 +1,12 @@
+[
+ {
+  "name": "burger-orange-sauce",
+  "prompt": "Recreate the exact smash burger from the reference photo (same three-quarter angle, same glossy golden toasted brioche bun with its fine cracked texture, same double smashed patties with very crispy lacy caramelised jagged edges, same melted orange-yellow American cheese) as an ultra-HD photorealistic studio product photograph, isolated and centred on a plain pure white seamless background with a soft natural shadow underneath, ready to cut out.\nChanges: replace the pale sauce with a seasoned orange burger sauce - creamy, glossy, smoky paprika orange with fine visible specks of seasoning - oozing out between the patty and the top bun and dripping slightly over the cheese. Add soft jammy caramelised onions, deep amber-brown and glistening, spilling out at the front under the top bun. Add exactly two thin dill pickle slices, bright green with visible seeds, peeking out from the front edge.\nReal food photography, shot on a high-end camera with a macro-capable lens, crisp detail in the crust, cheese and sauce, appetising and juicy. No text, no logo, no plate, no hands, nothing else in frame.",
+  "refs": [
+   "refs/eazy-burger.png"
+  ],
+  "aspect": "4:3",
+  "size": "4K",
+  "count": 1
+ }
+]
