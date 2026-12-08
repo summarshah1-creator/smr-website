@@ -11,6 +11,157 @@
    "model": "gemini-3-pro-image",
    "file": "krispy-chicken-box.png",
    "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "krispy-chicken-box.png",
+   "text": []
+  }
+ ],
+ "krispy-smash-box": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "krispy-smash-box.png",
+   "text": []
+  }
+ ],
+ "krispy-munch-box": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "krispy-munch-box.png",
+   "text": []
+  }
+ ],
+ "fried-chicken-platter": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fried-chicken-platter.png",
+   "text": []
+  }
+ ],
+ "fried-chicken-pieces": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fried-chicken-pieces.png",
+   "text": []
+  }
+ ],
+ "chicken-wings": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "chicken-wings.png",
+   "text": []
+  }
+ ],
+ "smash-burger": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "smash-burger.png",
+   "text": []
+  }
+ ],
+ "double-cheeseburger": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "double-cheeseburger.png",
+   "text": []
+  }
+ ],
+ "chicken-fillet-burger": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "chicken-fillet-burger.png",
+   "text": []
+  }
+ ],
+ "cheeseburger": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "cheeseburger.png",
+   "text": []
+  }
+ ],
+ "doner-wrap": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "doner-wrap.png",
+   "text": []
+  }
+ ],
+ "chicken-doner-pitta": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "chicken-doner-pitta.png",
+   "text": []
+  }
+ ],
+ "doner-meat-and-chips": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "doner-meat-and-chips.png",
+   "text": []
+  }
+ ],
+ "nuggets": [
+  {
+   "model": "gemini-3-pro-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3.1-flash-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-2.5-flash-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-2.5-flash-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-2.5-flash-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
   }
  ]
 }
