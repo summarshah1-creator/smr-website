@@ -1,0 +1,16 @@
+{
+ "loaded-fries": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "loaded-fries.png",
+   "text": []
+  }
+ ],
+ "krispy-chicken-box": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "krispy-chicken-box.png",
+   "text": []
+  }
+ ]
+}
