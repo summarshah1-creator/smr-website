@@ -1,11 +1,23 @@
 [
  {
-  "name": "snw-burger-story-photo",
-  "prompt": "Turn this composite into one single, completely real photograph, as if shot on a full-frame camera with an 85mm lens at f/2 inside a dimly lit takeaway at night. Keep the layout and framing exactly the same (vertical 9:16).\nKeep the burger EXACTLY as it is: same soft golden potato-style bun, same two crispy lacy smashed patties, same melted orange cheese, same seasoned orange sauce, same caramelised onions, same two pickle slices, same size and position. Do not add or remove ingredients.\nKeep the wall behind EXACTLY as it is: the purple spray-paint graffiti mural with the white SMASH N WINGS lettering and the yellow logo mark between the words, softly out of focus. Do not change, re-spell or add any letters.\nMake it believable as one photo: relight the burger so it sits in the same room - soft warm key light from the front left, a subtle purple glow from the wall wrapping onto the bun edges, patty and the sides, natural shadows underneath. Make the table a real dark satin/stone tabletop with a proper contact shadow under the bun and a soft, slightly blurred reflection of the burger and the purple wall in its surface, with realistic perspective as the table recedes to the wall. Natural depth of field, subtle film grain, realistic food photography. No text, no logos added, no hands, no plate, no other objects.",
+  "name": "snw-burger-photo-story",
+  "prompt": "Create one single, completely real photograph for a restaurant's social media: the burger in the second reference image sitting on a table inside the Smash N Wings takeaway shown in the first reference image, shot at night on a full-frame camera with an 85mm lens at f/2, camera just above table height.\nThe burger: use the burger from the second reference (soft golden potato-style bun, two crispy lacy smashed beef patties, melted orange American cheese, seasoned orange burger sauce, sticky caramelised onions, two thin pickle slices). Re-photograph it so it looks genuinely real and juicy and sits naturally on the table: correct perspective, the bottom bun resting on the surface with a real contact shadow, natural highlights and texture, slight steam is fine. Keep the same ingredients and overall look.\nThe table: a real dark black stone tabletop (like a restaurant booth table) with realistic perspective receding towards the wall, a soft blurred reflection of the burger and the purple wall in its surface.\nThe background: the purple spray-paint graffiti mural wall from the first reference with the white SMASH N WINGS lettering and the yellow logo mark between the words, softly out of focus (shallow depth of field) but still clearly readable. Do not misspell, change or add any letters; no other text anywhere.\nLighting: warm downlight from above-front onto the burger, purple glow from the wall wrapping onto the edges of the bun and patties, natural shadows. Realistic food photography, subtle film grain. No hands, no plate, no cutlery, no added logos or text. Vertical 9:16 framing: burger in the lower half, the SMASH N WINGS lettering visible above it, empty space at the top for text to be added later.",
   "refs": [
-   "refs/composite.png"
+   "refs/composite.png",
+   "refs/burger.png"
   ],
   "aspect": "9:16",
+  "size": "4K",
+  "count": 1
+ },
+ {
+  "name": "snw-burger-photo-post",
+  "prompt": "Create one single, completely real photograph for a restaurant's social media: the burger in the second reference image sitting on a table inside the Smash N Wings takeaway shown in the first reference image, shot at night on a full-frame camera with an 85mm lens at f/2, camera just above table height.\nThe burger: use the burger from the second reference (soft golden potato-style bun, two crispy lacy smashed beef patties, melted orange American cheese, seasoned orange burger sauce, sticky caramelised onions, two thin pickle slices). Re-photograph it so it looks genuinely real and juicy and sits naturally on the table: correct perspective, the bottom bun resting on the surface with a real contact shadow, natural highlights and texture, slight steam is fine. Keep the same ingredients and overall look.\nThe table: a real dark black stone tabletop (like a restaurant booth table) with realistic perspective receding towards the wall, a soft blurred reflection of the burger and the purple wall in its surface.\nThe background: the purple spray-paint graffiti mural wall from the first reference with the white SMASH N WINGS lettering and the yellow logo mark between the words, softly out of focus (shallow depth of field) but still clearly readable. Do not misspell, change or add any letters; no other text anywhere.\nLighting: warm downlight from above-front onto the burger, purple glow from the wall wrapping onto the edges of the bun and patties, natural shadows. Realistic food photography, subtle film grain. No hands, no plate, no cutlery, no added logos or text. Instagram post 4:5 framing: burger large in the lower-middle, the SMASH N WINGS lettering visible above it.",
+  "refs": [
+   "refs/composite.png",
+   "refs/burger.png"
+  ],
+  "aspect": "4:5",
   "size": "4K",
   "count": 1
  }
