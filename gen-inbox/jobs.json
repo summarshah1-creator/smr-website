@@ -1,0 +1,12 @@
+[
+ {
+  "name": "snw-burger-story-photo",
+  "prompt": "Turn this composite into one single, completely real photograph, as if shot on a full-frame camera with an 85mm lens at f/2 inside a dimly lit takeaway at night. Keep the layout and framing exactly the same (vertical 9:16).\nKeep the burger EXACTLY as it is: same soft golden potato-style bun, same two crispy lacy smashed patties, same melted orange cheese, same seasoned orange sauce, same caramelised onions, same two pickle slices, same size and position. Do not add or remove ingredients.\nKeep the wall behind EXACTLY as it is: the purple spray-paint graffiti mural with the white SMASH N WINGS lettering and the yellow logo mark between the words, softly out of focus. Do not change, re-spell or add any letters.\nMake it believable as one photo: relight the burger so it sits in the same room - soft warm key light from the front left, a subtle purple glow from the wall wrapping onto the bun edges, patty and the sides, natural shadows underneath. Make the table a real dark satin/stone tabletop with a proper contact shadow under the bun and a soft, slightly blurred reflection of the burger and the purple wall in its surface, with realistic perspective as the table recedes to the wall. Natural depth of field, subtle film grain, realistic food photography. No text, no logos added, no hands, no plate, no other objects.",
+  "refs": [
+   "refs/composite.png"
+  ],
+  "aspect": "9:16",
+  "size": "4K",
+  "count": 1
+ }
+]
