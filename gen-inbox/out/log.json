@@ -1,0 +1,16 @@
+{
+ "snw-burger-photo-story": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-burger-photo-story.png",
+   "text": []
+  }
+ ],
+ "snw-burger-photo-post": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-burger-photo-post.png",
+   "text": []
+  }
+ ]
+}
