@@ -34,5 +34,17 @@
    "file": "kaya-drinks-2.png",
    "text": []
   }
+ ],
+ "kaya-drinks2": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-drinks2.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-drinks2-2.png",
+   "text": []
+  }
  ]
 }
