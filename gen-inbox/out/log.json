@@ -1,0 +1,38 @@
+{
+ "kaya-food": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-food.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-food-2.png",
+   "text": []
+  }
+ ],
+ "kaya-desserts": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-desserts.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-desserts-2.png",
+   "text": []
+  }
+ ],
+ "kaya-drinks": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-drinks.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "kaya-drinks-2.png",
+   "text": []
+  }
+ ]
+}
