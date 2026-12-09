@@ -1,0 +1,42 @@
+[
+ {
+  "name": "kaya-food",
+  "count": 2,
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/tawa.jpg",
+   "refs/curry.jpg",
+   "refs/steak.jpg",
+   "refs/parmo.jpg"
+  ],
+  "prompt": "Create a vertical advert image of four dishes. Copy each dish exactly from its reference photo (same food, same serving dish, same garnish), but remove their original backgrounds and tables. Image 1: the mixed grill tawa platter (round black tawa with two brass handles) - the hero, largest, at the top of the middle band. Image 2: lamb karahi curry in a black karahi with handles, with steam rising. Image 3: sliced steak in a cast-iron skillet with sauce on a wooden board with fries and bread. Image 4: chicken parmo with salad and fries in a basket on a black slate tray. Place the curry and the steak board side by side under the tawa, and the parmo below them, all large and touching or overlapping slightly. Pure black background with soft drifting white smoke and haze, dark luxury shisha-lounge mood, warm gold rim light and soft highlights. Commercial food photography for a printed advert: sharp, appetising, realistic, glossy but natural, correct scale between items. COMPOSITION RULE: this is a tall 9:16 portrait image. The TOP 22% of the image must be completely empty: only black with faint smoke, no food, no glass, no steam. The BOTTOM 14% must also be completely empty black with faint smoke. Everything sits in the middle band, big, close together and overlapping slightly so there is no dead space in that middle band. Every item fully in frame, nothing cut off at the sides. No text, no letters, no logos, no watermarks, no people, no hands, no table top visible (items float on black, lit as if on a dark surface with soft reflections)."
+ },
+ {
+  "name": "kaya-desserts",
+  "count": 2,
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/frenchtoast.jpg",
+   "refs/cookiedough.jpg",
+   "refs/brownie.jpg"
+  ],
+  "prompt": "Create a vertical advert image of three desserts. Copy each dessert exactly from its reference photo (same dessert, same plate or pan, same toppings), but remove their original backgrounds, tablecloths and tables. Image 1: stacked French toast with strawberries, raspberries, blueberries, chocolate drizzle and a small pot of ice cream on a white plate - the hero, largest, at the top of the middle band. Image 2: cookie dough baked in a small black cast-iron skillet with vanilla ice cream and chocolate drizzle. Image 3: Magnum ice-cream bar on a chocolate brownie with white chocolate drizzle and fresh berries on a pink plate with gold rim. Cookie dough and brownie side by side under the French toast, large and overlapping slightly. A light dusting of icing sugar falling in the air. Pure black background with soft drifting white smoke and haze, dark luxury shisha-lounge mood, warm gold rim light and soft highlights. Commercial food photography for a printed advert: sharp, appetising, realistic, glossy but natural, correct scale between items. COMPOSITION RULE: this is a tall 9:16 portrait image. The TOP 22% of the image must be completely empty: only black with faint smoke, no food, no glass, no steam. The BOTTOM 14% must also be completely empty black with faint smoke. Everything sits in the middle band, big, close together and overlapping slightly so there is no dead space in that middle band. Every item fully in frame, nothing cut off at the sides. No text, no letters, no logos, no watermarks, no people, no hands, no table top visible (items float on black, lit as if on a dark surface with soft reflections)."
+ },
+ {
+  "name": "kaya-drinks",
+  "count": 2,
+  "aspect": "9:16",
+  "size": "2K",
+  "refs": [
+   "refs/mock_red.jpg",
+   "refs/mock_blue.jpg",
+   "refs/mock_mango.jpg",
+   "refs/shake.jpg",
+   "refs/matcha.jpg",
+   "refs/latte.jpg"
+  ],
+  "prompt": "Create a vertical advert image of drinks. Copy each drink exactly from its reference photo (same glass shape, colours, garnish), but remove their original backgrounds. Images 1-3: tall mocktails in tall tapered glasses - red berry mojito, electric blue lagoon, mango mojito - each with lime wheel, mint and a straw; use two or three of them, whatever looks best, standing at the back. In front: image 4 Ferrero Rocher chocolate milkshake in a tall sundae glass with whipped cream, chopped hazelnuts, chocolate drizzle and a Ferrero on top; image 5 iced matcha latte in a wavy bubble glass jar with bamboo lid and bent glass straw; image 6 hot latte in a tall clear glass mug with handle and heart latte art, with a little steam. Every glass shown complete from base to top, none cut off, all big and close together, slight overlap. Low cold fog swirling around the bases, subtle purple and blue neon glow reflected on the glasses. Pure black background with soft drifting white smoke and haze, dark luxury shisha-lounge mood, warm gold rim light and soft highlights. Commercial food photography for a printed advert: sharp, appetising, realistic, glossy but natural, correct scale between items. COMPOSITION RULE: this is a tall 9:16 portrait image. The TOP 22% of the image must be completely empty: only black with faint smoke, no food, no glass, no steam. The BOTTOM 14% must also be completely empty black with faint smoke. Everything sits in the middle band, big, close together and overlapping slightly so there is no dead space in that middle band. Every item fully in frame, nothing cut off at the sides. No text, no letters, no logos, no watermarks, no people, no hands, no table top visible (items float on black, lit as if on a dark surface with soft reflections)."
+ }
+]
