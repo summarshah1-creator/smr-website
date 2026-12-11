@@ -1,0 +1,16 @@
+{
+ "fr-hero-friend": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-hero-friend.png",
+   "text": []
+  }
+ ],
+ "fr-hero-silhouette": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-hero-silhouette.png",
+   "text": []
+  }
+ ]
+}
