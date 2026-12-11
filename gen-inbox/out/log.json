@@ -1,0 +1,51 @@
+{
+ "fr-busy-shop": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-busy-shop.png",
+   "text": []
+  }
+ ],
+ "fr-owner-stressed-phone": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-owner-stressed-phone.png",
+   "text": []
+  }
+ ],
+ "fr-phone-balance": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-phone-balance.png",
+   "text": []
+  }
+ ],
+ "fr-long-receipt": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-long-receipt.png",
+   "text": []
+  }
+ ],
+ "fr-box-price-tag": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-box-price-tag.png",
+   "text": []
+  }
+ ],
+ "fr-box-tower": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-box-tower.png",
+   "text": []
+  }
+ ],
+ "fr-leaky-bag": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "fr-leaky-bag.png",
+   "text": []
+  }
+ ]
+}
