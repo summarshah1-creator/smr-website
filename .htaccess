@@ -38,6 +38,9 @@ DirectoryIndex index.html
   RewriteRule ^toolkit$ /toolkit/ [R=301,L]
   RewriteRule ^(business-?tools|tools)/?$ /toolkit/ [R=302,L,NC]
   RewriteRule ^@([A-Za-z0-9-]{3,30})/?$ toolkit/page.php?h=$1 [L,QSA]
+  # FR Packaging Savings Checker (owner 11 Dec): /frpacking (and /fr-packing, /frpackaging) → /frpacking/
+  RewriteRule ^frpacking$ /frpacking/ [R=301,L]
+  RewriteRule ^fr-?pack(ing|aging)/?$ /frpacking/ [R=302,L,NC]
   # Kaya Matchday Studio: /kayafootball → /kayafootball/
   RewriteRule ^kayafootball$ /kayafootball/ [R=301,L]
   # Flappy Kabootar game: /flappykabootar (and /flappy-kabootar) → /flappy/
