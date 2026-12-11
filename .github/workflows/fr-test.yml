@@ -12,4 +12,4 @@ jobs:
       - run: cd .github/tools/frtest && RECEIPT=$GITHUB_WORKSPACE/receipt.jpg node test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: frtest, path: ".github/tools/frtest/frtest-result.png" }
+        with: { name: frtest, path: ".github/tools/frtest/*.png" }

@@ -27,7 +27,19 @@ await pg.waitForTimeout(1500); await pg.waitForFunction(() => !ST.sv.busy, null,
 console.log('RECEIPT', (Date.now() - t1) + 'ms', 'err=', await pg.evaluate(() => ST.sv.err));
 console.log(JSON.stringify(await pg.evaluate(() => ST.sv.rows.map(r => ({ typed: r.text, product: r.id != null ? P[r.id].name : null, cases: r.q, pricePerCase: r.price, ask: r.ask || '' }))), null, 1));
 await pg.click('[data-st="3"]'); await pg.waitForTimeout(2500);
-console.log('SAVING', await pg.evaluate(() => document.querySelector('#svYr')?.textContent), 'WA', (await pg.evaluate(() => document.querySelector('#svWa')?.href || '')).slice(0, 300));
+console.log('SAVING', await pg.evaluate(() => document.querySelector('#svYr')?.textContent));
+await pg.evaluate(() => { window.__u = ''; window.open = u => { window.__u = u; }; });
+await pg.click('#svWa'); await pg.waitForTimeout(300);
+console.log('NAME REQUIRED', await pg.evaluate(() => document.querySelector('#svBiz').classList.contains('need')), 'opened?', !!(await pg.evaluate(() => window.__u)));
+await pg.fill('#svBiz', 'Test Chicken Shop'); await pg.fill('#svAddr', '1 Test Rd, LU1 1AA');
+await pg.click('#svWa'); await pg.waitForTimeout(300);
+console.log('WA', decodeURIComponent(await pg.evaluate(() => window.__u || '')).slice(0, 900));
+await pg.evaluate(() => { window.__u = ''; }); await pg.click('[data-sv="msg"]'); await pg.waitForTimeout(200);
+console.log('MSG BUTTON opens WA', !!(await pg.evaluate(() => window.__u)));
+await pg.click('[data-sv="order"]'); await pg.waitForTimeout(400); console.log('ORDER toast', await pg.evaluate(() => document.body.innerText.includes('Demo')));
+await pg.click('[data-st="2"]'); await pg.waitForTimeout(600); console.log('BACK TO ITEMS rows', await pg.evaluate(() => ST.sv.rows.length));
+for (const sh of [0,1,2,3,4]) { await pg.evaluate(() => { ST.sv = null; VIEWS.save(); }); await pg.click(`[data-shop="${sh}"]`); await pg.waitForTimeout(300); console.log('SHOP', sh, await pg.evaluate(() => ST.sv.rows.length + ' items, priced ' + ST.sv.rows.filter(r => r.price).length)); }
+await pg.setViewportSize({ width: 1440, height: 900 }); await pg.waitForTimeout(500); await pg.screenshot({ path: 'frtest-desktop.png' });
 await pg.screenshot({ path: 'frtest-result.png', fullPage: true });
 console.log('ERRORS', JSON.stringify(errs.slice(0, 20)));
 await b.close();
