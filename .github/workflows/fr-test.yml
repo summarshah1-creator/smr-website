@@ -1,0 +1,15 @@
+name: Test FR savings checker
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: pip install pillow && python3 .github/tools/frtest/receipt.py
+      - run: cd .github/tools/frtest && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - run: cd .github/tools/frtest && RECEIPT=$GITHUB_WORKSPACE/receipt.jpg node test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: frtest, path: ".github/tools/frtest/frtest-result.png" }
