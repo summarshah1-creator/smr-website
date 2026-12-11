@@ -951,6 +951,7 @@ const svNew=()=>({step:1,shop:-1,rows:[],trips:1,busy:'',err:''});
 const svP=n=>P.find(p=>p.name===n);
 const svCand=(t,n=24)=>{const w=norm(t).split(' ').filter(x=>x.length>1);if(!w.length)return[];return P.map(p=>[p,w.reduce((a,x)=>a+(p.k.includes(x)?(x.length>2?2:1):0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])};
 const svRow=(text,id,q=1,price='')=>({text,id,q,price,alts:[],src:id!=null?'list':'none'});
+const svJ=async(p,o)=>{try{return await SV_AI.json(p,o)}catch(e){if(e&&e.code==='rate_limited')throw e;return await SV_AI.json(p,o)}};
 const svCat=()=>P.map(p=>`${p.id}|${p.name}|${p.pcs||''}`).join('\n');
 const SV_RULES=`You help a UK takeaway or restaurant owner compare what they buy with FR Packaging's catalogue.
 Catalogue lines are: id|product name|pieces per case.
@@ -979,13 +980,13 @@ function svFromAI(list){
 }
 async function svAIMatch(rows){
  const todo=rows.filter(r=>r.id==null&&r.text);if(!todo.length||!SV_AI)return;
- const res=await SV_AI.json(`${SV_RULES}\n\nCatalogue:\n${svCat()}\n\nOwner's items, one per line:\n${todo.map(r=>r.text).join('\n')}`,{max:3000});
+ const res=await svJ(`${SV_RULES}\n\nCatalogue:\n${svCat()}\n\nOwner's items, one per line:\n${todo.map(r=>r.text).join('\n')}`,{max:4000});
  const got=svFromAI(res);
  todo.forEach((r,i)=>{const g=got[i];if(g){r.id=g.id;r.src=g.src;r.alts=g.alts;r.ask=g.ask;if(g.price&&!r.price)r.price=g.price}else r.src='source'});
 }
 async function svParse(text){
  const S=ST.sv;S.busy='Finding your products…';S.err='';VIEWS.save();
- try{const res=await SV_AI.json(`${SV_RULES}\n\nCatalogue:\n${svCat()}\n\nThe owner typed this list:\n${text}`,{max:3000});
+ try{const res=await svJ(`${SV_RULES}\n\nCatalogue:\n${svCat()}\n\nThe owner typed this list:\n${text}`,{max:4000});
   const got=svFromAI(res);if(!got.length)throw {message:'empty'};S.rows=S.rows.concat(got);S.draft='';
  }catch(e){S.err=e&&e.message==='empty'?'We couldn\'t find any items in that. Try one item per line, like "3 boxes fp10 £34".':'Sorry, the product finder isn\'t available right now. Add items one at a time below instead.'}
  S.busy='';VIEWS.save();
@@ -993,7 +994,7 @@ async function svParse(text){
 async function svReceipt(file){
  const S=ST.sv;S.busy='Reading your receipt…';S.err='';VIEWS.save();
  try{
-  const res=await SV_AI.json(`This is a photo of a receipt or invoice from a cash & carry or wholesaler, bought by a takeaway or restaurant. Read every product line on it, then match each to the catalogue.\n\n${SV_RULES}\n\nCatalogue:\n${svCat()}`,{images:[file],max:3500});
+  const res=await svJ(`This is a photo of a receipt or invoice from a cash & carry or wholesaler, bought by a takeaway or restaurant. Read every product line on it, then match each to the catalogue.\n\n${SV_RULES}\n\nCatalogue:\n${svCat()}`,{images:[file],max:4000});
   const got=svFromAI(res);if(!got.length)throw {message:'empty'};
   S.rows=S.rows.concat(got);S.step=2;
  }catch(e){S.err=e&&e.message==='empty'?'We couldn\'t read any items from that photo. Try a clearer, flat photo in good light, or type your list below.':'Sorry, the receipt reader isn\'t available right now. Type your list below instead.'}
