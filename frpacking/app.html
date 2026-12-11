@@ -964,6 +964,7 @@ For EACH item return an object:
  "qtyUnit": "case" if the quantity is in cases/boxes/packs, "piece" if it is in single items,
  "price": the price as a number in pounds, or null if none given,
  "priceUnit": "case", "piece" (each / per item) or "total" (the whole line), or null,
+ When a product comes in several sizes, use the price they pay to pick the likely size (e.g. KTC oil at about £35+ is the 20 litre).
  "question": one short question to ask the owner ONLY if you truly can't tell which product or size they mean, else null.
 Skip totals, VAT, deposits, delivery charges and anything that is not a product.
 Reply with a JSON array only.`;
