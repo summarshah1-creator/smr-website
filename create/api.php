@@ -258,9 +258,10 @@ if ($a === 'video') {
         $fail = function (string $m) use ($id) { cr_db()->prepare("UPDATE cr_items SET status='failed', err=?, done=? WHERE id=?")->execute([$m, now(), $id]); };
         $last = [0, []];
         foreach (CR_VID_IDS as $mid) {
-            $body = ['model' => $mid, 'input' => $input, 'store' => false,
-                'response_format' => ['type' => 'video', 'aspect_ratio' => $aspect, 'resolution' => $res, 'delivery' => 'uri'],
-                'generation_config' => ['video_config' => ['task' => $task]]];
+            // Same request shape as the video workflow that already worked on this key; the task setting only for references.
+            $body = ['model' => $mid, 'input' => $input,
+                'response_format' => ['type' => 'video', 'aspect_ratio' => $aspect, 'resolution' => $res, 'delivery' => 'uri']];
+            if ($task === 'reference_to_video') $body['generation_config'] = ['video_config' => ['task' => $task]];
             $last = cr_google('POST', 'https://generativelanguage.googleapis.com/v1beta/interactions', $body, 480);
             [$code, $j] = $last;
             if ($code === 404) continue;
