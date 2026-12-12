@@ -127,10 +127,11 @@ if ($a === 'list') {
 
 if ($a === 'settings') {
     if (isset($in['key'])) {
-        $k = trim((string) $in['key']);
+        $k = preg_replace('/[\s\x{200B}-\x{200D}\x{FEFF}"\']+/u', '', (string) $in['key']);   // spaces, line breaks, hidden characters, quotes
+        $k = preg_replace('/^(GEMINI_API_KEY|GOOGLE_API_KEY|API_KEY|key)[:=]/i', '', $k);
         if ($k === '') cr_set('key', '');
         else {
-            if (!preg_match('/^[A-Za-z0-9_\-]{20,80}$/', $k)) json_out(['error' => 'That doesn\'t look like a Gemini API key.'], 400);
+            if (strlen($k) < 20 || strlen($k) > 300) json_out(['error' => 'That key looks too short. Copy the whole key from AI Studio → Get API key.'], 400);
             $c = curl_init('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1');
             curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['x-goog-api-key: ' . $k]]);
             curl_exec($c); $code = (int) curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
