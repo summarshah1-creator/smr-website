@@ -1,0 +1,11 @@
+[
+ {
+  "name": "snw-doomsday-open",
+  "prompt": "Create a hyper-realistic professional food advertising photograph of a stacked smash burger floating in mid-air, exploded open, using the same composition and style as the first reference image (layout.jpg): top bun floating above, the layers separated with small gaps between them, bottom bun at the base, a few crumbs and bits flying, soft shadow under the burger. Vertical 4:5.\n\nThe burger, top to bottom:\n1. TOP BUN: black charcoal brioche bun covered in toasted sesame seeds, exactly like bun.jpg, slightly glossy, soft and fluffy. Its underside is spread thickly with the green sauce.\n2. GREEN SAUCE: creamy pale-green garlic parmesan herb sauce with fine flecks of chopped herbs, exactly like sauce.jpg, a few drips falling.\n3. SHREDDED LETTUCE: fine fresh crisp shredded iceberg lettuce.\n4. TWO BATTERED ONION RINGS: thick golden crispy battered onion rings, like onionring.jpg.\n5. TWO STRIPS OF LAMB BACON: glossy, crispy, dark red-brown caramelised strips, like bacon.jpg.\n6. CARAMELISED ONIONS: soft, sticky, deep golden-brown sliced onions.\n7. THREE SMASHED BEEF PATTIES, each separated by a small gap, with lacy crispy dark-brown edges, each topped with a slice of melted sweet chilli cheese (orange-yellow cheddar with visible red chilli flakes, like cheese.jpg) dripping and stretching in strings between the patties.\n8. BOTTOM BUN: matching black charcoal bun, cut side up, with green sauce spread on it.\n\nBACKGROUND: plain smooth deep royal purple studio backdrop (#3B1F6E to #170834), studio lighting, the burger casting a soft shadow on the backdrop.\n\nSTYLE: photorealistic, ultra-detailed, sharp focus on the food, appetising, natural colours, real textures, crisp highlights. NO text, NO logos, NO words, NO graphics anywhere in the image.",
+  "refs": ["refs/layout.jpg","refs/bun.jpg","refs/sauce.jpg","refs/cheese.jpg","refs/bacon.jpg","refs/onionring.jpg"],
+  "aspect": "4:5",
+  "size": "2K",
+  "model": "gemini-3-pro-image",
+  "count": 2
+ }
+]

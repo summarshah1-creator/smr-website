@@ -1,0 +1,14 @@
+{
+ "snw-desserts-real-3": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-desserts-real-3.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-desserts-real-3-2.png",
+   "text": []
+  }
+ ]
+}
