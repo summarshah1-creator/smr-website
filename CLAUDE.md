@@ -297,6 +297,11 @@ Owner: Summar (SMR Graphics / SMR Digital / SMR Plates, Luton). He edits the sit
 - To do later (owner 29 Nov): email verification on sign-up (a code sent to their email before the account is fully on).
 - Preview artifact "SMR Toolkit – preview" 62d75f0d-de2c-4f4a-b829-2d6d3e0a6394 (mock mode). Brand wordmark assets/brand/smr-toolkit(.svg/-dark.svg) from brand_wordmarks.py.
 
+## SMR AI Edge: Learning Lab (`/learn/`, owner 12 Dec; branch learning-lab, NOT live until he says "push")
+- His private AI learning app (handover "SMR Learn"; Drive › SMR Handover › SMR Library › SMR own brands › SMR › Learn). SMR Admin → Learning Lab (#learn, iframe of /learn/?embed=1) and its own Home Screen app. Full notes: learn/README.md.
+- Files: learn/app.html (Watch · Feed · Playbook · This week + Settings), engine.js + comps.js (explainer scenes, pure function of time), seed.json (checked starter content), assets/ (reusable library + manifest.json), index.php/api.php, demo-lib/learn.php (server). Render an MP4: `python3 .github/tools/learn/render.py v02 out.mp4`.
+- Owner rules: honest headlines only, no bait/urgency/hype (LL_BAIT + ll_copy_problems), money only from maker-verified prices, estimates labelled; everything paid OFF until he switches it on; own monthly cap (default £40, presets Lean/Standard/Full); keys pasted by him, stored encrypted; notifications max 2 a week, big things only. Research runs from demo-admin/cron.php (ll_tick). Laptop bridge endpoints (inbox/queue/widget) in learn/README.md. Preview artifact af46f1d7-e5b3-4043-980f-bb018e3464fb.
+
 ## MySirat (separate project)
 - MySirat (the owner's ad-free Muslim toolkit app, split from the Inspire FM toolbox) is its own project, not part of this site: its source, build and handover live on the branch `mysirat` (own history; never merge it into main). Read HANDOVER.md there. Its demo pack is added to this site with that branch's tools/make_smr_demo.py.
 

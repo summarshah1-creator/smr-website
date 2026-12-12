@@ -1,0 +1,1140 @@
+{
+ "version": 1,
+ "updated": "2026-12-12",
+ "rule": "Look in this library first. Only draw a new asset when nothing fits, then save it here with its manifest entry.",
+ "assets": [
+  {
+   "id": "bg/grid-dark",
+   "type": "background",
+   "name": "Fine grid, dark",
+   "file": "bg/grid-dark.svg",
+   "tags": [
+    "background"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "bg/luton-street",
+   "type": "background",
+   "name": "Luton high street at dusk",
+   "file": "bg/luton-street.svg",
+   "tags": [
+    "background",
+    "luton",
+    "takeaway"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "bg/news-desk",
+   "type": "background",
+   "name": "Breaking-news studio",
+   "file": "bg/news-desk.svg",
+   "tags": [
+    "background",
+    "news"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "bg/paper",
+   "type": "background",
+   "name": "Off-white paper (whiteboard, comic)",
+   "file": "bg/paper.svg",
+   "tags": [
+    "background",
+    "whiteboard",
+    "comic"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/before-after",
+   "type": "component",
+   "name": "Split screen with a sliding divider",
+   "file": "components/before-after.js",
+   "tags": [
+    "compare"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/captions",
+   "type": "component",
+   "name": "Caption bar: white on dark pill, two lines max, always on",
+   "file": "components/captions.js",
+   "tags": [
+    "captions"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/comic-panel",
+   "type": "component",
+   "name": "Comic strip panels with speech bubbles",
+   "file": "components/comic-panel.js",
+   "tags": [
+    "comic",
+    "story"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/end-card",
+   "type": "component",
+   "name": "\"What this means for SMR\" end card with one thing to try",
+   "file": "components/end-card.js",
+   "tags": [
+    "end-card"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/kinetic-text",
+   "type": "component",
+   "name": "Big words that slam in, one idea per screen",
+   "file": "components/kinetic-text.js",
+   "tags": [
+    "text"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/news-desk",
+   "type": "component",
+   "name": "Breaking-news desk with ticker and lower third",
+   "file": "components/news-desk.js",
+   "tags": [
+    "news"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/phone-frame",
+   "type": "component",
+   "name": "Phone with a screen that shows steps or a result",
+   "file": "components/phone-frame.js",
+   "tags": [
+    "device",
+    "demo"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/price-bar",
+   "type": "component",
+   "name": "Price-bar race: horizontal bars that grow to each price",
+   "file": "components/price-bar.js",
+   "tags": [
+    "price",
+    "compare"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/price-tag-battle",
+   "type": "component",
+   "name": "Two price tags swing in, the cheaper one wins",
+   "file": "components/price-tag-battle.js",
+   "tags": [
+    "price",
+    "compare",
+    "markup"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/source-badge",
+   "type": "component",
+   "name": "Source + confidence dot (green/amber/red) + date checked",
+   "file": "components/source-badge.js",
+   "tags": [
+    "source"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/takeaway-story",
+   "type": "component",
+   "name": "Luton takeaway scene: shop front, counter, customer and owner",
+   "file": "components/takeaway-story.js",
+   "tags": [
+    "luton",
+    "takeaway",
+    "story"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/transitions",
+   "type": "component",
+   "name": "Wipe, push and flash transitions between beats",
+   "file": "components/transitions.js",
+   "tags": [
+    "transition"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/whiteboard",
+   "type": "component",
+   "name": "Whiteboard doodle: lines draw on with a pen hand",
+   "file": "components/whiteboard.js",
+   "tags": [
+    "whiteboard"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/caveat-700",
+   "type": "font",
+   "name": "Caveat Bold (handwriting)",
+   "file": "fonts/caveat-latin-700-normal.woff2",
+   "tags": [
+    "font",
+    "caveat"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Caveat.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/manrope-400",
+   "type": "font",
+   "name": "Manrope Regular",
+   "file": "fonts/manrope-latin-400-normal.woff2",
+   "tags": [
+    "font",
+    "manrope"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Manrope.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/manrope-500",
+   "type": "font",
+   "name": "Manrope Medium",
+   "file": "fonts/manrope-latin-500-normal.woff2",
+   "tags": [
+    "font",
+    "manrope"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Manrope.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/manrope-700",
+   "type": "font",
+   "name": "Manrope Bold",
+   "file": "fonts/manrope-latin-700-normal.woff2",
+   "tags": [
+    "font",
+    "manrope"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Manrope.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/manrope-800",
+   "type": "font",
+   "name": "Manrope ExtraBold",
+   "file": "fonts/manrope-latin-800-normal.woff2",
+   "tags": [
+    "font",
+    "manrope"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Manrope.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/poppins-400",
+   "type": "font",
+   "name": "Poppins Regular",
+   "file": "fonts/poppins-latin-400-normal.woff2",
+   "tags": [
+    "font",
+    "poppins"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Poppins.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/poppins-600",
+   "type": "font",
+   "name": "Poppins SemiBold",
+   "file": "fonts/poppins-latin-600-normal.woff2",
+   "tags": [
+    "font",
+    "poppins"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Poppins.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/poppins-700",
+   "type": "font",
+   "name": "Poppins Bold",
+   "file": "fonts/poppins-latin-700-normal.woff2",
+   "tags": [
+    "font",
+    "poppins"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Poppins.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "font/poppins-800",
+   "type": "font",
+   "name": "Poppins ExtraBold",
+   "file": "fonts/poppins-latin-800-normal.woff2",
+   "tags": [
+    "font",
+    "poppins"
+   ],
+   "licence": "SIL Open Font License 1.1 (fonts/OFL-Poppins.txt), from the Fontsource package; free to use, embed and reuse",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/arrow-down",
+   "type": "icon",
+   "name": "Price down arrow",
+   "file": "icons/arrow-down.svg",
+   "tags": [
+    "price",
+    "cut"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/arrow-right",
+   "type": "icon",
+   "name": "Arrow right",
+   "file": "icons/arrow-right.svg",
+   "tags": [
+    "flow"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/arrow-up",
+   "type": "icon",
+   "name": "Price up arrow",
+   "file": "icons/arrow-up.svg",
+   "tags": [
+    "price",
+    "rise",
+    "warning"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/bell",
+   "type": "icon",
+   "name": "Notification",
+   "file": "icons/bell.svg",
+   "tags": [
+    "push"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/billboard",
+   "type": "icon",
+   "name": "Billboard (over-spec)",
+   "file": "icons/billboard.svg",
+   "tags": [
+    "resolution"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/box",
+   "type": "icon",
+   "name": "Parcel / bulk order",
+   "file": "icons/box.svg",
+   "tags": [
+    "batch"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/bulb",
+   "type": "icon",
+   "name": "Idea",
+   "file": "icons/bulb.svg",
+   "tags": [
+    "idea",
+    "try"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/bus",
+   "type": "icon",
+   "name": "Luton street: bus",
+   "file": "icons/bus.svg",
+   "tags": [
+    "luton",
+    "street"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/calendar",
+   "type": "icon",
+   "name": "Calendar / deadline",
+   "file": "icons/calendar.svg",
+   "tags": [
+    "time"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/car",
+   "type": "icon",
+   "name": "Car (Leagrave Road)",
+   "file": "icons/car.svg",
+   "tags": [
+    "luton",
+    "street"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/card",
+   "type": "icon",
+   "name": "Business card",
+   "file": "icons/card.svg",
+   "tags": [
+    "resolution",
+    "print"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/check",
+   "type": "icon",
+   "name": "Tick",
+   "file": "icons/check.svg",
+   "tags": [
+    "ok"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/chip",
+   "type": "icon",
+   "name": "AI model (generic)",
+   "file": "icons/chip.svg",
+   "tags": [
+    "model"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/clock",
+   "type": "icon",
+   "name": "Clock / date",
+   "file": "icons/clock.svg",
+   "tags": [
+    "time"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/code",
+   "type": "icon",
+   "name": "Coding agent",
+   "file": "icons/code.svg",
+   "tags": [
+    "coding",
+    "model"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/corner-shop",
+   "type": "icon",
+   "name": "Corner shop (small, dear)",
+   "file": "icons/corner-shop.svg",
+   "tags": [
+    "shop",
+    "markup"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/cross",
+   "type": "icon",
+   "name": "Cross",
+   "file": "icons/cross.svg",
+   "tags": [
+    "no"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/dollar",
+   "type": "icon",
+   "name": "$ sign",
+   "file": "icons/dollar.svg",
+   "tags": [
+    "money",
+    "price"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/dough",
+   "type": "icon",
+   "name": "Dough already rolled (caching)",
+   "file": "icons/dough.svg",
+   "tags": [
+    "caching"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/flask",
+   "type": "icon",
+   "name": "Try this / test",
+   "file": "icons/flask.svg",
+   "tags": [
+    "try"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/football",
+   "type": "icon",
+   "name": "Football",
+   "file": "icons/football.svg",
+   "tags": [
+    "luton",
+    "sport"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/gym",
+   "type": "icon",
+   "name": "Gym / unused membership",
+   "file": "icons/gym.svg",
+   "tags": [
+    "subscription"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/hand",
+   "type": "icon",
+   "name": "Whiteboard hand (pen)",
+   "file": "icons/hand.svg",
+   "tags": [
+    "whiteboard"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/image",
+   "type": "icon",
+   "name": "Picture model",
+   "file": "icons/image.svg",
+   "tags": [
+    "images",
+    "model"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/laptop",
+   "type": "icon",
+   "name": "Laptop",
+   "file": "icons/laptop.svg",
+   "tags": [
+    "device"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/league",
+   "type": "icon",
+   "name": "League table",
+   "file": "icons/league.svg",
+   "tags": [
+    "leaderboard"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/link",
+   "type": "icon",
+   "name": "Source link",
+   "file": "icons/link.svg",
+   "tags": [
+    "ui"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/list",
+   "type": "icon",
+   "name": "Price list / changelog",
+   "file": "icons/list.svg",
+   "tags": [
+    "changelog"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/mic",
+   "type": "icon",
+   "name": "Voice model",
+   "file": "icons/mic.svg",
+   "tags": [
+    "voice",
+    "model"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/moon",
+   "type": "icon",
+   "name": "Overnight / batch",
+   "file": "icons/moon.svg",
+   "tags": [
+    "batch",
+    "time"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/music",
+   "type": "icon",
+   "name": "Music model",
+   "file": "icons/music.svg",
+   "tags": [
+    "music",
+    "model"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/pause",
+   "type": "icon",
+   "name": "Pause",
+   "file": "icons/pause.svg",
+   "tags": [
+    "ui",
+    "audio"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/phone",
+   "type": "icon",
+   "name": "Phone",
+   "file": "icons/phone.svg",
+   "tags": [
+    "device"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/plane",
+   "type": "icon",
+   "name": "Luton airport plane",
+   "file": "icons/plane.svg",
+   "tags": [
+    "luton"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/play",
+   "type": "icon",
+   "name": "Play",
+   "file": "icons/play.svg",
+   "tags": [
+    "ui",
+    "audio"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/pound",
+   "type": "icon",
+   "name": "£ sign",
+   "file": "icons/pound.svg",
+   "tags": [
+    "money",
+    "price"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/price-tag",
+   "type": "icon",
+   "name": "Price tag",
+   "file": "icons/price-tag.svg",
+   "tags": [
+    "price"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/retake",
+   "type": "icon",
+   "name": "Retake / loop",
+   "file": "icons/retake.svg",
+   "tags": [
+    "retakes"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/save",
+   "type": "icon",
+   "name": "Save to playbook",
+   "file": "icons/save.svg",
+   "tags": [
+    "ui"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/share",
+   "type": "icon",
+   "name": "Share",
+   "file": "icons/share.svg",
+   "tags": [
+    "ui"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/speaker",
+   "type": "icon",
+   "name": "Speaker",
+   "file": "icons/speaker.svg",
+   "tags": [
+    "sound"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/streetlamp",
+   "type": "icon",
+   "name": "Luton street: lamp post",
+   "file": "icons/streetlamp.svg",
+   "tags": [
+    "luton",
+    "street"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/takeaway",
+   "type": "icon",
+   "name": "Takeaway shop front",
+   "file": "icons/takeaway.svg",
+   "tags": [
+    "luton",
+    "shop",
+    "food"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/trophy",
+   "type": "icon",
+   "name": "Leaderboard / top 3",
+   "file": "icons/trophy.svg",
+   "tags": [
+    "leaderboard"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/video",
+   "type": "icon",
+   "name": "Video model",
+   "file": "icons/video.svg",
+   "tags": [
+    "video",
+    "model"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/warehouse",
+   "type": "icon",
+   "name": "Warehouse (bulk, cheap)",
+   "file": "icons/warehouse.svg",
+   "tags": [
+    "shop",
+    "direct"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "icon/warning",
+   "type": "icon",
+   "name": "Warning",
+   "file": "icons/warning.svg",
+   "tags": [
+    "warning"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/base",
+   "type": "palette",
+   "name": "Palette: base",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "base"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/capability",
+   "type": "palette",
+   "name": "Palette: capability",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "capability"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/conf",
+   "type": "palette",
+   "name": "Palette: conf",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "conf"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/method",
+   "type": "palette",
+   "name": "Palette: method",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "method"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/model",
+   "type": "palette",
+   "name": "Palette: model",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "model"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/money",
+   "type": "palette",
+   "name": "Palette: money",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "money"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/price",
+   "type": "palette",
+   "name": "Palette: price",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "price"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "palette/warning",
+   "type": "palette",
+   "name": "Palette: warning",
+   "file": "palettes.json",
+   "tags": [
+    "colour",
+    "warning"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "sfx/sting-end",
+   "type": "sound",
+   "name": "End card chime",
+   "file": "sfx/sting-end.mp3",
+   "tags": [
+    "sound"
+   ],
+   "licence": "SMR own sound (synthesised in code, build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "sfx/sting-open",
+   "type": "sound",
+   "name": "Opening sting",
+   "file": "sfx/sting-open.mp3",
+   "tags": [
+    "sound"
+   ],
+   "licence": "SMR own sound (synthesised in code, build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "sfx/sting-price-drop",
+   "type": "sound",
+   "name": "Price drop",
+   "file": "sfx/sting-price-drop.mp3",
+   "tags": [
+    "sound"
+   ],
+   "licence": "SMR own sound (synthesised in code, build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "sfx/sting-warning",
+   "type": "sound",
+   "name": "Warning bump",
+   "file": "sfx/sting-warning.mp3",
+   "tags": [
+    "sound"
+   ],
+   "licence": "SMR own sound (synthesised in code, build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "sfx/tick",
+   "type": "sound",
+   "name": "Soft tick (text slam)",
+   "file": "sfx/tick.mp3",
+   "tags": [
+    "sound"
+   ],
+   "licence": "SMR own sound (synthesised in code, build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "comp/signpost",
+   "type": "component",
+   "name": "Plain signpost chip (\"Here's the cost\") when the value part starts",
+   "file": "engine.js",
+   "tags": [
+    "signpost",
+    "structure"
+   ],
+   "licence": "SMR own (code)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "css/fonts",
+   "type": "font",
+   "name": "Font faces for the whole library (Poppins, Manrope, Caveat)",
+   "file": "fonts.css",
+   "tags": [
+    "font"
+   ],
+   "licence": "SIL OFL 1.1",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "data/metaphors",
+   "type": "metaphor-bank",
+   "name": "Metaphor bank (grows as the writer adds new ones)",
+   "file": "metaphors.json",
+   "tags": [
+    "metaphor"
+   ],
+   "licence": "SMR own",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "rules/content",
+   "type": "rules",
+   "name": "Honesty and layout rules every script follows",
+   "file": "rules.json",
+   "tags": [
+    "rules"
+   ],
+   "licence": "SMR own",
+   "used_in": [],
+   "added": "2026-12-12"
+  }
+ ]
+}

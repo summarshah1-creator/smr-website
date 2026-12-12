@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Learning Lab render</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>html,body{margin:0;background:#0d0f13;overflow:hidden}#stage{position:relative;width:1080px;height:1920px}</style>
+</head><body><div id="stage"></div>
+<script src="assets/icons.js"></script><script src="engine.js"></script><script src="comps.js"></script>
+<script>
+/* Used by .github/tools/learn/render.py: loads one explainer and exposes window.LLP for frame-by-frame capture. */
+(function(){var q=new URLSearchParams(location.search),id=q.get('v')||'v02';
+ fetch(q.get('src')||'seed.json').then(function(r){return r.json()}).then(function(s){
+  var v=(s.videos||[]).filter(function(x){return x.id===id})[0]||s;
+  document.fonts.ready.then(function(){window.LLP=LL.play(document.getElementById('stage'),v,{capture:true,base:''});window.LLP_READY=true});
+ });})();
+</script></body></html>

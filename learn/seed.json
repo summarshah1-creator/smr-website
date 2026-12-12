@@ -1,0 +1,1478 @@
+{
+ "version": 1,
+ "checked": "12 Dec 2026",
+ "note": "Seed content for SMR AI Edge: Learning Lab. Every price is the maker's own listed price as checked on 12 Dec 2026 (research audit in Drive › SMR Handover › SMR Library › SMR own brands › SMR › Research). Re-check before posting again.",
+ "videos": [
+  {
+   "id": "v01",
+   "title": "Studio apps charge 1.3 to 2.8× the maker's price",
+   "tag": "price",
+   "conf": "official",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "checked": "12 Dec",
+   "style": "takeaway-story",
+   "cat": [
+    "Prices",
+    "Images",
+    "Video"
+   ],
+   "beats": [
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "kicker": "Prices",
+      "lines": [
+       "Studio apps charge",
+       "1.3 to 2.8× the maker's price"
+      ],
+      "hot": [
+       "1.3",
+       "2.8×"
+      ],
+      "icon": "price-tag"
+     },
+     "say": "Video studio apps resell the same AI models at one point three to two point eight times the maker's own price.",
+     "hi": [
+      "1.3",
+      "2.8"
+     ]
+    },
+    {
+     "comp": "takeaway-story",
+     "props": {
+      "title": "Where you buy it matters",
+      "left": {
+       "label": "Corner shop",
+       "icon": "corner-shop",
+       "price": "1.3 to 2.8×",
+       "note": "Studio apps reselling the same model"
+      },
+      "right": {
+       "label": "Costco",
+       "icon": "warehouse",
+       "price": "1×",
+       "note": "The maker's own API, your key",
+       "win": true
+      },
+      "moral": "Same model. Same picture. You just pay the middleman less."
+     },
+     "say": "Video studios resell Google and ByteDance models at one point three to two point eight times the maker's price. Your own key is the cash and carry down the road."
+    },
+    {
+     "comp": "price-bar",
+     "props": {
+      "title": "One 8-second 720p clip",
+      "unit": "Gemini Omni Flash, US$",
+      "bars": [
+       {
+        "label": "Studio app (2× markup)",
+        "usd": 1.12,
+        "note": "typical"
+       },
+       {
+        "label": "Your Gemini key",
+        "usd": 0.56,
+        "note": "$0.07 a second",
+        "win": true
+       }
+      ]
+     },
+     "say": "An eight second clip at 720p costs about fifty six cents on your own Gemini key. Through a studio, double that."
+    },
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "lines": [
+       "Check the price book",
+       "before you buy."
+      ],
+      "hot": [
+       "price",
+       "book"
+      ],
+      "icon": "list"
+     },
+     "say": "So before any new tool, check the maker's own price first. That's the Costco price."
+    }
+   ],
+   "end": {
+    "sowhat": "Every pound you overpay on a reseller is a pound off your margin.",
+    "tryThis": "Open SMR Create and make this week's Kaya matchday post on your own Gemini key, not a studio app.",
+    "biz": [
+     "SMR Marketing",
+     "SMR Graphics & Print"
+    ],
+    "source": "Source: ai.google.dev pricing, checked 12 Dec 2026"
+   },
+   "signpost": "Here's the cost"
+  },
+  {
+   "id": "v02",
+   "title": "Nano Banana 3: same picture, half the price at 1K",
+   "tag": "price",
+   "conf": "official",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "checked": "12 Dec",
+   "style": "price-tag-battle",
+   "cat": [
+    "Images",
+    "Prices"
+   ],
+   "beats": [
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "kicker": "Price drop",
+      "lines": [
+       "Nano Banana 3:",
+       "same picture,",
+       "half the price at 1K"
+      ],
+      "hot": [
+       "half"
+      ],
+      "icon": "image",
+      "size": 104
+     },
+     "say": "Nano Banana 3 makes the same quality pictures at about half Nano Banana 2's price at 1K.",
+     "hi": [
+      "half the price"
+     ],
+     "sfx": "sting-price-drop"
+    },
+    {
+     "comp": "price-tag-battle",
+     "props": {
+      "title": "One picture at 1K",
+      "left": {
+       "label": "Nano Banana 2",
+       "icon": "image",
+       "usd": 0.067
+      },
+      "right": {
+       "label": "Nano Banana 3",
+       "icon": "image",
+       "usd": 0.034,
+       "win": true
+      },
+      "verdict": "About half the price"
+     },
+     "say": "Nano Banana 2 costs six point seven cents a picture at 1K. Nano Banana 3 costs three point four. About half."
+    },
+    {
+     "comp": "takeaway-story",
+     "props": {
+      "title": "Think of it like this",
+      "left": {
+       "label": "Last year's menu",
+       "icon": "takeaway",
+       "price": "£5.30",
+       "note": "100 pictures, old model"
+      },
+      "right": {
+       "label": "New menu",
+       "icon": "takeaway",
+       "price": "£2.70",
+       "note": "100 pictures, Nano Banana 3",
+       "win": true
+      },
+      "moral": "Your supplier just halved the price of chips. Same chips."
+     },
+     "say": "It's like your supplier halving the price of chips overnight. A hundred social posts drop from about five pounds thirty to two seventy."
+    },
+    {
+     "comp": "price-bar",
+     "props": {
+      "title": "Nano Banana 3 by size",
+      "unit": "US$ a picture, Batch = half price",
+      "bars": [
+       {
+        "label": "1K",
+        "usd": 0.034,
+        "note": "social posts",
+        "win": true
+       },
+       {
+        "label": "2K",
+        "usd": 0.05,
+        "note": "enough for social"
+       },
+       {
+        "label": "4K",
+        "usd": 0.113,
+        "note": "print only"
+       }
+      ]
+     },
+     "say": "1K or 2K is plenty for social. Only go 4K for print. And Batch, if it can wait overnight, halves it again."
+    }
+   ],
+   "end": {
+    "sowhat": "Your picture costs just halved. Switch SMR Create's default to Nano Banana 3.",
+    "tryThis": "Remake one Smash N Wings menu picture on Nano Banana 3 at 1K and compare it with the old one.",
+    "biz": [
+     "SMR Graphics & Print",
+     "Smash N Wings"
+    ],
+    "source": "Source: ai.google.dev/gemini-api/docs/pricing, checked 12 Dec 2026"
+   },
+   "signpost": "Here's the cost",
+   "item": "i01"
+  },
+  {
+   "id": "v03",
+   "title": "4K costs 3× more than 1K, and phones can't show it",
+   "tag": "method",
+   "conf": "official",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "checked": "12 Dec",
+   "style": "before-after",
+   "cat": [
+    "Images",
+    "Prices"
+   ],
+   "beats": [
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "kicker": "Settings",
+      "lines": [
+       "4K costs 3× more than 1K.",
+       "Phones can't show it."
+      ],
+      "hot": [
+       "3×"
+      ],
+      "icon": "billboard",
+      "size": 100
+     },
+     "say": "A 4K picture costs about three times a 1K one, and a phone screen can't show the difference.",
+     "hi": [
+      "three times"
+     ]
+    },
+    {
+     "comp": "takeaway-story",
+     "props": {
+      "title": "Think of it like this",
+      "left": {
+       "label": "Billboard print",
+       "icon": "billboard",
+       "price": "4K",
+       "note": "For a business card?"
+      },
+      "right": {
+       "label": "Business card",
+       "icon": "card",
+       "price": "1K",
+       "note": "Right size for the job",
+       "win": true
+      },
+      "moral": "Like printing a business card at billboard quality: you pay for detail nobody sees."
+     },
+     "say": "It's like printing a business card at billboard quality. You pay for detail nobody can see."
+    },
+    {
+     "comp": "before-after",
+     "props": {
+      "title": "100 Instagram posts",
+      "before": {
+       "label": "4K",
+       "icon": "billboard",
+       "big": "$11.30",
+       "lines": [
+        "About £8.90",
+        "Phone shows 1080 pixels anyway"
+       ]
+      },
+      "after": {
+       "label": "1K",
+       "icon": "card",
+       "big": "$3.40",
+       "lines": [
+        "About £2.70",
+        "Looks the same on a phone"
+       ]
+      }
+     },
+     "say": "A hundred posts at 4K: about eleven dollars. At 1K: three forty. On a phone screen, nobody can tell."
+    },
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "lines": [
+       "4K for print.",
+       "1K for phones."
+      ],
+      "hot": [
+       "print",
+       "phones"
+      ]
+     },
+     "say": "Rule of thumb: 4K for print. 1K or 2K for phones."
+    }
+   ],
+   "end": {
+    "sowhat": "Set SMR Create to 1K by default and only switch to 4K for print jobs.",
+    "tryThis": "Next Sirat poster: make the social version at 1K and the print version at 4K. Compare the cost.",
+    "biz": [
+     "SMR Graphics & Print",
+     "Sirat"
+    ],
+    "source": "Source: Nano Banana 3 prices, ai.google.dev, checked 12 Dec 2026"
+   },
+   "signpost": "Here's the rule"
+  },
+  {
+   "id": "v04",
+   "title": "Correction: Seedance is about half price bought direct",
+   "tag": "warning",
+   "conf": "official",
+   "source": "BytePlus ModelArk pricing",
+   "url": "https://www.byteplus.com/en/product/modelark",
+   "checked": "12 Dec",
+   "style": "price-tag-battle",
+   "cat": [
+    "Video",
+    "Prices"
+   ],
+   "beats": [
+    {
+     "comp": "news-desk",
+     "props": {
+      "flag": "CORRECTION",
+      "icon": "video",
+      "headline": "Seedance is about 2× cheaper direct",
+      "strap": "The fal route we suggested was the corner shop",
+      "ticker": [
+       "BytePlus direct about $0.23 a second at 720p",
+       "fal about 2× that",
+       "$30 minimum top-up at BytePlus"
+      ]
+     },
+     "say": "Correction. We told you to buy Seedance through fal. That was the corner shop. BytePlus, the maker, is about half the price.",
+     "flash": true,
+     "sfx": "sting-warning"
+    },
+    {
+     "comp": "price-tag-battle",
+     "props": {
+      "title": "10 seconds of Seedance 2.5 at 720p",
+      "left": {
+       "label": "via fal",
+       "icon": "corner-shop",
+       "usd": 4.6
+      },
+      "right": {
+       "label": "BytePlus direct",
+       "icon": "warehouse",
+       "usd": 2.3,
+       "win": true
+      },
+      "verdict": "Buy direct, save about half"
+     },
+     "say": "Ten seconds at 720p: about two dollars thirty direct. Around four sixty through fal."
+    },
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "lines": [
+       "$30 minimum top-up.",
+       "Worth it if you use it."
+      ],
+      "hot": [
+       "$30"
+      ],
+      "icon": "card"
+     },
+     "say": "BytePlus wants a thirty dollar minimum top-up. Fine if you'll actually use it."
+    }
+   ],
+   "end": {
+    "sowhat": "Never trust a 'where to buy' line without the maker's own price next to it.",
+    "tryThis": "Add a BytePlus key to SMR Create only when you have a real video job that needs Seedance.",
+    "biz": [
+     "SMR Marketing"
+    ],
+    "source": "Source: BytePlus ModelArk and fal pricing, checked 12 Dec 2026"
+   },
+   "signpost": "Here are the numbers",
+   "item": "i03"
+  },
+  {
+   "id": "v05",
+   "title": "Gemini Flash doubles in price on 1 Jan: switch before then",
+   "tag": "warning",
+   "conf": "official",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "checked": "12 Dec",
+   "style": "news-desk",
+   "cat": [
+    "Prices",
+    "Coding"
+   ],
+   "beats": [
+    {
+     "comp": "news-desk",
+     "props": {
+      "flag": "PRICE RISE",
+      "icon": "warning",
+      "headline": "Gemini 3.8 Flash doubles on 1 January",
+      "strap": "Anything running on it costs twice as much from the new year",
+      "ticker": [
+       "Check what runs on Flash",
+       "Batch halves it again",
+       "Cached prompts cost about 5%"
+      ]
+     },
+     "say": "Heads up. Gemini 3.8 Flash doubles in price on the first of January.",
+     "sfx": "sting-warning"
+    },
+    {
+     "comp": "whiteboard",
+     "props": {
+      "title": "What to do this week",
+      "steps": [
+       {
+        "icon": "list",
+        "text": "List what uses Flash"
+       },
+       {
+        "icon": "moon",
+        "text": "Move non-urgent jobs to Batch"
+       },
+       {
+        "icon": "dough",
+        "text": "Cache long prompts"
+       }
+      ]
+     },
+     "say": "List what uses Flash. Move anything that can wait to Batch at half price. And cache long prompts, like keeping the dough already rolled."
+    }
+   ],
+   "end": {
+    "sowhat": "A price rise you know about early is just a to-do list.",
+    "tryThis": "Check SMR Create and the Toolkit for anything set to Flash before 1 January.",
+    "biz": [
+     "SMR Digital"
+    ],
+    "source": "Source: ai.google.dev pricing notice, checked 12 Dec 2026"
+   },
+   "signpost": "Here's what to do",
+   "item": "i02"
+  },
+  {
+   "id": "v06",
+   "title": "Batch jobs cost half price if they can wait overnight",
+   "tag": "method",
+   "conf": "official",
+   "source": "Google and Anthropic API pricing",
+   "url": "https://docs.claude.com/en/docs/about-claude/pricing",
+   "checked": "12 Dec",
+   "style": "whiteboard",
+   "cat": [
+    "Prices",
+    "Images",
+    "Coding"
+   ],
+   "beats": [
+    {
+     "comp": "takeaway-story",
+     "props": {
+      "title": "The cash and carry trick",
+      "left": {
+       "label": "Order now",
+       "icon": "clock",
+       "price": "Full price",
+       "note": "Answer in seconds"
+      },
+      "right": {
+       "label": "Order tonight",
+       "icon": "moon",
+       "price": "Half price",
+       "note": "Ready by morning",
+       "win": true
+      },
+      "moral": "Like ordering stock the night before: same goods, half the price."
+     },
+     "say": "Batch is ordering stock the night before. You wait a bit longer, you pay half."
+    },
+    {
+     "comp": "whiteboard",
+     "props": {
+      "title": "Good for Batch",
+      "steps": [
+       {
+        "icon": "image",
+        "text": "100 menu pictures"
+       },
+       {
+        "icon": "list",
+        "text": "Rewriting product lists"
+       },
+       {
+        "icon": "code",
+        "text": "Overnight reports"
+       }
+      ]
+     },
+     "say": "Perfect for a hundred menu pictures, rewriting product lists, or overnight reports. Not for a client sat in front of you."
+    }
+   ],
+   "end": {
+    "sowhat": "Anything that can wait till morning should go Batch.",
+    "tryThis": "Next time you remake a full takeaway menu, send all the pictures as one Batch job overnight.",
+    "biz": [
+     "SMR Digital",
+     "SMR Graphics & Print"
+    ],
+    "source": "Source: Gemini and Claude Batch pricing (50% off), checked 12 Dec 2026"
+   },
+   "signpost": "Here's how to use it"
+  },
+  {
+   "id": "v07",
+   "title": "Suno has no public API: use Lyria or Mureka",
+   "tag": "warning",
+   "conf": "official",
+   "source": "Suno terms; Mureka and Google pricing",
+   "url": "https://suno.com/pricing",
+   "checked": "12 Dec",
+   "style": "comic-panel",
+   "cat": [
+    "Music",
+    "Prices"
+   ],
+   "beats": [
+    {
+     "comp": "comic-panel",
+     "props": {
+      "panels": [
+       {
+        "cap": "The plan",
+        "icon": "music",
+        "say": "I'll plug Suno into my app!"
+       },
+       {
+        "cap": "The catch",
+        "icon": "warning",
+        "say": "Suno has no public API. 'Suno APIs' break their terms."
+       },
+       {
+        "cap": "The fix",
+        "icon": "check",
+        "say": "Mureka or Lyria, direct, by the song."
+       }
+      ]
+     },
+     "say": "Suno has no public API, and the third party Suno APIs break their terms. Use Mureka or Lyria instead."
+    },
+    {
+     "comp": "price-bar",
+     "props": {
+      "title": "One song via API",
+      "unit": "US$, maker's price",
+      "bars": [
+       {
+        "label": "Lyria 3.5 (Google)",
+        "usd": 0.08,
+        "win": true
+       },
+       {
+        "label": "Mureka V9.5",
+        "usd": 0.15,
+        "note": "closest to Suno"
+       }
+      ]
+     },
+     "say": "Lyria is about eight cents a song. Mureka, the closest to Suno, about fifteen."
+    }
+   ],
+   "end": {
+    "sowhat": "For music inside apps and videos, build on Lyria or Mureka, never a Suno back door.",
+    "tryThis": "Make a 15-second Kaya matchday backing track with Lyria and compare it with your current one.",
+    "biz": [
+     "SMR Marketing",
+     "SMR Digital"
+    ],
+    "source": "Source: suno.com, platform.mureka.ai, ai.google.dev, checked 12 Dec 2026"
+   },
+   "signpost": "Here's the cost",
+   "item": "i07"
+  },
+  {
+   "id": "v08",
+   "title": "Claude plan vs API key: what each one is for",
+   "tag": "method",
+   "conf": "official",
+   "source": "Anthropic pricing and terms",
+   "url": "https://docs.claude.com/en/docs/about-claude/pricing",
+   "checked": "12 Dec",
+   "style": "phone-frame",
+   "cat": [
+    "Coding",
+    "Prices"
+   ],
+   "beats": [
+    {
+     "comp": "before-after",
+     "props": {
+      "title": "Two different tools",
+      "before": {
+       "label": "Your Claude plan",
+       "icon": "laptop",
+       "big": "You",
+       "lines": [
+        "Chats, Claude Code, your own work",
+        "Can't power app features"
+       ]
+      },
+      "after": {
+       "label": "The API key",
+       "icon": "code",
+       "big": "Your apps",
+       "lines": [
+        "Learning Lab, Proofs, Toolkit",
+        "Pay per use, capped"
+       ]
+      }
+     },
+     "say": "Your Claude plan is for you: chats, Claude Code, your own builds. The API key is for your apps. The terms say app features must use API keys."
+    },
+    {
+     "comp": "price-bar",
+     "props": {
+      "title": "API price per million tokens (out)",
+      "unit": "US$",
+      "bars": [
+       {
+        "label": "Haiku 5.5",
+        "usd": 0.5,
+        "note": "sorting, filtering",
+        "win": true
+       },
+       {
+        "label": "Sonnet 5.5",
+        "usd": 10,
+        "note": "writing, reasoning"
+       },
+       {
+        "label": "Opus 5.5",
+        "usd": 20,
+        "note": "hard problems"
+       }
+      ]
+     },
+     "say": "Use Haiku for cheap sorting, Sonnet for writing, Opus only for the hard stuff."
+    }
+   ],
+   "end": {
+    "sowhat": "Plan for building, API for running. Never put a plan login inside an app.",
+    "tryThis": "Check every SMR app uses an API key with a monthly cap, not your plan.",
+    "biz": [
+     "SMR Digital"
+    ],
+    "source": "Source: docs.claude.com pricing, checked 12 Dec 2026"
+   },
+   "signpost": "Here's which to use",
+   "item": "i09"
+  },
+  {
+   "id": "v09",
+   "title": "Best AI money fit for SMR: a commission-rescue add-on (estimate)",
+   "tag": "money",
+   "conf": "leaderboard",
+   "source": "SMR research: AI opportunities by industry",
+   "url": "",
+   "checked": "12 Dec",
+   "style": "kinetic-text",
+   "cat": [
+    "Money"
+   ],
+   "beats": [
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "kicker": "Money idea · SMR research estimate",
+      "lines": [
+       "Best fit for SMR:",
+       "a commission-rescue add-on"
+      ],
+      "hot": [
+       "commission-rescue"
+      ],
+      "icon": "pound",
+      "size": 96
+     },
+     "say": "From our research, the best AI money idea for SMR is a commission rescue add-on for the takeaways you already work with. These are estimates, not promises."
+    },
+    {
+     "comp": "whiteboard",
+     "props": {
+      "title": "Commission rescue pack",
+      "steps": [
+       {
+        "icon": "phone",
+        "text": "Own ordering app, 0%"
+       },
+       {
+        "icon": "image",
+        "text": "AI menu restyle from real photos"
+       },
+       {
+        "icon": "list",
+        "text": "Monthly 'money kept' report"
+       }
+      ]
+     },
+     "say": "Their own ordering app at zero percent, an AI menu restyle from their real photos, and a monthly money kept report."
+    },
+    {
+     "comp": "kinetic-text",
+     "props": {
+      "lines": [
+       "AI cuts your cost.",
+       "Not their price."
+      ],
+      "hot": [
+       "your",
+       "their"
+      ]
+     },
+     "say": "AI cuts your cost, not the client's price. Charge normal UK rates."
+    }
+   ],
+   "end": {
+    "sowhat": "You already have the app and the clients. AI just makes the add-ons cheap to deliver.",
+    "tryThis": "Offer Flava Box the menu restyle as the free extra on their ordering app pitch.",
+    "biz": [
+     "SMR Digital",
+     "SMR Direct"
+    ],
+    "source": "Source: SMR research report 'AI opportunities by industry', 12 Dec 2026"
+   },
+   "signpost": "Here's how to sell it"
+  },
+  {
+   "id": "v10",
+   "title": "Approve the still first, then animate: max two retakes",
+   "tag": "method",
+   "conf": "leaderboard",
+   "source": "SMR research: AI stacks for small operators",
+   "url": "",
+   "checked": "12 Dec",
+   "style": "whiteboard",
+   "cat": [
+    "Video",
+    "Images",
+    "Prices"
+   ],
+   "beats": [
+    {
+     "comp": "comic-panel",
+     "props": {
+      "panels": [
+       {
+        "cap": "Take 1",
+        "icon": "video",
+        "say": "8 seconds at 720p: about 56 cents."
+       },
+       {
+        "cap": "Take 7",
+        "icon": "retake",
+        "say": "Every retake costs the same again."
+       },
+       {
+        "cap": "Total",
+        "icon": "warning",
+        "say": "7 takes: about $3.90 for one clip."
+       }
+      ]
+     },
+     "say": "An eight second clip at 720p costs about fifty six cents, and every retake costs that again. Seven takes is about three dollars ninety for one clip."
+    },
+    {
+     "comp": "whiteboard",
+     "props": {
+      "title": "The operator's rule",
+      "steps": [
+       {
+        "icon": "image",
+        "text": "Approve the still first"
+       },
+       {
+        "icon": "video",
+        "text": "Then animate it"
+       },
+       {
+        "icon": "retake",
+        "text": "Two retakes, then stop"
+       }
+      ]
+     },
+     "say": "Approve the still first, it costs pennies. Then animate it. Two retakes maximum, then change the plan, not the dice."
+    }
+   ],
+   "end": {
+    "sowhat": "Every client video gets a still sign-off before you spend on motion.",
+    "tryThis": "Next promo video: send the client the still on a Proofs link before you make any motion.",
+    "biz": [
+     "SMR Marketing",
+     "SMR Graphics & Print"
+    ],
+    "source": "Source: SMR research 'AI stacks for small operators', 12 Dec 2026"
+   },
+   "signpost": "Here's the rule"
+  }
+ ],
+ "items": [
+  {
+   "id": "i01",
+   "title": "Nano Banana 3 is about half Nano Banana 2's price",
+   "tag": "price",
+   "cat": [
+    "Images",
+    "Prices"
+   ],
+   "conf": "official",
+   "icon": "image",
+   "video": "v02",
+   "lines": [
+    "$0.034 a picture at 1K (about 2.7p), $0.05 at 2K, $0.113 at 4K.",
+    "Nano Banana 2 was $0.067 at 1K: double.",
+    "Batch halves it again for jobs that can wait."
+   ],
+   "saves": "Saves about £2.60 per 100 posts",
+   "metaphor": "Your supplier halved the price of chips. Same chips.",
+   "parallel": "Like a print shop moving to a cheaper paper stock that looks the same.",
+   "replicate": {
+    "biz": "SMR Graphics & Print",
+    "steps": [
+     "Switch SMR Create's default to Nano Banana 3",
+     "Remake one menu picture at 1K and compare",
+     "Use 2K for social, 4K only for print"
+    ]
+   },
+   "community": "Most testers say text in pictures is cleaner than Nano Banana 2; a few say faces drift on busy scenes.",
+   "source": "ai.google.dev/gemini-api/docs/pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "checked": "12 Dec 2026",
+   "try": {
+    "kind": "create",
+    "label": "Open in SMR Create",
+    "model": "nb3"
+   },
+   "check": {
+    "q": "What does Nano Banana 3 cost per picture at 1K?",
+    "opts": [
+     "About $0.034 (about 2.7p)",
+     "About $0.067 (about 5.3p)",
+     "About $0.34 (about 27p)"
+    ],
+    "a": 0
+   }
+  },
+  {
+   "id": "i02",
+   "title": "Gemini 3.8 Flash doubles in price on 1 January",
+   "tag": "warning",
+   "cat": [
+    "Prices",
+    "Coding"
+   ],
+   "conf": "official",
+   "icon": "warning",
+   "video": "v05",
+   "lines": [
+    "Anything running on Flash costs twice as much from 1 Jan 2027.",
+    "Batch (half price) and cached prompts (about 5%) soften it.",
+    "Check SMR Create and the Toolkit settings now."
+   ],
+   "saves": "Avoids a surprise bill",
+   "metaphor": "Your gas supplier wrote to say the price doubles next month.",
+   "parallel": "Like a takeaway locking in oil prices before a rise.",
+   "replicate": {
+    "biz": "SMR Digital",
+    "steps": [
+     "List every app setting that uses Flash",
+     "Move overnight jobs to Batch",
+     "Re-check costs the first week of January"
+    ]
+   },
+   "community": "",
+   "source": "ai.google.dev pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "checked": "12 Dec 2026",
+   "deadline": "2027-01-01",
+   "check": {
+    "q": "What happens to Gemini 3.8 Flash on 1 January?",
+    "opts": [
+     "It's switched off",
+     "Its price doubles",
+     "It becomes free"
+    ],
+    "a": 1
+   }
+  },
+  {
+   "id": "i03",
+   "title": "Seedance 2.5: BytePlus direct is about half fal's price",
+   "tag": "price",
+   "cat": [
+    "Video",
+    "Prices"
+   ],
+   "conf": "official",
+   "icon": "video",
+   "video": "v04",
+   "lines": [
+    "About $0.23 a second at 720p via BytePlus ModelArk.",
+    "fal charges roughly twice that.",
+    "BytePlus needs a $30 minimum top-up."
+   ],
+   "saves": "Saves about £1.80 per 10-second clip",
+   "metaphor": "Corner shop vs Costco: same can, different price.",
+   "parallel": "Like buying packaging from FR Packaging direct instead of a reseller.",
+   "replicate": {
+    "biz": "SMR Marketing",
+    "steps": [
+     "Only add a BytePlus key when a real video job needs it",
+     "Compare with Gemini Omni first",
+     "Log cost per kept clip in the Playbook"
+    ]
+   },
+   "community": "People rate its motion highly for product shots; hands and text still wobble.",
+   "source": "byteplus.com ModelArk pricing",
+   "url": "https://www.byteplus.com/en/product/modelark",
+   "checked": "12 Dec 2026",
+   "try": {
+    "kind": "maker",
+    "label": "Open BytePlus console",
+    "url": "https://console.byteplus.com"
+   },
+   "check": {
+    "q": "Cheapest way to buy Seedance 2.5?",
+    "opts": [
+     "Through fal",
+     "BytePlus direct",
+     "Through a studio app"
+    ],
+    "a": 1
+   }
+  },
+  {
+   "id": "i04",
+   "title": "Kling: fal is cheaper than Kling's own API here",
+   "tag": "price",
+   "cat": [
+    "Video",
+    "Prices"
+   ],
+   "conf": "official",
+   "icon": "video",
+   "lines": [
+    "$0.157 a second via fal, no minimum.",
+    "Kling's own API needs a $700 pack that expires after 180 days.",
+    "So for small jobs, fal wins this one."
+   ],
+   "saves": "No £550 upfront",
+   "metaphor": "A gym membership you won't use vs paying per visit.",
+   "parallel": "Like renting a van for a day instead of buying one for one job.",
+   "replicate": {
+    "biz": "SMR Marketing",
+    "steps": [
+     "Use Kling via fal only for clips it does best",
+     "Never buy packs that expire",
+     "Note the cost per kept clip"
+    ]
+   },
+   "community": "",
+   "source": "fal.ai pricing; Kling developer pricing",
+   "url": "https://fal.ai/pricing",
+   "checked": "12 Dec 2026"
+  },
+  {
+   "id": "i05",
+   "title": "remove.bg closed its self-serve API on 1 Dec",
+   "tag": "warning",
+   "cat": [
+    "Images"
+   ],
+   "conf": "official",
+   "icon": "warning",
+   "lines": [
+    "Cut-outs now cost about $0.01 through Recraft or Ideogram.",
+    "Anything still pointing at remove.bg will fail.",
+    "Check the logo and menu tools."
+   ],
+   "saves": "",
+   "metaphor": "Your usual wholesaler shut its trade counter.",
+   "parallel": "Like a supplier going trade-only: find the next cash and carry.",
+   "replicate": {
+    "biz": "SMR Graphics & Print",
+    "steps": [
+     "Search the code for remove.bg",
+     "Switch cut-outs to Recraft",
+     "Test on three client logos"
+    ]
+   },
+   "community": "",
+   "source": "remove.bg announcement; recraft.ai pricing",
+   "url": "https://www.recraft.ai/pricing",
+   "checked": "12 Dec 2026"
+  },
+  {
+   "id": "i06",
+   "title": "The Sora 2 API shut on 24 September",
+   "tag": "warning",
+   "cat": [
+    "Video"
+   ],
+   "conf": "official",
+   "icon": "warning",
+   "lines": [
+    "OpenAI's video API is gone.",
+    "Use Gemini Omni, Seedance or Kling instead.",
+    "Old tutorials still mention it: ignore them."
+   ],
+   "saves": "",
+   "metaphor": "A supplier that closed down: old menus still list them.",
+   "parallel": "Like a discontinued print product still on old price lists.",
+   "replicate": {
+    "biz": "SMR Marketing",
+    "steps": [
+     "Ignore Sora tutorials",
+     "Default to Gemini Omni Flash 720p",
+     "Keep Seedance for product shots"
+    ]
+   },
+   "community": "",
+   "source": "OpenAI release notes",
+   "url": "https://platform.openai.com/docs/changelog",
+   "checked": "12 Dec 2026"
+  },
+  {
+   "id": "i07",
+   "title": "Lyria 3.5: about 8 cents a song",
+   "tag": "model",
+   "cat": [
+    "Music",
+    "Prices"
+   ],
+   "conf": "official",
+   "icon": "music",
+   "video": "v07",
+   "lines": [
+    "Google's music model, on your Gemini key.",
+    "About $0.08 a song (about 6p).",
+    "Mureka V9.5 is the closest to Suno at about $0.15."
+   ],
+   "saves": "",
+   "metaphor": "A house band that plays any song for 6p.",
+   "parallel": "Like making your own sauce instead of buying branded.",
+   "replicate": {
+    "biz": "Kaya Lounge (SMR Marketing)",
+    "steps": [
+     "Make a 15-second matchday track",
+     "Use the same track for a week",
+     "Swap it in the matchday studio"
+    ]
+   },
+   "community": "Good for backing tracks; vocals are weaker than Suno.",
+   "source": "ai.google.dev pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "checked": "12 Dec 2026",
+   "try": {
+    "kind": "maker",
+    "label": "Open Google AI Studio",
+    "url": "https://aistudio.google.com"
+   },
+   "check": {
+    "q": "Can you plug Suno into your own app?",
+    "opts": [
+     "Yes, through its API",
+     "No, it has no public API: use Lyria or Mureka",
+     "Only on the Pro plan"
+    ],
+    "a": 1
+   }
+  },
+  {
+   "id": "i08",
+   "title": "OmniHuman 2.0 lip-sync: $0.07 a second direct",
+   "tag": "capability",
+   "cat": [
+    "Video",
+    "Voice"
+   ],
+   "conf": "official",
+   "icon": "mic",
+   "lines": [
+    "Talking-head video from a still and a voice clip.",
+    "BytePlus direct, $0.07 a second.",
+    "HeyGen's minimum is $5; Hedra needs a paid plan."
+   ],
+   "saves": "",
+   "metaphor": "A presenter who never needs a second take.",
+   "parallel": "Like a shop's recorded welcome message, but on video.",
+   "replicate": {
+    "biz": "SMR Marketing",
+    "steps": [
+     "Make one 15-second explainer for a client",
+     "Use your ElevenLabs voice",
+     "Sign-off on Proofs before posting"
+    ]
+   },
+   "community": "Lips are good; hands and backgrounds can look stiff.",
+   "source": "BytePlus ModelArk pricing",
+   "url": "https://www.byteplus.com/en/product/modelark",
+   "checked": "12 Dec 2026"
+  },
+  {
+   "id": "i09",
+   "title": "Claude API: Haiku for sorting, Sonnet for writing",
+   "tag": "method",
+   "cat": [
+    "Coding",
+    "Prices"
+   ],
+   "conf": "official",
+   "icon": "code",
+   "video": "v08",
+   "lines": [
+    "Haiku 5.5: $0.10 in / $0.50 out per million tokens.",
+    "Sonnet 5.5: $2 / $10. Opus 5.5: $4 / $20.",
+    "Batch half price; cached input about 5%."
+   ],
+   "saves": "",
+   "metaphor": "Use the apprentice for sorting stock, the head chef for the menu.",
+   "parallel": "Like a takeaway using a junior for prep and the chef for the grill.",
+   "replicate": {
+    "biz": "SMR Digital",
+    "steps": [
+     "Check each app's model choice",
+     "Move sorting jobs to Haiku",
+     "Turn on prompt caching for long prompts"
+    ]
+   },
+   "community": "",
+   "source": "docs.claude.com pricing",
+   "url": "https://docs.claude.com/en/docs/about-claude/pricing",
+   "checked": "12 Dec 2026",
+   "check": {
+    "q": "Which Claude model for cheap sorting and filtering?",
+    "opts": [
+     "Opus 5.5",
+     "Sonnet 5.5",
+     "Haiku 5.5"
+    ],
+    "a": 2
+   }
+  },
+  {
+   "id": "i10",
+   "title": "AI front desk add-on: £60 to £150 a month (SMR research estimate)",
+   "tag": "money",
+   "cat": [
+    "Money",
+    "Voice"
+   ],
+   "conf": "leaderboard",
+   "icon": "phone",
+   "lines": [
+    "Phone overflow plus WhatsApp replies for busy takeaways and salons.",
+    "£150 to £300 setup, £60 to £150 a month (research estimate, not tested yet).",
+    "Pilot it on one real client first."
+   ],
+   "saves": "",
+   "metaphor": "A part-timer who only answers when you're slammed.",
+   "parallel": "Like hiring a Friday-night phone person, but for every rush.",
+   "replicate": {
+    "biz": "Smash N Wings",
+    "steps": [
+     "Pilot it at Smash N Wings first",
+     "Log missed calls before and after",
+     "Use the numbers to sell it"
+    ]
+   },
+   "community": "",
+   "source": "SMR research: AI opportunities by industry",
+   "url": "",
+   "checked": "12 Dec 2026"
+  },
+  {
+   "id": "i11",
+   "title": "National Lottery Awards for All: £1,500 to £8,000 grants for community work (minor for now)",
+   "tag": "money",
+   "cat": [
+    "Money"
+   ],
+   "conf": "official",
+   "icon": "pound",
+   "lines": [
+    "Community campaigns can be grant-funded.",
+    "Charities and community groups apply; you deliver the campaign.",
+    "Rolling programme: check the current dates."
+   ],
+   "saves": "",
+   "metaphor": "Someone else pays for the sign; you paint it.",
+   "parallel": "Like Let's Eat Together, but funded.",
+   "replicate": {
+    "biz": "SMR Digital for charities",
+    "steps": [
+     "Pick one charity client",
+     "Help them apply for a campaign",
+     "Deliver the site and posts as the funded work"
+    ]
+   },
+   "community": "",
+   "source": "tnlcommunityfund.org.uk",
+   "url": "https://www.tnlcommunityfund.org.uk/funding/programmes/national-lottery-awards-for-all-england",
+   "checked": "12 Dec 2026"
+  },
+  {
+   "id": "i12",
+   "title": "Cost per finished product: 22 jobs priced",
+   "tag": "method",
+   "cat": [
+    "Prices",
+    "Money"
+   ],
+   "conf": "official",
+   "icon": "list",
+   "lines": [
+    "The price book's 'Cost per product' tab lists 22 jobs.",
+    "Each has a good-enough cost and a top-tier cost.",
+    "Most of your work only needs good-enough."
+   ],
+   "saves": "",
+   "metaphor": "Knowing your food cost per burger, not per delivery.",
+   "parallel": "Like a menu costing sheet for every dish.",
+   "replicate": {
+    "biz": "SMR Studios",
+    "steps": [
+     "Open the price book",
+     "Pick your 3 most common jobs",
+     "Quote with the good-enough cost plus normal margin"
+    ]
+   },
+   "community": "",
+   "source": "SMR AI price book (Claude sheet)",
+   "url": "",
+   "checked": "12 Dec 2026"
+  }
+ ],
+ "playbook": [
+  {
+   "id": "p01",
+   "title": "Social post picture, cheap and sharp",
+   "group": "Images",
+   "steps": [
+    "Write the brief in SMR Create",
+    "Nano Banana 3 at 1K, 4:5",
+    "Add text in the edit, never in the AI picture"
+   ],
+   "settings": "Nano Banana 3 · 1K · 4:5 · no text in prompt",
+   "costPerKept": "about 3p",
+   "lastTested": "2026-12-12",
+   "notes": "Text baked into AI pictures needs retakes; add it after."
+  },
+  {
+   "id": "p02",
+   "title": "Promo clip from an approved still",
+   "group": "Video",
+   "steps": [
+    "Make and approve the still first",
+    "Gemini Omni Flash, start frame, 720p, audio off for drafts",
+    "Max two retakes"
+   ],
+   "settings": "Gemini Omni 1.2 Flash · 720p · 8 s",
+   "costPerKept": "about 45p",
+   "lastTested": "2026-12-12",
+   "notes": ""
+  },
+  {
+   "id": "p03",
+   "title": "Overnight Batch for menus",
+   "group": "Images",
+   "steps": [
+    "Collect all dish photos",
+    "Send as one Batch job before bed",
+    "Check results in the morning"
+   ],
+   "settings": "Batch · Nano Banana 3 · 1K",
+   "costPerKept": "about 1.5p a picture",
+   "lastTested": "2026-10-01",
+   "notes": "Old test: due again."
+  },
+  {
+   "id": "p04",
+   "title": "Matchday backing track",
+   "group": "Music",
+   "steps": [
+    "Lyria, 15 seconds, upbeat",
+    "Reuse for a week",
+    "Fade the last 1.5 s"
+   ],
+   "settings": "Lyria 3.5 · 15 s",
+   "costPerKept": "about 6p",
+   "lastTested": "2026-12-12",
+   "notes": ""
+  },
+  {
+   "id": "p05",
+   "title": "Cut-out a client logo",
+   "group": "Images",
+   "steps": [
+    "Upload the logo to Recraft",
+    "Remove background",
+    "Vectorise if it's going to print"
+   ],
+   "settings": "Recraft · background removal",
+   "costPerKept": "about 1p",
+   "lastTested": "2026-09-20",
+   "notes": "remove.bg API closed 1 Dec: don't use it."
+  }
+ ],
+ "week": {
+  "test": {
+   "title": "This week's test: Nano Banana 3 vs 2",
+   "minutes": 60,
+   "steps": [
+    "Pick one real job (a Smash N Wings menu picture)",
+    "Make it on Nano Banana 2 at 1K",
+    "Make the same on Nano Banana 3 at 1K",
+    "Compare quality side by side",
+    "Note the cost of each in SMR Create",
+    "Save the winner's settings to the Playbook"
+   ]
+  },
+  "stack": [
+   {
+    "name": "Claude plan",
+    "what": "Building and chats",
+    "status": "keep"
+   },
+   {
+    "name": "Claude API",
+    "what": "App features (Proofs, Learning Lab)",
+    "status": "keep",
+    "note": "Capped per app"
+   },
+   {
+    "name": "Gemini API (your key)",
+    "what": "Pictures, video, music",
+    "status": "switch",
+    "note": "Make Nano Banana 3 the default"
+   },
+   {
+    "name": "ElevenLabs",
+    "what": "Voices",
+    "status": "keep",
+    "note": "Check your API tier when you make the voice"
+   },
+   {
+    "name": "fal (Seedance)",
+    "what": "Video",
+    "status": "drop",
+    "note": "BytePlus direct is about half"
+   }
+  ],
+  "recap": "v01"
+ },
+ "metaphors": [
+  {
+   "id": "m01",
+   "idea": "Reseller markup",
+   "metaphor": "Buying Coke from the corner shop when Costco is down the road",
+   "used": [
+    "v01",
+    "v04"
+   ]
+  },
+  {
+   "id": "m02",
+   "idea": "Over-spec resolution",
+   "metaphor": "Printing a business card at billboard quality",
+   "used": [
+    "v03"
+   ]
+  },
+  {
+   "id": "m03",
+   "idea": "Credits that expire",
+   "metaphor": "A gym membership you don't use",
+   "used": [
+    "i04"
+   ]
+  },
+  {
+   "id": "m04",
+   "idea": "Batch API at half price",
+   "metaphor": "Ordering stock the night before",
+   "used": [
+    "v06"
+   ]
+  },
+  {
+   "id": "m05",
+   "idea": "Prompt caching",
+   "metaphor": "Keeping the dough already rolled",
+   "used": [
+    "v05"
+   ]
+  },
+  {
+   "id": "m06",
+   "idea": "Leaderboards",
+   "metaphor": "The league table, not the pundit's opinion",
+   "used": []
+  },
+  {
+   "id": "m07",
+   "idea": "Changelogs",
+   "metaphor": "The supplier's price list, read before anyone else does",
+   "used": []
+  },
+  {
+   "id": "m08",
+   "idea": "Price drop",
+   "metaphor": "Your supplier halving the price of chips overnight",
+   "used": [
+    "v02"
+   ]
+  },
+  {
+   "id": "m09",
+   "idea": "Model shut down",
+   "metaphor": "A supplier that closed: old menus still list them",
+   "used": [
+    "i06"
+   ]
+  },
+  {
+   "id": "m10",
+   "idea": "Cheap model for simple jobs",
+   "metaphor": "The apprentice sorts the stock, the head chef does the menu",
+   "used": [
+    "i09"
+   ]
+  }
+ ],
+ "socials": {
+  "week": "",
+  "items": [],
+  "note": "Filled by the weekly 'Learning Lab socials read' on your laptop."
+ },
+ "rules": {
+  "honesty": "No engagement bait: no clickbait, fake urgency, curiosity gaps, exaggeration, 'you won't believe', FOMO or watch-time tricks. The first 3 s is an honest headline that states the real point and its real value. Money and client claims use checked £ figures from verified prices; estimates are labelled as estimates; minor items say so plainly. The metaphor visual can be playful, the claim never overstates. Plain signposting ('Here's the cost', 'Here's how to use it'), no re-hooks. Same rule for card titles, notifications and the Sunday recap.",
+  "video": "First 3 s: honest headline as big on-screen text plus the metaphor visual (works muted). Context by 8–10 s, then the value, plain signposts, 45–75 s, one idea per video, captions always on.",
+  "layout": "Same card shapes everywhere; novelty from animation and the style rotation, never from layout changes. Bold, skimmable lines, short bullets.",
+  "feed": "Finishable: Today's one thing first, then the rest, then 'You're caught up'. Morning drop plus an optional small evening catch-up.",
+  "recall": "Quick check 2 days and 7 days after something is saved or watched; 'Did you try it?' after Replicate-it items; answers feed the Playbook."
+ }
+}

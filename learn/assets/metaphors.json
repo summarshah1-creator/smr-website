@@ -1,0 +1,83 @@
+{
+ "updated": "2026-12-12",
+ "rule": "Reuse a metaphor from here when it fits; add new ones (the writer saves them in the learn_metaphors table and they're backed up here).",
+ "metaphors": [
+  {
+   "id": "m01",
+   "idea": "Reseller markup",
+   "metaphor": "Buying Coke from the corner shop when Costco is down the road",
+   "used": [
+    "v01",
+    "v04"
+   ]
+  },
+  {
+   "id": "m02",
+   "idea": "Over-spec resolution",
+   "metaphor": "Printing a business card at billboard quality",
+   "used": [
+    "v03"
+   ]
+  },
+  {
+   "id": "m03",
+   "idea": "Credits that expire",
+   "metaphor": "A gym membership you don't use",
+   "used": [
+    "i04"
+   ]
+  },
+  {
+   "id": "m04",
+   "idea": "Batch API at half price",
+   "metaphor": "Ordering stock the night before",
+   "used": [
+    "v06"
+   ]
+  },
+  {
+   "id": "m05",
+   "idea": "Prompt caching",
+   "metaphor": "Keeping the dough already rolled",
+   "used": [
+    "v05"
+   ]
+  },
+  {
+   "id": "m06",
+   "idea": "Leaderboards",
+   "metaphor": "The league table, not the pundit's opinion",
+   "used": []
+  },
+  {
+   "id": "m07",
+   "idea": "Changelogs",
+   "metaphor": "The supplier's price list, read before anyone else does",
+   "used": []
+  },
+  {
+   "id": "m08",
+   "idea": "Price drop",
+   "metaphor": "Your supplier halving the price of chips overnight",
+   "used": [
+    "v02"
+   ]
+  },
+  {
+   "id": "m09",
+   "idea": "Model shut down",
+   "metaphor": "A supplier that closed: old menus still list them",
+   "used": [
+    "i06"
+   ]
+  },
+  {
+   "id": "m10",
+   "idea": "Cheap model for simple jobs",
+   "metaphor": "The apprentice sorts the stock, the head chef does the menu",
+   "used": [
+    "i09"
+   ]
+  }
+ ]
+}

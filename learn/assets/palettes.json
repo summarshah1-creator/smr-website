@@ -1,0 +1,47 @@
+{
+ "base": {
+  "bg": "#0d0f13",
+  "panel": "#171a21",
+  "paper": "#f4f1ea",
+  "ink": "#14161b",
+  "text": "#f6f4ef",
+  "mut": "#a6a8b0",
+  "accent": "#c9f25a"
+ },
+ "model": {
+  "accent": "#8fb8ff",
+  "accent2": "#3f6fd6",
+  "note": "new model: calm blue"
+ },
+ "price": {
+  "accent": "#c9f25a",
+  "accent2": "#43b36b",
+  "note": "price change: SMR Graphics lime to emerald"
+ },
+ "capability": {
+  "accent": "#b9a2ff",
+  "accent2": "#7a55e0",
+  "note": "capability: SMR Digital purple"
+ },
+ "method": {
+  "accent": "#ffd166",
+  "accent2": "#f08c2e",
+  "note": "method: SMR Marketing yellow to orange"
+ },
+ "money": {
+  "accent": "#5ee0a0",
+  "accent2": "#15905a",
+  "note": "money idea: green"
+ },
+ "warning": {
+  "accent": "#ff8a6b",
+  "accent2": "#d9432a",
+  "note": "warning: coral"
+ },
+ "conf": {
+  "official": "#3ccf7d",
+  "leaderboard": "#f2b233",
+  "rumour": "#ef5a4c",
+  "note": "source dot: green / amber / red"
+ }
+}

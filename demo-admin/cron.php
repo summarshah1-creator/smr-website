@@ -12,4 +12,6 @@ if (PHP_SAPI !== 'cli') {
     header('Content-Type: application/json');
 }
 try { require_once dirname(__DIR__) . '/demo-lib/toolkit.php'; tk_chat_mail_tick(); } catch (Throwable $e) {}   // toolkit chat: email unread replies
-echo json_encode(['ok' => true, 'log' => pl_tick()]), "\n";
+$ll = [];
+try { require_once dirname(__DIR__) . '/demo-lib/ai.php'; require_once dirname(__DIR__) . '/demo-lib/learn.php'; $ll = ll_tick(); } catch (Throwable $e) { $ll = ['error' => $e->getMessage()]; }   // Learning Lab research (off until he switches it on)
+echo json_encode(['ok' => true, 'log' => pl_tick(), 'learn' => $ll]), "\n";
