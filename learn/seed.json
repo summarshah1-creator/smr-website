@@ -1377,6 +1377,20 @@
     ],
     "source": "Google and Mureka pricing, checked 12 Dec 2026",
     "say": "Lyria is about half Mureka's price; Suno can't be plugged into apps at all."
+   },
+   "opportunity": {
+    "idea": "Give every venue you make matchday or promo videos for its own music, made with Lyria on your Gemini key, so you never reuse TikTok-cut tracks on paid work.",
+    "who": "Kaya Lounge now; any café or lounge that buys matchday videos from you",
+    "uses": [
+     "Gemini key (Lyria)",
+     "Kaya Matchday Studio",
+     "SMR Create"
+    ],
+    "reach": "Offer it as part of the matchday-video add-on, not as a separate sale",
+    "first": "Make 4 Lyria tracks for Kaya Lounge and swap them into the Matchday Studio",
+    "effort": "low",
+    "deadline": "",
+    "est": "Estimate: 4 tracks a venue a month at the checked $0.08 a song = $0.32, about 25p. The music cost is close to nothing; the value is owning what you sell."
    }
   },
   {
@@ -1439,6 +1453,21 @@
     ],
     "source": "Maker pages, checked 12 Dec 2026",
     "say": "OmniHuman lets you pay per second with no plan."
+   },
+   "opportunity": {
+    "idea": "Short talking-head explainer videos for your charity and school clients (appeals, how-to-donate, open evenings), voiced with ElevenLabs.",
+    "who": "Charity and school clients: Luton Foodbank, FOBE, Discover Islam, Luton schools",
+    "uses": [
+     "ElevenLabs voice",
+     "SMR Create stills",
+     "Proofs sign-off",
+     "SMR Digital for schools & charities"
+    ],
+    "reach": "Show one finished example to the charities you already work with; add it to the schools pitch",
+    "first": "Make one 30-second appeal video for a charity client you already work with, approved through Proofs",
+    "effort": "medium",
+    "deadline": "",
+    "est": "Estimate: lip-sync for a 30-second clip is 30 × $0.07 (checked price) = $2.10, about £1.70, before the voice. Price the job on your time, not the AI cost."
    }
   },
   {
@@ -1568,7 +1597,21 @@
    "source": "tnlcommunityfund.org.uk",
    "url": "https://www.tnlcommunityfund.org.uk/funding/programmes/national-lottery-awards-for-all-england",
    "checked": "12 Dec 2026",
-   "compare": null
+   "compare": null,
+   "opportunity": {
+    "idea": "Help charity clients apply for Awards for All so the grant pays for their website and campaign, which you then build.",
+    "who": "Charity and community clients: FOBE, Discover Islam, Mission Salaam, NGS",
+    "uses": [
+     "Community Hub Funding bid checklist",
+     "SMR Digital for charities",
+     "SMR Admin jobs + invoices"
+    ],
+    "reach": "Charities you already serve, and the Community Hub's funding pages",
+    "first": "Pick one charity and go through the Hub's Funding bid checklist with them",
+    "effort": "medium",
+    "deadline": "",
+    "est": "Estimate: grants are £1,500 to £8,000. If one charity a quarter is funded and £1,500 of it is your work, about £6,000 a year. How often bids succeed is a guess."
+   }
   },
   {
    "id": "i12",
@@ -1947,5 +1990,66 @@
    "source": "Anthropic pricing",
    "url": "https://docs.claude.com/en/docs/about-claude/pricing"
   }
- ]
+ ],
+ "opps": {
+  "week": "Example",
+  "note": "Example roundup. The real one lands every Sunday after the drop.",
+  "items": [
+   {
+    "title": "Sell matchday videos to other cafés and lounges",
+    "idea": "Kaya Matchday Studio already makes a branded matchday video in seconds on the venue's own phone. Rebrand a copy for other venues that show football and charge a monthly fee.",
+    "who": "Cafés, shisha and dessert lounges in Luton and Bedford that show the games",
+    "uses": [
+     "Kaya Matchday Studio",
+     "SMR Admin monthly plans (Stripe)",
+     "Demo showroom links",
+     "Gemini key (Lyria music)"
+    ],
+    "reach": "Walk in with a sample video made with their logo; Kaya Lounge is your working example",
+    "first": "Make one sample video with another lounge's logo and show it to them in person",
+    "effort": "low",
+    "deadline": "",
+    "est": "Estimate: 10 venues × £30 a month = £300 a month, recurring. The £30 is a guess, not tested. Your running cost is close to nothing because the video is made on their phone. Swap the TikTok-cut music for Lyria tracks first.",
+    "from": [
+     "i07"
+    ]
+   },
+   {
+    "title": "Voice-over promo videos for your takeaway clients",
+    "idea": "Short promo videos with a proper voice-over (ElevenLabs) and pictures or clips from SMR Create, sold as a monthly add-on to clients who already pay you for their app or site.",
+    "who": "Takeaway and café clients: Smash N Wings, Phillyz, Bombay Pizza, Grill House",
+    "uses": [
+     "ElevenLabs voice",
+     "SMR Create (Nano Banana, Gemini Omni)",
+     "Proofs sign-off",
+     "SMR Admin monthly plans"
+    ],
+    "reach": "Clients you already talk to every week; Smash N Wings is yours to test on",
+    "first": "Make one 20-second promo for Smash N Wings, post it, and note the orders that week",
+    "effort": "medium",
+    "deadline": "",
+    "est": "Estimate: 8 clients × £50 a month for 2 videos = £400 a month. The £50 is a guess. Check your real cost per video in SMR Create's cost log before you set the price.",
+    "from": [
+     "i08"
+    ]
+   },
+   {
+    "title": "Turn free Toolkit users into monthly website clients",
+    "idea": "Businesses that sign up to SMR Toolkit and build an SMR Link have shown they want to be online. Offer the ones with no website a free mock-up of their site on your flat monthly fee.",
+    "who": "SMR Toolkit accounts with a live SMR Link and no website",
+    "uses": [
+     "SMR Toolkit",
+     "SMR Admin Leads + Chats",
+     "Your site and app templates",
+     "Demo showroom links"
+    ],
+    "reach": "They're already in SMR Admin → Leads (source SMR Toolkit) and can be messaged in the Toolkit chat",
+    "first": "In SMR Admin → Toolkit, filter accounts with a live page, pick 5 with no website and send each a personal chat message offering a free mock-up",
+    "effort": "medium",
+    "deadline": "",
+    "est": "Estimate: if 1 in 20 of those accounts signs up, every 100 accounts gives 5 monthly clients towards your 100-client target. The 1 in 20 is a guess; track it.",
+    "from": []
+   }
+  ]
+ }
 }

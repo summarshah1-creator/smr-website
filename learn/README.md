@@ -24,6 +24,12 @@ Branch `learning-lab`, not live until Summar says "push".
 ## Content rules (enforced by `ll_copy_problems` + `LL_BAIT`)
 Honest headline first (states the point and its real value), no clickbait/urgency/hype, money figures only from verified prices or simple sums of them, estimates labelled, minor items say so, community views labelled as opinion, plain signposts ("Here's the cost"). One idea per video, 45–75 s, captions always on, works muted. Same card shapes everywhere; novelty from animation and style rotation.
 
+## Money in it for him (commercial opportunities, owner 12 Dec)
+- `LL_SMR_ASSETS` in `demo-lib/learn.php` = what Summar already has to sell with (tools, skills, products, clients, reach, aims). The scorer and writer both get it. **Keep it in step with his projects** (new product, new client type, dropped tool) or the ideas go stale.
+- Scorer has a tag `opportunity` (shown as "Opportunity"); new strand `product-hunt` (Product Hunt launches RSS, cat Money).
+- Writer adds `opportunity` to each card: `{idea, who, uses[], reach, first, effort low|medium|high, deadline, est}` or null when there's no honest money angle. `ll_opp_clean()` drops empty ones and forces "Estimate: " on any income figure. Shown on cards as the "Money in it for you" block, read out by Listen, and as the "Money in it" Explain style.
+- Sunday "Opportunities this week": `ll_opps_week()` (ll_tick step 4b, after the drop, one writer call) joins the week's posted cards + the latest laptop social read + `LL_SMR_ASSETS` into 3-5 opportunities, saved in `learn_kv` 'opps' as `{week, items[]}` and shown in This week (Save to Playbook → group "Money ideas"). Falls back to `seed.json` "opps" (examples).
+
 ## Laptop bridge (weekly "Learning Lab socials read")
 Key: Settings → Laptop bridge → Copy (stored as `bridge` in `learn_kv`). Send it as header `X-Bridge-Key` (or `?k=`).
 - `GET /learn/api.php?a=queue` → `{"open":[{"id","item_id","ask","created"}]}` – things the server wants checked ("What are people who tried it saying about…").

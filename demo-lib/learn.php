@@ -35,6 +35,7 @@ const LL_STRANDS = [
     'latent-space' => ['rss', 'https://www.latent.space/feed', 'Latent Space / AINews', 'leaderboard', 'Coding'],
     'simon-willison' => ['rss', 'https://simonwillison.net/atom/everything/', 'Simon Willison', 'leaderboard', 'Coding'],
     'bens-bites' => ['rss', 'https://www.bensbites.com/feed', "Ben's Bites", 'leaderboard', 'Money'],
+    'product-hunt' => ['rss', 'https://www.producthunt.com/feed', 'Product Hunt launches', 'leaderboard', 'Money'],
     'hn-ai' => ['hn', 'https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points>80&query=AI', 'Hacker News', 'leaderboard', 'Coding'],
     'gh-trending' => ['gh', 'https://api.github.com/search/repositories?sort=stars&order=desc&q=topic:ai+created:>{WEEK}', 'GitHub trending', 'leaderboard', 'Coding'],
     'yt-google' => ['yt', 'https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw', 'Google for Developers (YouTube)', 'official', 'Video'],
@@ -62,6 +63,16 @@ const LL_MAKER_PAGES = [
 ];
 /* What SMR runs today (for "what you use vs the new option"); keep in step with SMR Create / Toolkit / Proofs settings. */
 const LL_SMR_USES = ['SMR Create pictures' => 'Nano Banana 2 (gemini-3.1-flash-image) and Nano Banana Pro', 'SMR Create video' => 'Gemini Omni Flash', 'Proofs / Toolkit / Hub writing' => 'Claude Haiku 5.5', 'Learning Lab writing' => 'Claude Sonnet 5.5', 'Voice' => 'ElevenLabs'];
+/* What Summar already has to sell with (owner 12 Dec: every item and the weekly roundup look for money in it for HIM, built on
+   these). Keep in step with his projects (Claude doc "SMR: everything I'm working on"). Facts only, no figures. */
+const LL_SMR_ASSETS = [
+    'tools' => 'Claude Ultra (chat, Claude Code, background agents, artifacts, Claude in Chrome on his laptop); Gemini key (Nano Banana pictures, Gemini Omni video, Lyria music); ElevenLabs voice; SMR Create (his private picture/video studio); SMR Admin (jobs, Stripe payments, invoices, proofs, leads, chats, push); SMR Toolkit (free business tools, sign-ups become leads); demo showroom with PIN links; SiteGround hosting; GitHub auto-deploy',
+    'skills' => 'builds a branded ordering app or website in a day or two from his templates; graphic design, print buying (instantprint, Solopress etc. at about 20% markup); promo and story videos; music production; games; logo work; fast, works by voice from his phone',
+    'products' => 'NurTab halal kids tablet (pre-orders live, nur-tab.com); Amanah Studio personalised Muslim storybooks; SMR Direct ordering platform; SMR print shop + supplier network; Luton Community Hub; MySirat Muslim app; Flappy Kabootar + Jummah Dash games; Kaya Matchday Studio; SMR Player; Learning Lab',
+    'clients' => 'takeaways and cafés (Kaya Lounge, Smash N Wings which he owns, Phillyz, Bombay Pizza, Mr Chkn, Grill House…), Leagrave Road car dealers, FR Packaging, Gatsby Law, Inspire FM, Luton schools, mosques and charities (FOBE, Discover Islam, Luton Foodbank, NGS, Mission Salaam)',
+    'reach' => 'Luton and Bedfordshire businesses; Muslim families and mosques in the UK; Halal Shopping Expo vendors and visitors; Instagram @smrdigitaluk, @smr.graphics, @smr.plates, @nurtabkids, @the.sirat; community and youth-work network; Inspire FM radio audience',
+    'aims' => 'monthly recurring income (target ~100 clients on a flat monthly fee), ~$1M turnover within a year, products that keep earning while AI cheapens one-off work, keep 100% ownership',
+];
 /* Honesty check (owner 12 Dec, loosened): punchy, attention-grabbing wording is fine when the item matters and it helps him grasp it
    ("Your video bill just halved"). What is blocked: deception. Curiosity gaps that hold back the point, fake urgency, FOMO,
    watch-time tricks, promises nobody can keep. Claims themselves (money, "halved", "3×", "40% cheaper") are checked against the facts
@@ -255,9 +266,9 @@ function ll_score_batch(): int {
     if (!$rows) return 0;
     $list = [];
     foreach ($rows as $r) { $f = json_decode($r['raw'], true) ?: []; $list[] = ['id' => $r['id'], 'title' => $r['title'], 'from' => $r['strand'], 'text' => mb_substr($f['text'] ?? '', 0, 600)]; }
-    $p = "You filter AI news for Summar, who runs SMR Studios in Luton: ordering apps and websites for takeaways, charity/mosque/school sites, graphics and print, social media marketing, promo videos, games. He builds with Claude, Claude Code and direct APIs (Gemini/Nano Banana, Gemini Omni video, Lyria, ElevenLabs). He wants to save money on AI and make money with it.\n"
-        . "Score each item 0-10 for how useful it is to HIM this week (new model he'd use, price change on something he uses, new capability for his services, a real money method, a warning that affects him). Hype, funding news, research with no product, and courses score 0-3.\n"
-        . "Answer JSON only: [{\"id\":\"…\",\"score\":0-10,\"tag\":\"model|price|capability|method|money|warning\",\"cat\":\"Images|Video|Voice|Music|Coding|Prices|Money\",\"minor\":true|false}]\n\n" . json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $p = "You filter AI news for Summar, who runs SMR Studios in Luton: ordering apps and websites for takeaways, charity/mosque/school sites, graphics and print, social media marketing, promo videos, games. He builds with Claude, Claude Code and direct APIs (Gemini/Nano Banana, Gemini Omni video, Lyria, ElevenLabs). He wants to save money on AI and make money with it. What he already has: " . json_encode(LL_SMR_ASSETS, JSON_UNESCAPED_UNICODE) . "\n"
+        . "Score each item 0-10 for how useful it is to HIM this week (new model he'd use, price change on something he uses, new capability for his services, a real money method, a commercial opportunity he could sell or productise with what he already has (a new service for his clients, a product, a partner/affiliate/reseller programme, an early free trial or launch deal, a market he can reach), a warning that affects him). Hype, funding news, research with no product, and courses score 0-3.\n"
+        . "Answer JSON only: [{\"id\":\"…\",\"score\":0-10,\"tag\":\"model|price|capability|method|money|opportunity|warning\",\"cat\":\"Images|Video|Voice|Music|Coding|Prices|Money\",\"minor\":true|false}]\n\n" . json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $j = ll_json(ll_claude(LL_HAIKU, $p, 1500, 'research')) ?: [];
     $by = []; foreach ($j as $x) if (isset($x['id'])) $by[$x['id']] = $x;
     foreach ($rows as $r) {
@@ -380,7 +391,7 @@ function ll_write(array $r): ?array {
     $ver = ll_verify($r['title'] . "\n" . ($f['text'] ?? ''));
     $hist = ll_price_history($r['title'] . "\n" . mb_substr($f['text'] ?? '', 0, 4000));
     $facts = ['title' => $r['title'], 'source' => $r['strand'], 'url' => $r['url'], 'text' => mb_substr($f['text'] ?? '', 0, 2500), 'verified' => $ver['ok'], 'unverified' => $ver['missing'], 'maker_page' => $ver['page'], 'checked' => date('j M Y'), 'gbp_rate' => LL_GBP,
-        'history' => $hist, 'smr_uses_now' => LL_SMR_USES];
+        'history' => $hist, 'smr_uses_now' => LL_SMR_USES, 'smr_assets' => LL_SMR_ASSETS];
     $comps = 'kinetic-text {kicker,lines[],hot[],icon,size}, compare {kind:"then-now|this-that|old-new|yours-new",title,view:"bars|tag|race|table",rows[{label,value,fmt:"usd|min|sec|num",when,win,text}] | then{label,usd,when} now{label,usd,when} | lanes[{label,secs,icon,win}] | cols[],rows[{k,v[],win}], source}, price-tag-battle {title,left{label,icon,usd,win},right{…},verdict}, price-bar {title,unit,bars[{label,usd,note,win}]}, takeaway-story {title,left{label,icon,price,note},right{…,win},moral}, before-after {title,before{label,icon,big,lines[]},after{…}}, news-desk {flag,icon,headline,strap,ticker[]}, whiteboard {title,steps[{icon,text}]}, comic-panel {panels[{cap,icon,say}]}, phone-frame {title,app,steps[{text,me,tap}]}';
     /* library first: icons and components come from learn/assets/manifest.json, so new library entries are used automatically */
     $man = json_decode((string) @file_get_contents(dirname(__DIR__) . '/learn/assets/manifest.json'), true) ?: ['assets' => []];
@@ -390,11 +401,12 @@ function ll_write(array $r): ?array {
     $p = "Write one Learning Lab item for Summar (SMR Studios, Luton: takeaway ordering apps, charity/mosque/school sites, graphics & print, social media marketing, promo videos; also owns Smash N Wings takeaway, Sirat clothing, Halal Shopping Expo, Amanah Studio books). He's a visual learner with a short attention span and watches every video, so write for understanding, not clicks. British English, plain words.\n"
         . "TRUTH RULES (strict): the title and first line state the real point and its real value up front. Punchy, attention-grabbing wording is fine when the item is important and it helps him grasp it (e.g. 'Your video bill just halved'); plain wording for minor items, and say they're minor. Every claim must be true and backed by the facts below: no false or inflated claims, no 'halved'/'3×'/'%' unless the checked prices give that ratio, no curiosity gaps that hold back the point, no fake urgency or FOMO, no watch-time tricks. Money figures ONLY from 'verified' prices or 'history' rows (or simple sums of them, shown in £ at about " . LL_GBP . " per \$); anything from 'unverified' must be called 'not confirmed'. Business-idea income figures are labelled as estimates. Community views are labelled as opinion.\n"
         . "COMPARE AND CONTRAST (standard block, use wherever the facts allow, next to the metaphor): pick the most useful of: then vs now (it used to cost X on <date>, now Y; only from 'history' rows, quote their date), this vs that (other services/providers on price, quality, speed, limits), old version vs new version, and what he uses now ('smr_uses_now') vs the new option. Only checked figures; leave a cell as 'not published' rather than guess. If there's nothing honest to compare, set compare to null.\n"
+        . "MONEY IN IT FOR HIM (owner 12 Dec, look hard every time): using 'smr_assets' (his tools, skills, products, clients, reach), say how he could make money from this: a service to sell to clients he already has, a product or add-on, a partner/affiliate/reseller programme, an early free trial or launch deal worth grabbing (with its real deadline if the facts give one), or a market he can reach that others can't. Join the dots between this and his existing projects. Be specific and realistic: name the client type or project, the first step he can take this week, the effort. Any income figure is an estimate, labelled 'estimate', with how you got it. No advert copy: if there's no honest money angle, set opportunity to null.\n"
         . "FACTS:\n" . json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nMETAPHOR BANK (reuse one if it fits, else make a new one from his world: takeaways, corner shop vs Costco, Luton streets, football, cars on Leagrave Road, print shop, market stalls):\n" . json_encode(ll_bank(), JSON_UNESCAPED_UNICODE) . "\n\n"
-        . "Answer JSON only:\n{\"title\":\"headline that states the point, max 80 chars\",\"lines\":[3 short lines, bold-worthy numbers],\"tag\":\"model|price|capability|method|money|warning\",\"cat\":[\"Images|Video|Voice|Music|Coding|Prices|Money\"],\"icon\":\"one of: $icons\",\"saves\":\"only if a verified price supports it, else empty\",\"metaphor\":\"…\",\"parallel\":\"the same pattern in another business he could copy\","
+        . "Answer JSON only:\n{\"title\":\"headline that states the point, max 80 chars\",\"lines\":[3 short lines, bold-worthy numbers],\"tag\":\"model|price|capability|method|money|opportunity|warning\",\"cat\":[\"Images|Video|Voice|Music|Coding|Prices|Money\"],\"icon\":\"one of: $icons\",\"saves\":\"only if a verified price supports it, else empty\",\"metaphor\":\"…\",\"parallel\":\"the same pattern in another business he could copy\","
         . "\"compare\":{\"kind\":\"then-now|this-that|old-new|yours-new\",\"title\":\"…\",\"view\":\"bars|tag|table|race\",…the compare props…,\"source\":\"where each figure is from, with dates\",\"say\":\"one plain sentence on what the comparison shows\"} or null,"
         . "\"prices\":[only prices from 'verified': {\"product\",\"provider\",\"unit\",\"usd\",\"quality\",\"speed\",\"limits\"}],"
-        . "\"replicate\":{\"biz\":\"one named SMR business\",\"steps\":[3 concrete steps]},\"community\":\"\",\"minor\":true|false,"
+        . "\"replicate\":{\"biz\":\"one named SMR business\",\"steps\":[3 concrete steps]},\"opportunity\":{\"idea\":\"the money idea in one line\",\"who\":\"who pays (client type or named project)\",\"uses\":[\"which of his tools/projects it builds on\"],\"reach\":\"how he reaches them\",\"first\":\"first step this week\",\"effort\":\"low|medium|high\",\"deadline\":\"real deadline or trial end from the facts, else empty\",\"est\":\"estimate with workings, or empty\"} or null,\"community\":\"\",\"minor\":true|false,"
         . "\"check\":{\"q\":\"one quick recall question\",\"opts\":[3 options],\"a\":0},\"newMetaphor\":{\"idea\":\"…\",\"metaphor\":\"…\"} or null,"
         . "\"video\":{\"style\":\"$style\",\"signpost\":\"plain signpost like Here's the cost\",\"beats\":[3-6 beats {\"comp\":\"…\",\"props\":{…},\"say\":\"narration, 8-30 words\"}],\"end\":{\"sowhat\":\"…\",\"tryThis\":\"one action this week\",\"biz\":[\"…\"]}}}\n"
         . "Video: 45-80 s total (about 165 words), one idea. Beat 1 is the headline as big on-screen text (kinetic-text or news-desk) that works muted; include the metaphor visual early; context by 10 s; then a 'compare' beat (same figures as the card's compare) whenever compare isn't null; then the value. Use these components (props in braces, usd = number in US dollars): $comps. Use '$style' for at least one beat.";
@@ -414,7 +426,8 @@ function ll_write(array $r): ?array {
     $card = ['id' => $r['id'], 'title' => $out['title'], 'lines' => array_slice((array) $out['lines'], 0, 3), 'tag' => $out['tag'] ?? $r['tag'], 'cat' => (array) ($out['cat'] ?? [$r['cat']]),
         'icon' => $out['icon'] ?? 'chip', 'saves' => $out['saves'] ?? '', 'metaphor' => $out['metaphor'] ?? '', 'parallel' => $out['parallel'] ?? '', 'replicate' => $out['replicate'] ?? null,
         'community' => $out['community'] ?? '', 'conf' => $conf, 'source' => $src, 'url' => $r['url'], 'checked' => date('j M Y'), 'check' => $out['check'] ?? null, 'minor' => !empty($out['minor']),
-        'maker' => $ver['page'], 'review' => $out['review'] ?? null, 'compare' => (!empty($out['compare']) && is_array($out['compare'])) ? $out['compare'] : null];
+        'maker' => $ver['page'], 'review' => $out['review'] ?? null, 'compare' => (!empty($out['compare']) && is_array($out['compare'])) ? $out['compare'] : null,
+        'opportunity' => ll_opp_clean($out['opportunity'] ?? null)];
     $okUsd = array_map('floatval', $ver['ok']);   // only prices the maker's page confirmed go into the history
     foreach ((array) ($out['prices'] ?? []) as $pr) if (is_array($pr) && in_array((float) ($pr['usd'] ?? -1), $okUsd, true)) ll_price_add($pr, $src, $ver['page'] ?: $r['url']);
     $video = null;
@@ -427,6 +440,37 @@ function ll_write(array $r): ?array {
 }
 
 /* ---------- daily pipeline ---------- */
+/* Money angle (owner 12 Dec): keep only a usable opportunity; income figures always read as estimates. */
+function ll_opp_clean($o): ?array {
+    if (!is_array($o) || trim((string) ($o['idea'] ?? '')) === '') return null;
+    $o = array_intersect_key($o, array_flip(['idea', 'who', 'uses', 'reach', 'first', 'effort', 'deadline', 'est', 'from']));
+    $o['uses'] = array_values(array_filter(array_map('strval', (array) ($o['uses'] ?? []))));
+    $e = trim((string) ($o['est'] ?? ''));
+    if ($e !== '' && stripos($e, 'estimate') === false) $o['est'] = 'Estimate: ' . $e;
+    return $o;
+}
+/* Weekly "Opportunities this week" (Sunday, after the drop): joins the week's cards, the laptop social read and what he already
+   has into 3-5 concrete ways to make money. Same truth rules; one Claude call a week. */
+function ll_opps_week(): int {
+    $since = date('Y-m-d', strtotime('-7 days'));
+    $s = ll_db()->prepare("SELECT data FROM learn_items WHERE status = 'post' AND day >= ? ORDER BY score DESC LIMIT 25"); $s->execute([$since]);
+    $cards = [];
+    foreach ($s->fetchAll() as $r) { $c = json_decode($r['data'], true) ?: []; $cards[] = ['id' => $c['id'] ?? '', 'title' => $c['title'] ?? '', 'lines' => $c['lines'] ?? [], 'opportunity' => $c['opportunity'] ?? null, 'source' => $c['source'] ?? '', 'url' => $c['url'] ?? '']; }
+    $soc = ll_db()->query('SELECT data FROM learn_inbox ORDER BY created DESC LIMIT 1')->fetch();
+    $socItems = $soc ? array_slice(json_decode($soc['data'], true)['items'] ?? [], 0, 15) : [];
+    if (!$cards && !$socItems) return 0;
+    $p = "You are Summar's commercial scout (SMR Studios, Luton). Here is everything he already has to sell with:\n" . json_encode(LL_SMR_ASSETS, JSON_UNESCAPED_UNICODE)
+        . "\n\nHere is what changed in AI this week (checked cards) and what people were saying (laptop social read, opinion):\nCARDS: " . json_encode($cards, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+        . "\nSOCIALS: " . json_encode($socItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+        . "\n\nFind the 3-5 best ways for HIM to make money from this week, joining the dots between the news and his tools, skills, products, clients and reach (also things you believe he's capable of: new services, products, partner/affiliate/reseller programmes, early free trials, markets only he can reach). Rank by money for effort, favour monthly recurring income. Realistic and specific: name the client type or project and the first step. TRUTH: only facts from the cards/socials; deadlines only if given; income only as a labelled estimate with workings; opinions labelled. No hype, no advert copy, no curiosity gaps. British English, plain words.\n"
+        . "Answer JSON only: [{\"title\":\"the opportunity, max 70 chars\",\"idea\":\"what it is in 1-2 lines\",\"who\":\"who pays\",\"uses\":[\"his tools/projects it builds on\"],\"reach\":\"how he reaches them\",\"first\":\"first step this week\",\"effort\":\"low|medium|high\",\"deadline\":\"\",\"est\":\"estimate with workings or empty\",\"from\":[\"card ids or 'socials'\"]}]";
+    $j = ll_json(ll_claude(ll_writer_model(), $p, 2200, 'research')) ?: [];
+    $out = [];
+    foreach ((array) $j as $o) { $c = ll_opp_clean($o); if ($c) { $c['title'] = mb_substr((string) ($o['title'] ?? $c['idea']), 0, 80); $out[] = $c; } }
+    if (!$out) return 0;
+    ll_set('opps', json_encode(['week' => date('j M Y'), 'items' => array_slice($out, 0, 5)], JSON_UNESCAPED_UNICODE));
+    return count($out);
+}
 function ll_due(string $k, int $every): bool { $l = (int) ll_kv('due_' . $k, '0'); if (time() - $l < $every) return false; ll_set('due_' . $k, (string) time()); return true; }
 function ll_tick(): array {
     $c = ll_cfg(); $log = [];
@@ -451,6 +495,11 @@ function ll_tick(): array {
     }
     /* 4. the drop: one notification at drop time only if something big landed (max 2 a week) */
     if ($dropDay && time() >= $drop && ll_kv('dropped_' . $today) === '') { ll_set('dropped_' . $today, '1'); ll_drop_notify($today); }
+    /* 4b. Sunday: opportunities this week (one writer call) */
+    if ($dow === 7 && time() >= $drop && ll_kv('opps_' . $today) === '') {
+        ll_set('opps_' . $today, '1');
+        try { $log[] = 'opps ' . ll_opps_week(); } catch (Throwable $e) { ll_log('opps: ' . $e->getMessage()); }
+    }
     /* 5. evening catch-up (optional, small): only big items (score 9+) that came in since the morning, max 2 */
     if ($c['evening'] && $dropDay && (int) date('G') >= 18 && ll_kv('evening_' . $today) === '') {
         ll_set('evening_' . $today, '1');
@@ -519,7 +568,7 @@ function ll_feed(): array {
     $socials = $soc ? ['week' => $soc['week'], 'items' => json_decode($soc['data'], true)['items'] ?? []] : ($seed['socials'] ?? ['items' => []]);
     $mets = $seed['metaphors'] ?? [];
     foreach (ll_db()->query('SELECT * FROM learn_metaphors ORDER BY added DESC')->fetchAll() as $m) $mets[] = ['id' => $m['id'], 'idea' => $m['idea'], 'metaphor' => $m['metaphor'], 'used' => [$m['used']]];
-    return ['items' => $items, 'videos' => $videos, 'playbook' => $mine, 'week' => $seed['week'] ?? [], 'metaphors' => $mets, 'socials' => $socials, 'cfg' => ll_cfg_public(),
+    return ['items' => $items, 'videos' => $videos, 'playbook' => $mine, 'week' => $seed['week'] ?? [], 'metaphors' => $mets, 'socials' => $socials, 'opps' => json_decode(ll_kv('opps', ''), true) ?: ($seed['opps'] ?? ['items' => []]), 'cfg' => ll_cfg_public(),
         'state' => json_decode(ll_kv('state', '{}'), true) ?: (object) []];
 }
 function ll_cfg_public(): array {
@@ -541,12 +590,12 @@ function ll_item(string $id): ?array {
 }
 function ll_safe_html(string $h): string { return strip_tags($h, '<b><br><ol><ul><li><p>'); }
 function ll_explain(string $id, string $style): string {
-    $styles = ['5w' => 'the 5 Ws (What, Who, When, Where, Why it matters) as 5 short labelled lines', 'numbers' => 'numbers only: just the key figures as a short bullet list with £ beside $', 'business' => 'the business angle: what it means for his named SMR businesses, 3 short lines', 'steps' => 'step-by-step: 3-5 numbered steps he can follow', 'metaphor' => 'one real-world metaphor from his world plus the same pattern in another business', 'compare' => 'compare and contrast as a short list: then vs now, this vs other services (price, quality, speed, limits), old vs new version, and what SMR uses now vs this. Only figures from the item or the dated PRICE HISTORY (say the date); write "not published" rather than guess; skip any comparison with no checked figure'];
+    $styles = ['5w' => 'the 5 Ws (What, Who, When, Where, Why it matters) as 5 short labelled lines', 'numbers' => 'numbers only: just the key figures as a short bullet list with £ beside $', 'business' => 'the business angle: what it means for his named SMR businesses, 3 short lines', 'steps' => 'step-by-step: 3-5 numbered steps he can follow', 'metaphor' => 'one real-world metaphor from his world plus the same pattern in another business', 'money' => 'the money in it for him: one realistic way he could earn from this with what he already has (SMR ASSETS below), who pays, the first step this week and the effort; any income only as a labelled estimate with workings, or say plainly there is no honest money angle', 'compare' => 'compare and contrast as a short list: then vs now, this vs other services (price, quality, speed, limits), old vs new version, and what SMR uses now vs this. Only figures from the item or the dated PRICE HISTORY (say the date); write "not published" rather than guess; skip any comparison with no checked figure'];
     if (!isset($styles[$style])) throw new RuntimeException('Unknown style.');
     $ck = 'x_' . $id . '_' . $style; $s = ll_db()->prepare('SELECT v FROM learn_cache WHERE k = ?'); $s->execute([$ck]); $v = $s->fetchColumn();
     if ($v) return (string) $v;
     $it = ll_item($id); if (!$it) throw new RuntimeException('Item not found.');
-    $html = ll_safe_html(ll_claude(LL_HAIKU, "Re-explain this Learning Lab item for Summar (SMR Studios, Luton; visual learner, short attention span) as $styles[$style]. British English, plain words, true: punchy is fine, but no new numbers that aren't in the item" . ($style === 'compare' ? ' or the price history' : '') . ". Output simple HTML using only <b>, <br>, <ol>, <ul>, <li>. Max " . ($style === 'compare' ? 110 : 70) . " words.\n\n" . json_encode($it, JSON_UNESCAPED_UNICODE) . ($style === 'compare' ? "\n\nPRICE HISTORY (dated, sourced):\n" . json_encode(ll_price_history(json_encode($it, JSON_UNESCAPED_UNICODE)), JSON_UNESCAPED_UNICODE) . "\nSMR USES NOW: " . json_encode(LL_SMR_USES) : ''), 400, 'research'));
+    $html = ll_safe_html(ll_claude(LL_HAIKU, "Re-explain this Learning Lab item for Summar (SMR Studios, Luton; visual learner, short attention span) as $styles[$style]. British English, plain words, true: punchy is fine, but no new numbers that aren't in the item" . ($style === 'compare' ? ' or the price history' : '') . ". Output simple HTML using only <b>, <br>, <ol>, <ul>, <li>. Max " . ($style === 'compare' ? 110 : 70) . " words.\n\n" . json_encode($it, JSON_UNESCAPED_UNICODE) . ($style === 'compare' ? "\n\nPRICE HISTORY (dated, sourced):\n" . json_encode(ll_price_history(json_encode($it, JSON_UNESCAPED_UNICODE)), JSON_UNESCAPED_UNICODE) . "\nSMR USES NOW: " . json_encode(LL_SMR_USES) : '') . ($style === 'money' ? "\n\nSMR ASSETS:\n" . json_encode(LL_SMR_ASSETS, JSON_UNESCAPED_UNICODE) : ''), 400, 'research'));
     ll_db()->prepare('INSERT OR REPLACE INTO learn_cache (k, v, at) VALUES (?,?,?)')->execute([$ck, $html, time()]);
     return $html;
 }

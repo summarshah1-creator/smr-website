@@ -144,6 +144,22 @@ html.dark .ab{border-color:rgba(255,255,255,.14)}
 .rep{margin-top:10px;background:var(--ink);color:var(--card);border-radius:16px;padding:12px 14px}
 .rep b{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--a1);margin-bottom:4px}
 .rep ol{padding-left:18px;font-weight:600;font-size:14px}
+.opp{margin-top:10px;border:1.5px solid var(--oa,#1f9e8c);border-radius:16px;padding:12px 13px;background:color-mix(in srgb,var(--oa,#1f9e8c) 9%,transparent)}
+.opp .ok{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ob,#157a6c)}
+html.dark .opp .ok{color:#7fe3d4}
+.opp .ok svg{width:15px;height:15px}
+.opp .oh{font:700 15.5px/1.3 Poppins,sans-serif;margin:7px 0 4px}
+.opp .oi{font-weight:600;font-size:14px;line-height:1.42;margin-top:4px}
+.opp dl{display:grid;grid-template-columns:minmax(0,max-content) 1fr;gap:6px 10px;margin-top:9px;font-size:13.5px;line-height:1.38}
+.opp dt{font-weight:800;color:var(--ink2);font-size:12px;padding-top:1px}
+.opp dd{font-weight:600;min-width:0;overflow-wrap:anywhere}
+@media(max-width:380px){.opp dl{grid-template-columns:1fr;gap:1px 0}.opp dd{margin-bottom:6px}}
+.ochips{display:flex;flex-wrap:wrap;gap:5px}
+.ochips span{font-size:12px;font-weight:700;background:var(--card2);border-radius:999px;padding:3px 9px}
+.eff{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;text-transform:capitalize;color:#0d0f13}
+.eff.low{background:#3ccf7d}.eff.medium{background:#f2b233}.eff.high{background:#ef5a4c}
+.oest{margin-top:9px;font-size:12.5px;font-weight:600;color:var(--ink2);border-top:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);padding-top:7px}
+.oest b{font-weight:800}
 .ask{display:flex;gap:6px;margin-top:10px}
 .ask input{flex:1;min-width:0;border:1.5px solid rgba(20,22,27,.16);background:transparent;border-radius:12px;padding:9px 11px;font-weight:600;color:var(--ink)}
 .ans{margin-top:8px;font-size:14px;font-weight:600;line-height:1.45;white-space:pre-wrap}
@@ -267,10 +283,10 @@ html.dark .check{border-color:rgba(255,255,255,.08)}
 'use strict';
 var CFG=window.LL_CFG||{},LIVE=!!CFG.live,CSRF=CFG.csrf||'';
 var $=function(id){return document.getElementById(id)},esc=LL.esc;
-var D={videos:[],items:[],playbook:[],week:{},metaphors:[],socials:{items:[]},cfg:{}};
-var TAGS={model:['New model','chip'],price:['Price change','price-tag'],capability:['Capability','bulb'],method:['Method','list'],money:['Money idea','pound'],warning:['Warning','warning']};
+var D={videos:[],items:[],playbook:[],week:{},metaphors:[],socials:{items:[]},opps:{items:[]},cfg:{}};
+var TAGS={model:['New model','chip'],price:['Price change','price-tag'],capability:['Capability','bulb'],method:['Method','list'],money:['Money idea','pound'],opportunity:['Opportunity','pound'],warning:['Warning','warning']};
 var CATS=['All','Images','Video','Voice','Music','Coding','Prices','Money'];
-var STYLES=[['metaphor','Metaphor'],['compare','Compare'],['5w','5 Ws'],['numbers','Numbers only'],['business','Business angle'],['steps','Step-by-step']];
+var STYLES=[['metaphor','Metaphor'],['compare','Compare'],['5w','5 Ws'],['numbers','Numbers only'],['business','Business angle'],['steps','Step-by-step'],['money','Money in it']];
 var DAY=86400000;
 /* ---------- state (saved, dismissed, watched, tried, checks, streak) ---------- */
 var S={saved:{},dismissed:{},watched:{},tried:{},checks:{},xp:{},notes:{},testDone:{},seenItems:{},days:{}};
@@ -390,6 +406,7 @@ function itemBody(it,open,soc){var h='<h3>'+esc(it.title)+'</h3><ul>'+(it.lines|
   h+='<div class="styles" data-styles>'+STYLES.map(function(s,k){return '<button data-st="'+s[0]+'"'+(k===0?' class="on"':'')+'>'+s[1]+'</button>'}).join('')+'</div><div class="xpl" data-x>'+explainLocal(it,'metaphor')+'</div>';
   if(it.community)h+='<div class="comm"><b>Community says · opinion, not fact</b>'+esc(it.community)+'</div>';
   if(it.replicate)h+='<div class="rep"><b>Replicate it · '+esc(it.replicate.biz||'')+'</b><ol>'+(it.replicate.steps||[]).map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></div>';
+  if(it.opportunity)h+=oppHtml(it.opportunity);
   h+='<div class="meta">'+confDot(it.conf)+(it.url?' · <a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.source||'source')+'</a>':' · '+esc(it.source||''))+(it.checked?' · checked '+esc(it.checked):'')+'</div>';
   h+='<div class="acts"><button class="ab" data-say>'+ico('speaker',16)+'Play</button><button class="ab'+(S.saved[it.id]?' on':'')+'" data-sv>'+ico('save',16)+(S.saved[it.id]?'Saved':'Save')+'</button>'+(it.video?'<button class="ab" data-watch="'+esc(it.video)+'">'+ico('video',16)+'Watch</button>':'')+(it.try?'<button class="ab pri" data-try>'+ico('flask',16)+'Try this</button>':'')+'<button class="ab" data-askt>'+ico('mic',16)+'Ask</button></div>';
   h+='<div class="ask hid" data-ask><input placeholder="Ask a follow-up about this…" maxlength="300"><button class="ab pri" data-go>Ask</button></div><div class="ans" data-ans></div>';
@@ -408,7 +425,15 @@ function cmpHtml(c){if(!c)return '';var h='<div class="cmp"><div class="ck">'+es
   else{var m=0;(c.rows||[]).forEach(function(r){m=Math.max(m,+r.value||0)});h+=(c.rows||[]).map(function(r){return '<div class="crow"><span>'+esc(r.label)+(r.when||r.note?'<small>'+esc(r.when||r.note)+'</small>':'')+'</span><div class="cbar"><b style="width:'+Math.max(3,(+r.value||0)/(m||1)*100)+'%"'+(r.win?' class="w"':'')+'></b></div><em>'+esc(r.text||cfm(r.value,r.fmt||'usd'))+'</em></div>'}).join('')}
   if(c.source)h+='<div class="csrc">'+esc(c.source)+'</div>';
   return h+'</div>'}
+/* Money in it for you (owner 12 Dec): the commercial angle, built on what he already has; income only as a labelled estimate */
+function oppHtml(o,title){if(!o||!o.idea)return '';var row=function(k,v){return v?'<dt>'+k+'</dt><dd>'+v+'</dd>':''};
+  var eff=/^(low|medium|high)$/.test(o.effort||'')?'<span class="eff '+o.effort+'">'+esc(o.effort)+'</span>':'';
+  var dl=o.deadline?esc(/^\d{4}-\d\d-\d\d$/.test(o.deadline)?new Date(o.deadline).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):o.deadline):'';
+  return '<div class="opp"><div class="ok">'+ico('pound',15)+'Money in it for you</div>'+(title?'<div class="oh">'+esc(title)+'</div>':'')+'<div class="oi">'+esc(o.idea)+'</div><dl>'+
+    row('Who pays',esc(o.who||''))+row('Builds on',(o.uses||[]).length?'<div class="ochips">'+o.uses.map(function(u){return '<span>'+esc(u)+'</span>'}).join('')+'</div>':'')+row('How you reach them',esc(o.reach||''))+row('First step this week',esc(o.first||''))+row('Effort',eff)+row('Deadline',dl)+'</dl>'+
+    (o.est?'<div class="oest"><b>Estimate, not a promise.</b> '+esc(String(o.est).replace(/^estimate:\s*/i,''))+'</div>':'')+'</div>'}
 function explainLocal(it,st){var L=it.lines||[],r=it.replicate||{};
+  if(st==='money'){var o=it.opportunity;return o&&o.idea?'<b>The idea:</b> '+esc(o.idea)+(o.who?'<br><b>Who pays:</b> '+esc(o.who):'')+(o.first?'<br><b>First step:</b> '+esc(o.first):'')+(o.est?'<br><b>Estimate:</b> '+esc(String(o.est).replace(/^estimate:\s*/i,'')):''):'No honest money angle in this one.'}
   if(st==='compare')return it.compare?(it.compare.say?'<b>What it shows:</b> '+esc(it.compare.say)+'<br>':'')+'<b>Compared on:</b> '+esc(CMPK[it.compare.kind]||'this vs that')+(it.compare.source?' · '+esc(it.compare.source):''):'No checked figures to compare this with yet.';
   if(st==='metaphor')return it.metaphor?'<b>Think of it like this:</b> '+esc(it.metaphor)+(it.parallel?'<br><b>Same pattern elsewhere:</b> '+esc(it.parallel):''):esc(L[0]||'');
   if(st==='5w')return '<b>What:</b> '+esc(it.title)+'<br><b>Who:</b> '+esc((it.source||'The maker').split(/[;,]/)[0])+'<br><b>When:</b> '+(it.deadline?'by '+esc(it.deadline):'now (checked '+esc(it.checked||'')+')')+'<br><b>Where:</b> '+(it.url?esc(it.url.replace(/^https?:\/\//,'').split('/')[0]):'SMR research')+'<br><b>Why it matters:</b> '+esc(L[1]||L[0]||'');
@@ -442,7 +467,7 @@ function swipe(c){if(c.classList.contains('qc')||!c.dataset.id)return;var x0=0,y
 
 /* ---------- Listen: Play all (podcast-style), Media Session lock-screen controls ---------- */
 var queue=[],qi=0,listening=false,qa=null;
-function itemText(it){return it.title+'. '+(it.lines||[]).join(' ')+(it.compare&&it.compare.say?' Compared: '+it.compare.say:'')+(it.metaphor?' Think of it like this: '+it.metaphor+'.':'')+(it.replicate?' To use it at '+it.replicate.biz+': '+(it.replicate.steps||[]).join(', then ')+'.':'')}
+function itemText(it){return it.title+'. '+(it.lines||[]).join(' ')+(it.compare&&it.compare.say?' Compared: '+it.compare.say:'')+(it.metaphor?' Think of it like this: '+it.metaphor+'.':'')+(it.replicate?' To use it at '+it.replicate.biz+': '+(it.replicate.steps||[]).join(', then ')+'.':'')+(it.opportunity&&it.opportunity.idea?' Money in it for you: '+it.opportunity.idea+(it.opportunity.first?' First step: '+it.opportunity.first+'.':''):'')}
 function sayItem(it){if(LIVE&&D.cfg.voice){playAudio([{title:it.title,id:it.id}],0);return}speak(itemText(it))}
 function listenAll(){if(listening){stopListen();return}
   queue=[{title:'Today\'s drop',text:'Here\'s today\'s drop from Learning Lab. '+D.items.filter(function(i){return !S.dismissed[i.id]}).length+' updates.'}];
@@ -477,12 +502,20 @@ function renderPlay(){var w=$('playIn'),saved=Object.keys(S.saved).map(function(
   w.querySelectorAll('.card[data-id]').forEach(function(c){wireCard(c)})}
 
 /* ---------- THIS WEEK ---------- */
+function oid(o){return String(o.title||o.idea||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)}
+function saveOpp(o){if(!o)return;var id='o_'+oid(o);if(S.saved[id]){toast('Already in your Playbook');return}S.saved[id]=Date.now();
+  var pb={id:id,title:o.title||o.idea,group:'Money ideas',steps:[o.first||''].concat(o.reach?['Reach them: '+o.reach]:[]),settings:(o.uses||[]).join(', '),costPerKept:'',lastTested:'',notes:o.idea+(o.est?' '+o.est:'')};
+  D.playbook=D.playbook.filter(function(p){return p.id!==id});D.playbook.unshift(pb);saveState();if(LIVE)api('playbook_save',{entry:pb}).catch(function(){});toast('Saved to your Playbook')}
 function renderWeek(){var w=$('weekIn'),wk=D.week||{},cfg=D.cfg,t=wk.test||{steps:[]},td=S.testDone[t.title]||{};
   var h='';
   if(cfg.levels){var days=0,freeze=2,streak=0;for(var i=0;i<60;i++){var d=new Date(Date.now()-i*DAY).toISOString().slice(0,10);if(S.days[d]&&(S.days[d].watch||S.days[d].try)){streak++;}else if(i>0&&freeze>0&&new Date(d).getDay()!==0){freeze--;}else if(i>0)break}
     var todayDone=!!(S.days[today()]&&(S.days[today()].watch||S.days[today()].try)),xp=(S.xp.n||0)*10+Object.keys(S.watched).length*5,lv=['Rookie','Learner','Tester','Builder','Operator'][Math.min(4,Math.floor(xp/80))];
     h+='<div class="card in" style="display:flex;align-items:center;gap:14px"><svg class="ring" viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="36"/><circle class="fgc" cx="42" cy="42" r="36" stroke-dasharray="226" stroke-dashoffset="'+(todayDone?0:226)+'" transform="rotate(-90 42 42)"/></svg><div><div class="top">Today</div><h3 style="margin:4px 0">'+(todayDone?'Done for today':'Watch today\'s one thing or try one method')+'</h3><div class="meta">'+streak+' day run · 2 free days off a week · Level: '+lv+'</div></div></div>'}
   var rv=vidById(wk.recap);h+='<div class="sh"><h2>Sunday recap</h2><span>about 3 min</span></div><div class="card in"><div class="top"><span class="tagi" style="background:var(--a1)">'+ico('video',17)+'</span>Recap</div><h3>'+(rv?esc(rv.title):'This week\'s recap lands on Sunday')+'</h3><ul><li>The week\'s biggest changes in one video.</li><li>Ends with your test for the week.</li></ul><div class="acts"><button class="ab pri" id="playRecap">'+ico('play',16)+'Watch</button></div></div>';
+  var op=D.opps||{},ol=op.items||[];
+  h+='<div class="sh"><h2>Opportunities this week</h2><span>'+esc(op.week||'Sundays')+'</span></div><p style="color:var(--mut);font-weight:600;font-size:13.5px;margin:-4px 2px 10px">Joined up with what you already have</p>';
+  if(ol.length)ol.forEach(function(o,i){var sv=S.saved['o_'+oid(o)];h+='<div class="card in" style="animation-delay:'+Math.min(i,6)*0.05+'s">'+oppHtml(o,o.title).replace('class="opp"','class="opp" style="margin-top:0;border:0;background:none;padding:0"')+'<div class="acts"><button class="ab'+(sv?' on':'')+'" data-osave="'+i+'">'+ico('save',16)+(sv?'In your Playbook':'Save to Playbook')+'</button></div></div>'});
+  else h+='<div class="card in"><div class="top"><span class="tagi" style="background:#7fe3d4">'+ico('pound',17)+'</span>Opportunities</div><h3>Lands every Sunday</h3><ul><li>The best ways to make money from the week\'s news with your tools.</li></ul></div>';
   var n=t.steps.filter(function(_,i){return td[i]}).length;
   h+='<div class="sh"><h2>This week\'s test</h2><span>'+(t.minutes||60)+' min · '+n+'/'+t.steps.length+'</span></div><div class="card in"><div class="top"><span class="tagi" style="background:#b9a2ff">'+ico('flask',17)+'</span>Hands-on</div><h3>'+esc(t.title||'')+'</h3>'+t.steps.map(function(s,i){return '<label class="check"><input type="checkbox" data-ts="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(s)+'</span></label>'}).join('')+'<div class="acts"><button class="ab pri" id="testSave"'+(n<t.steps.length?' disabled style="opacity:.45"':'')+'>'+ico('save',16)+'Save results to Playbook</button></div></div>';
   h+='<div class="sh"><h2>Your stack</h2><span>checked monthly</span></div><div class="card in">'+(wk.stack||[]).map(function(s){return '<div class="stk"><i class="st-'+s.status+'">'+s.status+'</i><div style="flex:1"><b>'+esc(s.name)+'</b><div style="font-size:13px;font-weight:600;color:var(--ink2)">'+esc(s.what)+(s.note?' · '+esc(s.note):'')+'</div></div></div>'}).join('')+'</div>';
@@ -490,6 +523,7 @@ function renderWeek(){var w=$('weekIn'),wk=D.week||{},cfg=D.cfg,t=wk.test||{step
   h+='<div class="sh"><h2>Spend this month</h2><span>£'+tot.toFixed(2)+' of £'+cap+'</span></div><div class="card in"><div class="top">'+esc(cfg.preset||'Full')+' setting · cap £'+cap+'</div><div class="meter"><b id="mtr"></b></div><div class="split">'+['research','scripts','voice','music','pictures','video'].map(function(k){return '<div><span>'+{research:'Research and sorting',scripts:'Scripts and metaphors',voice:'Voice',music:'Music',pictures:'Pictures',video:'AI video clips'}[k]+'</span><span>£'+(+sp[k]||0).toFixed(2)+'</span></div>'}).join('')+'</div>'+(LIVE?'':'<div class="meta">Preview: spend shows once your keys are in and it\'s switched on.</div>')+'</div>';
   w.innerHTML=h;setTimeout(function(){var m=$('mtr');if(m)m.style.width=Math.min(100,tot/cap*100)+'%'},60);
   w.querySelectorAll('[data-ts]').forEach(function(c){c.onchange=function(){td[c.dataset.ts]=c.checked?1:0;S.testDone[t.title]=td;saveState();renderWeek()}});
+  w.querySelectorAll('[data-osave]').forEach(function(b){b.onclick=function(){saveOpp(ol[+b.dataset.osave]);renderWeek()}});
   var ts=$('testSave');if(ts)ts.onclick=function(){if(n<t.steps.length)return;tried('test_'+today(),t.title,t.steps.join(' → '));markDay('try')};
   $('playRecap').onclick=function(){show('watch');slides.forEach(function(s){if(rv&&s._v&&s._v.id===rv.id)s.scrollIntoView()})}}
 
@@ -534,7 +568,7 @@ $('pad').onclick=function(e){var b=e.target.closest('button');if(!b)return;var v
   if(PIN.length===4){fetch('api.php?a=login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN})}).then(function(r){return r.json()}).then(function(j){if(j.ok)location.reload();else{PIN='';dots();$('dots').classList.add('bad');setTimeout(function(){$('dots').classList.remove('bad')},400);toast(j.error||'Wrong PIN')}})}};
 
 /* ---------- boot ---------- */
-function apply(j){['videos','items','playbook','week','metaphors','socials'].forEach(function(k){if(j[k])D[k]=j[k]});if(j.cfg)spend(j.cfg);if(j.state){for(var k in j.state)S[k]=j.state[k]}}
+function apply(j){['videos','items','playbook','week','metaphors','socials','opps'].forEach(function(k){if(j[k])D[k]=j[k]});if(j.cfg)spend(j.cfg);if(j.state){for(var k in j.state)S[k]=j.state[k]}}
 function load(){var p=LIVE?api('feed',{}):fetch('seed.json').then(function(r){return r.json()}).then(function(j){j.cfg=Object.assign({cap:40,preset:'full',drop:'08:00',weekends:true,today:'v02',spent:{}},D.cfg);return j});
   return p.then(function(j){apply(j);renderWatch();var h=location.hash.slice(1);if(/^v=/.test(h)){var id=h.slice(2);slides.forEach(function(s){if(s._v&&s._v.id===id)s.scrollIntoView()})}else if(['feed','play','week'].indexOf(h)>=0)show(h);renderFeedDot()})}
 function renderFeedDot(){var n=D.items.filter(function(i){return !S.dismissed[i.id]}).length;$('fDot').textContent=n;$('fDot').classList.toggle('hid',!n)}

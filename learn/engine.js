@@ -53,7 +53,7 @@
   };
   LL.both = function (v) { return LL.usd(v) + ' · about ' + LL.gbp(v); };
   LL.pal = function (tag) {
-    var P = { model: ['#8fb8ff', '#3f6fd6'], price: ['#c9f25a', '#43b36b'], capability: ['#b9a2ff', '#7a55e0'], method: ['#ffd166', '#f08c2e'], money: ['#5ee0a0', '#15905a'], warning: ['#ff8a6b', '#d9432a'] };
+    var P = { model: ['#8fb8ff', '#3f6fd6'], price: ['#c9f25a', '#43b36b'], capability: ['#b9a2ff', '#7a55e0'], method: ['#ffd166', '#f08c2e'], money: ['#5ee0a0', '#15905a'], opportunity: ['#7fe3d4', '#1f9e8c'], warning: ['#ff8a6b', '#d9432a'] };
     return P[tag] || P.price;
   };
   LL.conf = { official: ['#3ccf7d', 'Official source'], leaderboard: ['#f2b233', 'Leaderboard'], rumour: ['#ef5a4c', 'Rumour: not confirmed'] };
