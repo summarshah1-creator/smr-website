@@ -1,0 +1,14 @@
+{
+ "burger-realistic": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "burger-realistic.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "burger-realistic-2.png",
+   "text": []
+  }
+ ]
+}
