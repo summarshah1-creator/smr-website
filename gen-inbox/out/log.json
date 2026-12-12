@@ -10,5 +10,17 @@
    "file": "snw-desserts-real-3-2.png",
    "text": []
   }
+ ],
+ "snw-doomsday-open": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-doomsday-open.png",
+   "text": []
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-doomsday-open-2.png",
+   "text": []
+  }
  ]
 }
