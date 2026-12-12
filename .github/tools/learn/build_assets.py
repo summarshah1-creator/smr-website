@@ -117,6 +117,7 @@ STINGS = {
 
 # Reusable scene components (code lives in learn/assets/components/<id>.js)
 COMPONENTS = {
+ 'compare': ('Compare and contrast: Then vs now / This vs that / Old vs new / Yours vs new, as side-by-side bars, a before/after price tag, a time race or a table (dated, sourced figures only)', ['compare', 'then-now', 'this-that', 'price', 'time']),
  'price-bar': ('Price-bar race: horizontal bars that grow to each price', ['price', 'compare']),
  'price-tag-battle': ('Two price tags swing in, the cheaper one wins', ['price', 'compare', 'markup']),
  'before-after': ('Split screen with a sliding divider', ['compare']),

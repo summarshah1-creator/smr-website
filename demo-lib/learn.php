@@ -60,8 +60,13 @@ const LL_MAKER_PAGES = [
     'kling' => 'https://klingai.com/global/dev/pricing', 'recraft' => 'https://www.recraft.ai/pricing', 'ideogram' => 'https://ideogram.ai/features/api-pricing',
     'mureka' => 'https://platform.mureka.ai/pricing', 'openai' => 'https://openai.com/api/pricing', 'fal' => 'https://fal.ai/pricing',
 ];
-/* Honesty check: wording that is bait, hype or fake urgency. Any hit = the copy is rewritten or dropped. */
-const LL_BAIT = '/\b(you won\'?t believe|game[- ]?changer|insane|mind[- ]?blowing|secret|hack(s|ed)?\b|nobody (is )?talking|before it\'?s too late|don\'?t miss|last chance|act now|hurry|shocking|crazy|explod(e|es|ing)|10x|100x|guaranteed|wait (for it|till the end)|this changes everything|revolutionary|massive|huge news|must[- ]see|you need to|watch (until|till) the end|limited time)\b/i';
+/* What SMR runs today (for "what you use vs the new option"); keep in step with SMR Create / Toolkit / Proofs settings. */
+const LL_SMR_USES = ['SMR Create pictures' => 'Nano Banana 2 (gemini-3.1-flash-image) and Nano Banana Pro', 'SMR Create video' => 'Gemini Omni Flash', 'Proofs / Toolkit / Hub writing' => 'Claude Haiku 5.5', 'Learning Lab writing' => 'Claude Sonnet 5.5', 'Voice' => 'ElevenLabs'];
+/* Honesty check (owner 12 Dec, loosened): punchy, attention-grabbing wording is fine when the item matters and it helps him grasp it
+   ("Your video bill just halved"). What is blocked: deception. Curiosity gaps that hold back the point, fake urgency, FOMO,
+   watch-time tricks, promises nobody can keep. Claims themselves (money, "halved", "3×", "40% cheaper") are checked against the facts
+   in ll_claim_problems, so a punchy line only gets through if it is true. */
+const LL_BAIT = '/\b(you won\'?t believe|you\'?ll never guess|nobody (is )?talking( about)?|before it\'?s too late|don\'?t miss (out|this)|last chance|act now|hurry|limited time|wait (for it|till the end|until the end)|watch (until|till|to) the end|stick around|guaranteed|what happens next|the (real |one )?reason (why )?will|find out (what|why|how)|they don\'?t want you to know|secret (trick|hack|they))\b/i';
 
 /* ---------- storage ---------- */
 function ll_db(): PDO {
@@ -82,6 +87,9 @@ function ll_db(): PDO {
     $p->exec('CREATE TABLE IF NOT EXISTS learn_cache (k TEXT PRIMARY KEY, v TEXT, at INTEGER)');
     $p->exec('CREATE TABLE IF NOT EXISTS learn_metaphors (id TEXT PRIMARY KEY, idea TEXT, metaphor TEXT, used TEXT, added INTEGER)');
     $p->exec('CREATE TABLE IF NOT EXISTS learn_assets (id TEXT PRIMARY KEY, type TEXT, data TEXT, used INTEGER DEFAULT 0, added INTEGER)');
+    /* price history: every checked price with its date and source, so "it used to cost" is real data */
+    $p->exec('CREATE TABLE IF NOT EXISTS learn_prices (id INTEGER PRIMARY KEY AUTOINCREMENT, product TEXT, provider TEXT, unit TEXT, usd REAL, quality TEXT, speed TEXT, limits TEXT,
+        seen TEXT, source TEXT, url TEXT, note TEXT, UNIQUE(product, provider, unit, usd, seen))');
     $p->exec('CREATE TABLE IF NOT EXISTS learn_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, what TEXT)');
     return $p;
 }
@@ -277,25 +285,86 @@ function ll_verify(string $text): array {
     return ['conf' => $miss ? 'rumour' : 'official', 'page' => $page, 'ok' => $ok, 'missing' => $miss, 'checked' => date('j M Y')];
 }
 
-/* ---------- content check: honest copy only ---------- */
+/* ---------- content check: true claims only (punchy wording is allowed) ---------- */
 function ll_copy_problems(array $card, array $facts): array {
     $bad = [];
-    $all = json_encode([$card['title'] ?? '', $card['lines'] ?? [], $card['saves'] ?? '', $card['beats'] ?? [], $card['end'] ?? []], JSON_UNESCAPED_UNICODE);
-    if (preg_match(LL_BAIT, $all, $m)) $bad[] = 'bait wording: "' . $m[0] . '"';
-    if (preg_match('/!{2,}|\?!|[A-Z]{6,}/', (string) ($card['title'] ?? ''))) $bad[] = 'shouty title';
+    $all = json_encode([$card['title'] ?? '', $card['lines'] ?? [], $card['saves'] ?? '', $card['compare'] ?? null, $card['beats'] ?? [], $card['end'] ?? []], JSON_UNESCAPED_UNICODE);
+    if (preg_match(LL_BAIT, $all, $m)) $bad[] = 'misleading wording (curiosity gap / fake urgency / watch-time trick): "' . $m[0] . '"';
+    $title = (string) ($card['title'] ?? '');
+    if (preg_match('/!{2,}|\?!/', $title)) $bad[] = 'title uses !! or ?!';
+    if (preg_match('/\?\s*$|\b(here\'?s (why|what|how)|this is (why|what|how))\s*[.:…]*$/i', $title)) $bad[] = 'title withholds the point (it must state it)';
     $factText = json_encode($facts, JSON_UNESCAPED_UNICODE);
     if (preg_match_all('/[£$]\s?(\d[\d,]*(?:\.\d+)?)/u', $all, $m)) foreach (array_unique($m[1]) as $n) {
         $plain = str_replace(',', '', $n);
         if (!preg_match('/' . preg_quote($plain, '/') . '|' . preg_quote($n, '/') . '/', $factText) && !ll_derived($plain, $factText)) $bad[] = 'money figure not in the checked facts: ' . $n;
     }
-    if (!empty($card['saves']) && empty($facts['verified'])) $bad[] = 'savings claim without a verified price';
+    foreach (ll_claim_problems($all, $factText) as $b) $bad[] = $b;
+    if (!empty($card['saves']) && empty($facts['verified']) && empty($facts['history'])) $bad[] = 'savings claim without a verified price';
+    return array_values(array_unique($bad));
+}
+/* "halved", "doubles", "3×", "40% cheaper": true only if the source says it or two checked prices give that ratio (±10%). */
+function ll_claim_problems(string $all, string $factText): array {
+    $bad = []; $low = strtolower($factText);
+    /* pairs that may be compared: figures in the source text / verified list with each other, and history rows of the same product or unit */
+    $f = json_decode($factText, true) ?: [];
+    $loose = []; preg_match_all('/\$\s?(\d+(?:\.\d+)?)/', (string) ($f['text'] ?? '') . ' ' . (string) ($f['title'] ?? ''), $m);
+    foreach (array_merge($m[1], (array) ($f['verified'] ?? [])) as $x) if ((float) $x > 0) $loose[] = (float) $x;
+    $pairs = [];
+    foreach ($loose as $a) foreach ($loose as $b) if ($a != $b) $pairs[] = [$a, $b];
+    $h = (array) ($f['history'] ?? []);
+    foreach ($h as $x) foreach ($h as $y) if ($x !== $y && (float) $x['usd'] > 0 && (float) $y['usd'] > 0 && (($x['unit'] ?? '') === ($y['unit'] ?? '') || ($x['product'] ?? '') === ($y['product'] ?? ''))) $pairs[] = [(float) $x['usd'], (float) $y['usd']];
+    $ratioOk = function (float $r) use ($pairs): bool {
+        foreach ($pairs as [$a, $b]) if (abs($b / $a - $r) / $r < .1) return true;
+        return false;
+    };
+    $words = ['halve' => .5, 'half the price' => .5, 'half price' => .5, 'double' => 2, 'twice' => 2, 'triple' => 3, 'quarter of the price' => .25];
+    foreach ($words as $w => $r) if (preg_match('/\b' . preg_quote($w, '/') . '/i', $all) && !str_contains($low, explode(' ', $w)[0]) && !$ratioOk($r)) $bad[] = 'claim "' . $w . '" not backed by the checked facts';
+    if (preg_match_all('/(\d+(?:\.\d+)?)\s?(?:×|x\b|times)/iu', $all, $mm)) foreach (array_unique($mm[1]) as $n) {
+        $r = (float) $n; if ($r <= 1) continue;
+        if (!preg_match('/' . preg_quote($n, '/') . '\s?(×|x\b|times)/iu', $factText) && !$ratioOk($r) && !$ratioOk(1 / $r)) $bad[] = 'claim "' . $n . '×" not backed by the checked facts';
+    }
+    if (preg_match_all('/(\d+(?:\.\d+)?)\s?%\s?(cheaper|less|off|lower|more|dearer|higher|up|down|saving|faster|slower)/i', $all, $pm)) foreach ($pm[1] as $k => $n) {
+        $p = (float) $n / 100; $up = preg_match('/more|dearer|higher|up|slower/i', $pm[2][$k]);
+        if (!str_contains($factText, $n . '%') && !$ratioOk($up ? 1 + $p : max(.0001, 1 - $p))) $bad[] = 'claim "' . $n . '% ' . $pm[2][$k] . '" not backed by the checked facts';
+    }
     return $bad;
+}
+/* Every checked US$ figure in the facts: "$x" in text, the verified list and the usd of each price-history row. */
+function ll_fact_prices(string $factText): array {
+    preg_match_all('/\$\s?(\d+(?:\.\d+)?)/', $factText, $m); $v = $m[1];
+    $f = json_decode($factText, true);
+    if (is_array($f)) { foreach ((array) ($f['verified'] ?? []) as $x) $v[] = $x; foreach ((array) ($f['history'] ?? []) as $h) if (isset($h['usd'])) $v[] = $h['usd']; }
+    return array_values(array_unique(array_filter(array_map('floatval', $v), fn($x) => $x > 0)));
+}
+/* ---------- price history ---------- */
+function ll_price_add(array $p, string $source, string $url, ?string $seen = null): void {
+    if (empty($p['product']) || !isset($p['usd']) || !is_numeric($p['usd'])) return;
+    ll_db()->prepare('INSERT OR IGNORE INTO learn_prices (product, provider, unit, usd, quality, speed, limits, seen, source, url, note) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([mb_substr($p['product'], 0, 80), mb_substr((string) ($p['provider'] ?? ''), 0, 60), mb_substr((string) ($p['unit'] ?? ''), 0, 60), (float) $p['usd'],
+            mb_substr((string) ($p['quality'] ?? ''), 0, 120), mb_substr((string) ($p['speed'] ?? ''), 0, 120), mb_substr((string) ($p['limits'] ?? ''), 0, 160),
+            $seen ?: date('Y-m-d'), mb_substr($source, 0, 120), mb_substr($url, 0, 300), mb_substr((string) ($p['note'] ?? ''), 0, 200)]);
+}
+function ll_prices_seed(): void {
+    if (ll_kv('prices_seeded', '') === '1') return;
+    $seed = json_decode((string) @file_get_contents(dirname(__DIR__) . '/learn/seed.json'), true) ?: [];
+    foreach ($seed['prices'] ?? [] as $p) ll_price_add($p, (string) ($p['source'] ?? ''), (string) ($p['url'] ?? ''), $p['seen'] ?? null);
+    ll_set('prices_seeded', '1');
+}
+/* Past prices for anything the text mentions (by product or provider name), oldest first, each dated and sourced. */
+function ll_price_history(string $text, int $max = 24): array {
+    ll_prices_seed();
+    $low = strtolower($text); $out = [];
+    foreach (ll_db()->query('SELECT product, provider, unit, usd, quality, speed, limits, seen, source, url FROM learn_prices ORDER BY seen ASC, id ASC')->fetchAll() as $r) {
+        $hit = false;
+        foreach ([$r['product'], $r['provider']] as $n) { $n = strtolower(trim((string) $n)); if ($n !== '' && strlen($n) > 2 && str_contains($low, $n)) $hit = true; }
+        if ($hit) $out[] = $r;
+    }
+    return array_slice($out, -$max);
 }
 /* A figure counts as checked if it's a £ conversion or a simple multiple of a verified $ figure (e.g. 100 pictures × $0.034). */
 function ll_derived(string $n, string $factText): bool {
     $v = (float) $n; if ($v <= 0) return false;
-    preg_match_all('/\$\s?(\d+(?:\.\d+)?)/', $factText, $m);
-    foreach ($m[1] as $f) { $f = (float) $f; if ($f <= 0) continue;
+    foreach (ll_fact_prices($factText) as $f) {
         foreach ([1, 8, 10, 100, 1000] as $k) foreach ([1, LL_GBP] as $r) { $x = $f * $k * $r; if (abs($x - $v) / max($v, .0001) < .04) return true; } }
     return false;
 }
@@ -309,20 +378,26 @@ function ll_bank(): array {
 function ll_write(array $r): ?array {
     $f = json_decode($r['raw'], true) ?: [];
     $ver = ll_verify($r['title'] . "\n" . ($f['text'] ?? ''));
-    $facts = ['title' => $r['title'], 'source' => $r['strand'], 'url' => $r['url'], 'text' => mb_substr($f['text'] ?? '', 0, 2500), 'verified' => $ver['ok'], 'unverified' => $ver['missing'], 'maker_page' => $ver['page'], 'checked' => date('j M Y'), 'gbp_rate' => LL_GBP];
-    $comps = 'kinetic-text {kicker,lines[],hot[],icon,size}, price-tag-battle {title,left{label,icon,usd,win},right{…},verdict}, price-bar {title,unit,bars[{label,usd,note,win}]}, takeaway-story {title,left{label,icon,price,note},right{…,win},moral}, before-after {title,before{label,icon,big,lines[]},after{…}}, news-desk {flag,icon,headline,strap,ticker[]}, whiteboard {title,steps[{icon,text}]}, comic-panel {panels[{cap,icon,say}]}, phone-frame {title,app,steps[{text,me,tap}]}';
+    $hist = ll_price_history($r['title'] . "\n" . mb_substr($f['text'] ?? '', 0, 4000));
+    $facts = ['title' => $r['title'], 'source' => $r['strand'], 'url' => $r['url'], 'text' => mb_substr($f['text'] ?? '', 0, 2500), 'verified' => $ver['ok'], 'unverified' => $ver['missing'], 'maker_page' => $ver['page'], 'checked' => date('j M Y'), 'gbp_rate' => LL_GBP,
+        'history' => $hist, 'smr_uses_now' => LL_SMR_USES];
+    $comps = 'kinetic-text {kicker,lines[],hot[],icon,size}, compare {kind:"then-now|this-that|old-new|yours-new",title,view:"bars|tag|race|table",rows[{label,value,fmt:"usd|min|sec|num",when,win,text}] | then{label,usd,when} now{label,usd,when} | lanes[{label,secs,icon,win}] | cols[],rows[{k,v[],win}], source}, price-tag-battle {title,left{label,icon,usd,win},right{…},verdict}, price-bar {title,unit,bars[{label,usd,note,win}]}, takeaway-story {title,left{label,icon,price,note},right{…,win},moral}, before-after {title,before{label,icon,big,lines[]},after{…}}, news-desk {flag,icon,headline,strap,ticker[]}, whiteboard {title,steps[{icon,text}]}, comic-panel {panels[{cap,icon,say}]}, phone-frame {title,app,steps[{text,me,tap}]}';
     /* library first: icons and components come from learn/assets/manifest.json, so new library entries are used automatically */
     $man = json_decode((string) @file_get_contents(dirname(__DIR__) . '/learn/assets/manifest.json'), true) ?: ['assets' => []];
     $icons = implode(' ', array_map(fn($a) => substr($a['id'], 5), array_filter($man['assets'], fn($a) => ($a['type'] ?? '') === 'icon')));
     $styles = ['kinetic-text', 'whiteboard', 'news-desk', 'takeaway-story', 'before-after', 'price-tag-battle', 'comic-panel', 'phone-frame'];
     $style = $styles[(int) ll_kv('style_i', '0') % count($styles)]; ll_set('style_i', (string) ((int) ll_kv('style_i', '0') + 1));
-    $p = "Write one Learning Lab item for Summar (SMR Studios, Luton: takeaway ordering apps, charity/mosque/school sites, graphics & print, social media marketing, promo videos; also owns Smash N Wings takeaway, Sirat clothing, Halal Shopping Expo, Amanah Studio books). He's a visual learner with a short attention span. British English, plain words.\n"
-        . "HONESTY RULES (strict): the title and first line state the real point and its real value plainly, like a good news headline. No clickbait, fake urgency, curiosity gaps, exaggeration, hype words, FOMO or watch-time tricks. If it's minor, say so. Money figures ONLY from the 'verified' prices below (or simple sums of them, shown in £ at about " . LL_GBP . " per \$); anything from 'unverified' must be called 'not confirmed'. Business-idea income figures must be labelled as estimates. Community views are labelled as opinion.\n"
+    $p = "Write one Learning Lab item for Summar (SMR Studios, Luton: takeaway ordering apps, charity/mosque/school sites, graphics & print, social media marketing, promo videos; also owns Smash N Wings takeaway, Sirat clothing, Halal Shopping Expo, Amanah Studio books). He's a visual learner with a short attention span and watches every video, so write for understanding, not clicks. British English, plain words.\n"
+        . "TRUTH RULES (strict): the title and first line state the real point and its real value up front. Punchy, attention-grabbing wording is fine when the item is important and it helps him grasp it (e.g. 'Your video bill just halved'); plain wording for minor items, and say they're minor. Every claim must be true and backed by the facts below: no false or inflated claims, no 'halved'/'3×'/'%' unless the checked prices give that ratio, no curiosity gaps that hold back the point, no fake urgency or FOMO, no watch-time tricks. Money figures ONLY from 'verified' prices or 'history' rows (or simple sums of them, shown in £ at about " . LL_GBP . " per \$); anything from 'unverified' must be called 'not confirmed'. Business-idea income figures are labelled as estimates. Community views are labelled as opinion.\n"
+        . "COMPARE AND CONTRAST (standard block, use wherever the facts allow, next to the metaphor): pick the most useful of: then vs now (it used to cost X on <date>, now Y; only from 'history' rows, quote their date), this vs that (other services/providers on price, quality, speed, limits), old version vs new version, and what he uses now ('smr_uses_now') vs the new option. Only checked figures; leave a cell as 'not published' rather than guess. If there's nothing honest to compare, set compare to null.\n"
         . "FACTS:\n" . json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nMETAPHOR BANK (reuse one if it fits, else make a new one from his world: takeaways, corner shop vs Costco, Luton streets, football, cars on Leagrave Road, print shop, market stalls):\n" . json_encode(ll_bank(), JSON_UNESCAPED_UNICODE) . "\n\n"
-        . "Answer JSON only:\n{\"title\":\"honest headline, max 80 chars\",\"lines\":[3 short lines, bold-worthy numbers],\"tag\":\"model|price|capability|method|money|warning\",\"cat\":[\"Images|Video|Voice|Music|Coding|Prices|Money\"],\"icon\":\"one of: $icons\",\"saves\":\"only if a verified price supports it, else empty\",\"metaphor\":\"…\",\"parallel\":\"the same pattern in another business he could copy\",\"replicate\":{\"biz\":\"one named SMR business\",\"steps\":[3 concrete steps]},\"community\":\"\",\"minor\":true|false,"
+        . "Answer JSON only:\n{\"title\":\"headline that states the point, max 80 chars\",\"lines\":[3 short lines, bold-worthy numbers],\"tag\":\"model|price|capability|method|money|warning\",\"cat\":[\"Images|Video|Voice|Music|Coding|Prices|Money\"],\"icon\":\"one of: $icons\",\"saves\":\"only if a verified price supports it, else empty\",\"metaphor\":\"…\",\"parallel\":\"the same pattern in another business he could copy\","
+        . "\"compare\":{\"kind\":\"then-now|this-that|old-new|yours-new\",\"title\":\"…\",\"view\":\"bars|tag|table|race\",…the compare props…,\"source\":\"where each figure is from, with dates\",\"say\":\"one plain sentence on what the comparison shows\"} or null,"
+        . "\"prices\":[only prices from 'verified': {\"product\",\"provider\",\"unit\",\"usd\",\"quality\",\"speed\",\"limits\"}],"
+        . "\"replicate\":{\"biz\":\"one named SMR business\",\"steps\":[3 concrete steps]},\"community\":\"\",\"minor\":true|false,"
         . "\"check\":{\"q\":\"one quick recall question\",\"opts\":[3 options],\"a\":0},\"newMetaphor\":{\"idea\":\"…\",\"metaphor\":\"…\"} or null,"
-        . "\"video\":{\"style\":\"$style\",\"signpost\":\"plain signpost like Here's the cost\",\"beats\":[3-5 beats {\"comp\":\"…\",\"props\":{…},\"say\":\"narration, 8-30 words\"}],\"end\":{\"sowhat\":\"…\",\"tryThis\":\"one action this week\",\"biz\":[\"…\"]}}}\n"
-        . "Video: 45-75 s total (about 165 words), one idea. Beat 1 is an honest headline as big on-screen text (kinetic-text or news-desk) that works muted; include the metaphor visual early; context by 10 s; then the value. Use these components (props in braces, usd = number in US dollars): $comps. Use '$style' for at least one beat.";
+        . "\"video\":{\"style\":\"$style\",\"signpost\":\"plain signpost like Here's the cost\",\"beats\":[3-6 beats {\"comp\":\"…\",\"props\":{…},\"say\":\"narration, 8-30 words\"}],\"end\":{\"sowhat\":\"…\",\"tryThis\":\"one action this week\",\"biz\":[\"…\"]}}}\n"
+        . "Video: 45-80 s total (about 165 words), one idea. Beat 1 is the headline as big on-screen text (kinetic-text or news-desk) that works muted; include the metaphor visual early; context by 10 s; then a 'compare' beat (same figures as the card's compare) whenever compare isn't null; then the value. Use these components (props in braces, usd = number in US dollars): $comps. Use '$style' for at least one beat.";
     $out = ll_json(ll_claude(ll_writer_model(), $p, 2600, 'scripts'));
     if (!$out || empty($out['title'])) return null;
     $bad = ll_copy_problems($out + ['beats' => $out['video']['beats'] ?? [], 'end' => $out['video']['end'] ?? []], $facts);
@@ -330,7 +405,7 @@ function ll_write(array $r): ?array {
         $fix = ll_json(ll_claude(ll_writer_model(), $p . "\n\nYour last draft broke the honesty rules: " . implode('; ', $bad) . ". Rewrite it fixing exactly these. Last draft:\n" . json_encode($out, JSON_UNESCAPED_UNICODE), 2600, 'scripts'));
         if ($fix && !empty($fix['title'])) $out = $fix;
         $bad = ll_copy_problems($out + ['beats' => $out['video']['beats'] ?? [], 'end' => $out['video']['end'] ?? []], $facts);
-        if ($bad) { $out['saves'] = ''; $out['review'] = $bad; ll_log('copy check: ' . $r['id'] . ' ' . implode('; ', $bad)); }
+        if ($bad) { $out['saves'] = ''; $out['review'] = $bad; if (array_filter($bad, fn($x) => str_contains($x, 'not backed') || str_contains($x, 'not in the checked'))) $out['compare'] = null; ll_log('copy check: ' . $r['id'] . ' ' . implode('; ', $bad)); }
     }
     if (!empty($out['newMetaphor']['metaphor'])) ll_db()->prepare('INSERT OR IGNORE INTO learn_metaphors (id, idea, metaphor, used, added) VALUES (?,?,?,?,?)')
         ->execute([substr(md5($out['newMetaphor']['metaphor']), 0, 10), $out['newMetaphor']['idea'] ?? '', $out['newMetaphor']['metaphor'], $r['id'], time()]);
@@ -339,7 +414,9 @@ function ll_write(array $r): ?array {
     $card = ['id' => $r['id'], 'title' => $out['title'], 'lines' => array_slice((array) $out['lines'], 0, 3), 'tag' => $out['tag'] ?? $r['tag'], 'cat' => (array) ($out['cat'] ?? [$r['cat']]),
         'icon' => $out['icon'] ?? 'chip', 'saves' => $out['saves'] ?? '', 'metaphor' => $out['metaphor'] ?? '', 'parallel' => $out['parallel'] ?? '', 'replicate' => $out['replicate'] ?? null,
         'community' => $out['community'] ?? '', 'conf' => $conf, 'source' => $src, 'url' => $r['url'], 'checked' => date('j M Y'), 'check' => $out['check'] ?? null, 'minor' => !empty($out['minor']),
-        'maker' => $ver['page'], 'review' => $out['review'] ?? null];
+        'maker' => $ver['page'], 'review' => $out['review'] ?? null, 'compare' => (!empty($out['compare']) && is_array($out['compare'])) ? $out['compare'] : null];
+    $okUsd = array_map('floatval', $ver['ok']);   // only prices the maker's page confirmed go into the history
+    foreach ((array) ($out['prices'] ?? []) as $pr) if (is_array($pr) && in_array((float) ($pr['usd'] ?? -1), $okUsd, true)) ll_price_add($pr, $src, $ver['page'] ?: $r['url']);
     $video = null;
     if (!empty($out['video']['beats'])) {
         $video = ['id' => 'v' . $r['id'], 'item' => $r['id'], 'title' => $out['title'], 'tag' => $card['tag'], 'conf' => $conf, 'source' => $src, 'url' => $r['url'], 'checked' => date('j M'),
@@ -464,12 +541,12 @@ function ll_item(string $id): ?array {
 }
 function ll_safe_html(string $h): string { return strip_tags($h, '<b><br><ol><ul><li><p>'); }
 function ll_explain(string $id, string $style): string {
-    $styles = ['5w' => 'the 5 Ws (What, Who, When, Where, Why it matters) as 5 short labelled lines', 'numbers' => 'numbers only: just the key figures as a short bullet list with £ beside $', 'business' => 'the business angle: what it means for his named SMR businesses, 3 short lines', 'steps' => 'step-by-step: 3-5 numbered steps he can follow', 'metaphor' => 'one real-world metaphor from his world plus the same pattern in another business'];
+    $styles = ['5w' => 'the 5 Ws (What, Who, When, Where, Why it matters) as 5 short labelled lines', 'numbers' => 'numbers only: just the key figures as a short bullet list with £ beside $', 'business' => 'the business angle: what it means for his named SMR businesses, 3 short lines', 'steps' => 'step-by-step: 3-5 numbered steps he can follow', 'metaphor' => 'one real-world metaphor from his world plus the same pattern in another business', 'compare' => 'compare and contrast as a short list: then vs now, this vs other services (price, quality, speed, limits), old vs new version, and what SMR uses now vs this. Only figures from the item or the dated PRICE HISTORY (say the date); write "not published" rather than guess; skip any comparison with no checked figure'];
     if (!isset($styles[$style])) throw new RuntimeException('Unknown style.');
     $ck = 'x_' . $id . '_' . $style; $s = ll_db()->prepare('SELECT v FROM learn_cache WHERE k = ?'); $s->execute([$ck]); $v = $s->fetchColumn();
     if ($v) return (string) $v;
     $it = ll_item($id); if (!$it) throw new RuntimeException('Item not found.');
-    $html = ll_safe_html(ll_claude(LL_HAIKU, "Re-explain this Learning Lab item for Summar (SMR Studios, Luton; visual learner, short attention span) as $styles[$style]. British English, plain words, honest: no hype, no new numbers that aren't in the item. Output simple HTML using only <b>, <br>, <ol>, <ul>, <li>. Max 70 words.\n\n" . json_encode($it, JSON_UNESCAPED_UNICODE), 400, 'research'));
+    $html = ll_safe_html(ll_claude(LL_HAIKU, "Re-explain this Learning Lab item for Summar (SMR Studios, Luton; visual learner, short attention span) as $styles[$style]. British English, plain words, true: punchy is fine, but no new numbers that aren't in the item" . ($style === 'compare' ? ' or the price history' : '') . ". Output simple HTML using only <b>, <br>, <ol>, <ul>, <li>. Max " . ($style === 'compare' ? 110 : 70) . " words.\n\n" . json_encode($it, JSON_UNESCAPED_UNICODE) . ($style === 'compare' ? "\n\nPRICE HISTORY (dated, sourced):\n" . json_encode(ll_price_history(json_encode($it, JSON_UNESCAPED_UNICODE)), JSON_UNESCAPED_UNICODE) . "\nSMR USES NOW: " . json_encode(LL_SMR_USES) : ''), 400, 'research'));
     ll_db()->prepare('INSERT OR REPLACE INTO learn_cache (k, v, at) VALUES (?,?,?)')->execute([$ck, $html, time()]);
     return $html;
 }

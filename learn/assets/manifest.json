@@ -94,6 +94,22 @@
    "added": "2026-12-12"
   },
   {
+   "id": "comp/compare",
+   "type": "component",
+   "name": "Compare and contrast: Then vs now / This vs that / Old vs new / Yours vs new, as side-by-side bars, a before/after price tag, a time race or a table (dated, sourced figures only)",
+   "file": "components/compare.js",
+   "tags": [
+    "compare",
+    "then-now",
+    "this-that",
+    "price",
+    "time"
+   ],
+   "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
    "id": "comp/end-card",
    "type": "component",
    "name": "\"What this means for SMR\" end card with one thing to try",
@@ -170,6 +186,19 @@
    "added": "2026-12-12"
   },
   {
+   "id": "comp/signpost",
+   "type": "component",
+   "name": "Plain signpost chip (\"Here's the cost\") when the value part starts",
+   "file": "engine.js",
+   "tags": [
+    "signpost",
+    "structure"
+   ],
+   "licence": "SMR own (code)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
    "id": "comp/source-badge",
    "type": "component",
    "name": "Source + confidence dot (green/amber/red) + date checked",
@@ -216,6 +245,18 @@
     "whiteboard"
    ],
    "licence": "SMR own drawing (made in code, .github/tools/learn/build_assets.py)",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
+   "id": "css/fonts",
+   "type": "font",
+   "name": "Font faces for the whole library (Poppins, Manrope, Caveat)",
+   "file": "fonts.css",
+   "tags": [
+    "font"
+   ],
+   "licence": "SIL OFL 1.1",
    "used_in": [],
    "added": "2026-12-12"
   },
@@ -924,6 +965,18 @@
    "added": "2026-12-12"
   },
   {
+   "id": "data/metaphors",
+   "type": "metaphor-bank",
+   "name": "Metaphor bank (grows as the writer adds new ones)",
+   "file": "metaphors.json",
+   "tags": [
+    "metaphor"
+   ],
+   "licence": "SMR own",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
    "id": "palette/base",
    "type": "palette",
    "name": "Palette: base",
@@ -1028,6 +1081,18 @@
    "added": "2026-12-12"
   },
   {
+   "id": "rules/content",
+   "type": "rules",
+   "name": "Honesty and layout rules every script follows",
+   "file": "rules.json",
+   "tags": [
+    "rules"
+   ],
+   "licence": "SMR own",
+   "used_in": [],
+   "added": "2026-12-12"
+  },
+  {
    "id": "sfx/sting-end",
    "type": "sound",
    "name": "End card chime",
@@ -1084,55 +1149,6 @@
     "sound"
    ],
    "licence": "SMR own sound (synthesised in code, build_assets.py)",
-   "used_in": [],
-   "added": "2026-12-12"
-  },
-  {
-   "id": "comp/signpost",
-   "type": "component",
-   "name": "Plain signpost chip (\"Here's the cost\") when the value part starts",
-   "file": "engine.js",
-   "tags": [
-    "signpost",
-    "structure"
-   ],
-   "licence": "SMR own (code)",
-   "used_in": [],
-   "added": "2026-12-12"
-  },
-  {
-   "id": "css/fonts",
-   "type": "font",
-   "name": "Font faces for the whole library (Poppins, Manrope, Caveat)",
-   "file": "fonts.css",
-   "tags": [
-    "font"
-   ],
-   "licence": "SIL OFL 1.1",
-   "used_in": [],
-   "added": "2026-12-12"
-  },
-  {
-   "id": "data/metaphors",
-   "type": "metaphor-bank",
-   "name": "Metaphor bank (grows as the writer adds new ones)",
-   "file": "metaphors.json",
-   "tags": [
-    "metaphor"
-   ],
-   "licence": "SMR own",
-   "used_in": [],
-   "added": "2026-12-12"
-  },
-  {
-   "id": "rules/content",
-   "type": "rules",
-   "name": "Honesty and layout rules every script follows",
-   "file": "rules.json",
-   "tags": [
-    "rules"
-   ],
-   "licence": "SMR own",
    "used_in": [],
    "added": "2026-12-12"
   }

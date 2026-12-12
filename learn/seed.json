@@ -109,7 +109,7 @@
   },
   {
    "id": "v02",
-   "title": "Nano Banana 3: same picture, half the price at 1K",
+   "title": "Your picture bill halves on Nano Banana 3 at 1K",
    "tag": "price",
    "conf": "official",
    "source": "Google Gemini API pricing",
@@ -126,67 +126,99 @@
      "props": {
       "kicker": "Price drop",
       "lines": [
-       "Nano Banana 3:",
-       "same picture,",
-       "half the price at 1K"
+       "Your picture bill",
+       "halves at 1K"
       ],
       "hot": [
-       "half"
+       "halves"
       ],
       "icon": "image",
-      "size": 104
+      "size": 112,
+      "sub": "Nano Banana 3: same picture, about half the price"
      },
-     "say": "Nano Banana 3 makes the same quality pictures at about half Nano Banana 2's price at 1K.",
+     "say": "Your picture bill halves. Nano Banana 3 makes the same quality 1K picture for about half what Nano Banana 2 costs.",
      "hi": [
-      "half the price"
+      "halves"
      ],
      "sfx": "sting-price-drop"
     },
     {
-     "comp": "price-tag-battle",
+     "comp": "compare",
      "props": {
-      "title": "One picture at 1K",
-      "left": {
-       "label": "Nano Banana 2",
-       "icon": "image",
-       "usd": 0.067
+      "kind": "yours-new",
+      "title": "One 1K picture",
+      "view": "tag",
+      "then": {
+       "label": "Nano Banana 2 (SMR Create now)",
+       "usd": 0.067,
+       "when": "What you use"
       },
-      "right": {
+      "now": {
        "label": "Nano Banana 3",
-       "icon": "image",
        "usd": 0.034,
-       "win": true
+       "when": "New option"
       },
-      "verdict": "About half the price"
+      "change": "About half",
+      "source": "Google pricing page, both checked 12 Dec 2026",
+      "say": "What SMR Create uses now costs about double the new model for the same 1K picture."
      },
-     "say": "Nano Banana 2 costs six point seven cents a picture at 1K. Nano Banana 3 costs three point four. About half."
+     "say": "What you use now. SMR Create is on Nano Banana 2 at six point seven cents a picture. Nano Banana 3 is three point four. About half."
     },
     {
      "comp": "takeaway-story",
      "props": {
       "title": "Think of it like this",
       "left": {
-       "label": "Last year's menu",
+       "label": "Old supplier price",
        "icon": "takeaway",
        "price": "£5.30",
-       "note": "100 pictures, old model"
+       "note": "100 pictures, Nano Banana 2"
       },
       "right": {
-       "label": "New menu",
+       "label": "New supplier price",
        "icon": "takeaway",
        "price": "£2.70",
        "note": "100 pictures, Nano Banana 3",
        "win": true
       },
-      "moral": "Your supplier just halved the price of chips. Same chips."
+      "moral": "Your supplier halved the price of chips. Same chips."
      },
-     "say": "It's like your supplier halving the price of chips overnight. A hundred social posts drop from about five pounds thirty to two seventy."
+     "say": "Like your supplier halving the price of chips. Same chips. A hundred social pictures drop from about five pounds thirty to two seventy."
+    },
+    {
+     "comp": "compare",
+     "props": {
+      "kind": "this-that",
+      "title": "100 social pictures at 1K",
+      "view": "bars",
+      "rows": [
+       {
+        "label": "Nano Banana 2",
+        "value": 6.7,
+        "when": "now"
+       },
+       {
+        "label": "Nano Banana 3",
+        "value": 3.4,
+        "win": true,
+        "when": "new"
+       },
+       {
+        "label": "Nano Banana 3 + Batch",
+        "value": 1.7,
+        "win": true,
+        "when": "if it can wait overnight"
+       }
+      ],
+      "source": "Google pricing page, checked 12 Dec 2026"
+     },
+     "say": "Side by side for a hundred pictures: six seventy, three forty, or one seventy with Batch if it can wait overnight."
     },
     {
      "comp": "price-bar",
      "props": {
       "title": "Nano Banana 3 by size",
-      "unit": "US$ a picture, Batch = half price",
+      "unit": "US$ a picture",
       "bars": [
        {
         "label": "1K",
@@ -206,11 +238,11 @@
        }
       ]
      },
-     "say": "1K or 2K is plenty for social. Only go 4K for print. And Batch, if it can wait overnight, halves it again."
+     "say": "1K or 2K is plenty for social. Only go 4K for print."
     }
    ],
    "end": {
-    "sowhat": "Your picture costs just halved. Switch SMR Create's default to Nano Banana 3.",
+    "sowhat": "Same pictures, about half the cost. Switch SMR Create's default to Nano Banana 3.",
     "tryThis": "Remake one Smash N Wings menu picture on Nano Banana 3 at 1K and compare it with the old one.",
     "biz": [
      "SMR Graphics & Print",
@@ -377,18 +409,44 @@
      "say": "Ten seconds at 720p: about two dollars thirty direct. Around four sixty through fal."
     },
     {
-     "comp": "kinetic-text",
+     "comp": "compare",
      "props": {
-      "lines": [
-       "$30 minimum top-up.",
-       "Worth it if you use it."
+      "kind": "this-that",
+      "title": "10 s of Seedance 2.5 at 720p",
+      "view": "table",
+      "cols": [
+       "BytePlus",
+       "fal"
       ],
-      "hot": [
-       "$30"
+      "rows": [
+       {
+        "k": "Price",
+        "v": [
+         "about $2.30",
+         "about $4.60"
+        ],
+        "win": 0
+       },
+       {
+        "k": "Minimum",
+        "v": [
+         "$30 top-up",
+         "none"
+        ],
+        "win": 1
+       },
+       {
+        "k": "Same model?",
+        "v": [
+         "yes",
+         "yes"
+        ]
+       }
       ],
-      "icon": "card"
+      "source": "BytePlus ModelArk and fal pricing, checked 12 Dec 2026",
+      "say": "Same model, about half the price direct, but you pay $30 up front."
      },
-     "say": "BytePlus wants a thirty dollar minimum top-up. Fine if you'll actually use it."
+     "say": "This versus that: same model, about half the price direct, but BytePlus wants thirty dollars up front."
     }
    ],
    "end": {
@@ -431,6 +489,38 @@
      },
      "say": "Heads up. Gemini 3.8 Flash doubles in price on the first of January.",
      "sfx": "sting-warning"
+    },
+    {
+     "comp": "compare",
+     "props": {
+      "kind": "then-now",
+      "title": "Gemini 3.8 Flash, same job",
+      "view": "bars",
+      "rows": [
+       {
+        "label": "Now",
+        "value": 1,
+        "text": "1×",
+        "when": "to 31 Dec"
+       },
+       {
+        "label": "From 1 Jan 2027",
+        "value": 2,
+        "text": "2×",
+        "when": "price notice"
+       },
+       {
+        "label": "From 1 Jan, using Batch",
+        "value": 1,
+        "text": "1×",
+        "when": "Batch is half price",
+        "win": true
+       }
+      ],
+      "source": "Google pricing notice, checked 12 Dec 2026",
+      "say": "Batch brings a waiting job back to today's cost."
+     },
+     "say": "Then versus now. The same job costs twice as much from January. Batch brings a job that can wait back to today's cost."
     },
     {
      "comp": "whiteboard",
@@ -572,22 +662,32 @@
      "say": "Suno has no public API, and the third party Suno APIs break their terms. Use Mureka or Lyria instead."
     },
     {
-     "comp": "price-bar",
+     "comp": "compare",
      "props": {
-      "title": "One song via API",
-      "unit": "US$, maker's price",
-      "bars": [
+      "kind": "this-that",
+      "title": "One song",
+      "view": "bars",
+      "rows": [
        {
-        "label": "Lyria 3.5 (Google)",
-        "usd": 0.08,
+        "label": "Lyria 3.5",
+        "value": 0.08,
+        "note": "on your Gemini key",
         "win": true
        },
        {
         "label": "Mureka V9.5",
-        "usd": 0.15,
+        "value": 0.15,
         "note": "closest to Suno"
+       },
+       {
+        "label": "Suno",
+        "value": 0,
+        "text": "no public API",
+        "note": "can't be used in apps"
        }
-      ]
+      ],
+      "source": "Google and Mureka pricing, checked 12 Dec 2026",
+      "say": "Lyria is about half Mureka's price; Suno can't be plugged into apps at all."
      },
      "say": "Lyria is about eight cents a song. Mureka, the closest to Suno, about fifteen."
     }
@@ -644,30 +744,33 @@
      "say": "Your Claude plan is for you: chats, Claude Code, your own builds. The API key is for your apps. The terms say app features must use API keys."
     },
     {
-     "comp": "price-bar",
+     "comp": "compare",
      "props": {
-      "title": "API price per million tokens (out)",
-      "unit": "US$",
-      "bars": [
+      "kind": "this-that",
+      "title": "Output price per million tokens",
+      "view": "bars",
+      "rows": [
        {
         "label": "Haiku 5.5",
-        "usd": 0.5,
-        "note": "sorting, filtering",
+        "value": 0.5,
+        "note": "sorting",
         "win": true
        },
        {
         "label": "Sonnet 5.5",
-        "usd": 10,
-        "note": "writing, reasoning"
+        "value": 10,
+        "note": "writing"
        },
        {
         "label": "Opus 5.5",
-        "usd": 20,
+        "value": 20,
         "note": "hard problems"
        }
-      ]
+      ],
+      "source": "Anthropic pricing, checked 12 Dec 2026",
+      "say": "Sonnet costs 20× Haiku per output token, so sort with Haiku and write with Sonnet."
      },
-     "say": "Use Haiku for cheap sorting, Sonnet for writing, Opus only for the hard stuff."
+     "say": "Side by side: Haiku for cheap sorting, Sonnet for writing at twenty times the price, Opus only for the hard stuff."
     }
    ],
    "end": {
@@ -832,7 +935,7 @@
  "items": [
   {
    "id": "i01",
-   "title": "Nano Banana 3 is about half Nano Banana 2's price",
+   "title": "Your picture bill halves on Nano Banana 3 at 1K",
    "tag": "price",
    "cat": [
     "Images",
@@ -874,6 +977,24 @@
      "About $0.34 (about 27p)"
     ],
     "a": 0
+   },
+   "compare": {
+    "kind": "yours-new",
+    "title": "One 1K picture",
+    "view": "tag",
+    "then": {
+     "label": "Nano Banana 2 (SMR Create now)",
+     "usd": 0.067,
+     "when": "What you use"
+    },
+    "now": {
+     "label": "Nano Banana 3",
+     "usd": 0.034,
+     "when": "New option"
+    },
+    "change": "About half",
+    "source": "Google pricing page, both checked 12 Dec 2026",
+    "say": "What SMR Create uses now costs about double the new model for the same 1K picture."
    }
   },
   {
@@ -916,6 +1037,34 @@
      "It becomes free"
     ],
     "a": 1
+   },
+   "compare": {
+    "kind": "then-now",
+    "title": "Gemini 3.8 Flash, same job",
+    "view": "bars",
+    "rows": [
+     {
+      "label": "Now",
+      "value": 1,
+      "text": "1×",
+      "when": "to 31 Dec"
+     },
+     {
+      "label": "From 1 Jan 2027",
+      "value": 2,
+      "text": "2×",
+      "when": "price notice"
+     },
+     {
+      "label": "From 1 Jan, using Batch",
+      "value": 1,
+      "text": "1×",
+      "when": "Batch is half price",
+      "win": true
+     }
+    ],
+    "source": "Google pricing notice, checked 12 Dec 2026",
+    "say": "Batch brings a waiting job back to today's cost."
    }
   },
   {
@@ -962,6 +1111,42 @@
      "Through a studio app"
     ],
     "a": 1
+   },
+   "compare": {
+    "kind": "this-that",
+    "title": "10 s of Seedance 2.5 at 720p",
+    "view": "table",
+    "cols": [
+     "BytePlus",
+     "fal"
+    ],
+    "rows": [
+     {
+      "k": "Price",
+      "v": [
+       "about $2.30",
+       "about $4.60"
+      ],
+      "win": 0
+     },
+     {
+      "k": "Minimum",
+      "v": [
+       "$30 top-up",
+       "none"
+      ],
+      "win": 1
+     },
+     {
+      "k": "Same model?",
+      "v": [
+       "yes",
+       "yes"
+      ]
+     }
+    ],
+    "source": "BytePlus ModelArk and fal pricing, checked 12 Dec 2026",
+    "say": "Same model, about half the price direct, but you pay $30 up front."
    }
   },
   {
@@ -993,7 +1178,44 @@
    "community": "",
    "source": "fal.ai pricing; Kling developer pricing",
    "url": "https://fal.ai/pricing",
-   "checked": "12 Dec 2026"
+   "checked": "12 Dec 2026",
+   "compare": {
+    "kind": "this-that",
+    "title": "Kling for small jobs",
+    "view": "table",
+    "cols": [
+     "fal",
+     "Kling direct"
+    ],
+    "rows": [
+     {
+      "k": "Price",
+      "v": [
+       "$0.157 a second",
+       "$700 pack"
+      ],
+      "win": 0
+     },
+     {
+      "k": "Minimum",
+      "v": [
+       "none",
+       "$700"
+      ],
+      "win": 0
+     },
+     {
+      "k": "Expires",
+      "v": [
+       "no",
+       "after 180 days"
+      ],
+      "win": 0
+     }
+    ],
+    "source": "fal and Kling API pricing, checked 12 Dec 2026",
+    "say": "For small jobs the reseller wins here: no $700 pack to use up."
+   }
   },
   {
    "id": "i05",
@@ -1023,7 +1245,36 @@
    "community": "",
    "source": "remove.bg announcement; recraft.ai pricing",
    "url": "https://www.recraft.ai/pricing",
-   "checked": "12 Dec 2026"
+   "checked": "12 Dec 2026",
+   "compare": {
+    "kind": "old-new",
+    "title": "Background removal",
+    "view": "table",
+    "cols": [
+     "remove.bg",
+     "Recraft / Ideogram"
+    ],
+    "rows": [
+     {
+      "k": "Self-serve API",
+      "v": [
+       "closed 1 Dec",
+       "open"
+      ],
+      "win": 1
+     },
+     {
+      "k": "Price a cut-out",
+      "v": [
+       "not available",
+       "about $0.01"
+      ],
+      "win": 1
+     }
+    ],
+    "source": "Maker pages, checked 12 Dec 2026",
+    "say": "The old route is gone; the new one costs about a penny a cut-out."
+   }
   },
   {
    "id": "i06",
@@ -1053,7 +1304,8 @@
    "community": "",
    "source": "OpenAI release notes",
    "url": "https://platform.openai.com/docs/changelog",
-   "checked": "12 Dec 2026"
+   "checked": "12 Dec 2026",
+   "compare": null
   },
   {
    "id": "i07",
@@ -1099,6 +1351,32 @@
      "Only on the Pro plan"
     ],
     "a": 1
+   },
+   "compare": {
+    "kind": "this-that",
+    "title": "One song",
+    "view": "bars",
+    "rows": [
+     {
+      "label": "Lyria 3.5",
+      "value": 0.08,
+      "note": "on your Gemini key",
+      "win": true
+     },
+     {
+      "label": "Mureka V9.5",
+      "value": 0.15,
+      "note": "closest to Suno"
+     },
+     {
+      "label": "Suno",
+      "value": 0,
+      "text": "no public API",
+      "note": "can't be used in apps"
+     }
+    ],
+    "source": "Google and Mureka pricing, checked 12 Dec 2026",
+    "say": "Lyria is about half Mureka's price; Suno can't be plugged into apps at all."
    }
   },
   {
@@ -1130,7 +1408,38 @@
    "community": "Lips are good; hands and backgrounds can look stiff.",
    "source": "BytePlus ModelArk pricing",
    "url": "https://www.byteplus.com/en/product/modelark",
-   "checked": "12 Dec 2026"
+   "checked": "12 Dec 2026",
+   "compare": {
+    "kind": "this-that",
+    "title": "Lip-sync video",
+    "view": "table",
+    "cols": [
+     "OmniHuman 2.0",
+     "HeyGen",
+     "Hedra"
+    ],
+    "rows": [
+     {
+      "k": "Price",
+      "v": [
+       "$0.07 a second",
+       "not compared",
+       "not compared"
+      ]
+     },
+     {
+      "k": "To start",
+      "v": [
+       "pay as you go",
+       "$5 minimum",
+       "paid plan"
+      ],
+      "win": 0
+     }
+    ],
+    "source": "Maker pages, checked 12 Dec 2026",
+    "say": "OmniHuman lets you pay per second with no plan."
+   }
   },
   {
    "id": "i09",
@@ -1171,6 +1480,31 @@
      "Haiku 5.5"
     ],
     "a": 2
+   },
+   "compare": {
+    "kind": "this-that",
+    "title": "Output price per million tokens",
+    "view": "bars",
+    "rows": [
+     {
+      "label": "Haiku 5.5",
+      "value": 0.5,
+      "note": "sorting",
+      "win": true
+     },
+     {
+      "label": "Sonnet 5.5",
+      "value": 10,
+      "note": "writing"
+     },
+     {
+      "label": "Opus 5.5",
+      "value": 20,
+      "note": "hard problems"
+     }
+    ],
+    "source": "Anthropic pricing, checked 12 Dec 2026",
+    "say": "Sonnet costs 20× Haiku per output token, so sort with Haiku and write with Sonnet."
    }
   },
   {
@@ -1202,7 +1536,8 @@
    "community": "",
    "source": "SMR research: AI opportunities by industry",
    "url": "",
-   "checked": "12 Dec 2026"
+   "checked": "12 Dec 2026",
+   "compare": null
   },
   {
    "id": "i11",
@@ -1232,7 +1567,8 @@
    "community": "",
    "source": "tnlcommunityfund.org.uk",
    "url": "https://www.tnlcommunityfund.org.uk/funding/programmes/national-lottery-awards-for-all-england",
-   "checked": "12 Dec 2026"
+   "checked": "12 Dec 2026",
+   "compare": null
   },
   {
    "id": "i12",
@@ -1263,7 +1599,8 @@
    "community": "",
    "source": "SMR AI price book (Claude sheet)",
    "url": "",
-   "checked": "12 Dec 2026"
+   "checked": "12 Dec 2026",
+   "compare": null
   }
  ],
  "playbook": [
@@ -1469,10 +1806,146 @@
   "note": "Filled by the weekly 'Learning Lab socials read' on your laptop."
  },
  "rules": {
-  "honesty": "No engagement bait: no clickbait, fake urgency, curiosity gaps, exaggeration, 'you won't believe', FOMO or watch-time tricks. The first 3 s is an honest headline that states the real point and its real value. Money and client claims use checked £ figures from verified prices; estimates are labelled as estimates; minor items say so plainly. The metaphor visual can be playful, the claim never overstates. Plain signposting ('Here's the cost', 'Here's how to use it'), no re-hooks. Same rule for card titles, notifications and the Sunday recap.",
-  "video": "First 3 s: honest headline as big on-screen text plus the metaphor visual (works muted). Context by 8–10 s, then the value, plain signposts, 45–75 s, one idea per video, captions always on.",
+  "honesty": "Punchy, attention-grabbing wording is fine when the item is important and it helps him grasp the concept (e.g. 'Your video bill just halved'); minor items are worded plainly and say they're minor. What never changes: every claim is true and backed by the checked facts. No false or inflated claims ('halved', '3×', '40% cheaper' only when the checked prices give that ratio), no curiosity gaps that hold back the point, no fake urgency, FOMO or watch-time tricks. Money figures come from verified prices or the dated price history; estimates are labelled as estimates. He watches every video, so it's written for understanding, not clicks. Same rule for card titles, notifications and the Sunday recap.",
+  "video": "First 3 s: honest headline as big on-screen text plus the metaphor visual (works muted). Context by 8–10 s, then a compare scene, then the value, plain signposts, 45–75 s, one idea per video, captions always on.",
   "layout": "Same card shapes everywhere; novelty from animation and the style rotation, never from layout changes. Bold, skimmable lines, short bullets.",
   "feed": "Finishable: Today's one thing first, then the rest, then 'You're caught up'. Morning drop plus an optional small evening catch-up.",
-  "recall": "Quick check 2 days and 7 days after something is saved or watched; 'Did you try it?' after Replicate-it items; answers feed the Playbook."
- }
+  "recall": "Quick check 2 days and 7 days after something is saved or watched; 'Did you try it?' after Replicate-it items; answers feed the Playbook.",
+  "compare": "Compare and contrast is a standard block next to the metaphor wherever the facts allow: Then vs now (dated, sourced price history), This vs that (other services on price, quality, speed, limits), Old version vs new, and What you use now vs the new option. Videos get a 'compare' scene (side-by-side bars, before/after price tag, time race or table); cards show the same figures; 'Compare' is in Explain it differently. Cells with no checked figure say 'not published'."
+ },
+ "prices": [
+  {
+   "product": "Nano Banana 2",
+   "provider": "Google",
+   "unit": "1K picture",
+   "usd": 0.067,
+   "quality": "previous model",
+   "seen": "2026-12-12",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing"
+  },
+  {
+   "product": "Nano Banana 3",
+   "provider": "Google",
+   "unit": "1K picture",
+   "usd": 0.034,
+   "quality": "same picture quality as Nano Banana 2 at 1K",
+   "seen": "2026-12-12",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing"
+  },
+  {
+   "product": "Nano Banana 3",
+   "provider": "Google",
+   "unit": "2K picture",
+   "usd": 0.05,
+   "seen": "2026-12-12",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing"
+  },
+  {
+   "product": "Nano Banana 3",
+   "provider": "Google",
+   "unit": "4K picture",
+   "usd": 0.113,
+   "seen": "2026-12-12",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing"
+  },
+  {
+   "product": "Seedance 2.5",
+   "provider": "BytePlus",
+   "unit": "10 s at 720p",
+   "usd": 2.3,
+   "limits": "$30 minimum top-up",
+   "seen": "2026-12-12",
+   "source": "BytePlus ModelArk pricing",
+   "url": "https://docs.byteplus.com/en/docs/ModelArk/1544106"
+  },
+  {
+   "product": "Seedance 2.5",
+   "provider": "fal",
+   "unit": "10 s at 720p",
+   "usd": 4.6,
+   "limits": "no minimum",
+   "seen": "2026-12-12",
+   "source": "fal pricing",
+   "url": "https://fal.ai/pricing"
+  },
+  {
+   "product": "Kling",
+   "provider": "fal",
+   "unit": "1 s of video",
+   "usd": 0.157,
+   "limits": "no minimum",
+   "seen": "2026-12-12",
+   "source": "fal pricing",
+   "url": "https://fal.ai/pricing"
+  },
+  {
+   "product": "Kling",
+   "provider": "Kling",
+   "unit": "API pack",
+   "usd": 700,
+   "limits": "pack expires after 180 days",
+   "seen": "2026-12-12",
+   "source": "Kling API pricing",
+   "url": "https://klingai.com/global/dev/pricing"
+  },
+  {
+   "product": "Lyria 3.5",
+   "provider": "Google",
+   "unit": "1 song",
+   "usd": 0.08,
+   "seen": "2026-12-12",
+   "source": "Google Gemini API pricing",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing"
+  },
+  {
+   "product": "Mureka V9.5",
+   "provider": "Mureka",
+   "unit": "1 song",
+   "usd": 0.15,
+   "quality": "closest to Suno",
+   "seen": "2026-12-12",
+   "source": "Mureka pricing",
+   "url": "https://platform.mureka.ai/pricing"
+  },
+  {
+   "product": "OmniHuman 2.0",
+   "provider": "BytePlus",
+   "unit": "1 s of lip-sync",
+   "usd": 0.07,
+   "seen": "2026-12-12",
+   "source": "BytePlus ModelArk pricing",
+   "url": "https://docs.byteplus.com/en/docs/ModelArk/1544106"
+  },
+  {
+   "product": "Claude Haiku 5.5",
+   "provider": "Anthropic",
+   "unit": "1M output tokens",
+   "usd": 0.5,
+   "seen": "2026-12-12",
+   "source": "Anthropic pricing",
+   "url": "https://docs.claude.com/en/docs/about-claude/pricing"
+  },
+  {
+   "product": "Claude Sonnet 5.5",
+   "provider": "Anthropic",
+   "unit": "1M output tokens",
+   "usd": 10,
+   "seen": "2026-12-12",
+   "source": "Anthropic pricing",
+   "url": "https://docs.claude.com/en/docs/about-claude/pricing"
+  },
+  {
+   "product": "Claude Opus 5.5",
+   "provider": "Anthropic",
+   "unit": "1M output tokens",
+   "usd": 20,
+   "seen": "2026-12-12",
+   "source": "Anthropic pricing",
+   "url": "https://docs.claude.com/en/docs/about-claude/pricing"
+  }
+ ]
 }
