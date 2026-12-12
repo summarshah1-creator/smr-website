@@ -291,7 +291,7 @@ function landing() {
   if (window.TKQR) { var c = window.TKQR.canvas('https://smrgraphics.co.uk/toolkit', { size: 360, body: 'round', eye: 'round', ball: 'round', fg: '#111111' }); $('#lqr', s).insertBefore(c, $('#lqr b', s)); }
 }
 function groupsHTML(signedIn) {
-  var G = [['found', 'Get found', 'Make it easy for customers to reach you.'], ['brand', 'Start & brand', 'From a name to a real logo.'], ['money', 'Money', 'See what you\'re really making.']];
+  var G = [['found', 'Get found', 'Make it easy for customers to reach you.'], ['brand', 'Start & brand', 'From a name to a real logo.'], ['money', 'Money', 'See what you\'re really making.'], ['docs', 'Paperwork', 'Get contracts and forms signed without printing.']];
   var h = '<div class="tgroups">';
   G.forEach(function (g) {
     var ts = TK.order.filter(function (id) { return TK.tools[id].group === g[0]; });
@@ -669,6 +669,7 @@ function route() {
   if (h === 'signup') return S.user ? (location.hash = '#') : signup(r.q);
   if (h === 'login') return S.user ? (location.hash = '#') : login(r.q);
   if (h === 'forgot') return forgot();
+  if (h.indexOf('sign=') === 0) return window.ESign ? window.ESign.signer(h.slice(5)) : landing();   // e-signature link (no account needed)
   if (h === 'account') return S.user ? account() : login({});
   if (h.indexOf('tool=') === 0) {
     var id = h.slice(5), t = TK.tools[id];

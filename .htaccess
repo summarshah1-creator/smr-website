@@ -38,6 +38,8 @@ DirectoryIndex index.html
   RewriteRule ^toolkit$ /toolkit/ [R=301,L]
   RewriteRule ^(business-?tools|tools)/?$ /toolkit/ [R=302,L,NC]
   RewriteRule ^@([A-Za-z0-9-]{3,30})/?$ toolkit/page.php?h=$1 [L,QSA]
+  # SMR Toolkit e-signatures (owner 12 Dec): private signing links /sign/<token> open the signing page in the toolkit
+  RewriteRule ^sign/([A-Za-z0-9_-]{24,64})/?$ /toolkit/#sign=$1 [R=302,NE,L]
   # FR Packaging Savings Checker (owner 11 Dec): /frpacking (and /fr-packing, /frpackaging) → /frpacking/
   RewriteRule ^frpacking$ /frpacking/ [R=301,L]
   RewriteRule ^fr-?pack(ing|aging)/?$ /frpacking/ [R=302,L,NC]
