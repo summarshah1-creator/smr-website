@@ -79,6 +79,17 @@ textarea::placeholder{color:var(--dim)}
 .go[disabled]{opacity:.45}
 .go small{font-weight:600;opacity:.85;font-size:12.5px}
 @media(max-width:520px){.row .chip .lb{display:none}.go{padding:0 13px}}
+.chip.hot{border-color:#a855f7;color:#e9d5ff}.chip.hot svg{color:#c084fc}
+.nums.secs{grid-template-columns:repeat(4,1fr)}
+.cgrp{margin:12px 0}.cgrp>b{display:block;font-size:13px;color:var(--mut);margin-bottom:7px;font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{height:34px;padding:0 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:inherit;font:600 13.5px inherit;cursor:pointer}
+.pill.on{background:#2a1846;border-color:#a855f7;color:#f3e8ff}
+.cin{width:100%;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:inherit;padding:0 12px;font-size:16px}
+.ctog{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;color:var(--mut);line-height:1.45}.ctog b{color:#fff}.ctog input{width:20px;height:20px;margin-top:2px;accent-color:#a855f7;flex:none}
+.pclip{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:var(--card2);border:1px solid #a855f7;width:100%}
+.pclip img{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:none;background:#000}
+.pclip div{min-width:0;flex:1;font-size:12.5px;line-height:1.35}.pclip b{display:block;font-size:13px}.pclip span{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pclip .x{position:static;flex:none}
 /* sheets */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;opacity:0;transition:opacity .22s;pointer-events:none}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -184,13 +195,37 @@ function money(v){return '$'+(Math.round(v*100)/100).toFixed(2)}
 var LS={get:function(k,d){try{var v=localStorage.getItem('cr_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem('cr_'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- options (each one is a real setting sent to Google) ---------- */
-var IMG_MODELS={nb2:{n:'Nano Banana 2',d:'Fast and cheap. Great for most posts.',p:{'1K':0.067,'2K':0.101,'4K':0.151}},
+var IMG_MODELS={nb3:{n:'Nano Banana 3',d:'Newest (Dec 2026). Best value, sharp text, up to 8K.',p:{'1K':0.034,'2K':0.05,'4K':0.113,'8K':0.34}},
+  nb2:{n:'Nano Banana 2',d:'Fast and cheap. Great for most posts.',p:{'1K':0.067,'2K':0.101,'4K':0.151}},
   pro:{n:'Nano Banana Pro',d:'Best detail and text. Costs more.',p:{'1K':0.134,'2K':0.134,'4K':0.24}}};
 var RATIOS=[['1:1','Square'],['4:5','Post'],['9:16','Story'],['16:9','Wide'],['3:4','Portrait'],['4:3','Photo'],['2:3','Tall'],['3:2','Classic'],['5:4','Print'],['21:9','Cinema']];
-var IMG_SIZE={'1K':'Quick look, smallest file','2K':'Sharp for social media','4K':'Print and big screens'};
+var IMG_SIZE={'1K':'Quick look, smallest file','2K':'Sharp for social media','4K':'Print and big screens','8K':'Huge posters and banners (Nano Banana 3)'};
 var VID_RES={'360p':['Draft','Cheapest way to test an idea',0.021],'720p':['720p','Good for social media',0.07],'1080p':['1080p','Sharper (upscaled)',0.104],'4k':['4K','Big screens (upscaled)',0.21]};
-var VID_MODE={text:['Text only','Just your words'],start:['Start frame','Animate a picture'],startend:['Start + end','Move from one picture to another'],refs:['References','Use up to 3 pictures as ingredients']};
-var MAXREF=14;var S=LS.get('s',{mode:'image',img:{model:'nb2',ratio:'1:1',size:'2K',n:1},vid:{ratio:'9:16',res:'720p',vmode:'text'}});
+var VID_MODE={text:['Text only','Just your words'],start:['Start frame','Animate a picture'],startend:['Start + end','Move from one picture to another'],refs:['References','Use up to 3 pictures as ingredients'],extend:['Extend','Carry on a video you made'],edit:['Edit','Change a video you made']};
+/* creative settings: each choice becomes a clear line in the prompt Google receives (owner 13 Dec: "more settings") */
+var CRE={
+  image:[
+    ['style','Style',[['photo','Photo','Style: a realistic photograph, natural detail.'],['cine','Cinematic','Style: cinematic film still, shallow depth of field, film grain.'],['product','Product shot','Style: clean commercial product photography, studio backdrop.'],['food','Food advert','Style: mouth-watering food advertising photo, glossy highlights.'],['flat','Flat graphic','Style: flat vector graphic, bold shapes, clean edges.'],['3d','3D render','Style: polished 3D render, soft studio lighting.'],['illus','Illustration','Style: hand-drawn illustration.'],['anime','Anime','Style: anime illustration.'],['water','Watercolour','Style: soft watercolour painting.'],['poster','Poster','Style: bold modern poster design with strong typography.'],['vintage','Vintage film','Style: 1990s film photo, warm grain.']]],
+    ['light','Lighting',[['soft','Soft daylight','Lighting: soft natural daylight.'],['golden','Golden hour','Lighting: warm golden-hour sun.'],['studio','Studio','Lighting: bright even studio softboxes.'],['night','Night / neon','Lighting: night-time with neon glow.'],['moody','Moody','Lighting: dark and moody with strong shadows.'],['backlit','Backlit','Lighting: backlit with a glowing rim.']]],
+    ['cam','Camera',[['eye','Eye level','Camera: eye-level shot.'],['close','Close-up','Camera: close-up.'],['macro','Macro','Camera: extreme macro detail.'],['wide','Wide','Camera: wide shot showing the whole scene.'],['top','Top-down','Camera: top-down flat lay.'],['low','Low angle','Camera: low angle looking up, heroic.'],['drone','Aerial','Camera: aerial drone view.']]],
+    ['mood','Colours',[['vibrant','Vibrant','Colours: bright and vibrant.'],['warm','Warm','Colours: warm tones.'],['cool','Cool','Colours: cool blue tones.'],['muted','Muted','Colours: muted, pastel palette.'],['bw','Black & white','Colours: black and white.'],['lux','Black & gold','Colours: luxury black and gold.']]]
+  ],
+  video:[
+    ['style','Style',[['cine','Cinematic','Style: cinematic film look, shallow depth of field.'],['ad','Advert','Style: polished TV commercial.'],['ugc','Phone video','Style: authentic handheld phone footage, like a real customer filmed it.'],['doc','Documentary','Style: natural documentary footage.'],['food','Food advert','Style: close, sizzling food advert footage.'],['3d','3D animation','Style: high-quality 3D animation.'],['cartoon','Cartoon','Style: 2D cartoon animation.'],['anime','Anime','Style: anime animation.'],['retro','Retro VHS','Style: retro VHS tape look.']]],
+    ['cam','Camera move',[['still','Locked off','Camera: completely still, on a tripod.'],['push','Slow push in','Camera: slow push in towards the subject.'],['pull','Pull back','Camera: slow pull back to reveal the scene.'],['pan','Pan','Camera: smooth pan across the scene.'],['orbit','Orbit','Camera: orbits around the subject.'],['track','Tracking','Camera: tracks alongside the subject as it moves.'],['hand','Handheld','Camera: natural handheld movement.'],['drone','Drone','Camera: sweeping aerial drone shot.'],['crane','Crane up','Camera: rises up like a crane shot.']]],
+    ['shot','Shot',[['wide','Wide','Shot: wide shot.'],['medium','Medium','Shot: medium shot.'],['close','Close-up','Shot: close-up.'],['macro','Macro','Shot: extreme macro close-up.'],['pov','First person','Shot: first-person point of view.'],['over','Over the shoulder','Shot: over-the-shoulder.']]],
+    ['light','Lighting',[['day','Daylight','Lighting: bright natural daylight.'],['golden','Golden hour','Lighting: warm golden-hour sun.'],['night','Night / neon','Lighting: night-time city with neon glow.'],['studio','Studio','Lighting: clean studio lighting.'],['moody','Moody','Lighting: dark, moody, high contrast.']]],
+    ['pace','Pace',[['slow','Slow motion','Pace: graceful slow motion.'],['normal','Real time','Pace: real-time speed.'],['fast','Fast and punchy','Pace: fast, energetic, punchy movement.']]],
+    ['sound','Sound',[['natural','Natural sound','Sound: natural ambient sound only. No music. No speech.'],['music','Music','Sound: upbeat background music. No speech.'],['voice','Voice-over','Sound: a clear, friendly voice-over in British English that says what is described.'],['talk','People talking','Sound: the people speak naturally, lip-synced.'],['silent','Silent','Sound: complete silence. No music, no speech, no sound effects.']]]
+  ]};
+var MAXREF=14;var S=LS.get('s',{mode:'image',img:{model:'nb3',ratio:'1:1',size:'2K',n:1},vid:{ratio:'9:16',res:'720p',vmode:'text',secs:10,n:1}});
+if(!S.vid.secs)S.vid.secs=10;if(!S.vid.n)S.vid.n=1;if(S.vid.vmode==='extend'||S.vid.vmode==='edit')S.vid.vmode='text';if(!S.cre)S.cre={image:{},video:{}};
+if(!S.seen3){S.seen3=1;if(S.img.model==='nb2')S.img.model='nb3'}
+var PARENT=null;
+function creCount(m){var c=S.cre[m]||{},n=0;CRE[m].forEach(function(g){if(c[g[0]])n++});if(c.avoid)n++;if(c.search)n++;return n}
+function extraFor(m){var c=S.cre[m]||{},out=[];CRE[m].forEach(function(g){var v=c[g[0]];if(!v)return;g[2].forEach(function(o){if(o[0]===v)out.push(o[2])})});if(c.avoid)out.push('Do not include: '+c.avoid+'.');return out.join('\n')}
+function maxSecs(){return S.vid.vmode==='startend'||S.vid.vmode==='extend'?10:15}
+function vidSecs(){if(S.vid.vmode==='edit')return PARENT&&PARENT.secs?PARENT.secs:10;return Math.min(S.vid.secs,maxSecs())}
 var REFS={image:[],video:[]};var ITEMS=[];var CFG={key:true,spent:0,cap:0};
 function save(){LS.set('s',S)}
 
@@ -210,9 +245,9 @@ function mockPic(prompt,ratio,cb){var p=ratio.split(':'),w=+p[0],h=+p[1],W=900,H
 function MOCK(a,b){return new Promise(function(res,rej){
   if(a==='list')return res({items:[],cfg:{key:true,spent:0,cap:0,month:'this month'}});
   if(a==='image'){setTimeout(function(){mockPic(b.prompt,b.aspect,function(u){var m=IMG_MODELS[b.model];CFG.spent+=m.p[b.size];res({item:{id:'m'+(++MID),kind:'image',prompt:b.prompt,model:b.model,aspect:b.aspect,size:b.size,cost:m.p[b.size],status:'done',url:u,thumb:u,created:Date.now()/1000},cfg:{key:true,spent:CFG.spent,cap:0}})})},1500+Math.random()*1800);return}
-  if(a==='video'){var id='v'+(++MID);MOCK.v=MOCK.v||{};MOCK.v[id]={b:b,t:Date.now()};return res({item:{id:id,kind:'video',prompt:b.prompt,model:'omni',aspect:b.aspect,size:b.res,status:'working',created:Date.now()/1000}})}
+  if(a==='video'){var id='v'+(++MID);MOCK.v=MOCK.v||{};MOCK.v[id]={b:b,t:Date.now()};return res({item:{id:id,kind:'video',prompt:b.prompt,model:'omni',aspect:b.aspect,size:b.res,secs:b.secs,status:'working',created:Date.now()/1000}})}
   if(a==='poll'){var v=MOCK.v&&MOCK.v[b.id];if(!v)return rej(new Error('Not found'));if(Date.now()-v.t<7000)return res({item:{id:b.id,kind:'video',prompt:v.b.prompt,aspect:v.b.aspect,size:v.b.res,status:'working',created:v.t/1000}});
-    return mockPic(v.b.prompt,v.b.aspect,function(u){var cost=VID_RES[v.b.res][2]*8;CFG.spent+=cost;res({item:{id:b.id,kind:'video',prompt:v.b.prompt,model:'omni',aspect:v.b.aspect,size:v.b.res,secs:8,cost:cost,status:'done',url:'',poster:u,created:v.t/1000},cfg:{key:true,spent:CFG.spent,cap:0}})})}
+    return mockPic(v.b.prompt,v.b.aspect,function(u){var sec=v.b.secs||10,cost=VID_RES[v.b.res][2]*sec;CFG.spent+=cost;res({item:{id:b.id,kind:'video',prompt:v.b.prompt,model:'omni',aspect:v.b.aspect,size:v.b.res,secs:sec,cost:cost,status:'done',url:'',poster:u,canExtend:true,mode:v.b.mode,created:v.t/1000},cfg:{key:true,spent:CFG.spent,cap:0}})})}
   if(a==='settings')return res({cfg:{key:!!(b.key||CFG.key),hint:b.key?b.key.slice(0,6)+'…':'',spent:CFG.spent,cap:b.cap||0}});
   if(a==='del')return res({ok:true});
   res({})})}
@@ -232,29 +267,36 @@ function ico(n){return{
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
   remix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
   ref:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg>',
-  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>'}[n]}
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  wand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 10V8M11 6H9M21 6h-2M18.5 3.5 17 5M18.5 8.5 17 7"/><path d="M3 21 14 10"/></svg>'}[n]}
 function arIcon(r){var p=r.split(':'),w=+p[0],h=+p[1],k=14/Math.max(w,h);return '<i class="ar" style="width:'+Math.max(5,Math.round(w*k))+'px;height:'+Math.max(5,Math.round(h*k))+'px"></i>'}
 function price(){
-  if(S.mode==='image'){var m=IMG_MODELS[S.img.model];return m.p[S.img.size]*S.img.n}
-  return VID_RES[S.vid.res][2]*10;
+  if(S.mode==='image'){var m=IMG_MODELS[S.img.model];return (m.p[S.img.size]||m.p['4K'])*S.img.n}
+  var res=PARENT&&(S.vid.vmode==='extend'||S.vid.vmode==='edit')?PARENT.size:S.vid.res;return (VID_RES[res]||VID_RES['720p'])[2]*vidSecs()*(PARENT?1:S.vid.n);
 }
 function renderOpts(){
   var o='';
   if(S.mode==='image'){
     o+='<button class="chip add1" data-k="add" aria-label="Add reference pictures">'+ico('plus')+'</button>';
-    o+='<button class="chip" data-k="model">'+ico('model')+'<span>'+(S.img.model==='pro'?'Pro':'NB 2')+'</span></button>';
+    o+='<button class="chip" data-k="model">'+ico('model')+'<span>'+({nb3:'NB 3',nb2:'NB 2',pro:'Pro'}[S.img.model]||'NB 3')+'</span></button>';
     o+='<button class="chip" data-k="ratio">'+arIcon(S.img.ratio)+'<span>'+S.img.ratio+'</span></button>';
     o+='<button class="chip" data-k="size">'+ico('size')+'<span>'+S.img.size+'</span></button>';
     o+='<button class="chip" data-k="n">'+ico('n')+'<span>'+S.img.n+'<span class="lb"> image'+(S.img.n>1?'s':'')+'</span></span></button>';
+    o+='<button class="chip'+(creCount('image')?' hot':'')+'" data-k="cre">'+ico('wand')+'<span>Style'+(creCount('image')?' · '+creCount('image'):'')+'</span></button>';
   }else{
+    var fromClip=S.vid.vmode==='extend'||S.vid.vmode==='edit';
     o+='<button class="chip" data-k="vmode">'+ico('img')+'<span>'+VID_MODE[S.vid.vmode][0]+'</span></button>';
-    o+='<button class="chip" data-k="vratio">'+arIcon(S.vid.ratio)+'<span>'+S.vid.ratio+'</span></button>';
-    o+='<button class="chip" data-k="res">'+ico('size')+'<span>'+VID_RES[S.vid.res][0]+'</span></button>';
+    if(!fromClip){o+='<button class="chip" data-k="vratio">'+arIcon(S.vid.ratio)+'<span>'+S.vid.ratio+'</span></button>';
+      o+='<button class="chip" data-k="res">'+ico('size')+'<span>'+VID_RES[S.vid.res][0]+'</span></button>'}
+    if(S.vid.vmode!=='edit')o+='<button class="chip" data-k="secs">'+ico('clock')+'<span>'+vidSecs()+'s</span></button>';
+    if(!fromClip)o+='<button class="chip" data-k="vn">'+ico('n')+'<span>'+S.vid.n+'<span class="lb"> video'+(S.vid.n>1?'s':'')+'</span></span></button>';
+    o+='<button class="chip'+(creCount('video')?' hot':'')+'" data-k="cre">'+ico('wand')+'<span>Style'+(creCount('video')?' · '+creCount('video'):'')+'</span></button>';
   }
   var p=price();
   o+='<button class="go" id="go">'+ico('spark').replace('<svg','<svg width="16" height="16"')+'Generate <small>'+(S.mode==='video'?'≈ ':'')+money(p)+'</small></button>';
   $('opts').innerHTML=o;
-  $('prompt').placeholder=S.mode==='image'?(REFS.image.length?'Describe it… e.g. "Put image 1 on a wooden table"':'Describe your image…'):(S.vid.vmode==='text'?'Describe the video: subject, action, camera…':'Describe what should happen…');
+  $('prompt').placeholder=S.mode==='image'?(REFS.image.length?'Describe it… e.g. "Put image 1 on a wooden table"':'Describe your image…'):(S.vid.vmode==='text'?'Describe the video: subject, action, camera…':S.vid.vmode==='extend'?'What happens next…':S.vid.vmode==='edit'?'What to change… e.g. "make it night time"':'Describe what should happen…');
   renderRefs();
 }
 function renderRefs(){
@@ -262,7 +304,9 @@ function renderRefs(){
   if(S.mode==='image'){
     list.forEach(function(r,i){h+='<div class="ref"><img src="'+r.url+'" alt=""><span class="n">'+(i+1)+'</span><button class="x" data-rx="'+i+'" aria-label="Remove">'+ico('x')+'</button></div>'});
     if(list.length&&list.length<MAXREF)h+='<button class="ref add" data-k="add" aria-label="Add more">'+ico('plus')+'</button>';
-  }else if(S.vid.vmode!=='text'){
+  }else if((S.vid.vmode==='extend'||S.vid.vmode==='edit')&&PARENT){
+    h+='<div class="pclip"><img src="'+esc(PARENT.poster||'')+'" alt=""><div><b>'+(S.vid.vmode==='extend'?'Extending':'Editing')+'</b><span>'+esc(PARENT.prompt)+'</span><span>'+(PARENT.secs||'?')+'s · '+esc(PARENT.size)+(S.vid.vmode==='extend'?' · up to 30s in total':'')+'</span></div><button class="x" data-unparent aria-label="Stop">'+ico('x')+'</button></div>';
+  }else if(S.vid.vmode!=='text'&&S.vid.vmode!=='extend'&&S.vid.vmode!=='edit'){
     var slots=S.vid.vmode==='start'?['Start frame']:S.vid.vmode==='startend'?['Start frame','End frame']:['Ref 1','Ref 2','Ref 3'];
     slots.forEach(function(lb,i){var r=list[i];
       h+=r?'<div class="ref"><img src="'+r.url+'" alt=""><span class="n">'+(S.vid.vmode==='refs'?i+1:lb.split(' ')[0])+'</span><button class="x" data-rx="'+i+'" aria-label="Remove">'+ico('x')+'</button></div>'
@@ -276,22 +320,36 @@ $('scrim').onclick=closeSheet;
 function optBtn(k,v,on,b,s,pr,lead){return '<button class="opt'+(on?' on':'')+'" data-set="'+k+'" data-v="'+v+'">'+(lead||'')+'<div><b>'+b+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'+(pr?'<em class="pr">'+pr+'</em>':'')+'</button>'}
 function openPick(k){
   var h='';
-  if(k==='model'){h='<h3>Model</h3><div class="sub">Both are Google\'s Nano Banana.</div>';for(var m in IMG_MODELS)h+=optBtn('model',m,S.img.model===m,IMG_MODELS[m].n,IMG_MODELS[m].d,money(IMG_MODELS[m].p[S.img.size])+' each')}
+  if(k==='model'){h='<h3>Model</h3><div class="sub">All three are Google\'s Nano Banana.</div>';for(var m in IMG_MODELS)h+=optBtn('model',m,S.img.model===m,IMG_MODELS[m].n,IMG_MODELS[m].d,money(IMG_MODELS[m].p[S.img.size]||IMG_MODELS[m].p['4K'])+' each')}
   if(k==='ratio'){h='<h3>Aspect ratio</h3><div class="sub">The shape of the picture.</div><div class="rgrid">';RATIOS.forEach(function(r){var p=r[0].split(':'),q=26/Math.max(+p[0],+p[1]);h+='<button class="opt'+(S.img.ratio===r[0]?' on':'')+'" data-set="ratio" data-v="'+r[0]+'"><div class="shape"><i style="width:'+Math.round(p[0]*q)+'px;height:'+Math.round(p[1]*q)+'px"></i></div><b>'+r[0]+'</b><span>'+r[1]+'</span></button>'});h+='</div>'}
-  if(k==='size'){h='<h3>Quality</h3><div class="sub">Picture size. Price per image with '+IMG_MODELS[S.img.model].n+'.</div>';for(var s in IMG_SIZE)h+=optBtn('size',s,S.img.size===s,s,IMG_SIZE[s],money(IMG_MODELS[S.img.model].p[s]))}
+  if(k==='size'){h='<h3>Quality</h3><div class="sub">Picture size. Price per image with '+IMG_MODELS[S.img.model].n+'.</div>';for(var s in IMG_SIZE)if(IMG_MODELS[S.img.model].p[s])h+=optBtn('size',s,S.img.size===s,s,IMG_SIZE[s],money(IMG_MODELS[S.img.model].p[s]))}
   if(k==='n'){h='<h3>How many</h3><div class="sub">Made side by side, so it\'s no slower. Each one is charged.</div><div class="nums">';[1,2,3,4].forEach(function(n){h+='<button class="opt'+(S.img.n===n?' on':'')+'" data-set="n" data-v="'+n+'"><b>'+n+'</b><span>'+money(IMG_MODELS[S.img.model].p[S.img.size]*n)+'</span></button>'});h+='</div>'}
-  if(k==='vmode'){h='<h3>Start from</h3><div class="sub">Gemini Omni Flash, Google\'s video model, with sound.</div>';for(var v in VID_MODE)h+=optBtn('vmode',v,S.vid.vmode===v,VID_MODE[v][0],VID_MODE[v][1])}
+  if(k==='vmode'){h='<h3>Start from</h3><div class="sub">Gemini Omni Flash, Google\'s video model, with sound.</div>';for(var v in VID_MODE)if(v!=='extend'&&v!=='edit')h+=optBtn('vmode',v,S.vid.vmode===v,VID_MODE[v][0],VID_MODE[v][1]);h+='<div class="note">To <b>extend</b> or <b>edit</b> a video, open it in your gallery and tap Extend or Edit.</div>'}
+  if(k==='secs'){var mx=maxSecs(),res=PARENT?PARENT.size:S.vid.res;h='<h3>Length</h3><div class="sub">'+(S.vid.vmode==='extend'?'How much to add (3 to 10 seconds). Extended videos stop at 30 seconds in total.':S.vid.vmode==='startend'?'Start + end frames: 3 to 10 seconds.':'Any length from 3 to 15 seconds. You pay per second.')+'</div><div class="nums secs">';for(var n=3;n<=mx;n++)h+='<button class="opt'+(vidSecs()===n?' on':'')+'" data-set="secs" data-v="'+n+'"><b>'+n+'s</b><span>'+money((VID_RES[res]||VID_RES['720p'])[2]*n)+'</span></button>';h+='</div>'}
+  if(k==='vn'){h='<h3>How many</h3><div class="sub">Made side by side to pick the best one. Each one is charged.</div><div class="nums">';[1,2,3,4].forEach(function(n){h+='<button class="opt'+(S.vid.n===n?' on':'')+'" data-set="vn" data-v="'+n+'"><b>'+n+'</b><span>'+money(VID_RES[S.vid.res][2]*vidSecs()*n)+'</span></button>'});h+='</div>'}
+  if(k==='cre'){var m=S.mode,c=S.cre[m]||{};h='<h3>Style</h3><div class="sub">Optional. Tap to choose, tap again to clear. Each choice is added to your prompt as a clear instruction.</div>';
+    CRE[m].forEach(function(g){h+='<div class="cgrp"><b>'+g[1]+'</b><div class="pills">';g[2].forEach(function(o){h+='<button class="pill'+(c[g[0]]===o[0]?' on':'')+'" data-cre="'+g[0]+'" data-cv="'+o[0]+'">'+o[1]+'</button>'});h+='</div></div>'});
+    h+='<div class="cgrp"><b>Avoid</b><input id="creAvoid" class="cin" maxlength="300" placeholder="e.g. text, logos, extra fingers, people" value="'+esc(c.avoid||'')+'"></div>';
+    if(m==='image')h+='<label class="ctog"><input type="checkbox" id="creSearch"'+(c.search?' checked':'')+'><span><b>Use live Google information</b><br>For real places, products, dates or the weather. Nano Banana looks them up first.</span></label>';
+    h+='<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="creClear" style="flex:1">Clear all</button><button class="btn pri" id="creDone" style="flex:2">Done</button></div>'}
   if(k==='vratio'){h='<h3>Aspect ratio</h3><div class="sub">Google makes videos in these two shapes.</div>';[['9:16','Vertical','Reels, TikTok, Stories'],['16:9','Landscape','YouTube, websites, TV']].forEach(function(r){var p=r[0].split(':'),q=26/Math.max(+p[0],+p[1]);h+=optBtn('vratio',r[0],S.vid.ratio===r[0],r[1]+' · '+r[0],r[2],'','<div class="shape"><i style="width:'+Math.round(p[0]*q)+'px;height:'+Math.round(p[1]*q)+'px"></i></div>')})}
-  if(k==='res'){h='<h3>Quality</h3><div class="sub">Price for a typical 10-second clip. You pay for the real length.</div>';for(var r in VID_RES)h+=optBtn('res',r,S.vid.res===r,VID_RES[r][0],VID_RES[r][1],'≈ '+money(VID_RES[r][2]*10))}
+  if(k==='res'){h='<h3>Quality</h3><div class="sub">Price for '+vidSecs()+' seconds. 4K falls back to 1080p on models that don\'t offer it.</div>';for(var r in VID_RES)h+=optBtn('res',r,S.vid.res===r,VID_RES[r][0],VID_RES[r][1],money(VID_RES[r][2]*vidSecs()))}
   sheet(h);
 }
-$('sheetIn').addEventListener('click',function(e){var b=e.target.closest('[data-set]');if(!b)return;var k=b.dataset.set,v=b.dataset.v;
-  if(k==='model')S.img.model=v;if(k==='ratio')S.img.ratio=v;if(k==='size')S.img.size=v;if(k==='n')S.img.n=+v;
+$('sheetIn').addEventListener('click',function(e){
+  var cp=e.target.closest('[data-cre]');if(cp){var m=S.mode,g=cp.dataset.cre;S.cre[m]=S.cre[m]||{};S.cre[m][g]=S.cre[m][g]===cp.dataset.cv?'':cp.dataset.cv;[].forEach.call($('sheetIn').querySelectorAll('[data-cre="'+g+'"]'),function(x){x.classList.toggle('on',S.cre[m][g]===x.dataset.cv)});save();renderOpts();return}
+  if(e.target.id==='creClear'){S.cre[S.mode]={};save();renderOpts();openPick('cre');return}
+  if(e.target.id==='creDone'){closeSheet();return}
+  var b=e.target.closest('[data-set]');if(!b)return;var k=b.dataset.set,v=b.dataset.v;
+  if(k==='model'){S.img.model=v;if(!IMG_MODELS[v].p[S.img.size])S.img.size='4K'}
+  if(k==='secs')S.vid.secs=+v;if(k==='vn')S.vid.n=+v;if(k==='ratio')S.img.ratio=v;if(k==='size')S.img.size=v;if(k==='n')S.img.n=+v;
   if(k==='vmode'){S.vid.vmode=v;var max=v==='start'?1:v==='startend'?2:v==='refs'?3:0;REFS.video=REFS.video.slice(0,max)}
   if(k==='vratio')S.vid.ratio=v;if(k==='res')S.vid.res=v;
   save();renderOpts();setTimeout(closeSheet,120)});
 $('opts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='go')return generate();if(b.dataset.k==='add')return pickFiles();if(b.dataset.k)openPick(b.dataset.k)});
-$('refs').addEventListener('click',function(e){var x=e.target.closest('[data-rx]');if(x){REFS[S.mode].splice(+x.dataset.rx,1);renderOpts();return}var s=e.target.closest('[data-slot]');if(s){SLOT=+s.dataset.slot;pickFiles(true)}var a=e.target.closest('[data-k=add]');if(a)pickFiles()});
+$('sheetIn').addEventListener('input',function(e){if(e.target.id==='creAvoid'){S.cre[S.mode]=S.cre[S.mode]||{};S.cre[S.mode].avoid=e.target.value.trim();save();renderOpts()}});
+$('sheetIn').addEventListener('change',function(e){if(e.target.id==='creSearch'){S.cre.image=S.cre.image||{};S.cre.image.search=e.target.checked;save();renderOpts()}});
+$('refs').addEventListener('click',function(e){if(e.target.closest('[data-unparent]')){PARENT=null;S.vid.vmode='text';save();renderOpts();return}var x=e.target.closest('[data-rx]');if(x){REFS[S.mode].splice(+x.dataset.rx,1);renderOpts();return}var s=e.target.closest('[data-slot]');if(s){SLOT=+s.dataset.slot;pickFiles(true)}var a=e.target.closest('[data-k=add]');if(a)pickFiles()});
 var SLOT=-1;
 function maxRefs(){return S.mode==='image'?MAXREF:S.vid.vmode==='start'?1:S.vid.vmode==='startend'?2:S.vid.vmode==='refs'?3:0}
 function pickFiles(one){if(S.mode==='video'&&S.vid.vmode==='text'){S.vid.vmode='start';save();renderOpts()}$('file').multiple=!one&&maxRefs()>1;$('file').value='';$('file').click()}
@@ -320,16 +378,19 @@ $('seg').addEventListener('click',function(e){var b=e.target.closest('button');i
 function generate(){
   var p=ta.value.trim();if(!p){ta.focus();toast(S.mode==='image'?'Describe the picture first.':'Describe the video first.');return}
   if(LIVE&&!CFG.key){openSettings();toast('Add your Gemini API key first.');return}
-  if(S.mode==='video'&&S.vid.vmode!=='text'&&!REFS.video.length){toast('Add a picture for '+VID_MODE[S.vid.vmode][0].toLowerCase()+', or pick Text only.');return}
+  if(S.mode==='video'&&(S.vid.vmode==='extend'||S.vid.vmode==='edit')&&!PARENT){S.vid.vmode='text';save();renderOpts()}
+  if(S.mode==='video'&&S.vid.vmode!=='text'&&S.vid.vmode!=='extend'&&S.vid.vmode!=='edit'&&!REFS.video.length){toast('Add a picture for '+VID_MODE[S.vid.vmode][0].toLowerCase()+', or pick Text only.');return}
   if(S.mode==='video'&&S.vid.vmode==='startend'&&REFS.video.length<2){toast('Add an end frame too.');return}
   if(S.mode==='image'){
-    var body={prompt:p,model:S.img.model,aspect:S.img.ratio,size:S.img.size,refs:REFS.image.map(function(r){return{mime:r.mime,data:r.data}})};
+    var body={prompt:p,model:S.img.model,aspect:S.img.ratio,size:S.img.size,extra:extraFor('image'),search:!!(S.cre.image&&S.cre.image.search),opts:S.cre.image||null,refs:REFS.image.map(function(r){return{mime:r.mime,data:r.data}})};
     for(var i=0;i<S.img.n;i++)(function(){var tmp={id:'t'+Math.random().toString(36).slice(2),kind:'image',prompt:p,aspect:body.aspect,model:body.model,size:body.size,status:'working',created:Date.now()/1000,_t0:Date.now(),_body:body};
       ITEMS.unshift(tmp);runImage(tmp)})();
   }else{
-    var vb={prompt:p,aspect:S.vid.ratio,res:S.vid.res,mode:S.vid.vmode,images:REFS.video.map(function(r){return{mime:r.mime,data:r.data}})};
-    var tmp={id:'t'+Math.random().toString(36).slice(2),kind:'video',prompt:p,aspect:vb.aspect,size:vb.res,status:'working',created:Date.now()/1000,_t0:Date.now(),_vbody:vb};
-    ITEMS.unshift(tmp);runVideo(tmp);
+    var fromClip=(S.vid.vmode==='extend'||S.vid.vmode==='edit')&&PARENT;
+    var vb={prompt:p,aspect:fromClip?PARENT.aspect:S.vid.ratio,res:fromClip?PARENT.size:S.vid.res,mode:S.vid.vmode,secs:S.vid.vmode==='edit'?0:vidSecs(),parent:fromClip?PARENT.id:'',extra:extraFor('video'),opts:S.cre.video||null,images:REFS.video.map(function(r){return{mime:r.mime,data:r.data}})};
+    for(var k=0;k<(fromClip?1:S.vid.n);k++)(function(){var tmp={id:'t'+Math.random().toString(36).slice(2),kind:'video',prompt:p,aspect:vb.aspect,size:vb.res,secs:vb.secs,status:'working',created:Date.now()/1000,_t0:Date.now(),_vbody:vb};
+      ITEMS.unshift(tmp);runVideo(tmp)})();
+    if(fromClip){PARENT=null;S.vid.vmode='text';save();renderOpts()}
   }
   renderGal();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -349,7 +410,7 @@ function renderGal(){
   list.forEach(function(it){var r=it.aspect.split(':'),pad=(+r[1]/+r[0]*100).toFixed(2);
     if(it.status==='working')h+='<div class="it"><div class="bx" style="aspect-ratio:'+r[0]+'/'+r[1]+'"><div><b data-t0="'+(it._t0||it.created*1000)+'">0s</b>'+(it.kind==='video'?'Making your video…<br>usually about a minute':'Making…')+'</div></div></div>';
     else if(it.status==='failed')h+='<div class="it err"><div class="errbox">'+esc(it.err||'That didn\'t work.')+(it._body||it._vbody?'<br><button data-retry="'+it.id+'">Try again</button>':'')+'</div></div>';
-    else if(it.kind==='image')h+='<button class="it" data-open="'+it.id+'"><img loading="lazy" src="'+esc(it.thumb||it.url)+'" alt="" style="aspect-ratio:'+r[0]+'/'+r[1]+'"><span class="tag">'+(it.model==='pro'?'Pro':'NB 2')+' · '+esc(it.size)+'</span></button>';
+    else if(it.kind==='image')h+='<button class="it" data-open="'+it.id+'"><img loading="lazy" src="'+esc(it.thumb||it.url)+'" alt="" style="aspect-ratio:'+r[0]+'/'+r[1]+'"><span class="tag">'+({nb3:'NB 3',nb2:'NB 2',pro:'Pro'}[it.model]||'NB')+' · '+esc(it.size)+'</span></button>';
     else h+='<button class="it" data-open="'+it.id+'">'+(it.url?'<video muted playsinline loop preload="metadata" src="'+esc(it.url)+'#t=0.1" style="aspect-ratio:'+r[0]+'/'+r[1]+'"></video>':'<img src="'+esc(it.poster||'')+'" alt="" style="aspect-ratio:'+r[0]+'/'+r[1]+'">')+'<span class="tag">'+ico('play')+(it.secs?it.secs+'s · ':'')+esc(it.size)+'</span></button>';
   });
   $('gal').innerHTML=h+'</div>';
@@ -365,9 +426,10 @@ var CUR=null;
 function openView(id){var it=ITEMS.filter(function(x){return x.id===id})[0];if(!it)return;CUR=it;
   $('vMed').innerHTML=it.kind==='image'?'<img src="'+esc(it.url)+'" alt="">':(it.url?'<video src="'+esc(it.url)+'" controls autoplay playsinline loop></video>':'<img src="'+esc(it.poster)+'" alt="">');
   $('vPrompt').textContent=it.prompt;
-  $('vMeta').textContent=(it.kind==='image'?(it.model==='pro'?'Nano Banana Pro':'Nano Banana 2')+' · '+it.aspect+' · '+it.size:'Gemini Omni Flash · '+it.aspect+' · '+it.size+(it.secs?' · '+it.secs+'s':''))+(it.cost?' · '+money(it.cost):'');
+  $('vMeta').textContent=(it.kind==='image'?(IMG_MODELS[it.model]?IMG_MODELS[it.model].n:'Nano Banana')+' · '+it.aspect+' · '+it.size:'Gemini Omni Flash'+(it.mode==='extend'?' · extended':it.mode==='edit'?' · edited':'')+' · '+it.aspect+' · '+it.size+(it.secs?' · '+it.secs+'s':''))+(it.cost?' · '+money(it.cost):'')+(it.err&&it.status==='done'?' · '+it.err:'');
   var a='<button class="pri" data-va="share">'+ico('share')+'Save / share</button>';
   if(it.kind==='image')a+='<button data-va="ref">'+ico('ref')+'Use as ref</button><button data-va="anim">'+ico('film')+'Animate</button>';
+  if(it.kind==='video'&&it.canExtend)a+='<button data-va="extend">'+ico('plus')+'Extend</button><button data-va="vedit">'+ico('wand')+'Edit</button>';
   a+='<button data-va="remix">'+ico('remix')+'Remix</button><button data-va="dl">'+ico('dl')+'Download</button>';
   $('vAct').innerHTML=a;$('view').classList.add('on');history.pushState({v:1},'')}
 function closeView(){if(!$('view').classList.contains('on'))return;$('view').classList.remove('on');var v=$('vMed').querySelector('video');if(v)v.pause();setTimeout(function(){$('vMed').innerHTML=''},250)}
@@ -378,7 +440,8 @@ $('vAct').addEventListener('click',function(e){var b=e.target.closest('[data-va]
   if(k==='share'){fileOf(it).then(function(f){if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).catch(function(){});dl(it)})}
   if(k==='dl')dl(it);
   if(k==='ref'||k==='anim'){fileOf(it).then(shrink).then(function(r){if(k==='ref'){if(REFS.image.length>=MAXREF){toast('You already have '+MAXREF+' references.');return}REFS.image.push(r);history.back();setMode('image');toast('Added as image '+REFS.image.length)}else{S.vid.vmode='start';REFS.video=[r];save();history.back();setMode('video');toast('Now describe how it should move');ta.focus()}})}
-  if(k==='remix'){if(it.kind==='image'){S.img.model=it.model||S.img.model;S.img.ratio=it.aspect;S.img.size=it.size}else{S.vid.ratio=it.aspect;S.vid.res=it.size}save();ta.value=it.prompt;grow();history.back();setMode(it.kind);ta.focus()}
+  if(k==='extend'||k==='vedit'){PARENT=it;S.vid.vmode=k==='extend'?'extend':'edit';if(S.vid.secs>10)S.vid.secs=8;save();history.back();setMode('video');ta.value='';grow();ta.focus();toast(k==='extend'?'Describe what happens next':'Describe what to change');return}
+  if(k==='remix'){if(it.kind==='image'){S.img.model=it.model||S.img.model;S.img.ratio=it.aspect;S.img.size=it.size;if(it.opts)S.cre.image=it.opts}else{S.vid.ratio=it.aspect;S.vid.res=it.size;if(it.secs)S.vid.secs=Math.max(3,Math.min(15,it.secs));if(it.opts)S.cre.video=it.opts}save();ta.value=it.prompt;grow();history.back();setMode(it.kind);ta.focus()}
 });
 function dl(it){if(!LIVE){var a=document.createElement('a');a.href=it.url||it.poster;a.download='smr-create-'+it.id;a.click();return}location.href=it.url.replace('a=file','a=file&dl=1')}
 $('vDel').onclick=function(){if(!CUR)return;sheet('<h3>Delete this for good?</h3><div class="sub">It\'s removed from your server too.</div><div style="display:flex;gap:8px"><button class="btn" id="dNo" style="flex:1">Keep it</button><button class="btn pri" id="dYes" style="flex:1;background:#dc2626">Delete</button></div>');$('sheet').style.zIndex=65;$('scrim').style.zIndex=64;

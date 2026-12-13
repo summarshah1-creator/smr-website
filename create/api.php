@@ -1,5 +1,5 @@
 <?php
-/* SMR Create: image (Nano Banana) and video (Veo 3.1) making with the owner's own Gemini API key.
+/* SMR Create: image (Nano Banana 3 / 2 / Pro) and video (Gemini Omni Flash) making with the owner's own Gemini API key.
    Owner only (SMR Admin login, same PIN). The key is pasted in Create ⚙, stored encrypted (mail_encrypt).
    Every result is kept in private storage; spend is counted per month at Google's listed prices and capped. */
 define('SMR_DEMO', 1);
@@ -14,6 +14,7 @@ $ipKey = 'admin:' . hash('sha256', client_ip());
 
 /* Google's listed Gemini API prices (US$). Image: per picture. Video: per second of video. */
 const CR_IMG = [
+    'nb3' => ['name' => 'Nano Banana 3', 'ids' => ['gemini-nano-banana-3'], 'price' => ['1K' => 0.034, '2K' => 0.05, '4K' => 0.113, '8K' => 0.34]],
     'nb2' => ['name' => 'Nano Banana 2', 'ids' => ['gemini-3.1-flash-image', 'gemini-3.1-flash-image-preview'], 'price' => ['1K' => 0.067, '2K' => 0.101, '4K' => 0.151]],
     'pro' => ['name' => 'Nano Banana Pro', 'ids' => ['gemini-3-pro-image', 'gemini-3-pro-image-preview'], 'price' => ['1K' => 0.134, '2K' => 0.134, '4K' => 0.24]],
 ];
@@ -28,6 +29,12 @@ function cr_db(): PDO {
     $p->exec('CREATE TABLE IF NOT EXISTS cr_kv (k TEXT PRIMARY KEY, v TEXT)');
     $p->exec('CREATE TABLE IF NOT EXISTS cr_items (id TEXT PRIMARY KEY, kind TEXT, prompt TEXT, model TEXT, aspect TEXT, size TEXT, secs INTEGER,
         cost REAL, status TEXT, op TEXT, mid TEXT, file TEXT, mime TEXT, err TEXT, created INTEGER, done INTEGER)');
+    static $cols = false;
+    if (!$cols) {   // added 13 Dec: Google's interaction id (to extend/edit a video), the parent item, and the creative settings used
+        $have = array_column($p->query('PRAGMA table_info(cr_items)')->fetchAll(), 'name');
+        foreach (['iid' => "TEXT DEFAULT ''", 'parent' => "TEXT DEFAULT ''", 'opts' => "TEXT DEFAULT ''"] as $c => $t) if (!in_array($c, $have, true)) $p->exec("ALTER TABLE cr_items ADD COLUMN $c $t");
+        $cols = true;
+    }
     return $p;
 }
 function cr_kv(string $k, string $d = ''): string { $s = cr_db()->prepare('SELECT v FROM cr_kv WHERE k = ?'); $s->execute([$k]); $v = $s->fetchColumn(); return $v === false ? $d : (string) $v; }
@@ -44,6 +51,7 @@ function cr_cfg(): array {
 function cr_pub(array $r): array {
     return ['id' => $r['id'], 'kind' => $r['kind'], 'prompt' => $r['prompt'], 'model' => $r['model'], 'aspect' => $r['aspect'], 'size' => $r['size'],
         'secs' => (int) $r['secs'], 'cost' => (float) $r['cost'], 'status' => $r['status'], 'err' => $r['err'], 'created' => (int) $r['created'],
+        'canExtend' => $r['kind'] === 'video' && ($r['iid'] ?? '') !== '' && $r['status'] === 'done', 'mode' => $r['op'] ?? '', 'parent' => $r['parent'] ?? '', 'opts' => json_decode((string) ($r['opts'] ?? ''), true) ?: null,
         'url' => $r['status'] === 'done' ? '/create/api.php?a=file&id=' . $r['id'] . '&v=' . (int) $r['done'] : '',
         'thumb' => $r['status'] === 'done' && $r['kind'] === 'image' ? '/create/api.php?a=file&t=1&id=' . $r['id'] . '&v=' . (int) $r['done'] : ''];
 }
@@ -154,20 +162,22 @@ if (cr_key() === '' && in_array($a, ['image', 'video'], true)) json_out(['error'
 /* ---------- image: one picture per call (the app sends several calls side by side) ---------- */
 if ($a === 'image') {
     @set_time_limit(200);
-    $mk = (string) ($in['model'] ?? 'nb2'); if (!isset(CR_IMG[$mk])) $mk = 'nb2';
+    $mk = (string) ($in['model'] ?? 'nb3'); if (!isset(CR_IMG[$mk])) $mk = 'nb3';
     $size = (string) ($in['size'] ?? '2K'); if (!isset(CR_IMG[$mk]['price'][$size])) $size = '2K';
     $aspect = (string) ($in['aspect'] ?? '1:1'); if (!in_array($aspect, CR_RATIOS, true)) $aspect = '1:1';
     $prompt = trim((string) ($in['prompt'] ?? ''));
     if ($prompt === '' || mb_strlen($prompt) > 10000) json_out(['error' => 'Write what you want to see.'], 400);
     $cost = CR_IMG[$mk]['price'][$size];
     if (cr_cap() > 0 && cr_spent() + $cost > cr_cap()) json_out(['error' => 'This would go over your monthly limit ($' . cr_cap() . '). Raise it in ⚙.'], 400);
-    $parts = [['text' => $prompt]];
+    $extra = trim(mb_substr((string) ($in['extra'] ?? ''), 0, 2000));
+    $parts = [['text' => $prompt . ($extra !== '' ? "\n\n" . $extra : '')]];
     foreach (array_slice((array) ($in['refs'] ?? []), 0, 14) as $r) if ($x = cr_ref((array) $r)) $parts[] = ['inline_data' => ['mime_type' => $x['mime'], 'data' => $x['data']]];
     $body = ['contents' => [['role' => 'user', 'parts' => $parts]],
         'generationConfig' => ['responseModalities' => ['IMAGE'], 'imageConfig' => ['aspectRatio' => $aspect, 'imageSize' => $size]],
         // Owner: no extra restrictions. Google's adjustable filters set to their lowest; Google's own fixed protections still apply.
         'safetySettings' => array_map(fn($c) => ['category' => $c, 'threshold' => 'OFF'],
             ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'])];
+    if (!empty($in['search'])) $body['tools'] = [['google_search' => (object) []]];   // live Google information (dates, places, real products)
     $id = rand_token(9); $t0 = now();
     $last = [0, []];
     foreach (CR_IMG[$mk]['ids'] as $mid) {
@@ -176,6 +186,7 @@ if ($a === 'image') {
             [$code, $j] = $last;
             if (in_array($code, [429, 500, 503], true) && $try === 0 && stripos(json_encode($j), 'spending cap') === false) { sleep(3); continue; }
             if ($code === 400 && isset($body['safetySettings']) && stripos(json_encode($j), 'safety') !== false) { unset($body['safetySettings']); $try--; continue; }
+            if ($code === 400 && isset($body['tools'])) { unset($body['tools']); $try--; continue; }   // model without Search: make it anyway
             break;
         }
         [$code, $j] = $last;
@@ -196,8 +207,8 @@ if ($a === 'image') {
         file_put_contents(cr_dir() . '/' . $file, base64_decode((string) $img['data']));
         cr_thumb(cr_dir() . '/' . $file, cr_dir() . '/' . $file . '.t.jpg');
         cr_add($cost);
-        cr_db()->prepare('INSERT INTO cr_items (id, kind, prompt, model, aspect, size, secs, cost, status, op, mid, file, mime, err, created, done) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-            ->execute([$id, 'image', $prompt, $mk, $aspect, $size, 0, $cost, 'done', '', $mid, $file, $mime, '', $t0, now()]);
+        cr_db()->prepare('INSERT INTO cr_items (id, kind, prompt, model, aspect, size, secs, cost, status, op, mid, file, mime, err, created, done, opts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute([$id, 'image', $prompt, $mk, $aspect, $size, 0, $cost, 'done', '', $mid, $file, $mime, '', $t0, now(), json_encode(is_array($in['opts'] ?? null) ? $in['opts'] : null)]);
         json_out(['item' => cr_pub(cr_row($id)), 'cfg' => cr_cfg()]);
     }
     json_out(['error' => cr_msg($last[0], $last[1])], 502);
@@ -238,47 +249,74 @@ function cr_fetch_file(string $uri, string $dest): bool {
 if ($a === 'video') {
     $res = (string) ($in['res'] ?? '720p'); if (!isset(CR_VID_PRICE[$res])) $res = '720p';
     $aspect = (string) ($in['aspect'] ?? '9:16'); if (!in_array($aspect, ['16:9', '9:16'], true)) $aspect = '9:16';
-    $mode = (string) ($in['mode'] ?? 'text'); if (!in_array($mode, ['text', 'start', 'startend', 'refs'], true)) $mode = 'text';
+    $mode = (string) ($in['mode'] ?? 'text'); if (!in_array($mode, ['text', 'start', 'startend', 'refs', 'extend', 'edit'], true)) $mode = 'text';
     $prompt = trim((string) ($in['prompt'] ?? ''));
+    $extra = trim(mb_substr((string) ($in['extra'] ?? ''), 0, 2000));
     if ($prompt === '' || mb_strlen($prompt) > 10000) json_out(['error' => 'Describe the video you want.'], 400);
-    $est = round(CR_VID_PRICE[$res] * 10, 2);
+    /* length: 3-15 s (start + end frames and extensions: 3-10 s); 0 = let Google choose (10 s) */
+    $secs = (int) ($in['secs'] ?? 0);
+    $maxS = in_array($mode, ['startend', 'extend'], true) ? 10 : 15;
+    if ($secs) $secs = max(3, min($maxS, $secs));
+    $parent = null;
+    if ($mode === 'extend' || $mode === 'edit') {
+        $parent = cr_row((string) ($in['parent'] ?? ''));
+        if (!$parent || $parent['kind'] !== 'video' || ($parent['iid'] ?? '') === '') json_out(['error' => 'That video can\'t be ' . ($mode === 'extend' ? 'extended' : 'edited') . '. Only videos made in SMR Create since 13 December can.'], 400);
+        if ($mode === 'edit') $secs = 0;   // an edit keeps the clip's own length
+        if ($mode === 'extend' && (int) $parent['secs'] + ($secs ?: 10) > 30) json_out(['error' => 'Google stops extended videos at 30 seconds in total. This one is ' . (int) $parent['secs'] . ' s.'], 400);
+        $aspect = $parent['aspect']; $res = isset(CR_VID_PRICE[$parent['size']]) ? $parent['size'] : $res;
+    }
+    $est = round(CR_VID_PRICE[$res] * ($secs ?: ($parent ? max(3, (int) $parent['secs']) : 10)), 2);
     if (cr_cap() > 0 && cr_spent() + $est > cr_cap()) json_out(['error' => 'This could go over your monthly limit ($' . cr_cap() . '). Raise it in ⚙.'], 400);
     $imgs = []; foreach (array_slice((array) ($in['images'] ?? []), 0, 3) as $r) if ($x = cr_ref((array) $r)) $imgs[] = $x;
     $input = []; $task = 'text_to_video'; $lead = '';
     if ($mode === 'start' && $imgs) { $imgs = [$imgs[0]]; $task = 'image_to_video'; $lead = 'Start from <FIRST_FRAME>. '; }
     elseif ($mode === 'startend' && count($imgs) >= 2) { $imgs = array_slice($imgs, 0, 2); $task = 'image_to_video'; $lead = 'Start from <FIRST_FRAME> and end on <LAST_FRAME>. '; }
     elseif ($mode === 'refs' && $imgs) { $task = 'reference_to_video'; $tags = []; foreach ($imgs as $i => $_) $tags[] = "<IMAGE_REF_$i>"; $lead = 'Use ' . implode(', ', $tags) . ' as references. '; }
-    else $imgs = [];
+    elseif ($mode === 'extend') { $imgs = []; $task = 'extend'; $lead = 'Continue this video seamlessly from its last frame. '; }
+    elseif ($mode === 'edit') { $imgs = []; $task = 'edit'; $lead = 'Edit this video: '; }
+    else { $imgs = []; if ($mode !== 'text') $mode = 'text'; }
     foreach ($imgs as $x) $input[] = ['type' => 'image', 'data' => $x['data'], 'mime_type' => $x['mime']];
-    $input[] = ['type' => 'text', 'text' => $lead . $prompt];
+    $input[] = ['type' => 'text', 'text' => $lead . $prompt . ($extra !== '' ? "\n\n" . $extra : '')];
     $id = rand_token(9);
-    cr_db()->prepare('INSERT INTO cr_items (id, kind, prompt, model, aspect, size, secs, cost, status, op, mid, file, mime, err, created, done) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-        ->execute([$id, 'video', $prompt, 'omni', $aspect, $res, 0, 0, 'working', $mode, '', '', 'video/mp4', '', now(), 0]);
-    json_out_then(['item' => cr_pub(cr_row($id))], function () use ($id, $input, $aspect, $res, $task) {
+    cr_db()->prepare('INSERT INTO cr_items (id, kind, prompt, model, aspect, size, secs, cost, status, op, mid, file, mime, err, created, done, parent, opts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$id, 'video', $prompt, 'omni', $aspect, $res, $secs, 0, 'working', $mode, '', '', 'video/mp4', '', now(), 0, $parent ? $parent['id'] : '', json_encode(is_array($in['opts'] ?? null) ? $in['opts'] : null)]);
+    json_out_then(['item' => cr_pub(cr_row($id))], function () use ($id, $input, $aspect, $res, $task, $secs, $parent) {
         @set_time_limit(600);
         $fail = function (string $m) use ($id) { cr_db()->prepare("UPDATE cr_items SET status='failed', err=?, done=? WHERE id=?")->execute([$m, now(), $id]); };
         $last = [0, []];
-        foreach (CR_VID_IDS as $mid) {
-            // Same request shape as the video workflow that already worked on this key; the task setting only for references.
-            $body = ['model' => $mid, 'input' => $input,
-                'response_format' => ['type' => 'video', 'aspect_ratio' => $aspect, 'resolution' => $res, 'delivery' => 'uri']];
-            if ($task === 'reference_to_video') $body['generation_config'] = ['video_config' => ['task' => $task]];
-            $last = cr_google('POST', 'https://generativelanguage.googleapis.com/v1beta/interactions', $body, 480);
-            [$code, $j] = $last;
-            if ($code === 404) continue;
-            if ($code === 400 && stripos(json_encode($j), 'task') !== false && isset($body['generation_config'])) {   // older model without the task setting
-                unset($body['generation_config']); $last = cr_google('POST', 'https://generativelanguage.googleapis.com/v1beta/interactions', $body, 480); [$code, $j] = $last;
+        $ids = $parent ? [(string) ($parent['mid'] ?: CR_VID_IDS[0])] : CR_VID_IDS;   // extend/edit stays on the model that made the clip
+        foreach ($ids as $mid) {
+            $rf = ['type' => 'video', 'aspect_ratio' => $aspect, 'resolution' => $res, 'delivery' => 'uri'];
+            if ($secs) $rf['duration'] = $secs . 's';
+            $body = ['model' => $mid, 'input' => $input, 'response_format' => $rf];
+            if ($parent) $body['previous_interaction_id'] = $parent['iid'];
+            if ($task !== 'text_to_video' && $task !== 'image_to_video') $body['generation_config'] = ['video_config' => ['task' => $task]];
+            $note = '';
+            for ($try = 0; $try < 4; $try++) {
+                $last = cr_google('POST', 'https://generativelanguage.googleapis.com/v1beta/interactions', $body, 480);
+                [$code, $j] = $last;
+                if ($code !== 400) break;
+                $msg = strtolower(json_encode($j));
+                if (isset($body['generation_config']) && strpos($msg, 'task') !== false) { unset($body['generation_config']); continue; }   // older model without the task setting
+                if (isset($body['response_format']['duration']) && strpos($msg, 'duration') !== false) { unset($body['response_format']['duration']); $note = 'length'; continue; }   // older model: Google picks the length
+                if ($body['response_format']['resolution'] === '4k' && strpos($msg, 'resolution') !== false) { $body['response_format']['resolution'] = '1080p'; $note = '4k'; continue; }
+                break;
             }
+            [$code, $j] = $last;
+            if ($code === 404 && !$parent) continue;
             if ($code !== 200) break;
             $hit = cr_find_video($j);
             if (!$hit) { $fail('Google sent no video back. Try again or reword it.'); return; }
             $file = $id . '.mp4'; $dest = cr_dir() . '/' . $file;
             $ok = $hit[0] === 'data' ? (bool) file_put_contents($dest, base64_decode((string) $hit[1])) : cr_fetch_file((string) $hit[1], $dest);
             if (!$ok) { $fail('The video was made but couldn\'t be downloaded from Google. Try again.'); return; }
-            $secs = cr_mp4_secs($dest) ?: 8;
-            $cost = round(CR_VID_PRICE[$res] * $secs, 2);
+            $len = cr_mp4_secs($dest) ?: ($secs ?: 10);
+            $gotRes = $body['response_format']['resolution'];
+            $billed = $task === 'extend' && $parent ? max(1, $len - (int) $parent['secs']) : $len;   // an extension returns the whole clip; you pay for the new part
+            $cost = round(CR_VID_PRICE[$gotRes] * $billed, 2);
             cr_add($cost);
-            cr_db()->prepare("UPDATE cr_items SET status='done', file=?, secs=?, cost=?, mid=?, done=? WHERE id=?")->execute([$file, (int) round($secs), $cost, $mid, now(), $id]);
+            cr_db()->prepare("UPDATE cr_items SET status='done', file=?, secs=?, cost=?, mid=?, size=?, iid=?, err=?, done=? WHERE id=?")
+                ->execute([$file, (int) round($len), $cost, $mid, $gotRes, (string) ($j['id'] ?? ''), $note === '4k' ? 'Google made this one in 1080p: 4K isn\'t available on this model.' : '', now(), $id]);
             return;
         }
         $m = (string) ($last[1]['error']['message'] ?? '');
