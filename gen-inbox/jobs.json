@@ -1,0 +1,30 @@
+[
+ {
+  "name": "late-night-books",
+  "aspect": "3:4",
+  "size": "2K",
+  "count": 1,
+  "prompt": "A cinematic documentary photograph of an independent British used-car trader in his 40s sitting alone at his kitchen table late at night, still in his navy work fleece, head resting on one hand. The only light is the cool cyan glow of an open laptop. The table is covered in crumpled garage receipts, a car key with a paper tag and a mug of cold tea. Behind him, out of focus, children's crayon drawings on a fridge and a wall clock. Tired, quiet, relatable mood. Colour grade matched to the Forecourt CRM brand: deep navy #0B1220 shadows, bright cyan #22C7E3 highlights and a single coral #F26D6D accent; everything else muted and desaturated. 35mm lens, shallow depth of field, natural film grain, honest and unstaged. Keep the top third dark and calm, empty space for a headline. No readable text, no logos."
+ },
+ {
+  "name": "auction-bid",
+  "aspect": "3:4",
+  "size": "2K",
+  "count": 1,
+  "prompt": "A cinematic documentary photograph inside a busy British car auction hall. In the foreground an independent used-car trader in a navy fleece, seen from behind his shoulder, has his hand half-raised mid-bid, hesitating. Ahead of him a used hatchback rolls slowly through the auction lane under harsh overhead lights, other traders blurred around him. Tense, uncertain moment. Colour grade matched to the Forecourt CRM brand: deep navy #0B1220 shadows, bright cyan #22C7E3 highlights and a single coral #F26D6D accent; everything else muted and desaturated. The auction lane lights are cool cyan; a coral glow from a lot-number screen. 35mm lens, shallow depth of field, film grain. Keep the top third dark for a headline. No readable text, no logos, no number plates."
+ },
+ {
+  "name": "coins-fuel-cap",
+  "aspect": "3:4",
+  "size": "2K",
+  "count": 1,
+  "prompt": "A bold flat editorial illustration, screen-print style with subtle grain. A used hatchback parked on a small night-time forecourt, seen side-on. Its fuel cap is open and a steady stream of gold pound coins pours out of it, piling up and rolling across the tarmac. A sagging line of bunting above. Strict limited palette only: deep navy #0B1220 background, cyan #22C7E3 car and highlights, coral #F26D6D coins with off-white shine, off-white details. Clean confident shapes like a top-tier ad agency illustration, simple and instantly readable. Large empty navy space in the top third for a headline. No text, no logos, no number plates."
+ },
+ {
+  "name": "head-office",
+  "aspect": "3:4",
+  "size": "2K",
+  "count": 1,
+  "prompt": "A cinematic photograph at dusk. In the foreground a small independent used-car forecourt: a handful of cars, bunting, a portable cabin office. The trader, in a navy fleece, leans confidently on one of his cars, checking his phone, half-smiling. Towering in the background across the road is a huge glass main-dealer car showroom, glowing bright, making his forecourt look small. Underdog pride. Colour grade matched to the Forecourt CRM brand: deep navy #0B1220 shadows, bright cyan #22C7E3 highlights and a single coral #F26D6D accent; everything else muted and desaturated. The showroom glows cool cyan; the phone screen lights his face. 35mm lens, film grain, real and unstaged. Keep the top third as dark dusk sky for a headline. No readable text, no brand names, no logos, no number plates."
+ }
+]
