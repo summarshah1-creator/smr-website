@@ -1,0 +1,12 @@
+[
+ {
+  "name": "snw-blacktable",
+  "prompt": "Edit the first image (the food photo). Keep the two stacked smash burgers, the fries on the left and the glazed sesame wings on the right exactly as they are: same food, same sauces, same positions, same framing, same lighting on the food. Change only two things: 1) The surface the food sits on becomes a matte black tabletop (no shine, no gloss, very subtle texture), with soft natural contact shadows under the burgers, fries and wings. 2) Replace the plain purple backdrop with the graffiti-style background from the second image: deep purple spray-paint texture with the yellow spray strokes and drips, speckles and fine scratches. Keep it slightly soft/out of focus behind the food like a real studio photo, with the yellow strokes visible around the burger. Realistic professional food photography, no text, no logos.",
+  "refs": [
+   "refs/burger.jpg",
+   "refs/graffiti.jpg"
+  ],
+  "aspect": "4:5",
+  "size": "2K"
+ }
+]
