@@ -1,0 +1,9 @@
+{
+ "snw-table-food": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "snw-table-food.png",
+   "text": []
+  }
+ ]
+}
