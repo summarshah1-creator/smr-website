@@ -1,0 +1,30 @@
+{
+ "late-night-books": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "late-night-books.png",
+   "text": []
+  }
+ ],
+ "auction-bid": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "auction-bid.png",
+   "text": []
+  }
+ ],
+ "coins-fuel-cap": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "coins-fuel-cap.png",
+   "text": []
+  }
+ ],
+ "head-office": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "head-office.png",
+   "text": []
+  }
+ ]
+}
