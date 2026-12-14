@@ -1,0 +1,12 @@
+[
+ {
+  "name": "snw-graffiti2",
+  "prompt": "Edit the first image (the food photo). Keep everything in it exactly as it is: the two stacked smash burgers, the wings on the left, the fries, the matte black table, the framing and the lighting on the food. Change only the plain purple wall behind the food (the area above the black table): replace it with the graffiti-style background from the second image, the deep purple spray-paint texture with the yellow spray strokes and drips, speckles and fine scratches. Keep it slightly soft and out of focus like a real studio backdrop, with some yellow strokes visible around the burger. Realistic professional food photography, no text, no logos.",
+  "refs": [
+   "refs/burger2.jpg",
+   "refs/graffiti.jpg"
+  ],
+  "aspect": "4:5",
+  "size": "2K"
+ }
+]
