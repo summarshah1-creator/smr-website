@@ -1,0 +1,12 @@
+[
+ {
+  "name": "snw-table-food",
+  "prompt": "Edit the first image only. It is a crop of a photo: a black tabletop with a yellow edge in the corner of a yellow diner booth. Replace the table so it looks exactly like the table in the second image: black matte top with a thin glossy yellow edge band and a rounded corner, and on it the purple tray with the white takeaway box and the bun peeking out, half cut off by the left edge of the frame. Keep the table corner in the same place and at the same angle as in the first image. Make the yellow edge thin like in the second image, and show the yellow seat underneath where the old thick edge was, with a natural soft shadow under the table. Keep everything else in the first image exactly the same: the yellow booth back and its vertical seams, the graffiti wall at the top left, the seat, the framing, the size, the lighting, the grain and the sharpness. It must blend in seamlessly with the same light and colour as the first image. Realistic photo, no text, no extra objects.",
+  "refs": [
+   "refs/crop.png",
+   "refs/table.png"
+  ],
+  "aspect": "1:1",
+  "size": "2K"
+ }
+]
