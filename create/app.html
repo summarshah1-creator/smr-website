@@ -67,7 +67,18 @@ main{padding:14px 14px 300px;max-width:1280px;margin:0 auto}
 .ref.add{display:grid;place-items:center;border-style:dashed;color:var(--mut)}
 .ref.add svg{width:20px;height:20px}
 .ref.slot{display:grid;place-items:center;border-style:dashed;color:var(--mut);font-size:10.5px;text-align:center;line-height:1.2;padding:4px;width:72px}
-textarea{width:100%;resize:none;background:transparent;border:0;outline:0;padding:6px 6px 4px;min-height:48px;max-height:180px;font-size:16px;line-height:1.4}
+textarea{width:100%;resize:none;background:transparent;border:0;outline:0;padding:6px 6px 4px;min-height:48px;max-height:100px;font-size:16px;line-height:1.4}
+.pwrap{display:flex;align-items:flex-start;gap:4px}.pwrap textarea{flex:1;min-width:0}
+.ptools{display:flex;flex-direction:column;gap:6px;padding-top:4px;opacity:0;pointer-events:none;transition:opacity .2s}
+.ptools.on{opacity:1;pointer-events:auto}
+.pt{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line2);color:var(--mut);cursor:pointer;transition:transform .15s,background .15s,opacity .2s}
+.pt svg{width:17px;height:17px}.pt:active{transform:scale(.9);background:rgba(255,255,255,.16)}
+.pt.hid{display:none}
+.pconf{display:flex;align-items:center;gap:8px;overflow:hidden;max-height:0;opacity:0;transition:max-height .25s,opacity .2s,margin .25s;font-size:14px;color:var(--mut)}
+.pconf.on{max-height:56px;opacity:1;margin:4px 0 6px}
+.pconf span{flex:1;padding-left:6px}
+.pconf button{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:#fff;font:600 14px inherit;cursor:pointer}
+.pconf button.y{background:#e11d48;border-color:#e11d48}
 textarea::placeholder{color:var(--dim)}
 .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:4px}
 .chip{display:flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600;white-space:nowrap}
@@ -160,7 +171,10 @@ body.embed header{padding-top:10px}
 
 <div class="dock"><div class="cmp" id="cmp">
   <div class="refs" id="refs"></div>
-  <textarea id="prompt" rows="1" placeholder="Describe your image…" enterkeyhint="go"></textarea>
+  <div class="pwrap"><textarea id="prompt" rows="1" placeholder="Describe your image…" enterkeyhint="go"></textarea>
+    <div class="ptools" id="ptools"><button class="pt" id="pKb" aria-label="Hide keyboard" title="Hide keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="11" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 11.5h8"/><path d="M9 19l3 2.5 3-2.5"/></svg></button><button class="pt" id="pClr" aria-label="Clear prompt" title="Clear prompt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  </div>
+  <div class="pconf" id="pConf"><span>Clear the whole prompt?</span><button id="pNo">Cancel</button><button id="pYes" class="y">Clear it</button></div>
   <div class="row" id="opts"></div>
 </div></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -366,7 +380,18 @@ var dragN=0;document.addEventListener('dragenter',function(e){if([].indexOf.call
 document.addEventListener('dragleave',function(){if(--dragN<=0){dragN=0;$('drop').classList.remove('on')}});
 document.addEventListener('dragover',function(e){e.preventDefault()});
 document.addEventListener('drop',function(e){e.preventDefault();dragN=0;$('drop').classList.remove('on');addFiles([].slice.call(e.dataTransfer.files||[]))});
-var ta=$('prompt');function grow(){ta.style.height='auto';ta.style.height=Math.min(180,ta.scrollHeight)+'px'}
+var ta=$('prompt');function grow(){ta.style.height='auto';ta.style.height=Math.min(100,ta.scrollHeight)+'px';ptools()}
+/* prompt tools (owner 14 Dec): hide-keyboard + clear (asks first); box shows about 4 lines then scrolls */
+var pFocus=false;
+function ptools(){var has=ta.value.trim()!=='';$('pClr').classList.toggle('hid',!has);$('pKb').classList.toggle('hid',!pFocus);$('ptools').classList.toggle('on',has||pFocus)}
+function pConf(on){$('pConf').classList.toggle('on',on)}
+ta.addEventListener('focus',function(){pFocus=true;ptools()});
+ta.addEventListener('blur',function(){setTimeout(function(){pFocus=document.activeElement===ta;ptools()},120)});
+[].forEach.call(document.querySelectorAll('.pt,#pConf button'),function(b){b.addEventListener('mousedown',function(e){e.preventDefault()})});
+$('pKb').addEventListener('click',function(){ta.blur();pFocus=false;ptools()});
+$('pClr').addEventListener('click',function(){pConf(true)});
+$('pNo').addEventListener('click',function(){pConf(false)});
+$('pYes').addEventListener('click',function(){ta.value='';LS.set('draft_'+S.mode,'');grow();pConf(false);toast('Prompt cleared')});
 ta.addEventListener('input',function(){grow();LS.set('draft_'+S.mode,ta.value)});
 ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();generate()}});
 
