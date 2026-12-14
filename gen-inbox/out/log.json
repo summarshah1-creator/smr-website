@@ -1,0 +1,23 @@
+{
+ "nasons-hero": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nasons-hero.png",
+   "text": []
+  }
+ ],
+ "nasons-doner": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nasons-doner.png",
+   "text": []
+  }
+ ],
+ "nasons-van": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "nasons-van.png",
+   "text": []
+  }
+ ]
+}
