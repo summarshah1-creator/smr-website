@@ -1,0 +1,2 @@
+{"name":"SnW Staff","short_name":"SnW Staff","start_url":"/snw/","scope":"/","display":"standalone","orientation":"any","background_color":"#170834","theme_color":"#170834",
+"icons":[{"src":"/snwstaff/img/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/snwstaff/img/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

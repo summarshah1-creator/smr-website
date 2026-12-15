@@ -12,4 +12,5 @@ if (PHP_SAPI !== 'cli') {
     header('Content-Type: application/json');
 }
 try { require_once dirname(__DIR__) . '/demo-lib/toolkit.php'; tk_chat_mail_tick(); } catch (Throwable $e) {}   // toolkit chat: email unread replies
+try { require_once dirname(__DIR__) . '/demo-lib/snwstaff.php'; sw_tick(); } catch (Throwable $e) {}   // SnW Staff: alarms, forgotten clock-outs
 echo json_encode(['ok' => true, 'log' => pl_tick()]), "\n";
