@@ -1,0 +1,97 @@
+/* SMR Plates standalone site: layout on top of site.css + plates.css */
+.ps{--red1:#ff4d4d;--red2:#a3101d;scroll-padding-top:84px}
+html{scroll-behavior:smooth}
+.ps section{padding:clamp(56px,8vw,96px) 0}
+.ps .c{text-align:center}
+.ps h2{font-family:Pop,Poppins,sans-serif;font-weight:300;font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin:0}
+.ps .lede{max-width:620px;margin:14px auto 0;color:var(--mut)}
+
+/* header */
+.ps-hdr .hdr-in{flex-direction:row!important;align-items:center!important;gap:20px;justify-content:space-between;padding:14px clamp(16px,4vw,32px)!important;max-width:1240px;margin:0 auto}
+.ps-logo img{display:block;height:30px;width:auto}
+.ps-nav{display:flex;gap:4px}
+.ps-nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:.9375rem;padding:10px 12px;border-radius:999px;transition:color .25s,background .25s}
+.ps-nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.ps-wa{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;background:var(--wa,#25d366);color:#04140a;text-decoration:none;font-weight:700;font-size:.9375rem}
+.ps-wa svg{width:20px;height:20px}
+@media (max-width:900px){.ps-nav{display:none}.ps-logo img{height:24px}}
+@media (max-width:420px){.ps-wa span{display:none}.ps-wa{padding:0 12px}}
+
+/* hero */
+.ps-hero{padding-top:clamp(28px,6vw,72px)!important;position:relative;overflow:hidden}
+.ps-hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:70vw;height:70vw;max-width:900px;max-height:900px;background:radial-gradient(closest-side,rgba(208,31,44,.28),transparent);pointer-events:none}
+.ps-hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);align-items:center;position:relative}
+.ps-kicker{line-height:1.4;display:inline-block;font-weight:600;font-size:.8125rem;letter-spacing:.04em;color:var(--mut);padding:7px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2)}
+.ps-hero h1{font-family:Pop,Poppins,sans-serif;font-weight:300;font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.08;margin:18px 0 0}
+.ps-hero .lede{margin-left:0;font-size:1.125rem}
+.ps-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ps-ctas .btn{min-width:0;margin:0}
+.btn.ps-red{background:linear-gradient(135deg,var(--red1),var(--red2));color:#fff;box-shadow:0 14px 30px rgba(208,31,44,.35)}
+.btn.ps-red:hover{transform:translateY(-2px)}
+.btn.ps-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.btn.ps-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ps-ticks{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:10px 22px;color:var(--mut);font-weight:600;font-size:.9375rem}
+.ps-ticks li::before{content:"✓";color:var(--red1);margin-right:8px;font-weight:800}
+.ps-stack{position:relative;height:clamp(380px,46vw,560px)}
+.ps-stack img{position:absolute;width:56%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.ps-stack .s1{left:0;top:8%;transform:rotate(-6deg)}
+.ps-stack .s2{right:0;top:0;transform:rotate(5deg)}
+.ps-stack .s3{left:22%;top:20%;z-index:2;width:58%}
+@media (max-width:860px){
+  .ps-hero-in{grid-template-columns:1fr;text-align:center}
+  .ps-hero .lede{margin-left:auto}
+  .ps-ctas,.ps-ticks{justify-content:center}
+  .ps-stack{height:clamp(300px,90vw,440px);max-width:460px;width:100%;margin:0 auto}
+}
+
+/* builder */
+.ps-design .ps-head{margin-bottom:30px}
+.ps-design .builder{max-width:760px;margin:0 auto}
+.ps-design .reg-input{margin:16px 0 6px}
+.ps-design .reg-input input{width:100%;text-align:center;font-size:1.5rem;letter-spacing:.1em}
+.btn.ps-order{display:flex;width:100%;margin:16px 0 0;background:var(--wa,#25d366);color:#04140a}
+.ps-design .legal-note{text-align:center}
+
+/* why us */
+.ps .usps{padding-top:0}
+
+/* work grid */
+.ps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.ps-grid a{position:relative;display:block;border-radius:18px;overflow:hidden;aspect-ratio:4/5}
+.ps-grid img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.ps-grid a:hover img{transform:scale(1.05)}
+.ps-grid span{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:.8125rem}
+.ps-ig{margin-top:26px}
+.ps-ig svg{width:20px;height:20px}
+@media (max-width:760px){.ps-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* how it works */
+.ps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px;max-width:980px;margin-left:auto;margin-right:auto}
+.ps-steps>div{padding:26px 22px;border-radius:20px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
+.ps-steps b{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--red1),var(--red2));color:#fff;font-size:1.125rem}
+.ps-steps h3{margin:14px 0 6px;font-size:1.125rem}
+.ps-steps p{margin:0;color:var(--mut)}
+@media (max-width:760px){.ps-steps{grid-template-columns:1fr}}
+
+/* road legal vs show */
+.ps-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:980px;margin:0 auto}
+.ps-card{padding:26px;border-radius:20px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
+.ps-card h3{margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.ps-card h3::before{content:"";width:12px;height:12px;border-radius:50%}
+.ps-card.road h3::before{background:#2ecc71}
+.ps-card.show h3::before{background:#f5a623}
+.ps-card p{margin:0;color:var(--mut)}
+@media (max-width:760px){.ps-two{grid-template-columns:1fr}}
+
+/* contact + footer */
+.ps .direct{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:18px}
+.ps .direct a{color:var(--mut);font-weight:600;text-decoration:none}
+.ps-ftr{padding:56px 0 110px;border-top:1px solid var(--line);color:var(--mut)}
+.ps-flogo{display:block;height:34px;width:auto;margin:0 auto}
+.ps-ftr p{margin:14px 0 0}
+.ps-flinks{display:flex;justify-content:center;gap:22px;margin-top:14px}
+.ps-ftr a{color:var(--ink);text-decoration:none;font-weight:600}
+.ps-ftr .small{font-size:.8125rem}
+.ps-ftr .small a{color:var(--mut)}
+
+@media (max-width:480px){.ps-kicker{font-size:.75rem}}
