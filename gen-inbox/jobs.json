@@ -1,0 +1,29 @@
+[
+ {
+  "name": "m-locker-night",
+  "aspect": "16:9",
+  "prompt": "Photorealistic, premium commercial photography, believable UK street setting in Luton, natural light. Night, about 11pm. A sleek modern 24/7 refrigerated locker vending wall (around 30 glass-fronted chilled and frozen compartments with small digital price displays and a central touchscreen with card reader) built into the brick front of a family butcher and halal wholesaler on an industrial-estate road. Inside the lit compartments: boxes of frozen chips, bags of chicken nuggets, frozen wings, burger boxes, sauce bottles, packs of takeaway boxes. A canopy above reads 'OUT OF HOURS? WE GOT YOU.' A white van is parked nearby, wet road reflecting the warm light. Cinematic but real. Branding: deep green #0B3F1C panels with the exact Nasons Farm Fresh rooster logo from the reference, cream lettering. Spell any wording exactly; keep text minimal and only as listed.",
+  "size": "1K",
+  "refs": [
+   "refs/nasons-logo.png"
+  ]
+ },
+ {
+  "name": "m-locker-owner",
+  "aspect": "4:5",
+  "prompt": "Photorealistic, premium commercial photography, believable UK street setting in Luton, natural light. Late at night, a British Pakistani takeaway owner in a black apron and cap, phone in hand, opening a lit chilled locker compartment and taking out a box of frozen chips, relieved smile. The locker wall is deep green with glass doors, digital price labels and a touchscreen. Small sign on the wall: '24/7 \u00b7 NEVER RUN OUT'. Shallow depth of field, documentary feel. Branding: deep green #0B3F1C panels with the exact Nasons Farm Fresh rooster logo from the reference, cream lettering. Spell any wording exactly; keep text minimal and only as listed.",
+  "size": "1K",
+  "refs": [
+   "refs/nasons-logo.png"
+  ]
+ },
+ {
+  "name": "m-frozen-machine",
+  "aspect": "4:5",
+  "prompt": "Photorealistic, premium commercial photography, believable UK street setting in Luton, natural light. Product shot of a tall modern frozen-food vending machine (minus 18 degrees) with a large glass front, standing against a brick wall under a small canopy at dusk. Shelves inside hold neat rows of frozen chicken nuggets, frozen wings, burgers, doner meat packs and chips. Large touchscreen and contactless card reader on the side. The machine wrap is deep green with the Nasons Farm Fresh rooster logo at the top and the words 'EMERGENCY STOCK \u00b7 24/7'. Clean, premium. Branding: deep green #0B3F1C panels with the exact Nasons Farm Fresh rooster logo from the reference, cream lettering. Spell any wording exactly; keep text minimal and only as listed.",
+  "size": "1K",
+  "refs": [
+   "refs/nasons-logo.png"
+  ]
+ }
+]
