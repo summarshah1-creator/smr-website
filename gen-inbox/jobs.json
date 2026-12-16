@@ -1,0 +1,74 @@
+[
+ {
+  "name": "d-testimonial-owner",
+  "aspect": "4:5",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. A British Pakistani takeaway owner in his late 30s with a neat beard, wearing a black baseball cap and a black apron, standing proudly with arms folded outside his peri-peri chicken takeaway on a Luton high street at dusk. The shop sign is an invented brand reading 'FLAME YARD PERI PERI' in bold orange letters. Warm light spills from the shop window behind him, a few customers inside. Friendly confident smile, looking at camera.",
+  "size": "1K"
+ },
+ {
+  "name": "d-butcher-plant",
+  "aspect": "16:9",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. Inside a clean, bright halal poultry cutting plant: a skilled butcher in a white coat, hairnet, blue gloves and a dark green apron cuts whole chickens into 8 pieces on a white cutting board with a steel knife. Stainless steel tables, trays of fresh chicken portions, white tiled walls. Focus on his hands and the precise cut. The green apron or polo carries this exact Nasons Farm Fresh rooster logo (from the reference) as a small embroidered chest badge; do not invent other text.",
+  "refs": [
+   "refs/nasons-logo.png"
+  ],
+  "size": "1K"
+ },
+ {
+  "name": "d-counter-family",
+  "aspect": "16:9",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. A friendly butcher in a dark green apron behind a modern butcher's counter hands a wrapped pack of fresh chicken across the glass counter to a smiling young mum in a hijab with her small son. The chilled display shows neat trays of chicken fillets, wings, drumsticks, lamb chops and seekh kebabs. Bright, clean, welcoming shop. The green apron or polo carries this exact Nasons Farm Fresh rooster logo (from the reference) as a small embroidered chest badge; do not invent other text.",
+  "refs": [
+   "refs/nasons-logo.png"
+  ],
+  "size": "1K"
+ },
+ {
+  "name": "d-launch-queue",
+  "aspect": "16:9",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. Opening day of a new halal butcher's counter at a family business on an industrial-estate street in Luton on a cold sunny January morning. A long happy queue of local families, dads, mums in hijabs and children, wrapped in winter coats, waits outside. Green and white balloons by the door. A staff member in a dark green apron hands a packed whole chicken to the first family. Festive community feeling. The green apron or polo carries this exact Nasons Farm Fresh rooster logo (from the reference) as a small embroidered chest badge; do not invent other text.",
+  "refs": [
+   "refs/nasons-logo.png"
+  ],
+  "size": "1K"
+ },
+ {
+  "name": "d-delivery-trade",
+  "aspect": "16:9",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. Early morning delivery at the back door of a busy takeaway kitchen: a delivery driver in a dark green polo carries a stack of chilled crates of fresh chicken, while the takeaway owner in a cap checks the order on his phone and gives a thumbs up. Refrigerated white van partly visible behind. The green apron or polo carries this exact Nasons Farm Fresh rooster logo (from the reference) as a small embroidered chest badge; do not invent other text.",
+  "refs": [
+   "refs/nasons-logo.png"
+  ],
+  "size": "1K"
+ },
+ {
+  "name": "d-open-morning",
+  "aspect": "16:9",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. A small group of five takeaway and restaurant owners, men and a woman, wearing white coats and hairnets, on a guided tour of a clean halal meat cutting plant. A butcher in a green apron demonstrates a cut while the visitors watch and one films on his phone. Relaxed, interested faces. The green apron or polo carries this exact Nasons Farm Fresh rooster logo (from the reference) as a small embroidered chest badge; do not invent other text.",
+  "refs": [
+   "refs/nasons-logo.png"
+  ],
+  "size": "1K"
+ },
+ {
+  "name": "d-case-kitchen",
+  "aspect": "4:5",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. A busy Friday night in a peri-peri chicken takeaway kitchen: a young chef in a black cap flips flame-grilled peri-peri chicken on a charcoal grill, flames and smoke, order tickets lined up above, colleagues boxing orders in the background. Energetic, warm, slightly gritty.",
+  "size": "1K"
+ },
+ {
+  "name": "d-iftar-platter",
+  "aspect": "4:5",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. A generous Ramadan iftar platter on a takeaway counter: grilled chicken wings, seekh kebabs, samosas, pakoras, dates, chutneys and naan, steam rising, with a softly glowing Ramadan lantern and crescent decorations blurred in the background. Food photography, warm and inviting.",
+  "size": "1K"
+ },
+ {
+  "name": "d-filming-reel",
+  "aspect": "9:16",
+  "prompt": "Photorealistic documentary-style photo, natural light, shot on a 35mm lens, real people, believable UK setting in Luton, no text overlays, no watermarks. Behind the scenes of filming a short social media video: a phone on a small tripod with a ring light films a smiling butcher in a dark green apron holding up a perfectly trimmed chicken fillet at a stainless steel counter. The phone screen shows the butcher in frame. The green apron or polo carries this exact Nasons Farm Fresh rooster logo (from the reference) as a small embroidered chest badge; do not invent other text.",
+  "refs": [
+   "refs/nasons-logo.png"
+  ],
+  "size": "1K"
+ }
+]
