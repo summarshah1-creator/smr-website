@@ -90,8 +90,10 @@
     if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);
     return s;
   }
+  const E = (k, en, v) => { let s = (DICT[S.lang] && DICT[S.lang][k]) || (DICT.en && DICT.en[k]) || en; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
   const nm = (o, f) => { f = f || 'en'; const l = S.lang; if (o[l + (f === 'en' ? '' : f)]) return o[l + (f === 'en' ? '' : f)]; if (l === 'ur' && f === 'en' && o.ur) return o.ur; return o[f]; };
-  const N = (o) => (S.lang === 'ur' && o.ur) ? o.ur : o.en;
+  const N = (o) => { if (o._k && S.lang !== 'en' && DICT[S.lang] && DICT[S.lang][o._k]) return DICT[S.lang][o._k]; return (S.lang === 'ur' && o.ur) ? o.ur : o.en; };
+  const SUB = (p) => (S.lang !== 'en' && DICT[S.lang] && DICT[S.lang]['prod.' + p.id + '.sub']) || (S.lang === 'ur' && p.subUr) || p.sub;
   const NAST = ['ur', 'pot', 'pa-PK'];
   async function loadLangList() {
     try {
@@ -308,7 +310,9 @@
     t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3600);
   }
   let lastFocus;
+  let sheetGen = 0;
   function sheet(title, body, opts) {
+    sheetGen++;
     const sh = $('#sheet'), sc = $('#scrim');
     lastFocus = document.activeElement;
     sh.textContent = '';
@@ -329,7 +333,7 @@
     const sh = $('#sheet'), sc = $('#scrim');
     if (sh.hidden) return;
     sh.classList.remove('on'); sc.classList.remove('on');
-    setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.textContent = ''; }, 380);
+    const g = sheetGen; setTimeout(() => { if (g !== sheetGen) return; sh.hidden = true; sc.hidden = true; sh.textContent = ''; }, 380);
     if (sh._onclose) sh._onclose();
     lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
   }
@@ -383,7 +387,7 @@
     const pl = priceLabel(p);
     const plus = ctl(p);
     return h('a', { class: 'pc rise', href: '#/p/' + p.id },
-      p.oos ? h('span', { class: 'tag pink' }, 'Out today') : p.today ? h('span', { class: 'tag red' }, T('gen.today')) : p.special ? h('span', { class: 'tag' }, '★') : null,
+      p.oos ? h('span', { class: 'tag pink' }, E('x.outToday', 'Out today')) : p.today ? h('span', { class: 'tag red' }, T('gen.today')) : p.special ? h('span', { class: 'tag' }, '★') : null,
       h('div', { class: 'pim' }, pimg(p)),
       h('div', { class: 'pn' }, N(p)),
       h('div', { class: 'pp2' }, h('div', null, h('b', { class: 'price num' }, pl.p), ' ', h('span', null, pl.u)), plus));
@@ -433,7 +437,7 @@
     prevDepth = d;
     view.textContent = ''; view.append(page);
     if (!same) { scrollTo(0, 0); }
-    markNav(R.root); mini();
+    markNav(R.root); mini(); slotLabel();
     if (!same) { document.title = (page.dataset.title ? page.dataset.title + ' · ' : '') + 'Nasons Farm Fresh'; $('#live').textContent = page.dataset.title || ''; }
   }
   addEventListener('hashchange', () => render(false));
@@ -488,13 +492,13 @@
       h('a', { class: 'special', href: '#/p/' + sp.id },
         h('span', { class: 'tag red' }, T('home.today')),
         h('div', { class: 'h' }, N(sp)),
-        h('p', null, sp.sub),
+        h('p', null, SUB(sp)),
         h('span', { class: 'pp' }, T('home.todayBtn', { p: money(sp.price) })),
         h('img', { class: 'plate', src: 'img/wings_plate.webp', alt: '', loading: 'eager' })),
       h('div', { class: 'cookbox' },
         h('div', { class: 'h h3' }, T('home.cookT')), h('p', { class: 'lede', style: 'font-size:.9rem' }, T('home.cookL')),
         (() => { const i = h('input', { class: 'inp', placeholder: T('home.cookPh'), 'aria-label': T('home.cookT'), enterkeyhint: 'go' }); return h('form', { onsubmit: (e) => { e.preventDefault(); go('#/cook?q=' + encodeURIComponent(i.value || 'biryani 6')); } }, i, h('button', { type: 'submit', 'aria-label': T('home.go') }, svg(IC.arrow))); })(),
-        h('button', { type: 'button', class: 'lnk', style: 'gap:6px', onclick: () => NFChat.photo() }, h('span', { html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', style: 'display:contents' }), 'Photo of a list · we fill the basket')),
+        h('button', { type: 'button', class: 'lnk', style: 'gap:6px', onclick: () => NFChat.photo() }, h('span', { html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', style: 'display:contents' }), E('x.photoHome', 'Photo of a list · we fill the basket'))),
       h('div', { class: 'card pad sec stampmini', role: 'link', tabindex: 0, onclick: () => go('#/rewards'), onkeydown: (e) => e.key === 'Enter' && go('#/rewards') },
         h('div', { class: 'dots' }, [...Array(10)].map((_, i) => h('i', { class: i < S.stamps ? 'on' : '' }))),
         h('div', null, h('b', null, T('home.stamps')), h('div', { class: 'mut', style: 'font-size:.85rem' }, T('home.stampsL', { n: S.stamps, left: Math.max(0, 10 - S.stamps) })))));
@@ -598,14 +602,14 @@
     else noteW.append(h('button', { type: 'button', class: 'lnk', onclick: (e) => { e.currentTarget.replaceWith(h('label', { class: 'field' }, h('span', null, T('p.note')), ta)); ta.focus(); } }, '+ ' + T('p.note')));
     opts.append(noteW);
     const wn = p.unit === 'kg' ? h('p', { class: 'wnote' }, svg(IC.info), h('span')) : null;
-    const desc = [p.sub ? p.sub.replace(/\.?$/, '.') : '', p.cuts && p.cuts.length ? T('p.cutfresh') + '.' : '', p.allergens && p.allergens.length ? T('al.contains', { x: p.allergens.join(', ') }) + '.' : (p.brand ? T('al.brand') : T('al.none'))].filter(Boolean).join(' ');
+    const desc = [SUB(p) ? SUB(p).replace(/\.?$/, '.') : '', p.cuts && p.cuts.length ? T('p.cutfresh') + '.' : '', p.allergens && p.allergens.length ? T('al.contains', { x: p.allergens.join(', ') }) + '.' : (p.brand ? T('al.brand') : T('al.none'))].filter(Boolean).join(' ');
     const goes = (p.goes || []).map(P).filter(Boolean);
     pg.append(h('div', { class: 'pd-wrap' },
       h('div', { class: 'pd-img' }, back('#/shop'), p.today ? h('span', { class: 'tag red' }, T('gen.today')) : null, pimg(p, true)),
       h('div', { class: 'pd-body' },
         h('a', { class: 'eyebrow', href: '#/shop/' + p.cat }, N(cat)),
         h('h1', { class: 'h h1', style: 'margin-top:4px' }, N(p)),
-        h('div', { style: 'margin-top:6px;font-size:1.05rem' }, h('b', { class: 'price num' }, pl.p), ' ', h('span', { class: 'mut' }, pl.u), usual ? h('span', { class: 'tag pink', style: 'margin-inline-start:8px;vertical-align:2px' }, 'Your usual cut') : null),
+        h('div', { style: 'margin-top:6px;font-size:1.05rem' }, h('b', { class: 'price num' }, pl.p), ' ', h('span', { class: 'mut' }, pl.u), usual ? h('span', { class: 'tag pink', style: 'margin-inline-start:8px;vertical-align:2px' }, E('x.usualCut', 'Your usual cut')) : null),
         p.oos ? oosBox(p) : null,
         infoStrip(),
         more(desc, 2),
@@ -677,7 +681,7 @@
       if (have.length && have.length < b.items.length) { const miss = b.items.find(([id]) => !S.basket.some((l) => l.id === id)); const mp = P(miss[0]); perks.append(h('div', { style: 'margin-top:12px;display:flex;gap:10px;align-items:center' }, h('div', { class: 'grow', style: 'font-size:.88rem' }, T('b.bundleHint', { x: N(mp), b: N(b), s: money(b.save) })), h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(mp), onclick: () => { addLine(mp.id, 1); rerender(); } }, svg(IC.plus)))); break; }
     }
     const regs = [...new Set([...S.orders.flatMap((o) => o.lines.map((l) => l.id)), ...Object.keys(S.prefs)])].filter((id) => P(id) && !S.basket.some((l) => l.id === id)).map(P);
-    const sub = regs.length ? h('div', { class: 'card pad sec forget' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, 'Did you forget?'), h('small', { class: 'mut' }, 'From your usual')), upsellRow(regs.slice(0, 6))) : null;
+    const sub = regs.length ? h('div', { class: 'card pad sec forget' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, E('x.forget', 'Did you forget?')), h('small', { class: 'mut' }, E('x.forgetS', 'From your usual'))), upsellRow(regs.slice(0, 6))) : null;
     const others = [...new Set(S.basket.flatMap((l) => P(l.id).goes || []))].map(P).filter((q) => q && !S.basket.some((l) => l.id === q.id)).slice(0, 6);
     const side = h('div', { class: 'side' }, h('div', { class: 'card pad' },
       h('div', { class: 'sumr' }, h('span', null, T('b.subtotal')), h('b', { class: 'num' }, money(t.sub))),
@@ -688,7 +692,7 @@
       h('p', { class: 'fine' }, T('b.weightNote') + '.'),
       h('a', { class: 'btn', href: '#/checkout', style: 'margin-top:12px' }, T('b.checkout') + ' · ' + money(t.total)),
       h('p', { class: 'fine', style: 'text-align:center' }, h('b', null, T('pay.klarna')), ' · Klarna · Clearpay')));
-    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('b.title')), h('p', { class: 'lede' }, count() === 1 && S.lang === 'en' ? '1 item' : T('b.items', { n: count() }))),
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('b.title')), h('p', { class: 'lede' }, count() === 1 ? E('x.oneItem', '1 item') : T('b.items', { n: count() }))),
       h('div', { style: 'display:flex;justify-content:center;margin:6px 0 14px' }, slotPill()),
       h('div', { class: 'two' }, h('div', null, lines, perks, sub, others.length ? h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, T('b.goes'))), upsellRow(others)) : null), side));
     if (innerWidth < 960) setAct([h('div', { class: 'grow', style: 'display:flex;flex-direction:column;justify-content:center' }, h('span', { class: 'eyebrow' }, T('b.est')), h('b', { class: 'h num', style: 'font-size:1.7rem' }, money(t.total))), h('a', { class: 'btn', href: '#/checkout', style: 'width:auto;flex:1.3' }, T('b.checkout'))]);
@@ -711,6 +715,7 @@
     const drawSlots = () => {
       sl.textContent = '';
       const ss = slots(C.day, S.mode); if (!ss.find((s) => s.k === C.slot && !s.full)) C.slot = (ss.find((s) => !s.full) || {}).k || '';
+      if (C.slot) { S.slot = { mode: S.mode, day: C.day, slot: C.slot }; save(); slotLabel(); }
       sl.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), C.day, (v) => { C.day = +v; drawSlots(); })),
         h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((s) => h('button', { type: 'button', class: 'chip num' + (s.k === C.slot ? ' on' : ''), disabled: s.full || null, 'aria-label': s.t + (s.full ? ' · ' + T('c.full') : ''), onclick: (e) => { C.slot = s.k; S.slot = { mode: S.mode, day: C.day, slot: s.k }; save(); slotLabel(); pulse(e.currentTarget); $$('.slots .chip', sl).forEach((c) => c.classList.toggle('on', c === e.currentTarget)); } }, s.t)))));
     };
@@ -723,7 +728,7 @@
       const check = () => {
         const v = pcIn.value.toUpperCase().replace(/\s+/g, ''); msg.textContent = '';
         if (!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(v)) { msg.append(h('div', { class: 'err' }, T('pc.bad'))); return false; }
-        const pc = v.slice(0, -3) + ' ' + v.slice(-3); C.pc = S.pc = pc; save();
+        const pc = v.slice(0, -3) + ' ' + v.slice(-3); C.pc = S.pc = pc; save(); slotLabel();
         const pre = v.slice(0, -3);
         if (NF.SHOP.deliverPrefixes.includes(pre)) { msg.append(h('div', { class: 'ok' }, '✓ ' + T('pc.ok', { pc }))); return true; }
         msg.append(h('div', { class: 'err' }, NF.SHOP.soonPrefixes.includes(pre) ? T('pc.soon', { pc }) : T('pc.no'))); return false;
@@ -824,11 +829,11 @@
         o.lines.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
         h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(o.total)))),
       h('div', { class: 'card pad sec row gap12' }, h('div', { class: 'st on', style: 'width:44px;flex:none;color:var(--red);background:var(--p2)', html: IC.stamp }), h('b', null, o.stamp ? T('o.stamp', { n: S.stamps }) : T('o.nostamp', { x: money(NF.SHOP.stampOver) }))),
-      o.mode === 'collect' ? h('button', { type: 'button', class: 'btn black sec', onclick: () => showCode(o) }, 'Show at counter') : null,
+      o.mode === 'collect' ? h('button', { type: 'button', class: 'btn black sec', onclick: () => showCode(o) }, E('x.showCode', 'Show at counter')) : null,
       o.mode === 'delivery' && stage === 2 ? etaBox() : null,
-      o.viaChat ? h('p', { class: 'fine', style: 'text-align:center' }, '💬 Started with the Nasons Assistant') : null,
+      o.viaChat ? h('p', { class: 'fine', style: 'text-align:center' }, '💬 ' + E('x.viaChat', 'Started with the Nasons Assistant')) : null,
       h('div', { class: 'grid2 sec' }, h('button', { type: 'button', class: 'btn sec2', onclick: () => again(o) }, T('o.again')), h('a', { class: 'btn', href: '#/cook' }, T('o.tryRecipe'))),
-      h('div', { class: 'grid2', style: 'margin-top:8px' }, h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => receipt(o) }, 'Receipt'), h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => problem(o) }, 'Report a problem'))));
+      h('div', { class: 'grid2', style: 'margin-top:8px' }, h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => receipt(o) }, E('x.receipt', 'Receipt')), h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => problem(o) }, E('x.problem', 'Report a problem')))));
     if (stage < 2) setTimeout(() => { if (location.hash === '#/order/' + o.n) rerender(); }, stage === 0 ? (6 - age) * 1000 + 50 : (16 - age) * 1000 + 50);
   };
   function again(o) { o.lines.forEach((l) => addLine(l.id, l.qty, l.o, { quiet: true })); toast(T('os.again')); go('#/basket'); }
@@ -900,7 +905,7 @@
               h('button', { type: 'button', class: 'btn sm', onclick: () => { b.items.forEach(([id, q, w]) => { const p = P(id); addLine(id, p.unit === 'kg' ? 1 : q, w && p.unit === 'kg' ? { w } : {}, { quiet: true }); }); toast(T('gen.added') + ' · ' + N(b)); } }, T('ram.add'))));
         })) : null,
         bundlesSection(),
-        S.notify.length ? h('div', { class: 'card pad sec' }, h('b', null, '🔔 Back-in-stock alerts'), S.notify.map((id) => h('div', { class: 'li' }, h('span', { class: 'thumb' }, pimg(P(id))), h('b', { class: 'grow' }, N(P(id))), h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { S.notify = S.notify.filter((x) => x !== id); save(); rerender(); } }, svg(IC.x))))) : null,
+        S.notify.length ? h('div', { class: 'card pad sec' }, h('b', null, '🔔 ' + E('x.alerts', 'Back-in-stock alerts')), S.notify.map((id) => h('div', { class: 'li' }, h('span', { class: 'thumb' }, pimg(P(id))), h('b', { class: 'grow' }, N(P(id))), h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { S.notify = S.notify.filter((x) => x !== id); save(); rerender(); } }, svg(IC.x))))) : null,
         h('div', { class: 'sec' }, NF.FEED.map((f) => h('article', { class: 'post rise' },
           h('div', { class: 'pim' }, f.img ? h('img', { src: 'img/' + f.img + '.webp', alt: '', loading: 'lazy' }) : h('span', { html: NFI.ILL[f.ill](), style: 'display:contents' })),
           h('div', { class: 'pb' }, h('span', { class: 'tag' + (f.kind === 'offer' ? ' red' : f.kind === 'recipe' ? ' pink' : '') }, T('kind.' + f.kind)), h('h3', null, S.lang === 'ur' ? f.ur : f.en), h('p', null, S.lang === 'ur' && f.bodyUr ? f.bodyUr : f.body),
@@ -932,12 +937,12 @@
           row(T('a11y.access'), LG(S.lang).n + ' · ' + LG(S.lang).e, () => go('#/access'), flagEl(LG(S.lang))),
           row(T('acc.help'), T('chat.sub'), () => NFChat.open()),
           row(T('acc.halal'), '', () => sheet(T('p.halalT'), h('div', null, h('p', null, T('p.halal')), h('p', { class: 'lede' }, T('p.halalQ'))))),
-          row('Your saved cuts', Object.keys(S.prefs).length + ' remembered · used as your defaults', () => prefsSheet()),
-          row('Order on WhatsApp', 'Send your list, we reply with a basket', () => window.open('https://wa.me/447481770435?text=' + encodeURIComponent('Salaam Nasons, I would like to order:\n'), '_blank')),
-          row('Call the shop', '01582 455922 · out of hours, leave a message', () => { location.href = 'tel:+441582455922'; }),
+          row(E('x.savedCuts', 'Your saved cuts'), E('x.savedCutsS', '{n} remembered · used as your defaults', { n: Object.keys(S.prefs).length }), () => prefsSheet()),
+          row(E('x.waOrder', 'Order on WhatsApp'), E('x.waOrderS', 'Send your list, we reply with a basket'), () => window.open('https://wa.me/447481770435?text=' + encodeURIComponent('Salaam Nasons, I would like to order:\n'), '_blank')),
+          row(E('x.call', 'Call the shop'), E('x.callS', '01582 455922 · out of hours, leave a message'), () => { location.href = 'tel:+441582455922'; }),
           row(T('acc.trade'), 'Nasons Trade', () => { location.href = '../trade/'; })),
-        h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink)' }, 'Reminders'),
-          [['basket', 'Basket reminder', 'One nudge if you leave something behind'], ['stock', 'Back in stock', 'When a cut you asked for returns'], ['offers', 'Offers & Ramadan deals', 'At most one a week']].map(([k, a, b]) => h('div', { class: 'setrow' }, h('div', { class: 'grow' }, h('b', null, a), h('small', null, b)), h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(!!S.remind[k]), 'aria-label': a, onclick: (e) => { S.remind[k] = !S.remind[k]; e.currentTarget.setAttribute('aria-checked', String(S.remind[k])); save(); } })))),
+        h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink)' }, E('x.reminders', 'Reminders')),
+          [['basket', E('x.remBasket', 'Basket reminder'), E('x.remBasketS', 'One nudge if you leave something behind')], ['stock', E('x.remStock', 'Back in stock'), E('x.remStockS', 'When a cut you asked for returns')], ['offers', E('x.remOffers', 'Offers & Ramadan deals'), E('x.remOffersS', 'At most one a week')]].map(([k, a, b]) => h('div', { class: 'setrow' }, h('div', { class: 'grow' }, h('b', null, a), h('small', null, b)), h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(!!S.remind[k]), 'aria-label': a, onclick: (e) => { S.remind[k] = !S.remind[k]; e.currentTarget.setAttribute('aria-checked', String(S.remind[k])); save(); } })))),
         S.user ? h('button', { type: 'button', class: 'btn sec2 sec', onclick: () => { S.user = null; save(); rerender(); } }, T('acc.signout')) : null,
         h('button', { type: 'button', class: 'lnk', style: 'margin:18px auto 0;display:flex', onclick: () => { if (confirmSheet()) return; } }, T('acc.reset')),
         h('p', { class: 'fine', style: 'text-align:center' }, T('acc.demoNote'))));
@@ -982,17 +987,20 @@
     q.addEventListener('input', draw); draw();
     sheet(T('ax.lang'), h('div', null, q, list));
   }
-  async function pickLang(l) {
-    if (l.dial && !S.dial) {
-      sheet(T('ax.dialect'), h('div', null, l.dial.map(([k, n2, e, f]) => h('button', { type: 'button', class: 'lrow', onclick: () => { S.dial = k; pickLang(l); } }, h('img', { class: 'flag', src: 'flags/' + f + '.svg', alt: '' }), h('div', null, h('div', { class: 'nat', dir: 'rtl' }, n2), h('div', { class: 'en' }, e))))));
-      return;
-    }
+  let langTok = 0;
+  async function pickLang(l, fromDial) {
+    const tok = ++langTok;                       // only the latest pick wins (no races)
     const ok = l.c === 'en' || await loadLang(l.c);
+    if (tok !== langTok) return S.lang;
     if (!ok) {
       sheet(T('ax.soonT', { l: l.n + ' · ' + l.e }), h('div', null, h('p', null, T('ax.soonL')), h('button', { type: 'button', class: 'btn', style: 'margin-top:14px', onclick: () => { closeSheet(); NFChat.open(); } }, T('chat.fab')), h('p', { class: 'fine' }, T('chat.sub'))));
       return;
     }
-    S.lang = l.c; save(); closeSheet(); applyLang(); buildNav(); rerender();
+    S.lang = l.c; save(); closeSheet(); applyLang(); buildNav(); slotLabel(); rerender();
+    // Arabic: language is already applied; the dialect is an optional refinement afterwards
+    if (l.dial && !fromDial && !S.dial) setTimeout(() => { if (tok !== langTok || S.lang !== l.c) return;
+      sheet(T('ax.dialect'), h('div', null, l.dial.map(([k, n2, e, f]) => h('button', { type: 'button', class: 'lrow', lang: 'ar', onclick: () => { S.dial = k; save(); closeSheet(); } }, h('img', { class: 'flag', src: 'flags/' + f + '.svg', alt: '' }), h('div', null, h('div', { class: 'nat', dir: 'rtl' }, n2), h('div', { class: 'en' }, e)))))); }, 420);
+    return S.lang;
   }
   VIEWS.access = (pg) => {
     pg.dataset.title = T('ax.title');
@@ -1031,8 +1039,8 @@
   function infoStrip() {
     const sub = subtotal();
     return h('div', { class: 'infostrip' },
-      h('div', null, h('span', { class: 'mut' }, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', null, S.mode === 'delivery' ? (sub >= NF.SHOP.freeDeliveryOver ? T('b.free') : money(NF.SHOP.deliveryFee) + ' · free over ' + money(NF.SHOP.freeDeliveryOver)) : T('b.free') + ' · Wingate Rd')),
-      h('div', null, h('span', { class: 'mut' }, 'Next slot'), h('b', null, nextSlot())));
+      h('div', null, h('span', { class: 'mut' }, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', null, S.mode === 'delivery' ? (sub >= NF.SHOP.freeDeliveryOver ? T('b.free') : E('x.delFee', '{f} · free over {o}', { f: money(NF.SHOP.deliveryFee), o: money(NF.SHOP.freeDeliveryOver) })) : T('b.free') + ' · Wingate Rd')),
+      h('div', null, h('span', { class: 'mut' }, E('x.nextSlot', 'Next slot')), h('b', null, whenText())));
   }
   function jsonLd(p) {
     let el = document.getElementById('ld'); if (!el) { el = h('script', { type: 'application/ld+json', id: 'ld' }); document.head.append(el); }
@@ -1045,51 +1053,51 @@
   function oosBox(p) {
     const sw = P(p.swap); const on = S.notify.includes(p.id);
     return h('div', { class: 'card pad', style: 'margin-top:12px;border-color:var(--red)' },
-      h('b', { class: 'red' }, 'Out today'), h('p', { class: 'lede', style: 'font-size:.9rem;margin-top:2px' }, 'Back tomorrow morning.' + (sw ? ' The closest cut is ' : ''), sw ? h('b', null, N(sw)) : null, sw ? '.' : ''),
+      h('b', { class: 'red' }, E('x.outToday', 'Out today')), h('p', { class: 'lede', style: 'font-size:.9rem;margin-top:2px' }, E('x.backTomorrow', 'Back tomorrow morning.'), sw ? ' ' + E('x.closest', 'The closest cut is {x}.', { x: N(sw) }) : ''),
       h('div', { class: 'grid2', style: 'margin-top:10px' },
-        sw ? h('a', { class: 'btn sm', style: 'width:100%', href: '#/p/' + sw.id }, 'Swap to ' + N(sw).split(' (')[0]) : null,
-        h('button', { type: 'button', class: 'btn sm sec2', style: 'width:100%', onclick: (e) => { if (!S.notify.includes(p.id)) S.notify.push(p.id); save(); e.currentTarget.textContent = '🔔 We’ll tell you'; toast('We’ll let you know when ' + N(p) + ' is back'); } }, on ? '🔔 We’ll tell you' : 'Notify me when back')));
+        sw ? h('a', { class: 'btn sm', style: 'width:100%', href: '#/p/' + sw.id }, E('x.swapTo', 'Swap to {x}', { x: N(sw).split(' (')[0] })) : null,
+        h('button', { type: 'button', class: 'btn sm sec2', style: 'width:100%', onclick: (e) => { if (!S.notify.includes(p.id)) S.notify.push(p.id); save(); e.currentTarget.textContent = '🔔 ' + E('x.willTell', 'We’ll tell you'); toast(E('x.backToast', 'We’ll let you know when {x} is back', { x: N(p) })); } }, on ? '🔔 ' + E('x.willTell', 'We’ll tell you') : E('x.notify', 'Notify me when back'))));
   }
   function tipBubble(p) {
     if (!(p.cuts && p.cuts.length) || S.tipOff) return null;
     const q = 'How should I get the ' + p.en.toLowerCase() + ' cut for karahi?';
-    const b = h('div', { class: 'tipb rise' }, h('button', { type: 'button', class: 'grow', style: 'text-align:start;min-height:44px', onclick: () => NFChat.open(q) }, '💬 Not sure which cut? ', h('b', null, 'Ask the assistant')),
+    const b = h('div', { class: 'tipb rise' }, h('button', { type: 'button', class: 'grow', style: 'text-align:start;min-height:44px', onclick: () => NFChat.open(q) }, '💬 ' + E('x.tipQ', 'Not sure which cut?') + ' ', h('b', null, E('x.tipAsk', 'Ask the assistant'))),
       h('button', { type: 'button', class: 'x', 'aria-label': T('gen.close'), onclick: () => { S.tipOff = 1; save(); b.remove(); } }, svg(IC.x)));
     return b;
   }
   function reviewsBox(p) {
     if (!(p.cat === 'chicken' || p.cat === 'lamb' || p.cat === 'marinated')) return null;
     return h('div', { class: 'card pad sec' },
-      h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, 'What customers say'), h('span', { class: 'tag pink' }, 'Example layout')),
-      h('p', { class: 'fine', style: 'margin-top:4px' }, 'Real reviews only. This summary appears once customers have left enough reviews, with the count and the downsides shown too.'),
-      h('div', { class: 'row gap8', style: 'margin-top:10px' }, h('span', { class: 'red', style: 'display:inline-flex;gap:2px' }, [1, 2, 3, 4, 5].map((i) => h('span', { style: 'width:16px;display:inline-flex;opacity:' + (i < 5 ? 1 : .35), html: IC.star }))), h('small', { class: 'mut' }, 'e.g. 4.0 from 24 reviews')),
-      h('ul', { style: 'margin:8px 0 0;padding-inline-start:18px;font-size:.88rem;display:grid;gap:4px' }, h('li', null, 'Likes: cut to size, fresh on the day'), h('li', null, 'Not so keen: busy Saturday collections')));
+      h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, E('x.revT', 'What customers say')), h('span', { class: 'tag pink' }, E('x.revEx', 'Example layout'))),
+      h('p', { class: 'fine', style: 'margin-top:4px' }, E('x.revNote', 'Real reviews only. This summary appears once customers have left enough reviews, with the count and the downsides shown too.')),
+      h('div', { class: 'row gap8', style: 'margin-top:10px' }, h('span', { class: 'red', style: 'display:inline-flex;gap:2px' }, [1, 2, 3, 4, 5].map((i) => h('span', { style: 'width:16px;display:inline-flex;opacity:' + (i < 5 ? 1 : .35), html: IC.star }))), h('small', { class: 'mut' }, E('x.revEg', 'e.g. 4.0 from 24 reviews'))),
+      h('ul', { style: 'margin:8px 0 0;padding-inline-start:18px;font-size:.88rem;display:grid;gap:4px' }, h('li', null, E('x.revLike', 'Likes: cut to size, fresh on the day')), h('li', null, E('x.revDis', 'Not so keen: busy Saturday collections'))));
   }
   function etaBox() {
-    return h('div', { class: 'card pad sec' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, '🚐 Bilal is 3 stops away'), h('span', { class: 'tag' }, 'ETA 25 min')),
-      h('div', { class: 'bar', style: 'margin-top:10px' }, h('i', { style: 'width:62%' })), h('small', { class: 'mut', style: 'display:block;margin-top:6px' }, 'Live van tracking (demo). Kept chilled all the way.'));
+    return h('div', { class: 'card pad sec' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, '🚐 ' + E('x.etaStops', 'Bilal is 3 stops away')), h('span', { class: 'tag' }, E('x.eta', 'ETA 25 min'))),
+      h('div', { class: 'bar', style: 'margin-top:10px' }, h('i', { style: 'width:62%' })), h('small', { class: 'mut', style: 'display:block;margin-top:6px' }, E('x.etaNote', 'Live van tracking (demo). Kept chilled all the way.')));
   }
   function receipt(o) {
-    sheet('Receipt · #' + o.n, h('div', null,
+    sheet(E('x.receipt', 'Receipt') + ' · #' + o.n, h('div', null,
       h('p', { class: 'mut', style: 'font-size:.85rem' }, 'Nasons Farm Fresh Ltd · ' + NF.SHOP.addr + ' · (01582) 455922'),
       h('div', { class: 'hr' }), o.lines.map((l) => h('div', { class: 'sumr' }, h('span', null, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
       h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(o.total))),
-      h('p', { class: 'fine' }, 'Paid with ' + T('pay.' + o.pay) + '. Final weights confirmed at the counter; we refund any difference.'),
-      h('button', { type: 'button', class: 'btn sec2', style: 'margin-top:12px', onclick: () => print() }, 'Save as PDF / print')));
+      h('p', { class: 'fine' }, E('x.paidWith', 'Paid with {x}. Final weights confirmed at the counter; we refund any difference.', { x: T('pay.' + o.pay) })),
+      h('button', { type: 'button', class: 'btn sec2', style: 'margin-top:12px', onclick: () => print() }, E('x.print', 'Save as PDF / print'))));
   }
   function problem(o) {
-    const why = h('select', { class: 'inp' }, ['Something was missing', 'Wrong cut or weight', 'Quality problem', 'Late or not delivered', 'Something else'].map((x) => h('option', null, x)));
-    const note = h('textarea', { class: 'inp', placeholder: 'Tell us what happened' });
-    sheet('Report a problem', h('div', null, h('p', { class: 'lede', style: 'margin:0 0 12px' }, 'Order #' + o.n + '. A person reads every report, usually within 2 hours in opening times.'),
-      h('label', { class: 'field' }, h('span', null, 'What went wrong?'), why), h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, 'Details'), note),
-      h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, 'Photo (optional)'), h('input', { type: 'file', accept: 'image/*', class: 'inp' })),
-      h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => { closeSheet(); toast('Sent · ref NF-' + (1000 + o.n % 9000) + '. We’ll be in touch.'); } }, 'Send to the team')));
+    const why = h('select', { class: 'inp' }, [E('x.pb1', 'Something was missing'), E('x.pb2', 'Wrong cut or weight'), E('x.pb3', 'Quality problem'), E('x.pb4', 'Late or not delivered'), E('x.pb5', 'Something else')].map((x) => h('option', null, x)));
+    const note = h('textarea', { class: 'inp', placeholder: E('x.pbPh', 'Tell us what happened') });
+    sheet(E('x.problem', 'Report a problem'), h('div', null, h('p', { class: 'lede', style: 'margin:0 0 12px' }, E('x.pbLede', 'Order #{n}. A person reads every report, usually within 2 hours in opening times.', { n: o.n })),
+      h('label', { class: 'field' }, h('span', null, E('x.pbWhat', 'What went wrong?')), why), h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, E('x.pbDetails', 'Details')), note),
+      h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, E('x.pbPhoto', 'Photo (optional)')), h('input', { type: 'file', accept: 'image/*', class: 'inp' })),
+      h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => { closeSheet(); toast(E('x.pbSent', 'Sent · ref {r}. We’ll be in touch.', { r: 'NF-' + (1000 + o.n % 9000) })); } }, T('tk.send'))));
   }
   function rescueBanner() {
     if (!S.basket.length || !S.remind.basket || Date.now() - S.rescueSeen < 864e5) return null;
     const p = P(S.basket[0].id);
     const b = h('div', { class: 'card pad sec row gap12 rise', style: 'border-color:var(--g)' }, h('span', { class: 'thumb' }, pimg(p)),
-      h('a', { class: 'grow', href: '#/basket', onclick: () => { S.rescueSeen = Date.now(); save(); } }, h('b', null, 'Still want the ' + N(p).toLowerCase() + '?'), h('small', { class: 'mut', style: 'display:block' }, 'Your basket is saved. Next slot: ' + nextSlot())),
+      h('a', { class: 'grow', href: '#/basket', onclick: () => { S.rescueSeen = Date.now(); save(); } }, h('b', null, E('x.rescueT', 'Still want the {x}?', { x: N(p) })), h('small', { class: 'mut', style: 'display:block' }, E('x.rescueS', 'Your basket is saved. Next slot: {s}', { s: whenText() }))),
       h('button', { type: 'button', class: 'x', 'aria-label': T('gen.close'), onclick: () => { S.rescueSeen = Date.now(); save(); b.remove(); } }, svg(IC.x)));
     return b;
   }
@@ -1099,7 +1107,7 @@
     const tot = lines.reduce((a, l) => a + unitPrice(P(l.id), Object.assign(defOpts(P(l.id)), l.o)) * l.qty, 0);
     return h('div', { class: 'card pad sec usual', style: 'margin-top:16px' },
       h('div', { class: 'thumbs' }, lines.slice(0, 3).map((l) => h('span', { class: 'thumb' }, pimg(P(l.id))))),
-      h('div', { class: 'grow', style: 'padding-inline-start:8px' }, h('b', null, 'Your usual'), h('small', { class: 'mut', style: 'display:block;font-size:.8rem' }, lines.map((l) => N(P(l.id))).join(', '))),
+      h('div', { class: 'grow', style: 'padding-inline-start:8px' }, h('b', null, E('x.usual', 'Your usual')), h('small', { class: 'mut', style: 'display:block;font-size:.8rem' }, lines.map((l) => N(P(l.id))).join(', '))),
       h('button', { type: 'button', class: 'btn sm', onclick: (e) => { lines.forEach((l) => addLine(l.id, l.qty, l.o, { quiet: true })); fly(e.currentTarget, P(lines[0].id)); toast(T('os.again')); } }, '+ ' + money(tot)));
   }
   function forYou() {
@@ -1107,10 +1115,10 @@
     if (!seen.size) return null;
     const rec = [...new Set([...seen].flatMap((id) => (P(id) && P(id).goes) || []))].filter((id) => !seen.has(id) && P(id)).slice(0, 6).map(P);
     if (!rec.length) return null;
-    return h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, 'Picked for you')), upsellRow(rec));
+    return h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, E('x.forYou', 'Picked for you'))), upsellRow(rec));
   }
   function bundlesSection() {
-    return h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, 'Bundles'), NF.BUNDLES.map((b) => {
+    return h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, E('x.bundles', 'Bundles')), NF.BUNDLES.map((b) => {
       const full = b.items.reduce((a, [id, q, w]) => { const p = P(id); const o = defOpts(p); if (w && p.unit === 'kg') o.w = w; return a + unitPrice(p, o) * (p.unit === 'kg' ? 1 : (q || 1)); }, 0);
       return h('div', { class: 'card pad', style: 'margin-bottom:10px' },
         h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, N(b)), h('span', { class: 'tag red' }, T('ram.save', { x: money(b.save) }))),
@@ -1121,20 +1129,23 @@
   }
   function prefsSheet() {
     const ids = Object.keys(S.prefs);
-    sheet('Your saved cuts', h('div', null, h('p', { class: 'lede', style: 'margin:0 0 10px' }, 'We remember how you like each cut and use it as your default. Change it any time on the product.'),
+    sheet(E('x.savedCuts', 'Your saved cuts'), h('div', null, h('p', { class: 'lede', style: 'margin:0 0 10px' }, E('x.savedLede', 'We remember how you like each cut and use it as your default. Change it any time on the product.')),
       ids.length ? ids.map((id) => h('div', { class: 'li' }, h('span', { class: 'thumb' }, pimg(P(id))), h('div', { class: 'grow' }, h('b', null, N(P(id))), h('small', null, describe(P(id), S.prefs[id]))),
-        h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { delete S.prefs[id]; save(); prefsSheet(); } }, svg(IC.x)))) : h('p', { class: 'mut' }, 'Nothing saved yet.')));
+        h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { delete S.prefs[id]; save(); prefsSheet(); } }, svg(IC.x)))) : h('p', { class: 'mut' }, E('x.nothingSaved', 'Nothing saved yet.'))));
   }
 
   /* ---------- method + slot in the header ---------- */
   function slotText() {
-    const sl = S.slot && S.slot.mode === S.mode ? S.slot : null;
+    const when = whenText();
+    return S.mode === 'delivery' ? T('mode.delivery') + ' · ' + (S.pc || E('x.addPc', 'Add postcode')) + ' · ' + when : T('mode.collect') + ' · Wingate Rd · ' + when;
+  }
+  function whenText() {
+    const sl = S.slot && S.slot.mode === S.mode && S.slot.slot ? S.slot : null;
     const d = sl ? DAYS().find((x) => x.k === sl.day) : null;
-    const when = sl ? d.label + ' ' + sl.slot.replace('-', '–') : nextSlot();
-    return S.mode === 'delivery' ? T('mode.delivery') + ' · ' + (S.pc || 'Add postcode') + ' · ' + when : T('mode.collect') + ' · Wingate Rd · ' + when;
+    return sl && d ? d.label + ' ' + sl.slot.replace('-', '–') : nextSlot();
   }
   function slotLabel() {
-    ['#slotBtn', '#slotBtnM'].forEach((sel) => { const b = $(sel); if (!b) return; b.textContent = ''; b.append(svg(S.mode === 'delivery' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' : IC.shop), h('span', null, slotText()), h('span', { class: 'car', 'aria-hidden': 'true' }, '▾')); b.setAttribute('aria-label', slotText() + ' · change'); });
+    ['#slotBtn', '#slotBtnM'].forEach((sel) => { const b = $(sel); if (!b) return; b.textContent = ''; b.append(svg(S.mode === 'delivery' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' : IC.shop), h('span', null, slotText()), h('span', { class: 'car', 'aria-hidden': 'true' }, '▾')); b.setAttribute('aria-label', slotText() + ' · ' + E('x.change', 'change')); });
   }
   const slotPill = () => { const b = h('button', { type: 'button', class: 'slotbtn', onclick: slotSheet }); b.append(h('span', null, slotText()), h('span', { class: 'car' }, '▾')); return b; };
   function slotSheet() {
@@ -1148,7 +1159,7 @@
         S.mode === 'delivery' ? h('label', { class: 'field', style: 'margin-top:12px' }, h('span', null, T('c.postcode')), pc) : h('p', { class: 'mut', style: 'margin-top:12px;font-size:.88rem' }, NF.SHOP.addr + ' · 9am–7pm'),
         h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), cur.day, (v) => { S.slot = { mode: S.mode, day: +v, slot: '' }; save(); draw(); })),
         h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((x) => h('button', { type: 'button', class: 'chip num' + (x.k === cur.slot ? ' on' : ''), disabled: x.full || null, onclick: (e) => { S.slot = { mode: S.mode, day: cur.day, slot: x.k }; save(); slotLabel(); pulse(e.currentTarget); setTimeout(() => { closeSheet(); rerender(); }, 260); } }, x.t)))),
-        h('p', { class: 'fine' }, S.mode === 'delivery' ? T('b.delivery') + ' ' + money(NF.SHOP.deliveryFee) + ' · free over ' + money(NF.SHOP.freeDeliveryOver) + ' · min ' + money(NF.SHOP.minDelivery) : T('home.collectNote')));
+        h('p', { class: 'fine' }, S.mode === 'delivery' ? T('b.delivery') + ' ' + E('x.delTerms', '{f} · free over {o} · min {m}', { f: money(NF.SHOP.deliveryFee), o: money(NF.SHOP.freeDeliveryOver), m: money(NF.SHOP.minDelivery) }) : T('home.collectNote')));
     };
     draw(); sheet(S.mode === 'delivery' ? T('mode.delivery') : T('mode.collect'), body, { onclose: () => { slotLabel(); } });
   }
@@ -1165,9 +1176,9 @@
     const t = totals(); const del = S.mode === 'delivery';
     const goal = del ? NF.SHOP.freeDeliveryOver : NF.SHOP.freeMarinadeOver;
     const hit = t.sub >= goal;
-    const label = hit ? (del ? '🎉 Free delivery unlocked' : '🎉 Free 500g marinade unlocked') : (del ? T('b.toDel', { x: money(goal - t.sub) }) : T('b.toMar', { x: money(goal - t.sub) }));
+    const label = hit ? '🎉 ' + (del ? E('x.freeDelOn', 'Free delivery unlocked') : E('x.freeMarOn', 'Free 500g marinade unlocked')) : (del ? T('b.toDel', { x: money(goal - t.sub) }) : T('b.toMar', { x: money(goal - t.sub) }));
     m.textContent = '';
-    m.append(h('span', { class: 'mt' }, h('b', { class: 'num' }, money(t.total)), h('small', null, count() === 1 ? '1 item' : T('b.items', { n: count() }))),
+    m.append(h('span', { class: 'mt' }, h('b', { class: 'num' }, money(t.total)), h('small', null, count() === 1 ? E('x.oneItem', '1 item') : T('b.items', { n: count() }))),
       h('span', { class: 'mp grow' }, h('small', null, label), h('span', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, t.sub / goal * 100) + '%' }))),
       h('span', { class: 'mg' }, T('nav.basket'), svg(IC.arrow)));
     m.classList.toggle('hit', hit);
@@ -1191,16 +1202,16 @@
     const best = bestSwap(p);
     const own = l.subId && P(l.subId);
     const cur = l.subst || (best ? 'best' : 'leave');
-    const s2 = h('select', { class: 'inp subsel', 'aria-label': 'If ' + N(p) + ' is out of stock', onchange: (e) => {
+    const s2 = h('select', { class: 'inp subsel', 'aria-label': E('x.ifOutAria', 'If {x} is out of stock', { x: N(p) }), onchange: (e) => {
       const v = e.target.value;
       if (v === 'own') { ownSheet(l, p); return; }
       l.subst = v; save();
     } },
-      best ? h('option', { value: 'best', selected: cur === 'best' || null }, 'Best swap: ' + N(best)) : null,
-      h('option', { value: 'own', selected: cur === 'own' || null }, own ? 'My pick: ' + N(own) : 'Pick my own…'),
+      best ? h('option', { value: 'best', selected: cur === 'best' || null }, E('x.bestSwap', 'Best swap: {x}', { x: N(best) })) : null,
+      h('option', { value: 'own', selected: cur === 'own' || null }, own ? E('x.myPick', 'My pick: {x}', { x: N(own) }) : E('x.pickOwn', 'Pick my own…')),
       h('option', { value: 'call', selected: cur === 'call' || null }, T('sub.call')),
       h('option', { value: 'leave', selected: cur === 'leave' || null }, T('sub.leave')));
-    return h('label', { class: 'subrow' }, h('span', null, 'If out:'), s2);
+    return h('label', { class: 'subrow' }, h('span', null, E('x.ifOut', 'If out:')), s2);
   }
   function ownSheet(l, p) {
     const q = h('input', { class: 'inp', type: 'search', placeholder: T('search.ph'), 'aria-label': T('search.label') });
@@ -1208,10 +1219,10 @@
     const draw = () => {
       list.textContent = '';
       const items = q.value.trim().length > 1 ? findProducts(q.value).list.map((x) => x.p) : NF.PRODUCTS.filter((x) => x.cat === p.cat);
-      items.filter((x) => x.id !== p.id).slice(0, 12).forEach((x) => list.append(h('button', { type: 'button', class: 'li', style: 'width:100%;text-align:start', onclick: () => { l.subst = 'own'; l.subId = x.id; save(); closeSheet(); toast('If it’s out, we’ll use ' + N(x)); rerender(); } }, h('span', { class: 'thumb' }, pimg(x)), h('span', { class: 'grow' }, h('b', null, N(x)), h('small', null, priceLabel(x).p + ' ' + priceLabel(x).u)))));
+      items.filter((x) => x.id !== p.id).slice(0, 12).forEach((x) => list.append(h('button', { type: 'button', class: 'li', style: 'width:100%;text-align:start', onclick: () => { l.subst = 'own'; l.subId = x.id; save(); closeSheet(); toast(E('x.subToast', 'If it’s out, we’ll use {x}', { x: N(x) })); rerender(); } }, h('span', { class: 'thumb' }, pimg(x)), h('span', { class: 'grow' }, h('b', null, N(x)), h('small', null, priceLabel(x).p + ' ' + priceLabel(x).u)))));
     };
     q.addEventListener('input', draw); draw();
-    sheet('If ' + N(p) + ' is out…', h('div', null, h('p', { class: 'lede', style: 'margin:0 0 10px' }, 'Pick what we should use instead. We’ll also tell you when it’s back.'), q, list), { onclose: () => rerender() });
+    sheet(E('x.ifOutT', 'If {x} is out…', { x: N(p) }), h('div', null, h('p', { class: 'lede', style: 'margin:0 0 10px' }, E('x.ifOutL', 'Pick what we should use instead. We’ll also tell you when it’s back.')), q, list), { onclose: () => rerender() });
   }
 
   /* ---------- order tracking ---------- */
@@ -1220,7 +1231,7 @@
   function slotCountdown(o) {
     const m = String(o.slot).match(/^(\d+)/); if (!m || o.day !== T('gen.today')) return '';
     const t = new Date(); t.setHours(+m[1], 0, 0, 0); const mins = Math.round((t - Date.now()) / 60000);
-    return mins > 0 ? (mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + ' min') + ' to your slot' : 'Your slot is now';
+    return mins > 0 ? E('x.toSlot', '{t} to your slot', { t: mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + ' min' }) : E('x.slotNow', 'Your slot is now');
   }
   function timeline(o) {
     const st2 = stageOf(o); const t0 = new Date(o.at);
@@ -1230,8 +1241,8 @@
       h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, T('o.title', { n: o.n })), h('span', { class: 'tag pink' }, '● ' + T('o.live'))),
       h('small', { class: 'mut' }, (o.mode === 'collect' ? T('mode.collect') + ' · Wingate Rd · ' : T('mode.delivery') + ' · ') + o.day + ' ' + o.slot.replace('-', '–') + (slotCountdown(o) ? ' · ' + slotCountdown(o) : '')),
       h('ol', { class: 'tlist' }, steps.map(([k, hd, t], i) => h('li', { class: i < st2 || st2 === 2 ? 'done' : i === st2 ? 'now' : '' }, h('i'), h('div', null, h('b', null, T(hd)), h('small', { class: 'mut' }, t || T('o.s.' + (k === 'ready' && o.mode === 'delivery' ? 'readyD' : k))))))),
-      h('div', { class: 'grid2', style: 'margin-top:10px' }, o.mode === 'collect' ? h('button', { type: 'button', class: 'btn sm black', style: 'width:100%', onclick: () => showCode(o) }, 'Show at counter') : h('a', { class: 'btn sm', style: 'width:100%', href: '#/order/' + o.n }, T('o.track')),
-        h('a', { class: 'btn sm sec2', style: 'width:100%', href: '#/order/' + o.n }, 'Details')));
+      h('div', { class: 'grid2', style: 'margin-top:10px' }, o.mode === 'collect' ? h('button', { type: 'button', class: 'btn sm black', style: 'width:100%', onclick: () => showCode(o) }, E('x.showCode', 'Show at counter')) : h('a', { class: 'btn sm', style: 'width:100%', href: '#/order/' + o.n }, T('o.track')),
+        h('a', { class: 'btn sm sec2', style: 'width:100%', href: '#/order/' + o.n }, E('x.details', 'Details'))));
   }
   function trackTile() {
     const o = activeOrder(); if (!o) return null;
@@ -1242,8 +1253,8 @@
       h('span', { class: 'prog' }, [0, 1, 2].map((i) => h('i', { class: i < st2 || st2 === 2 ? 'on' : i === st2 ? 'now' : '' }))));
   }
   function showCode(o) {
-    sheet('Show at counter', h('div', { style: 'text-align:center' }, h('div', { class: 'big-qr', html: NFI.qr(o.code, 220) }), h('div', { class: 'code', style: 'font-size:2rem;margin-top:12px' }, o.code),
-      h('p', { class: 'lede' }, T('o.title', { n: o.n }) + ' · ' + o.name + ' · ' + o.lines.length + ' items'), h('p', { class: 'fine' }, 'Turn your screen brightness up. Counter 2, Wingate Road.')));
+    sheet(E('x.showCode', 'Show at counter'), h('div', { style: 'text-align:center' }, h('div', { class: 'big-qr', html: NFI.qr(o.code, 220) }), h('div', { class: 'code', style: 'font-size:2rem;margin-top:12px' }, o.code),
+      h('p', { class: 'lede' }, T('o.title', { n: o.n }) + ' · ' + o.name + ' · ' + o.lines.length + ' items'), h('p', { class: 'fine' }, E('x.brightness', 'Turn your screen brightness up. Counter 2, Wingate Road.'))));
   }
 
   /* ---------- Ask Nasons never covers what you're typing ---------- */
@@ -1253,6 +1264,13 @@
     let y = scrollY;
     addEventListener('scroll', () => { const f = $('#fab'); if (!f) return; f.classList.toggle('small', scrollY > 160 && scrollY > y); if (scrollY < y - 8) f.classList.remove('small'); y = scrollY; }, { passive: true });
   }
+
+  /* data names get i18n keys */
+  NF.PRODUCTS.forEach((p) => { p._k = 'prod.' + p.id; }); NF.CATS.forEach((c) => { c._k = 'cat.' + c.id; });
+  NF.RECIPES.forEach((x) => { x._k = 'rec.' + x.id; }); NF.BUNDLES.forEach((x) => { x._k = 'bundle.' + x.id; }); NF.IFTAR.forEach((x) => { x._k = 'iftar.' + x.id; });
+  Object.keys(NF.CUTS).forEach((k) => { NF.CUTS[k]._k = 'cut.' + k; }); Object.keys(NF.SIZES).forEach((k) => { NF.SIZES[k]._k = 'size.' + k; });
+  Object.keys(NF.TRIMS).forEach((k) => { NF.TRIMS[k]._k = 'trim.' + k; }); Object.keys(NF.GRADES).forEach((k) => { NF.GRADES[k]._k = 'grade.' + k; });
+  NF.PRODUCTS.forEach((p) => { if (p.cutLabels) Object.keys(p.cutLabels).forEach((k) => { p.cutLabels[k]._k = 'cut.' + p.id + '.' + k; }); });
 
   /* ---------- boot ---------- */
   async function boot() {
@@ -1267,6 +1285,6 @@
     render(false);
     if (!location.hash) history.replaceState(null, '', '#/');
   }
-  window.NFApp = { receipt: (o) => receipt(o), problem: (o) => problem(o), nextSlot: () => nextSlot(), T, N, money, P, pimg, addLine, fly, unitPrice, defOpts, describe, priceLabel, findProducts, findRecipe, scaleRecipe, peopleIn, fold, dist, h, svg, IC, S: () => S, save, go, toast, sheet, closeSheet, LANGS, LG, pickLang, totals, count, badge, rerender, setAct };
+  window.NFApp = { E, SUB, receipt: (o) => receipt(o), problem: (o) => problem(o), nextSlot: () => whenText(), slotLabel: () => slotLabel(), T, N, money, P, pimg, addLine, fly, unitPrice, defOpts, describe, priceLabel, findProducts, findRecipe, scaleRecipe, peopleIn, fold, dist, h, svg, IC, S: () => S, save, go, toast, sheet, closeSheet, LANGS, LG, pickLang, totals, count, badge, rerender, setAct };
   document.addEventListener('DOMContentLoaded', boot);
 })();

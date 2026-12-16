@@ -119,6 +119,7 @@
     function num(i) {
       var w = words[i];
       if (w == null) return null;
+      if (words[i + 1] === 'way' || /^\d+way$/.test(w)) return null;
       if (/^\d+$/.test(w)) return +w;
       if (NUM[w] != null) {
         // urdu "do" is also "give"; only "do" before a unit/product counts as 2
@@ -202,7 +203,7 @@
     var wantHuman = has(words, ['imran','human','person','someone','manager','insaan','banda','support','complain','complaint','shikayat','call','phone','baat','agent','desk']) && !has(words, ['callme']);
     var greet = words.length <= 3 && hasExact(words, ['hi','hello','hey','salam','assalam','salaam','aoa','slm','assalamualaikum','asalam']);
     var thanks = words.length <= 4 && has(words, ['thanks','thank','shukriya','cheers','jazakallah','thx','ta']);
-    var isCut = has(words, ['cutoff','deadline','cut']) || /cut[\s-]?off|kab tak|last time|what time.*order|order by/.test(low);
+    var isCut = /\bcut[\s-]?off\b|\bdeadline\b|last order|kab tak|last time|what time.*order|order by/.test(low) && !/\b(4|8|four|eight)[\s-]?way/.test(low);
     var isVan = has(words, ['van','driver','eta','delivery','deliver','tracking','track','aayega','aaega','aaya','late','pahunch','kidhar','kahan']) && !found.length;
     var isMoney = has(words, ['invoice','invoices','balance','statement','owe','paisa','paise','baqi','bill','due','credit','payment','pay','account']);
     var isPrice = has(words, ['price','prices','rate','rates','cost','bhaav','bhav','kitne','kitna','much']) && found.length;

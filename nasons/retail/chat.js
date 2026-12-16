@@ -11,9 +11,9 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const SRL = { en: 'en-GB', ur: 'ur-PK', pot: 'ur-PK', 'pa-PK': 'pa-IN', bn: 'bn-BD', syl: 'bn-BD', ar: 'ar-SA', so: 'so-SO', ps: 'ps-AF', fa: 'fa-IR', tr: 'tr-TR', pl: 'pl-PL', ro: 'ro-RO', gu: 'gu-IN', 'pa-IN': 'pa-IN', ta: 'ta-IN', it: 'it-IT', lt: 'lt-LT', hi: 'hi-IN', te: 'te-IN', pt: 'pt-PT', fr: 'fr-FR', es: 'es-ES', sq: 'sq-AL', ku: 'ku', sd: 'sd' };
   function micBtn() {
-    const b = h('button', { type: 'button', class: 'micb', 'aria-label': 'Voice note', title: 'Voice note' }, h('span', { html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', style: 'display:contents' }));
+    const b = h('button', { type: 'button', class: 'micb', 'aria-label': A.E('chat.voice', 'Voice note'), title: A.E('chat.voice', 'Voice note') }, h('span', { html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', style: 'display:contents' }));
     b.onclick = () => {
-      if (!SR) return A.toast('Tap the 🎤 on your keyboard to speak your message');
+      if (!SR) return A.toast(A.E('chat.voiceTip', 'Tap the 🎤 on your keyboard to speak your message'));
       const r = new SR(); r.lang = SRL[st().lang] || 'en-GB'; r.interimResults = true; r.maxAlternatives = 1;
       b.classList.add('rec'); input.placeholder = 'Listening…';
       r.onresult = (e) => { input.value = [...e.results].map((x) => x[0].transcript).join(' '); if (e.results[e.results.length - 1].isFinal) { const v = input.value.trim(); input.value = ''; if (v) say(v); } };
@@ -100,7 +100,7 @@
       photo: 'লিস্ট পড়েছি ✍️ এগুলো মিলেছে:', unclear: 'একটা লাইন পরিষ্কার না: **“{x}”**। **{a}** নাকি **{b}**?', thanks: 'স্বাগতম! 😊 আর কিছু?' }
   };
   L.bng = L.bn;
-  const tl = (lg, k, v) => { let s = (L[lg] || L.en)[k] || L.en[k]; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+  const tl = (lg, k, v) => { let s = lg === 'en' ? A.E('chat.r.' + k, L.en[k]) : ((L[lg] || L.en)[k] || L.en[k]); if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 
   /* ---------- panel ---------- */
   const W = document.getElementById('chat');
@@ -110,24 +110,24 @@
     box = h('div', { class: 'msgs', role: 'log', 'aria-live': 'polite', 'aria-label': T('chat.title') });
     input = h('input', { class: 'inp', placeholder: T('chat.ph'), 'aria-label': T('chat.ph'), enterkeyhint: 'send', autocomplete: 'off' });
     fileIn = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) photo(f); } });
-    chipsEl = h('div', { class: 'qr2', role: 'group', 'aria-label': 'Quick replies' });
+    chipsEl = h('div', { class: 'qr2', role: 'group', 'aria-label': A.E('chat.quick', 'Quick replies') });
     W.append(
       h('div', { class: 'chath' },
         h('div', { class: 'av' }, h('img', { src: '../shared/img/logo_c.png', alt: '' })),
-        h('div', { class: 'grow' }, h('b', { id: 'chatT' }, 'Nasons Assistant ', h('span', { class: 'ailab' }, 'AI assistant')), h('small', null, h('i'), T('chat.sub'))),
-        h('button', { type: 'button', class: 'tbtn', id: 'talkB', 'aria-pressed': String(talk), 'aria-label': 'Read replies aloud', title: 'Read replies aloud', onclick: (e) => { talk = !talk; e.currentTarget.setAttribute('aria-pressed', String(talk)); A.toast(talk ? 'Replies will be read aloud' : 'Read aloud off'); if (!talk && window.speechSynthesis) speechSynthesis.cancel(); } }, svg(IC.speaker)),
+        h('div', { class: 'grow' }, h('b', { id: 'chatT' }, A.E('chat.name', 'Nasons Assistant') + ' ', h('span', { class: 'ailab' }, A.E('chat.ai', 'AI assistant'))), h('small', null, h('i'), T('chat.sub'))),
+        h('button', { type: 'button', class: 'tbtn', id: 'talkB', 'aria-pressed': String(talk), 'aria-label': A.E('chat.readAloud', 'Read replies aloud'), title: A.E('chat.readAloud', 'Read replies aloud'), onclick: (e) => { talk = !talk; e.currentTarget.setAttribute('aria-pressed', String(talk)); A.toast(talk ? A.E('chat.readOn', 'Replies will be read aloud') : A.E('chat.readOff', 'Read aloud off')); if (!talk && window.speechSynthesis) speechSynthesis.cancel(); } }, svg(IC.speaker)),
         h('button', { type: 'button', class: 'tbtn', 'aria-label': T('chat.close'), onclick: close }, svg(IC.x))),
       h('div', { class: 'chatlang' }, A.LANGS.filter((l) => l.g === 1).slice(0, 8).map((l) => h('button', { type: 'button', class: 'lchip' + (st().lang === l.c ? ' on' : ''), lang: l.c, onclick: () => say(l.c === 'ur' ? 'السلام علیکم' : l.c === 'bn' ? 'আসসালামু আলাইকুম' : l.c === 'en' ? 'Salaam' : 'Salaam', true) }, l.f ? h('img', { src: 'flags/' + l.f + '.svg', alt: '' }) : null, h('span', { dir: l.rtl ? 'rtl' : 'ltr' }, l.n))), h('span', { class: 'lmore' }, '+' + Math.max(0, A.LANGS.length - 8))),
       box, chipsEl,
       h('form', { class: 'chatf', onsubmit: (e) => { e.preventDefault(); const v = input.value.trim(); if (!v || busy) return; input.value = ''; say(v); } },
-        h('button', { type: 'button', class: 'camb', 'aria-label': 'Photo of a list', title: 'Photo of a list', onclick: () => fileIn.click() }, h('span', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', style: 'display:contents' }), h('span', { class: 'camt' }, 'Photo of a list')),
+        h('button', { type: 'button', class: 'camb', 'aria-label': A.E('chat.photo', 'Photo of a list'), title: A.E('chat.photo', 'Photo of a list'), onclick: () => fileIn.click() }, h('span', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', style: 'display:contents' }), h('span', { class: 'camt' }, A.E('chat.photo', 'Photo of a list'))),
         input, fileIn, micBtn(), h('button', { type: 'submit', 'aria-label': T('chat.send') }, h('span', { html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>', style: 'display:contents' }))),
-      h('p', { class: 'chatnote' }, 'AI assistant · prices and stock come from the Nasons shop. A person can take over any time.'));
+      h('p', { class: 'chatnote' }, A.E('chat.note', 'AI assistant · prices and stock come from the Nasons shop. A person can take over any time.')));
     drawAll();
   }
   function quick() {
     chipsEl.textContent = '';
-    const Q = [['💷 Prices', 'Prices of chicken and lamb'], ['🕒 Slots', 'Next collection slot'], ['📦 My order', 'Where is my order'], ['🔁 Reorder', 'Reorder my usual'], ['🍛 Biryani for 8', 'Chicken biryani for 8'], ['💳 Pay in 3', 'Can I pay in 3?'], ['🙋 Talk to a person', 'Talk to a person']];
+    const E = A.E; const Q = [['💷 ' + E('chat.c.prices', 'Prices'), E('chat.q.prices', 'Prices of chicken and lamb')], ['🕒 ' + E('chat.c.slots', 'Slots'), E('chat.q.slots', 'Next collection slot')], ['📦 ' + E('chat.c.order', 'My order'), E('chat.q.order', 'Where is my order')], ['🔁 ' + E('chat.c.reorder', 'Reorder'), E('chat.q.reorder', 'Reorder my usual')], ['🍛 ' + E('chat.c.biryani', 'Biryani for 8'), E('chat.q.biryani', 'Chicken biryani for 8')], ['💳 ' + E('chat.c.pay3', 'Pay in 3'), E('chat.q.pay3', 'Can I pay in 3?')], ['🙋 ' + E('chat.c.person', 'Talk to a person'), E('chat.q.person', 'Talk to a person')]];
     Q.forEach(([l, q], i) => chipsEl.append(h('button', { type: 'button', class: 'chip' + (i === 6 ? ' human' : ''), style: 'animation-delay:' + i * 40 + 'ms', onclick: () => say(q) }, l)));
   }
 
@@ -136,7 +136,7 @@
   function scroll() { requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; }); }
   function node(m) {
     const w = h('div', { class: 'mrow ' + (m.from === 'me' ? 'me' : 'bot') });
-    if (m.thumb) w.append(h('img', { class: 'msg me mimg', src: m.thumb, alt: 'Your shopping list photo' }));
+    if (m.thumb) w.append(h('img', { class: 'msg me mimg', src: m.thumb, alt: A.E('chat.listAlt', 'Your shopping list photo') }));
     if (m.t) { const b = h('div', { class: 'msg ' + (m.from === 'me' ? 'me' : 'bot'), dir: 'auto' }); b.append(rich(m.t)); w.append(b); }
     if (m.cards && m.cards.length) w.append(cardsRow(m.cards));
     if (m.dish) w.append(dishCard(m.dish));
@@ -176,7 +176,7 @@
   }
   function listCard(items) {
     const tot = items.reduce((a, it) => a + A.unitPrice(P(it.id), Object.assign(A.defOpts(P(it.id)), it.o || {})) * (it.qty || 1), 0);
-    return h('div', null, cardsRow(items), h('button', { type: 'button', class: 'btn sm addall', onclick: (e) => { items.forEach((it) => A.addLine(it.id, it.qty || 1, it.o, { quiet: true, chat: 1 })); A.toast(T('gen.added') + ' · ' + items.length); e.currentTarget.textContent = '✓ ' + T('gen.added'); A.badge(true); } }, 'Add all · ' + money(tot)));
+    return h('div', null, cardsRow(items), h('button', { type: 'button', class: 'btn sm addall', onclick: (e) => { items.forEach((it) => A.addLine(it.id, it.qty || 1, it.o, { quiet: true, chat: 1 })); A.toast(T('gen.added') + ' · ' + items.length); e.currentTarget.textContent = '✓ ' + T('gen.added'); A.badge(true); } }, A.E('chat.addAll', 'Add all · {x}', { x: money(tot) })));
   }
   function orderCard(n) {
     const o = st().orders.find((x) => x.n === n); if (!o) return null;
@@ -188,14 +188,14 @@
       h('small', { class: 'mut', style: 'display:block;margin-top:8px' }, o.day + ' · ' + o.slot.replace('-', '–') + ' · ' + o.code),
       h('div', { class: 'grid3', style: 'margin-top:10px' },
         h('a', { class: 'chip', href: '#/order/' + o.n, onclick: () => { if (innerWidth < 960) close(); } }, T('o.track')),
-        h('button', { type: 'button', class: 'chip', disabled: stage > 0 || null, onclick: () => changeSlot(o) }, 'Change slot'),
-        h('button', { type: 'button', class: 'chip', onclick: () => A.receipt(o) }, 'Receipt'),
-        h('button', { type: 'button', class: 'chip', onclick: () => A.problem(o) }, 'Problem?'),
-        h('button', { type: 'button', class: 'chip', disabled: stage > 0 || null, onclick: () => { A.go('#/shop'); if (innerWidth < 960) close(); A.toast('Add items, they’ll join order #' + o.n); } }, 'Add items')));
+        h('button', { type: 'button', class: 'chip', disabled: stage > 0 || null, onclick: () => changeSlot(o) }, A.E('chat.changeSlot', 'Change slot')),
+        h('button', { type: 'button', class: 'chip', onclick: () => A.receipt(o) }, A.E('x.receipt', 'Receipt')),
+        h('button', { type: 'button', class: 'chip', onclick: () => A.problem(o) }, A.E('chat.problem', 'Problem?')),
+        h('button', { type: 'button', class: 'chip', disabled: stage > 0 || null, onclick: () => { A.go('#/shop'); if (innerWidth < 960) close(); A.toast(A.E('chat.addJoin', 'Add items, they’ll join order #{n}', { n: o.n })); } }, A.E('chat.addItems', 'Add items'))));
   }
   function changeSlot(o) {
     const ss = ['11:00', '12:00', '14:00', '16:00', '17:00'];
-    push({ from: 'bot', t: 'Pick a new time for order **#' + o.n + '**:', ask: ss.map((s) => [s, 'Move my order to ' + s]) });
+    push({ from: 'bot', t: A.E('chat.pickTime', 'Pick a new time for order **#{n}**:', { n: o.n }), ask: ss.map((s) => [s, 'Move my order to ' + s]) });
   }
   function handoffCard() {
     const S = st();
@@ -207,8 +207,8 @@
     const ph = h('input', { class: 'inp', placeholder: T('tk.phone'), type: 'tel', autocomplete: 'tel' });
     const tk = h('form', { class: 'tkt', hidden: true, onsubmit: (e) => { e.preventDefault(); if (!name.value.trim() || ph.value.replace(/\D/g, '').length < 10) return A.toast(T('c.need', { x: T('tk.phone').toLowerCase() })); const ref = 'NF-' + Math.floor(1000 + Math.random() * 9000); push({ from: 'bot', t: T('tk.done', { r: ref }) + '\n' + T('tk.doneL', { n: name.value.trim() }) }); } }, name, ph, h('button', { type: 'submit', class: 'btn sm', style: 'width:100%' }, T('tk.send')));
     return h('div', { class: 'ocard' },
-      h('a', { class: 'btn sm wa', href: 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, h('span', { html: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.4-.7c-2.9-1.1-4.7-4.1-4.8-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.1.5.2.5.4.1.1.1.6-.1 1.2z"/></svg>', style: 'display:contents' }), 'WhatsApp the team'),
-      h('small', { class: 'mut', style: 'display:block;margin-top:6px' }, 'Opens WhatsApp with this chat summed up. Open 9am–7pm, we usually reply within 15 minutes.'),
+      h('a', { class: 'btn sm wa', href: 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, h('span', { html: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.4-.7c-2.9-1.1-4.7-4.1-4.8-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.1.5.2.5.4.1.1.1.6-.1 1.2z"/></svg>', style: 'display:contents' }), A.E('chat.waTeam', 'WhatsApp the team')),
+      h('small', { class: 'mut', style: 'display:block;margin-top:6px' }, A.E('chat.waNote', 'Opens WhatsApp with this chat summed up. Open 9am–7pm, we usually reply within 15 minutes.')),
       h('button', { type: 'button', class: 'lnk', onclick: (e) => { tk.hidden = false; e.currentTarget.remove(); name.focus(); } }, tl(S_lang(), 'ticket') + ' →'), tk);
   }
   function push(m) { msgs().push(m); if (msgs().length > 60) msgs().splice(0, msgs().length - 60); A.save(); const n = node(m); box.append(n); scroll(); return n; }
@@ -241,7 +241,7 @@
   function scripted(text) {
     const lg = lang(text); const f = A.fold(text); const S = st();
     const has = (re) => re.test(f);
-    if (has(/^(move my order to) (\d\d:\d\d)/)) { const s = f.match(/(\d\d:\d\d)/)[1]; const o = S.orders[0]; if (o) { o.slot = s; A.save(); } return { t: 'Done ✅ Order **#' + (o ? o.n : '') + '** is now **' + s + '**. We’ll text you when it’s ready.' }; }
+    if (has(/^(move my order to) (\d\d:\d\d)/)) { const s = f.match(/(\d\d:\d\d)/)[1]; const o = S.orders[0]; if (o) { o.slot = s; A.save(); } return { t: A.E('chat.moved', 'Done ✅ Order **#{n}** is now **{s}**. We’ll text you when it’s ready.', { n: o ? o.n : '', s }) }; }
     if (has(/\b(person|human|staff|someone|agent|banda|insaan|team|whatsapp|call me|manager)\b/) || /মানুষ|انسان|بندہ/.test(text)) return { t: tl(lg, 'person'), handoff: 1 };
     if (has(/\b(thanks|thank you|shukriya|jazakallah|jzk|cheers|ty)\b/) || /شکریہ|ধন্যবাদ/.test(text)) return { t: tl(lg, 'thanks') };
     if (has(/\b(salam|salaam|slm|assalam|aoa|asalam|asalamualaikum|hi|hello|hey)\b/) || /السلام|سلام|আসসালাম|সালাম/.test(text)) return { t: tl(lg, f.includes('sal') || /سلام|সালাম/.test(text) ? 'hi' : 'hello') };
@@ -253,13 +253,13 @@
     if (has(/\b(order|track|status|where is|kahan|kidhar|ready)\b/) && !has(/\b(how|can i|want to)\b/)) {
       const o = S.orders[0]; if (!o) return { t: tl(lg, 'noorder') };
       const age = (Date.now() - o.at) / 1000; const k = age > 16 ? 'ready' : age > 6 ? 'cut' : 'received';
-      return { t: tl(lg, 'order', { o: o.n, s: T('o.h.' + k), when: o.day + ' ' + o.slot.replace('-', '–') }) + (k !== 'ready' ? '\n' + tl(lg, 'cut', { c: '8pm the night before' }) : ''), order: o.n };
+      return { t: tl(lg, 'order', { o: o.n, s: T('o.h.' + k), when: o.day + ' ' + o.slot.replace('-', '–') }) + (k !== 'ready' ? '\n' + tl(lg, 'cut', { c: A.E('chat.cutoff', '8pm the night before') }) : ''), order: o.n };
     }
-    if (has(/\b(halal|certif|zabiha|hand slaughter|stun)\b/) || /حلال|হালাল/.test(text)) return { t: tl(lg, 'halal'), ask: [['🙋 Ask a butcher', 'Talk to a person']] };
+    if (has(/\b(halal|certif|zabiha|hand slaughter|stun)\b/) || /حلال|হালাল/.test(text)) return { t: tl(lg, 'halal'), ask: [['🙋 ' + A.E('chat.askButcher', 'Ask a butcher'), 'Talk to a person']] };
     const R = A.findProducts(text);
     if (has(/\b(allerg|gluten|nut|milk|dairy|mustard|celery|sesame|egg)\w*/)) {
       const p = R.list[0] && R.list[0].p; if (!p) return { t: tl(lg, 'algAsk') };
-      return { t: tl(lg, 'alg', { n: N(p), a: p.allergens && p.allergens.length ? T('al.contains', { x: p.allergens.join(', ') }) : (p.brand ? T('al.brand') : T('al.none')) }) + '\n⚠️ Severe allergy? Please check with a butcher before you order.', cards: [p.id], ask: [['🙋 Ask a butcher', 'Talk to a person']] };
+      return { t: tl(lg, 'alg', { n: N(p), a: p.allergens && p.allergens.length ? T('al.contains', { x: p.allergens.join(', ') }) : (p.brand ? T('al.brand') : T('al.none')) }) + '\n⚠️ ' + A.E('chat.allergyWarn', 'Severe allergy? Please check with a butcher before you order.'), cards: [p.id], ask: [['🙋 ' + A.E('chat.askButcher', 'Ask a butcher'), 'Talk to a person']] };
     }
     if (has(/\b(slot|slots|time|times|open|opening|hours|close|closing|kab|when|timing)\b/)) { const m = S.mode === 'delivery' ? 'delivery' : 'collection'; const now = new Date(); const hh = Math.max(10, now.getHours() + 2); return { t: tl(lg, 'slots', { m, s: hh < 19 ? 'Today ' + hh + ':00' : 'Tomorrow 10:00' }) }; }
     if (has(/\b(deliver|delivery|postcode|bhej|ship|van)\b/) || /ڈیلیوری|ডেলিভারি/.test(text)) return { t: tl(lg, 'deliv') };
@@ -326,7 +326,7 @@
   }
   async function photo(file) {
     if (busy) return;
-    let img; try { img = await shrink(file); } catch (e) { return A.toast('Couldn’t open that photo'); }
+    let img; try { img = await shrink(file); } catch (e) { return A.toast(A.E('chat.photoErr', 'Couldn’t open that photo')); }
     push({ from: 'me', thumb: img.thumb, t: '' });
     busy = true; const ty = typing(); let reply = null;
     if (live) { try { reply = await askLive('Here is a photo of my shopping list. Read each line, match it to products with quantities (ADD lines), and ask about any unclear line.', [img.big]); } catch (e) { reply = null; } }

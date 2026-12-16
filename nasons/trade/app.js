@@ -12,12 +12,21 @@
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
   /* ---------- state (kept on this device) ---------- */
-  var S = load() || {
-    cart: {}, placed: false, favs: {}, subs: { wings: 'alt' },
-    standing: { day: A.standingDay, paused: false, items: JSON.parse(JSON.stringify(NFT.lastFriday)) },
-    offered: {}, chat: [], seenOnb: false, check: null
-  };
-  S.offered = S.offered || {}; S.carts = S.carts || {}; S.waiting = S.waiting || {};
+  /* saved state is merged over defaults (with a version), so older or partial saves never break the page */
+  var STATE_V = 3;
+  function DEF() {
+    return { v: STATE_V, mode: 'single', cart: {}, carts: {}, placed: false, placedBy: {}, waiting: {}, favs: {}, subs: { wings: 'alt' },
+      standing: { day: A.standingDay, paused: false, items: JSON.parse(JSON.stringify(NFT.lastFriday)) },
+      offered: {}, chat: [], seenOnb: false, check: null, prefs: {}, a11y: {}, reqs: {}, notify: {}, chatTag: {}, queued: 0 };
+  }
+  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function merge(d, s) { if (!isObj(s)) return d; Object.keys(s).forEach(function (k) { var v = s[k]; if (v == null) return; if (isObj(d[k]) && !isObj(v)) return; if (isObj(d[k]) && isObj(v) && k !== 'cart' && k !== 'items' && k !== 'carts') d[k] = merge(d[k], v); else d[k] = v; }); return d; }
+  var S = merge(DEF(), load());
+  if (['single', 'hq', 'site', 'staff'].indexOf(S.mode) < 0) S.mode = 'single';
+  ['cart', 'carts', 'waiting', 'favs', 'subs', 'offered', 'prefs', 'a11y', 'reqs', 'notify', 'chatTag', 'placedBy'].forEach(function (k) { if (!isObj(S[k])) S[k] = {}; });
+  if (!isObj(S.standing.items)) S.standing.items = {};
+  Object.keys(S.cart).forEach(function (id) { if (!P[id] || !(S.cart[id] > 0)) delete S.cart[id]; });
+  S.v = STATE_V;
   NFT.products.forEach(function (p) { if (p.fav && S.favs[p.id] == null) S.favs[p.id] = 1; });
   function load() { try { return JSON.parse(localStorage.getItem('nft-trade') || 'null'); } catch (e) { return null; } }
   function save() { try { localStorage.setItem('nft-trade', JSON.stringify(S)); } catch (e) {} }
@@ -1226,7 +1235,7 @@
      FRANCHISE: HQ pages, site extras, onboarding both ways
      ===================================================================== */
   function saveSpec() { try { localStorage.setItem('nft-group', JSON.stringify({ spec: G.spec, sites: G.sites, approvals: G.approvals, offers: G.offers, joinCodes: G.joinCodes, joinReqs: G.joinReqs, approvalOver: G.approvalOver, staff: G.staff })); } catch (e) {} }
-  (function () { try { var x = JSON.parse(localStorage.getItem('nft-group') || 'null'); if (x) for (var k in x) G[k] = x[k]; } catch (e) {} })();
+  (function () { try { var x = JSON.parse(localStorage.getItem('nft-group') || 'null'); if (x && typeof x === 'object') for (var k in x) { if (x[k] != null && typeof x[k] === typeof G[k] && Array.isArray(x[k]) === Array.isArray(G[k])) G[k] = x[k]; } } catch (e) {} })();
   function siteIni(n) { var w = n.replace(/^Pepe’s (Luton – )?/, '').split(/\s+/); return esc((w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase()); }
   var siteName = function (id) { return (G.sites.filter(function (x) { return x.id === id; })[0] || { n: id }).n; };
   function siteBits() {
