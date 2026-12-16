@@ -1,0 +1,247 @@
+[
+ {
+  "code": "ur",
+  "native": "اردو",
+  "english": "Urdu",
+  "flag": "pk",
+  "dir": "rtl",
+  "group": 1,
+  "file": "ur.json"
+ },
+ {
+  "code": "pot",
+  "native": "پہاڑی (پوٹھواری)",
+  "english": "Pahari (Pothwari / Mirpuri)",
+  "flag": "pk",
+  "dir": "rtl",
+  "group": 1,
+  "file": "pot.json"
+ },
+ {
+  "code": "bn",
+  "native": "বাংলা",
+  "english": "Bengali",
+  "flag": "bd",
+  "dir": "ltr",
+  "group": 1,
+  "file": "bn.json"
+ },
+ {
+  "code": "syl",
+  "native": "সিলেটি",
+  "english": "Sylheti",
+  "flag": "bd",
+  "dir": "ltr",
+  "group": 1,
+  "file": "syl.json"
+ },
+ {
+  "code": "pa-PK",
+  "native": "پنجابی",
+  "english": "Punjabi (Pakistan)",
+  "flag": "pk",
+  "dir": "rtl",
+  "group": 1,
+  "file": "pa-PK.json"
+ },
+ {
+  "code": "ar",
+  "native": "العربية",
+  "english": "Arabic",
+  "flag": "sa",
+  "dir": "rtl",
+  "group": 1,
+  "file": "ar.json"
+ },
+ {
+  "code": "so",
+  "native": "Soomaali",
+  "english": "Somali",
+  "flag": "so",
+  "dir": "ltr",
+  "group": 1,
+  "file": "so.json"
+ },
+ {
+  "code": "ps",
+  "native": "پښتو",
+  "english": "Pashto",
+  "flag": "af",
+  "dir": "rtl",
+  "group": 1,
+  "file": "ps.json"
+ },
+ {
+  "code": "fa",
+  "native": "فارسی",
+  "english": "Persian (Farsi)",
+  "flag": "ir",
+  "dir": "rtl",
+  "group": 1,
+  "file": "fa.json"
+ },
+ {
+  "code": "fa-AF",
+  "native": "دری",
+  "english": "Dari (Afghan Persian) · uses the Farsi text",
+  "flag": "af",
+  "dir": "rtl",
+  "group": 1,
+  "file": "fa.json"
+ },
+ {
+  "code": "tr",
+  "native": "Türkçe",
+  "english": "Turkish",
+  "flag": "tr",
+  "dir": "ltr",
+  "group": 1,
+  "file": "tr.json"
+ },
+ {
+  "code": "ku",
+  "native": "Kurdî (Kurmancî)",
+  "english": "Kurdish (Kurmanji)",
+  "flag": null,
+  "dir": "ltr",
+  "group": 1,
+  "file": "ku.json",
+  "note": "No country flag used (Kurdish speakers span several states); show a neutral language icon."
+ },
+ {
+  "code": "sd",
+  "native": "سنڌي",
+  "english": "Sindhi",
+  "flag": "pk",
+  "dir": "rtl",
+  "group": 1,
+  "file": "sd.json"
+ },
+ {
+  "code": "sq",
+  "native": "Shqip",
+  "english": "Albanian",
+  "flag": "al",
+  "dir": "ltr",
+  "group": 1,
+  "file": "sq.json"
+ },
+ {
+  "code": "pl",
+  "native": "Polski",
+  "english": "Polish",
+  "flag": "pl",
+  "dir": "ltr",
+  "group": 2,
+  "file": "pl.json"
+ },
+ {
+  "code": "ro",
+  "native": "Română",
+  "english": "Romanian",
+  "flag": "ro",
+  "dir": "ltr",
+  "group": 2,
+  "file": "ro.json"
+ },
+ {
+  "code": "gu",
+  "native": "ગુજરાતી",
+  "english": "Gujarati",
+  "flag": "in",
+  "dir": "ltr",
+  "group": 2,
+  "file": "gu.json"
+ },
+ {
+  "code": "pa-IN",
+  "native": "ਪੰਜਾਬੀ",
+  "english": "Punjabi (India)",
+  "flag": "in",
+  "dir": "ltr",
+  "group": 2,
+  "file": "pa-IN.json"
+ },
+ {
+  "code": "ta",
+  "native": "தமிழ்",
+  "english": "Tamil",
+  "flag": "lk",
+  "dir": "ltr",
+  "group": 2,
+  "file": "ta.json",
+  "note": "Flag lk shown first since UK Tamils are largely Sri Lankan; also offer in."
+ },
+ {
+  "code": "it",
+  "native": "Italiano",
+  "english": "Italian",
+  "flag": "it",
+  "dir": "ltr",
+  "group": 2,
+  "file": "it.json"
+ },
+ {
+  "code": "lt",
+  "native": "Lietuvių",
+  "english": "Lithuanian",
+  "flag": "lt",
+  "dir": "ltr",
+  "group": 2,
+  "file": "lt.json"
+ },
+ {
+  "code": "hi",
+  "native": "हिन्दी",
+  "english": "Hindi",
+  "flag": "in",
+  "dir": "ltr",
+  "group": 2,
+  "file": "hi.json"
+ },
+ {
+  "code": "te",
+  "native": "తెలుగు",
+  "english": "Telugu",
+  "flag": "in",
+  "dir": "ltr",
+  "group": 2,
+  "file": "te.json"
+ },
+ {
+  "code": "pt",
+  "native": "Português",
+  "english": "Portuguese",
+  "flag": "pt",
+  "dir": "ltr",
+  "group": 2,
+  "file": "pt.json"
+ },
+ {
+  "code": "fr",
+  "native": "Français",
+  "english": "French",
+  "flag": "fr",
+  "dir": "ltr",
+  "group": 2,
+  "file": "fr.json"
+ },
+ {
+  "code": "es",
+  "native": "Español",
+  "english": "Spanish",
+  "flag": "es",
+  "dir": "ltr",
+  "group": 2,
+  "file": "es.json"
+ },
+ {
+  "code": "en",
+  "native": "English",
+  "english": "English",
+  "flag": "gb",
+  "dir": "ltr",
+  "group": 0,
+  "file": "en.json"
+ }
+]
