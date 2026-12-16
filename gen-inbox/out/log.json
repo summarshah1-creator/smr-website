@@ -1,0 +1,65 @@
+{
+ "d-testimonial-owner": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-testimonial-owner.png",
+   "text": []
+  }
+ ],
+ "d-butcher-plant": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-butcher-plant.png",
+   "text": []
+  }
+ ],
+ "d-counter-family": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-counter-family.png",
+   "text": []
+  }
+ ],
+ "d-launch-queue": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-launch-queue.png",
+   "text": []
+  }
+ ],
+ "d-delivery-trade": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-delivery-trade.png",
+   "text": []
+  }
+ ],
+ "d-open-morning": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-open-morning.png",
+   "text": []
+  }
+ ],
+ "d-case-kitchen": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-case-kitchen.png",
+   "text": []
+  }
+ ],
+ "d-iftar-platter": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-iftar-platter.png",
+   "text": []
+  }
+ ],
+ "d-filming-reel": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-filming-reel.png",
+   "text": []
+  }
+ ]
+}
