@@ -7,6 +7,8 @@
   var A = NFT.account, $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var P = {}; NFT.products.forEach(function (p) { P[p.id] = p; });
+  Object.keys(NFT.compat || {}).forEach(function (k) { if (!P[k] && P[NFT.compat[k]]) P[k] = P[NFT.compat[k]]; });
+  function grpOk(p) { return !p.grp || MODE() !== 'single'; }
   var IMG = '../shared/img/';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -281,7 +283,7 @@
   PAGES.home = function () { if (MODE() === 'hq') return hqHome(); return homeSB(); };
   function homeSB() {
     var nd = nextDelivery(), t = totals(), wings = P.wings;
-    var recs = (isSite() ? ['periwings', 'extrahot', 'garlicmayo', 'dippots', 'buns', 'cheese'] : ['periwings', 'smash', 'garlicmayo', 'dippots', 'cheese']).filter(function (id) { return !S.cart[id]; }).slice(0, 4);
+    var recs = (isSite() ? ['periwings', 'extrahot', 'garlicmayo', 'dippots', 'buns', 'cheese'] : ['fourway', 'cheeseburgers', 'garlicmayo', 'dippots', 'cheese']).filter(function (id) { return !S.cart[id]; }).slice(0, 4);
     return '<div class="dhead"><div><div class="m">' + esc(A.name) + ' · ' + A.tier + ' trade account</div><div class="h">' + hour() + ', ' + esc(A.short) + '</div></div>' +
       '<div class="hright"><button class="btn ghost" data-act="ai">Ask Nasons</button><a class="btn" href="#order">' + (t.n ? 'Review order' : 'Start order') + '</a></div></div>' +
       '<div class="kpis stag">' +
@@ -292,11 +294,11 @@
       '</div>' +
       '<div class="cols"><div class="main">' +
         welcomeCard() + (isSite() ? siteBits() : '') + remindCard() + statusCard() + (t.n ? '' : draftCard()) +
-        (isSite() && !allowed('periwings') ? '' : '<div class="card special"><img src="' + IMG + P.periwings.img + '" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="pill dark">Trade special · this week</div><div class="h">Peri-peri wings ' + money(P.periwings.special) + '</div>' +
-          more('Marinated in-house, ready to grill. 10kg case, down from ' + money(P.periwings.p) + '. Same van as your usual order, so there’s no extra delivery. Limited to the stock we marinate on Thursday.', 'sp') +
-          '<div><button class="btn" style="margin-top:10px" data-act="add" data-p="periwings">Add a case</button></div></div></div>') +
+        (function () { var SP = isFr() ? NFT.specialSite : NFT.special, sp = P[SP.id]; if (!sp || (isSite() && !allowed(SP.id))) return ''; return '<div class="card special"><img src="' + IMG + sp.img + '" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="pill dark">Trade special · this week</div><div class="h">' + esc(SP.title) + ' ' + money(SP.price) + '</div>' +
+          more(esc(sp.n) + ' · ' + esc(sp.d) + ', down from ' + money(sp.p) + '. ' + SP.text, 'sp') +
+          '<div><button class="btn" style="margin-top:10px" data-act="add" data-p="' + SP.id + '">Add a case</button></div></div></div>'; })() +
         '<div class="card"><div class="chead"><div class="ctitle h">Heads up</div></div><div class="alerts">' +
-          '<div class="alert"><div class="at"><b>Wings are short this week</b>Your order is set to “send an alternative”. Drumsticks or marinated wings go on the same van.</div><a class="chip sm" href="#order">Check</a></div>' +
+          '<div class="alert"><div class="at"><b>Hotwings are short this week</b>Your order is set to “send an alternative”. Nuggets or chicken strips go on the same van.</div><a class="chip sm" href="#order">Check</a></div>' +
           '<div class="alert gr"><div class="at"><b>Breast fillets down ' + money(1.5) + ' a case</b>' + money(P.breast.p) + ' this week. Good time to stock the freezer.</div><button class="chip sm" data-act="add" data-p="breast">Add</button></div>' +
           '<div class="alert r"><div class="at"><b>Invoice ' + INVOICES[3].no + ' due in ' + Math.round((INVOICES[3].due - today) / 864e5) + ' days</b>' + money(INVOICES[3].amt) + ' on your 30-day account.</div><a class="chip sm" href="#invoices">View</a></div>' +
         '</div></div>' +
@@ -319,8 +321,8 @@
       '<div class="cols"><div class="main"><div class="card">' +
         '<div class="row" style="gap:10px;flex-wrap:wrap"><label class="sr" for="ocat">Show</label><select class="inp" id="ocat" style="flex:1;min-width:170px">' +
           '<option value="usual">Order guide: your usual (' + NFT.usualRank.length + ')</option><option value="fav">Favourites</option><option value="cart">On this order</option>' +
-          NFT.cats.map(function (c) { return '<option value="' + c.id + '">' + c.n + '</option>'; }).join('') + '<option value="all">' + (isSite() ? 'Everything approved' : 'Everything') + '</option>' + (isSite() ? '<option value="offlist">Not on the approved list (ask HQ)</option>' : '') + '</select>' +
-          '<div style="flex:2;min-width:200px;position:relative"><label class="sr" for="oq">Search products</label><input class="inp" id="oq" type="search" placeholder="Search: wings, keema, boxes…" autocomplete="off" value="' + esc(OF.q) + '"></div></div>' +
+          NFT.cats.filter(function (c) { return !c.grp || MODE() !== 'single'; }).map(function (c) { return '<option value="' + c.id + '">' + c.n + '</option>'; }).join('') + '<option value="all">' + (isSite() ? 'Everything approved' : 'Everything') + '</option>' + (isSite() ? '<option value="offlist">Not on the approved list (ask HQ)</option>' : '') + '</select>' +
+          '<div style="flex:2;min-width:200px;position:relative"><label class="sr" for="oq">Search products</label><input class="inp" id="oq" type="search" placeholder="Search: breast, doner, seekh, boxes…" autocomplete="off" value="' + esc(OF.q) + '"></div></div>' +
         '<div class="upfront"><span>Next slot <b>' + nd.short + ' ' + A.slot + '</b></span><span>Cut-off <b>8pm</b></span><span>Delivery <b>free over £250</b>, else £9.50</span></div>' +
         (S.tipOff ? '' : '<div class="ptip">' + ico('bulb') + '<span>Need it cut a certain way, or ordering from a paper list? <button class="lnk" data-act="ai">Ask me</button> or <button class="lnk" data-act="photoOrder">snap the list</button>.</span><button class="x" data-act="tipOff" aria-label="Hide tip">×</button></div>') +
         '<div id="olist" style="margin-top:8px"></div></div></div>' +
@@ -338,12 +340,13 @@
     while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
     return e + (a.length - i) + (b.length - j) <= 1;
   }
-  var ALIASES = { breast: 'fillet seena brest', wings: 'pankh wingz', mince: 'keema qeema kima', fries: 'chips aloo mccain', rice: 'chawal basmati', drums: 'tangri leg', box: 'packaging', doner: 'donner kebab', seekh: 'kabab', thigh: 'boneless', mutton: 'gosht curry', cans: 'coke cola drink' };
+  var ALIASES = { breast: 'fillet seena brest', fil200: 'fillet seena', fil140: 'fillet seena', wings: 'pankh wingz hot wings', minifillet: 'strips tenders mini', fries: 'chips aloo mccain mc cain', surecrisp: 'chips mccain', lw99: 'chips fries', rice: 'chawal basmati', box: 'packaging chicken box', fc0: 'packaging box', fc3: 'packaging box', doner: 'donner donar kebab cone', doner7: 'donner kebab', doner12: 'donner kebab', doner14: 'donner kebab', doner18: 'donner kebab', seekh: 'seek sheekh sheek kabab kebab', cseekh: 'seek sheekh sheek kabab kebab', cans: 'coke cola drink', garlicmayo: 'mayo mayonnaise', cheese: 'slices', perihot: 'peri piri sauce', oil: 'tel cooking', dippots: 'dip pots cups', pola: 'polo burger' };
   function drawList() {
     var el = $('#olist'); if (!el) return;
     var uhit = [];
     if (OF.q && U) { try { uhit = uIds(U.search(OF.q).results); } catch (e) {} }
     var list = NFT.products.filter(function (p) {
+      if (!grpOk(p)) return false;
       if (OF.cat === 'offlist') return isSite() && !allowed(p.id);
       if (isSite() && !allowed(p.id) && !OF.q) return false;
       if (OF.q) return uhit.indexOf(p.id) > -1 || matches(p, OF.q);
@@ -443,13 +446,13 @@
 
   var PL = { q: '', cat: 'all' };
   PAGES.prices = function () {
-    return '<div class="dhead"><div><div class="m">Week of ' + fmtDate(today) + ' · ' + A.tier + ' prices, ex VAT · demo prices</div><div class="h">Price list</div></div><div class="hright"><button class="btn ghost" data-act="print">' + ico('print') + 'Print</button></div></div>' +
+    return '<div class="dhead"><div><div class="m">Week of ' + fmtDate(today) + ' · ' + A.tier + ' prices, ex VAT · Nasons trade prices</div><div class="h">Price list</div></div><div class="hright"><button class="btn ghost" data-act="print">' + ico('print') + 'Print</button></div></div>' +
       '<div class="card" style="margin-top:20px"><div class="row" style="gap:10px;flex-wrap:wrap"><label class="sr" for="pcat">Category</label><select class="inp" id="pcat" style="flex:1;min-width:170px"><option value="all">All categories</option><option value="moved">Price changed this week</option>' + NFT.cats.map(function (c) { return '<option value="' + c.id + '">' + c.n + '</option>'; }).join('') + '</select>' +
       '<label class="sr" for="pq">Search</label><input class="inp" id="pq" type="search" style="flex:2;min-width:200px" placeholder="Search prices"></div>' +
       '<table class="tbl stack" style="margin-top:10px"><thead><tr><th>Product</th><th class="hm">Pack</th><th class="r">Per kg / unit</th><th class="r">Case</th><th class="r hm">Change</th></tr></thead><tbody id="plb"></tbody></table></div>';
   };
   function drawPL() {
-    var rows = NFT.products.filter(function (p) { return (PL.cat === 'all' || (PL.cat === 'moved' ? NFT.priceMoves[p.id] : p.c === PL.cat)) && matches(p, PL.q); });
+    var rows = NFT.products.filter(function (p) { return grpOk(p) && (PL.cat === 'all' || (PL.cat === 'moved' ? NFT.priceMoves[p.id] : p.c === PL.cat)) && matches(p, PL.q); });
     $('#plb').innerHTML = rows.map(function (p) { var mv = NFT.priceMoves[p.id], pr = priceOf(p);
       return '<tr class="click" data-addp="' + p.id + '" tabindex="0"><td><b>' + esc(p.n) + '</b><div class="pd">' + esc(p.d) + '</div></td><td class="hm mut">' + esc(p.d.split(' · ')[0]) + '</td><td class="r mut">' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : '') + '</td><td class="r"><b>' + money(pr) + '</b>' + (p.special ? ' <span class="pill warn">Special</span>' : '') + '</td><td class="r hm">' + (mv ? '<span class="' + (mv > 0 ? 'up' : 'dn') + '">' + (mv > 0 ? '▲ ' : '▼ ') + money(Math.abs(mv)) + '</span>' : '<span class="mut">–</span>') + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="empty">Nothing matches.</td></tr>';
   }
@@ -495,7 +498,7 @@
     var tips = [];
     if (ch.pct) tips.push(['+' + money((fee + feeVat)), 'Each order through your own app or the counter saves this commission.']);
     var wing = d.lines.filter(function (l) { return l.p === 'wings'; })[0];
-    if (wing) tips.push([money(unitCost({ p: 'periwings', q: wing.q }) - unitCost(wing)), 'Marinated wings this week: no marinade, no prep time. Price difference per dish.']);
+    if (wing && isFr()) tips.push([money(unitCost({ p: 'periwings', q: wing.q }) - unitCost(wing)), 'Marinated wings this week: no marinade, no prep time. Price difference per dish.']);
     tips.push([money(.3), 'Raise the price by 30p: you keep ' + money(.3 / 1.2 * (1 - ch.pct / 100 * 1.2)) + ' more each time.']);
     var need = {}, wk = PC.week || 150;
     d.lines.forEach(function (l, i) { var q = PC.g[d.id + i] != null ? PC.g[d.id + i] : l.q, p = P[l.p], amt = q * wk, per = p.u === 'ea' ? p.w : p.w * 1000; need[l.p] = (need[l.p] || 0) + Math.ceil(amt / per); });
@@ -881,7 +884,7 @@
   function ctxFor() {
     var nd = nextDelivery(), now = new Date();
     return {
-      products: P, account: A, next: nd, cutLeft: leftTxt(nd.cut - now), afterCut: nd.afterCut,
+      products: P, special: (isSite() && allowed(NFT.specialSite.id)) ? NFT.specialSite : (MODE() === 'single' ? NFT.special : null), account: A, next: nd, cutLeft: leftTxt(nd.cut - now), afterCut: nd.afterCut,
       van: now.getHours() < 9 ? { status: 'Out for delivery, 2 stops away, ETA 7:24', driver: A.driver, van: A.van, temp: '3.1°C' } : { status: 'Today’s delivery arrived 7:18am. Next van ' + nd.day + ' ' + A.slot, driver: A.driver, van: A.van, temp: '3.2°C' },
       money: money, priceOf: priceOf, cuts: NFT.cuts, backups: NFT.backups, usual: NFT.lastFriday, locker: NFT.locker, goesWith: NFT.goesWith,
       cart: S.cart, offered: S.offered, standingHas: function (id) { return !!S.standing.items[id]; },
@@ -890,7 +893,7 @@
   }
   function contextText() {
     var nd = nextDelivery(), t = totals();
-    var cat = NFT.products.map(function (p) { return p.id + ' | ' + p.n + ' | ' + p.d + ' | ' + money(priceOf(p)) + ' a case' + (p.special ? ' (special, was ' + money(p.p) + ')' : '') + ' | ' + money(priceOf(p) / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + ' | VAT ' + p.vat + '%' + (p.short ? ' | SHORT this week, backups: ' + (NFT.backups[p.id] || []).join(', ') : ''); }).join('\n');
+    var cat = NFT.products.filter(grpOk).map(function (p) { return p.id + ' | ' + p.n + ' | ' + p.d + ' | ' + money(priceOf(p)) + ' a case' + (p.special ? ' (special, was ' + money(p.p) + ')' : '') + ' | ' + money(priceOf(p) / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + ' | VAT ' + p.vat + '%' + (p.short ? ' | SHORT this week, backups: ' + (NFT.backups[p.id] || []).join(', ') : ''); }).join('\n');
     var cart = Object.keys(S.cart).map(function (id) { return S.cart[id] + ' × ' + id; }).join(', ') || 'empty';
     var c = 'Account: ' + A.name + ', ' + A.tier + ' tier, 30 days on account, credit limit ' + money(A.creditLimit) + ', on account ' + money(A.open) + ' not due, £0.00 overdue, credit left ' + money(A.creditLeft) + '. Rep Imran, WhatsApp 07481 770435.\n' +
       'Next delivery: ' + nd.day + ' ' + fmtDate(nd.date) + ', slot ' + A.slot + ', ' + A.van + ', driver ' + A.driver + '. Cut-off 8pm ' + DAYS[nd.cut.getDay()] + ' (' + leftTxt(nd.cut - new Date()) + ' left). No Sunday vans. Free delivery over £250 ex VAT, else £9.50.\n' +
@@ -899,7 +902,7 @@
       'Goes well together: ' + Object.keys(NFT.goesWith).map(function (k) { return k + '→' + NFT.goesWith[k]; }).join(', ') + '.\n' +
       'Locker (24/7, Wingate Rd): ' + NFT.locker.map(function (b) { return b.bay + ' ' + b.p + ' ' + b.size + ' ' + money(b.price) + ' (' + b.left + ' left)'; }).join('; ') + '.\n' +
       'Kitchen guides: ' + NFT.cuts.map(function (x) { return x.n + ': store ' + x.store + ', cook ' + x.cook + ', ' + x.core; }).join('; ') + '.\n' +
-      'Catalogue (id | name | pack | DEMO trade price ex VAT | unit price | VAT | stock):\n' + cat;
+      'Catalogue (id | name | pack | Nasons trade price ex VAT | unit price | VAT | stock):\n' + cat;
     var pf = S.prefs || {}, m = MODE();
     var acct = m === 'single' ? 'Account type: single business.' : m === 'hq' ? 'Account type: FRANCHISE HQ (Pepe’s Piri Piri, ' + G.sites.length + ' sites). Help with approvals (' + G.approvals.filter(function (a) { return !a.done; }).length + ' waiting), brand spec, billing, deals, reports. Sites: ' + G.sites.map(function (x) { return x.n + ' ' + money(x.spendW) + ' this week' + (x.par === 'low' ? ' (below normal: ' + x.why + ')' : ''); }).join('; ') + '.'
       : 'Account type: FRANCHISE SITE (' + A.name + ', ' + (m === 'staff' ? 'kitchen staff: can build a basket and send it to the manager, cannot place orders' : 'manager') + '). Only items on the HQ approved list can be ordered, at HQ prices; off-list items: say it is not on their approved list and offer "Ask head office". Orders over ' + money(G.approvalOver) + ' need HQ approval ("Waiting for HQ"). Billing: ' + (A.billing === 'hq' ? 'billed to HQ' : 'site pays, 30 days') + '. Approved list: ' + Object.keys(G.spec).filter(function (k) { return G.spec[k].s !== 'off'; }).join(', ') + '.';
@@ -1176,14 +1179,14 @@
         return { text: 'For **' + n + ' × ' + dish.n + '** you need ' + lines.map(function (l) { return '**' + l.q + ' × ' + P[l.p].n + '**'; }).join(', ') + '. That’s **' + money(lines.reduce(function (s, l) { return s + priceOf(P[l.p]) * l.q; }, 0)) + '** ex VAT.', adds: lines };
       }
     }
-    if (/^(prices?|rates?)$|price list|rate list/.test(low)) return { text: 'This week’s prices that moved: **wings ▲ £1.20**, **breast fillets ▼ £1.50**, **doner ▼ £2.00**. Trade special: **peri-peri wings £36.90**.', cards: ['breast', 'wings', 'periwings', 'doner'], chips: [{ l: 'Full price list', a: 'go', r: 'prices' }] };
+    if (/^(prices?|rates?)$|price list|rate list/.test(low)) return { text: 'This week’s prices that moved: **Ceekays Hotwings ▲ £1.20**, **Chicken Breast ▼ £1.50**, **Fakir Doner ▼ £2.00**. Trade special: **' + (isFr() ? NFT.specialSite.title + ' ' + money(NFT.specialSite.price) : NFT.special.title + ' ' + money(NFT.special.price)) + '**.', cards: ['breast', 'wings', isFr() ? NFT.specialSite.id : NFT.special.id, 'doner'], chips: [{ l: 'Full price list', a: 'go', r: 'prices' }] };
     if (/^delivery slot|^(my )?slot$|delivery (time|slot)|kab aayega|next van|next delivery/.test(low)) return { text: 'Next van: **' + nd.day + ' ' + A.slot + '**, ' + A.van + ', driver ' + A.driver + '. Order by **8pm** the night before.', chips: [{ l: 'Change slot', a: 'say', v: 'change slot' }, { l: 'Open tracking', a: 'go', r: 'deliveries' }] };
     return null;
   }
 
   /* ---------- shared understanding layer (typos, Roman Urdu, Urdu, Bengali…) ---------- */
   var U = null;
-  var UMAP = { 'whole-chicken': 'whole', breast: 'breast', thigh: 'thigh', wings: 'wings', drums: 'drums', 'lamb-chops': 'chops', mutton: 'mutton', seekh: 'seekh', 'beef-mince': 'mince', burgers: 'burgers', 'peri-wings': 'periwings', 'peri-butterfly': 'perifillet', fries: 'fries', nuggets: 'nuggets', 'hot-wings': 'hotwings', 'rice-5': 'rice', cola: 'cans', breading: 'breading', doner: 'doner', sauces: 'perihot' };
+  var UMAP = { 'whole-chicken': 'whole', breast: 'breast', thigh: 'minifillet', wings: 'wings', drums: 'nuggets', 'lamb-chops': 'seekh', mutton: 'seekh', seekh: 'seekh', 'beef-mince': 'burgers', burgers: 'burgers', 'peri-wings': 'periwings', 'peri-butterfly': 'perifillet', fries: 'fries', nuggets: 'nuggets', 'hot-wings': 'wings', 'rice-5': 'rice', cola: 'cans', breading: 'breading', doner: 'doner', sauces: 'perihot' };
   if (window.NasUnderstand && window.fetch) fetch('../shared/understand/lexicon.json').then(function (r) { return r.json(); }).then(function (lex) { U = NasUnderstand.create(lex); if (route === 'order' && OF.q) drawList(); }).catch(function () {});
   function uIds(list) { var out = []; (list || []).forEach(function (x) { var id = UMAP[x.id] || (P[x.id] ? x.id : null); if (id && out.indexOf(id) < 0) out.push(id); }); return out; }
   function localUnderstand(text) {
@@ -1193,7 +1196,8 @@
     var lang = u.lang.primary === 'ur' ? 'ur' : u.lang.primary === 'bn' ? 'bn' : /^(ur|pa|pot)-Latn/.test(u.lang.primary) || (u.lang.latin && /^ur|^pa/.test(u.lang.latin)) ? 'ru' : 'en';
     function L(o) { return o[lang] || o.en; }
     var lines = u.lines.map(function (l) { return { p: UMAP[l.id] || (P[l.id] ? l.id : null), q: l.qty, l: l }; });
-    if (/smash/i.test(text)) lines.forEach(function (l) { if (l.p === 'burgers') l.p = 'smash'; });
+    if (/cheese ?burger/i.test(text)) lines.forEach(function (l) { if (l.p === 'burgers') l.p = 'cheeseburgers'; });
+    var szF = /200\s*[-–]?\s*230/.test(text) ? 'fil200' : /140\s*[-–]?\s*170/.test(text) ? 'fil140' : null; if (szF) lines.forEach(function (l) { if (l.p === 'breast') l.p = szF; });
     var known = lines.filter(function (l) { return l.p; });
     if (!known.length) return u.needsAI ? { needsAI: true } : null;
     var unknownLine = lines.filter(function (l) { return !l.p; })[0];

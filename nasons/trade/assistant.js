@@ -48,36 +48,35 @@
   /* ---------- products ---------- */
   var ALIAS = {
     breast: ['breast','breasts','brest','brests','fillet','fillets','filet','filets','fillit','seena','sina'],
-    wings: ['wing','wings','wngs','wingz','winds','pankh','pankhe'],
+    wings: ['wing','wings','wngs','wingz','winds','pankh','pankhe','hotwings','ceekays','ceekay'],
     eightway: ['8way','eightway'],
     whole: ['whole','birds','bird','murgi','murga','murghi','chicken'],
     fourway: ['4way','fourway','quarters','quarter'],
-    thigh: ['thigh','thighs','thai','raan'],
-    drums: ['drum','drums','drumstick','drumsticks','tangri','leg','legs'],
-    minifillet: ['mini','minis','strips','tenders'],
-    periwings: ['marinated'],
+    minifillet: ['mini','minis','strips','strip','tenders'],
+    pola: ['pola','polo'],
     nuggets: ['nugget','nuggets','nugets'],
-    doner: ['doner','donner','donar','cone'],
-    seekh: ['seekh','sheek','seek','kabab'],
-    chops: ['chop','chops','champ','champen'],
-    mutton: ['mutton','gosht','bakra'],
-    smash: ['smash','patty','patties','patti'],
-    burgers: ['burger','burgers','burgr'],
-    mince: ['mince','keema','qeema','kheema'],
-    fries: ['fries','chips','chip','fry','frys','mccain','mcain','aloo'],
+    doner: ['doner','donner','donar','doneer','cone','fakir'],
+    seekh: ['seekh','sheekh','sheek','seek','seikh','kabab','kebab','kebabs','kababs'],
+    cheeseburgers: ['cheeseburger','cheeseburgers'],
+    burgers: ['burger','burgers','burgr','patty','patties'],
+    fries: ['fries','chips','chip','fry','frys','mccain','mcain','mccains','aloo'],
     rice: ['rice','chawal','chawel','basmati'],
+    oil: ['oil','tel','ktc'],
     perihot: ['sauce','sauces','peri','perri','piri','hot'],
-    garlicmayo: ['mayo','garlic','mayonnaise'],
-    box: ['packaging','boxes'],
-    buns: ['bun','buns','bread','brioche'],
+    garlicmayo: ['mayo','mayonnaise','wernsing'],
+    breading: ['breading','sfc','coating'],
+    box: ['packaging','boxes','fc1'],
+    buns: ['bun','buns','bread','americana'],
     wraps: ['wrap','wraps','tortilla','roti'],
-    cheese: ['cheese','slices','paneer'],
+    cheese: ['cheese','slices','kerrymaid'],
     cans: ['coke','cola','cans','drinks','drink','soda'],
-    water: ['water','paani','pani']
+    water: ['water','paani','pani','saka'],
+    deepio: ['deepio','degreaser'],
+    bluerolls: ['blue','rolls','roll']
   };
   var MULTI = [ [/8[\s-]?way|eight[\s-]?way|aath/i, 'eightway'], [/4[\s-]?way|four[\s-]?way/i, 'fourway'], [/mini[\s-]?fillet/i, 'minifillet'],
     [/peri[\s-]?peri wings|marinated wings|peri wings/i, 'periwings'], [/lemon (and|&|n) herb|lemon herb/i, 'lemonherb'], [/mild/i, 'perimild'],
-    [/extra hot/i, 'extrahot'], [/burger box/i, 'burgerbox'], [/chicken box|crispy box|boxes of 250|packaging/i, 'box'], [/dip pot|dips/i, 'dippots'] ];
+    [/(fillets?|filets?)\s*(200|230)|200\s*[-–]?\s*230/i, 'fil200'], [/(fillets?|filets?)\s*(140|170)|140\s*[-–]?\s*170/i, 'fil140'], [/extra hot/i, 'extrahot'], [/burger box|fc0/i, 'fc0'], [/fc3/i, 'fc3'], [/chicken seekh|chicken seek|chicken kebab/i, 'cseekh'], [/sure ?crisp/i, 'surecrisp'], [/lamb weston|9x9/i, 'lw99'], [/cheese ?burger/i, 'cheeseburgers'], [/pizza cheese/i, 'pizzacheese'], [/pepe.?s? (marinated )?(flat )?wings/i, 'periwings'], [/inner fillet/i, 'pinner'], [/chicken box|crispy box|boxes of 250|packaging/i, 'box'], [/dip pot|dips/i, 'dippots'] ];
   var UNIT = ['case','cases','cs','ctn','carton','cartons','box','boxes','dabba','dabbe','dibba','peti','pack','packs','tub','tubs','bag','bags','sack','pcs','qty','x'];
   var NUM = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twelve:12, twenty:20, ek:1, teen:3, tin:3, char:4, chaar:4, panch:5, paanch:5, chhe:6, che:6, saat:7, aath:8, nau:9, das:10, bara:12 };
 
@@ -107,6 +106,7 @@
       found.push(id);
     });
     if (found.indexOf('periwings') > -1) found = found.filter(function (x) { return x !== 'wings'; });
+    if (found.indexOf('fil200') > -1 || found.indexOf('fil140') > -1) found = found.filter(function (x) { return x !== 'breast'; });
     if (found.length > 1 && found.indexOf('box') > -1 && !/packaging|chicken box/i.test(text)) found = found.filter(function (x) { return x !== 'box'; });
     if (found.length === 0 && hasExact(words, ['chicken','murgi','murga','murghi'])) found.push('whole');
     return found;
@@ -226,7 +226,7 @@
     if (found.length) {
       var p = P[found[0]];
       if (isCook) {
-        var cut = ctx.cuts.filter(function (c) { return c.id === p.id || (p.id === 'periwings' && c.id === 'wings') || (p.id === 'perifillet' && c.id === 'breast') || (p.id === 'burgers' && c.id === 'smash'); })[0];
+        var cut = ctx.cuts.filter(function (c) { return c.id === p.id || (p.id === 'periwings' && c.id === 'wings') || (p.id === 'perifillet' && c.id === 'breast') || (p.id === 'cheeseburgers' && c.id === 'doner' && false); })[0];
         if (cut) { out.chips = [chip('guide', lang, { a: 'go', r: 'guides' })]; return done(say('cook', lang, { p: cut.n, s: cut.store, c: cut.cook, co: cut.core, pr: cut.prep })); }
       }
       if (isPrice && !orderVerb) {
@@ -290,10 +290,10 @@
           ctx.offered[g] = 1;
           t += ' ' + say('goes', lang, { g: pname(P[g], lang), pr: ctx.money(ctx.priceOf(P[g])) });
           out.chips.push({ l: '+ ' + P[g].n, a: 'add', p: g, q: 1 });
-        } else if (!ctx.offered.special && !ctx.cart.periwings && /wing/.test(found.join(' '))) {
+        } else if (ctx.special && P[ctx.special.id] && !ctx.offered.special && !ctx.cart[ctx.special.id] && /wing|way|chicken/.test(found.join(' ')) && found.indexOf(ctx.special.id) < 0) {
           ctx.offered.special = 1;
-          t += ' ' + say('special', lang, { p: P.periwings.n, pr: ctx.money(P.periwings.special) });
-          out.chips.push({ l: '+ ' + P.periwings.n, a: 'add', p: 'periwings', q: 1 });
+          t += ' ' + say('special', lang, { p: P[ctx.special.id].n, pr: ctx.money(ctx.special.price) });
+          out.chips.push({ l: '+ ' + P[ctx.special.id].n, a: 'add', p: ctx.special.id, q: 1 });
         } else if (!ctx.offered.standing && !ctx.standingHas(found[0])) {
           ctx.offered.standing = 1;
           out.chips.push(chip('sto', lang, { a: 'standing', p: found[0], q: out.ops[0] ? out.ops[0].q : 1 }));

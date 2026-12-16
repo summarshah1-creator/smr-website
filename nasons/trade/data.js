@@ -1,5 +1,4 @@
-/* DEMO PRICES – replace with Nasons trade price list.
-   Every price below is an example case price, ex VAT, for the demo account only.
+/* Nasons trade price list from nasonsfarmfresh.com (logged in, 16 Dec 2026). Account, history, offers and franchise data are still demo.
    u: 'kg' (w = kg in the case), 'ea' (w = units in the case), 'l' (w = litres in the case).
    vat: 0 = zero-rated food, 20 = standard rate (check each line with Nasons' accountant). */
 window.NFT = {};
@@ -12,75 +11,126 @@ NFT.account = {
 };
 
 NFT.cats = [
-  { id: 'chicken', n: 'Fresh chicken' },
-  { id: 'marinated', n: 'Marinated & coated' },
-  { id: 'lamb', n: 'Lamb & mutton' },
-  { id: 'beef', n: 'Beef & burgers' },
-  { id: 'frozen', n: 'Frozen & dry' },
-  { id: 'sauce', n: 'Sauces & marinades' },
+  { id: 'poultry', n: 'Poultry' },
+  { id: 'pepes', n: 'Pepe’s range (group only)', grp: 1 },
+  { id: 'frozen', n: 'Frozen' },
+  { id: 'sauce', n: 'Marinades & sauces' },
+  { id: 'bread', n: 'Bread, wraps & cheese' },
   { id: 'pack', n: 'Packaging' },
-  { id: 'bread', n: 'Bread & dairy' },
-  { id: 'drinks', n: 'Drinks' }
+  { id: 'drinks', n: 'Drinks' },
+  { id: 'clean', n: 'Cleaning' },
+  { id: 'misc', n: 'Rice & oil' }
 ];
 
+/* Nasons trade list, prices as shown on nasonsfarmfresh.com when logged in (16 Dec 2026), per case/pack, ex VAT assumed.
+   e: 1 = pack size/weight not stated on the site; the value is an estimate used only for per-kg/per-portion maths. */
 NFT.products = [
-  { id: 'breast', c: 'chicken', n: 'Chicken breast fillets', d: '10kg case · 180–220g', p: 58.00, u: 'kg', w: 10, vat: 0, img: 't_breast_user.png', fav: 1 },
-  { id: 'wings', c: 'chicken', n: 'Fresh chicken wings', d: '10kg case · skin on', p: 34.50, u: 'kg', w: 10, vat: 0, img: 'pepes_wings_cut.png', fav: 1, short: 1 },
-  { id: 'eightway', c: 'chicken', n: '8-way cut chicken', d: '10 birds · 1.3–1.5kg', p: 41.00, u: 'kg', w: 14, vat: 0, img: 't_eightway.png', fav: 1 },
-  { id: 'whole', c: 'chicken', n: 'Whole birds', d: '10 × 1.4kg', p: 33.00, u: 'kg', w: 14, vat: 0, img: 'pepes_whole.jpg' },
-  { id: 'fourway', c: 'chicken', n: '4-way cut chicken', d: '10 birds · quarters', p: 36.50, u: 'kg', w: 14, vat: 0, img: 'fourway.jpg' },
-  { id: 'thigh', c: 'chicken', n: 'Boneless thigh, skin off', d: '10kg case', p: 52.00, u: 'kg', w: 10, vat: 0, img: '' },
-  { id: 'drums', c: 'chicken', n: 'Chicken drumsticks', d: '10kg case', p: 24.50, u: 'kg', w: 10, vat: 0, img: '' },
-  { id: 'minifillet', c: 'chicken', n: 'Mini fillets', d: '5kg case · 30–40g', p: 31.50, u: 'kg', w: 5, vat: 0, img: 'strips.webp' },
-  { id: 'periwings', c: 'marinated', n: 'Peri-peri marinated wings', d: '10kg case · ready to grill', p: 39.50, u: 'kg', w: 10, vat: 0, img: 'pepes_wings.jpg', special: 36.90 },
-  { id: 'perifillet', c: 'marinated', n: 'Peri-peri marinated fillets', d: '10kg case', p: 64.00, u: 'kg', w: 10, vat: 0, img: 'pepes_fillet.jpg' },
-  { id: 'hotwings', c: 'marinated', n: 'Hot ’n spicy coated wings', d: '4 × 1kg · frozen', p: 21.80, u: 'kg', w: 4, vat: 0, img: 'wings_ck.webp' },
-  { id: 'nuggets', c: 'marinated', n: 'Chicken nuggets', d: '4 × 1kg · frozen', p: 18.90, u: 'kg', w: 4, vat: 0, img: 'nuggets.webp' },
-  { id: 'breading', c: 'marinated', n: 'Southern fried breading', d: '5kg bag', p: 12.60, u: 'kg', w: 5, vat: 0, img: 'sfc.jpg' },
-  { id: 'doner', c: 'lamb', n: 'Lamb doner cone', d: '15kg cone · frozen', p: 68.00, u: 'kg', w: 15, vat: 0, img: 't_doner_cone_cut.png' },
-  { id: 'seekh', c: 'lamb', n: 'Lamb seekh kebabs', d: '60 × 70g', p: 27.50, u: 'ea', w: 60, vat: 0, img: 'lamb_seekh.jpg' },
-  { id: 'chops', c: 'lamb', n: 'Lamb chops', d: '5kg case', p: 62.50, u: 'kg', w: 5, vat: 0, img: '' },
-  { id: 'mutton', c: 'lamb', n: 'Diced mutton, bone in', d: '5kg case · curry cut', p: 38.00, u: 'kg', w: 5, vat: 0, img: '' },
-  { id: 'smash', c: 'beef', n: 'Smash patties 80/20', d: '60 × 90g', p: 26.00, u: 'ea', w: 60, vat: 0, img: 't_burger_stack_cut.png' },
-  { id: 'burgers', c: 'beef', n: 'Beef burgers 4oz', d: '48 × 113g · frozen', p: 21.50, u: 'ea', w: 48, vat: 0, img: 'beefburger.webp' },
-  { id: 'mince', c: 'beef', n: 'Beef mince 80/20', d: '5kg case', p: 29.00, u: 'kg', w: 5, vat: 0, img: '' },
-  { id: 'fries', c: 'frozen', n: 'McCain 9/16 fries', d: '4 × 2.5kg', p: 19.75, u: 'kg', w: 10, vat: 0, img: 't_mccain.png', fav: 1 },
-  { id: 'rice', c: 'frozen', n: 'Golden sella basmati rice', d: '20kg sack', p: 27.90, u: 'kg', w: 20, vat: 0, img: 't_rice_c.png' },
-  { id: 'perihot', c: 'sauce', n: 'Peri-peri sauce, hot', d: '2.2L tub', p: 8.40, u: 'l', w: 2.2, vat: 20, img: 'aj_hot.webp', fav: 1 },
-  { id: 'perimild', c: 'sauce', n: 'Peri-peri sauce, mild', d: '2.2L tub', p: 8.40, u: 'l', w: 2.2, vat: 20, img: 'aj_mild.webp' },
-  { id: 'lemonherb', c: 'sauce', n: 'Lemon & herb sauce', d: '2.2L tub', p: 8.40, u: 'l', w: 2.2, vat: 20, img: 'aj_lh.webp' },
-  { id: 'mangolime', c: 'sauce', n: 'Mango & lime sauce', d: '2.2L tub', p: 8.60, u: 'l', w: 2.2, vat: 20, img: 'aj_ml.webp' },
-  { id: 'extrahot', c: 'sauce', n: 'Peri-peri sauce, extra hot', d: '2.2L tub', p: 8.90, u: 'l', w: 2.2, vat: 20, img: 'aj_xhot.webp' },
-  { id: 'marinadelh', c: 'sauce', n: 'Lemon & herb marinade', d: '2.5kg tub', p: 11.80, u: 'l', w: 2.5, vat: 20, img: 'ct_lh.webp' },
-  { id: 'marinadexh', c: 'sauce', n: 'Extra hot piri marinade', d: '2.5kg tub', p: 11.80, u: 'l', w: 2.5, vat: 20, img: 'ct_xh.webp' },
-  { id: 'garlicmayo', c: 'sauce', n: 'Garlic mayo', d: '5L tub', p: 11.20, u: 'l', w: 5, vat: 20, img: '' },
-  { id: 'box', c: 'pack', n: 'Crispy chicken boxes', d: 'Pack of 250', p: 22.00, u: 'ea', w: 250, vat: 20, img: 't_box.png', fav: 1 },
-  { id: 'burgerbox', c: 'pack', n: 'Burger boxes, kraft', d: 'Pack of 150', p: 17.50, u: 'ea', w: 150, vat: 20, img: '' },
-  { id: 'dippots', c: 'pack', n: 'Dip pots 1oz with lids', d: 'Pack of 1,000', p: 16.80, u: 'ea', w: 1000, vat: 20, img: '' },
-  { id: 'bags', c: 'pack', n: 'Kraft carrier bags', d: 'Pack of 250', p: 14.20, u: 'ea', w: 250, vat: 20, img: '' },
-  { id: 'buns', c: 'bread', n: 'Brioche burger buns', d: '48 × 4.5"', p: 14.40, u: 'ea', w: 48, vat: 0, img: 'buns.jpg' },
-  { id: 'wraps', c: 'bread', n: 'Tortilla wraps 12"', d: '6 × 18', p: 16.20, u: 'ea', w: 108, vat: 0, img: '' },
-  { id: 'cheese', c: 'bread', n: 'Burger cheese slices', d: '112 slices', p: 13.40, u: 'ea', w: 112, vat: 0, img: 'cheese.webp' },
-  { id: 'salaamcola', c: 'drinks', n: 'Salaam Cola 1.5L', d: '6 bottles', p: 6.49, u: 'ea', w: 6, vat: 20, img: 't_salaam_cola_c.png' },
-  { id: 'cans', c: 'drinks', n: 'Coca-Cola cans', d: '24 × 330ml', p: 13.50, u: 'ea', w: 24, vat: 20, img: 'coke_c.png' },
-  { id: 'fruitcans', c: 'drinks', n: 'Fruit soda cans', d: '24 × 330ml', p: 8.99, u: 'ea', w: 24, vat: 20, img: 'salaam_yem_c.png' },
-  { id: 'water', c: 'drinks', n: 'Still water', d: '24 × 500ml', p: 4.20, u: 'ea', w: 24, vat: 0, img: '' }
+  { id: 'breast', c: 'poultry', n: 'Chicken Breast', d: 'Fresh · 10kg', p: 52.00, u: 'kg', w: 10, vat: 0, img: 't_breast_user.png', fav: 1 },
+  { id: 'fil200', c: 'poultry', n: 'Chicken Fillets 200–230g', d: '10kg', p: 62.00, u: 'kg', w: 10, vat: 0, img: 'chicken_breast.webp' },
+  { id: 'fil140', c: 'poultry', n: 'Chicken Fillets 140–170g', d: '10kg', p: 63.00, u: 'kg', w: 10, vat: 0, img: 'chicken_breast.webp' },
+  { id: 'minifillet', c: 'poultry', n: 'Chicken Strips', d: 'Case', p: 59.00, u: 'kg', w: 10, e: 1, vat: 0, img: 'strips.webp' },
+  { id: 'eightway', c: 'poultry', n: '8 Way Cut 1.8', d: '1.8kg birds, cut in 8', p: 44.00, u: 'kg', w: 18, e: 1, vat: 0, img: 't_eightway.png', fav: 1 },
+  { id: 'fourway', c: 'poultry', n: '4 Way Cut Chicken 1.2', d: '1.2kg birds, quartered', p: 41.00, u: 'kg', w: 12, e: 1, vat: 0, img: 'fourway.jpg' },
+  { id: 'whole', c: 'poultry', n: '4 Way Cut Chicken 1.5', d: '1.5kg birds, quartered', p: 41.00, u: 'kg', w: 15, e: 1, vat: 0, img: 'fourway.jpg' },
+  { id: 'pola', c: 'poultry', n: 'Pola Burgers', d: 'Special cut · 10kg', p: 65.00, u: 'kg', w: 10, vat: 0, img: '' },
+  { id: 'pwhole', c: 'pepes', grp: 1, n: 'Pepe’s Marinated Chicken', d: '10 × 1.3–1.5kg · 4 pieces', p: 44.00, u: 'kg', w: 14, vat: 0, img: 'pepes_whole.jpg' },
+  { id: 'pinner', c: 'pepes', grp: 1, n: 'Pepe’s Marinated Inner Fillets', d: 'Skinless · 10kg', p: 62.00, u: 'kg', w: 10, vat: 0, img: 'pepes_inner.jpg' },
+  { id: 'perifillet', c: 'pepes', grp: 1, n: 'Pepe’s Marinated Fillets 130–150g', d: 'Skinless · 10kg', p: 63.00, u: 'kg', w: 10, vat: 0, img: 'pepes_fillet.jpg' },
+  { id: 'periwings', c: 'pepes', grp: 1, n: 'Pepe’s Marinated Flat Wings', d: 'Skin on · 10kg', p: 28.00, u: 'kg', w: 10, vat: 0, img: 'pepes_wings.jpg' },
+  { id: 'wings', c: 'frozen', n: 'Ceekays Hotwings', d: 'Frozen · coated', p: 32.00, u: 'kg', w: 4, e: 1, vat: 0, img: 'wings_ck.webp', fav: 1 },
+  { id: 'nuggets', c: 'frozen', n: 'Ceekays Nuggets', d: 'Frozen', p: 27.50, u: 'kg', w: 4, e: 1, vat: 0, img: 'nuggets.webp' },
+  { id: 'steakburgers', c: 'frozen', n: 'Ceekays Steak Burgers', d: 'Frozen', p: 27.50, u: 'ea', w: 48, e: 1, vat: 0, img: 'beefburger.webp' },
+  { id: 'burgers', c: 'frozen', n: '4oz Beef Burgers', d: 'Frozen', p: 32.50, u: 'ea', w: 48, e: 1, vat: 0, img: 'beefburger.webp' },
+  { id: 'cheeseburgers', c: 'frozen', n: '2oz Cheese Burgers', d: 'Frozen', p: 16.50, u: 'ea', w: 60, e: 1, vat: 0, img: 't_burger_stack_cut.png' },
+  { id: 'seekh', c: 'frozen', n: 'Lamb Seekh Kebabs', d: 'Frozen · 50 in a box', p: 28.00, u: 'ea', w: 50, vat: 0, img: 'lamb_seekh.jpg' },
+  { id: 'cseekh', c: 'frozen', n: 'Chicken Seekh Kebab', d: 'Frozen · 50 in a box', p: 28.00, u: 'ea', w: 50, vat: 0, img: 'lamb_seekh.jpg' },
+  { id: 'doner', c: 'frozen', n: 'Fakir Doner 10kg', d: '10kg cone', p: 32.00, u: 'kg', w: 10, vat: 0, img: 't_doner_cone_cut.png' },
+  { id: 'doner7', c: 'frozen', n: 'Fakir Doner 7kg', d: '7kg cone', p: 22.40, u: 'kg', w: 7, vat: 0, img: 't_doner_cone_cut.png' },
+  { id: 'doner12', c: 'frozen', n: 'Fakir Doner 12kg', d: '12kg cone', p: 38.40, u: 'kg', w: 12, vat: 0, img: 't_doner_cone_cut.png' },
+  { id: 'doner14', c: 'frozen', n: 'Fakir Doner 14kg', d: '14kg cone', p: 44.80, u: 'kg', w: 14, vat: 0, img: 't_doner_cone_cut.png' },
+  { id: 'doner18', c: 'frozen', n: 'Fakir Doner 18kg', d: '18kg cone', p: 57.50, u: 'kg', w: 18, vat: 0, img: 't_doner_cone_cut.png' },
+  { id: 'fries', c: 'frozen', n: 'McCain 3/8', d: 'Frozen fries', p: 13.50, u: 'kg', w: 10, e: 1, vat: 0, img: 't_mccain.png', fav: 1 },
+  { id: 'surecrisp', c: 'frozen', n: 'McCain Sure Crisp', d: 'Frozen fries', p: 17.00, u: 'kg', w: 10, e: 1, vat: 0, img: 'mccain.webp' },
+  { id: 'lw99', c: 'frozen', n: 'Lamb Weston 9x9', d: 'Frozen fries', p: 15.00, u: 'kg', w: 10, e: 1, vat: 0, img: 'mccain.webp' },
+  { id: 'pizzacheese', c: 'frozen', n: 'Pizza Cheese 80/20', d: 'Shredded', p: 60.00, u: 'kg', w: 10, e: 1, vat: 0, img: 'cheese.webp' },
+  { id: 'perihot', c: 'sauce', n: 'AJ Hot Peri Sauce', d: 'Peri sauce', p: 8.25, u: 'l', w: 2.2, e: 1, vat: 20, img: 'aj_hot.webp', fav: 1 },
+  { id: 'perimild', c: 'sauce', n: 'AJ Mild Peri Sauce', d: 'Peri sauce', p: 8.25, u: 'l', w: 2.2, e: 1, vat: 20, img: 'aj_mild.webp' },
+  { id: 'lemonherb', c: 'sauce', n: 'AJ Lemon & Herb Peri Sauce', d: 'Peri sauce', p: 8.75, u: 'l', w: 2.2, e: 1, vat: 20, img: 'aj_lh.webp' },
+  { id: 'mangolime', c: 'sauce', n: 'AJ Mango & Lime Peri Sauce', d: 'Peri sauce', p: 10.50, u: 'l', w: 2.2, e: 1, vat: 20, img: 'aj_ml.webp' },
+  { id: 'extrahot', c: 'sauce', n: 'AJ Extra Hot Peri Sauce', d: 'Peri sauce', p: 8.75, u: 'l', w: 2.2, e: 1, vat: 20, img: 'aj_xhot.webp' },
+  { id: 'perisalt', c: 'sauce', n: 'AJ Peri Salt', d: 'Seasoning', p: 12.50, u: 'kg', w: 1, e: 1, vat: 20, img: '' },
+  { id: 'ajmild', c: 'sauce', n: 'AJ Mild (marinade)', d: 'Marinade', p: 35.00, u: 'kg', w: 10, e: 1, vat: 20, img: 'aj_mild.webp' },
+  { id: 'ajhot', c: 'sauce', n: 'AJ Hot (marinade)', d: 'Marinade', p: 35.00, u: 'kg', w: 10, e: 1, vat: 20, img: 'aj_hot.webp' },
+  { id: 'ajxhot', c: 'sauce', n: 'AJ Extra Hot (marinade)', d: 'Marinade', p: 45.00, u: 'kg', w: 10, e: 1, vat: 20, img: 'aj_xhot.webp' },
+  { id: 'ajlh', c: 'sauce', n: 'AJ Lemon & Herb (marinade)', d: 'Marinade', p: 55.00, u: 'kg', w: 10, e: 1, vat: 20, img: 'aj_lh.webp' },
+  { id: 'ajml', c: 'sauce', n: 'AJ Mango & Lime (marinade)', d: 'Marinade', p: 60.00, u: 'kg', w: 10, e: 1, vat: 20, img: 'aj_ml.webp' },
+  { id: 'ajpiri', c: 'sauce', n: 'AJ Piri Piri Marinade', d: 'Marinade', p: 35.00, u: 'kg', w: 10, e: 1, vat: 20, img: 'aj_hot.webp' },
+  { id: 'ctbase', c: 'sauce', n: 'Chicken Train Base Marinade', d: '2kg', p: 14.50, u: 'kg', w: 2, vat: 20, img: 'ct_lh.webp' },
+  { id: 'marinadelh', c: 'sauce', n: 'Chicken Train Lemon & Herb', d: '2kg', p: 22.50, u: 'kg', w: 2, vat: 20, img: 'ct_lh.webp' },
+  { id: 'marinadexh', c: 'sauce', n: 'Chicken Train Extra Hot', d: '2kg', p: 18.50, u: 'kg', w: 2, vat: 20, img: 'ct_xh.webp' },
+  { id: 'cthot', c: 'sauce', n: 'Chicken Train Hot', d: '2kg', p: 15.50, u: 'kg', w: 2, vat: 20, img: 'ct_xh.webp' },
+  { id: 'ctmild', c: 'sauce', n: 'Chicken Train Mild', d: '2kg', p: 14.50, u: 'kg', w: 2, vat: 20, img: 'ct_lh.webp' },
+  { id: 'breading', c: 'sauce', n: 'SFC Breading', d: 'Coating', p: 41.00, u: 'kg', w: 10, e: 1, vat: 0, img: 'sfc.jpg' },
+  { id: 'sfclemon', c: 'sauce', n: 'SFC Lemon Krispy Breading', d: 'Coating', p: 32.00, u: 'kg', w: 10, e: 1, vat: 0, img: 'sfc.jpg' },
+  { id: 'sfcpremier', c: 'sauce', n: 'SFC Premier Plus', d: 'Coating', p: 75.00, u: 'kg', w: 20, e: 1, vat: 0, img: 'sfc.jpg' },
+  { id: 'sfcdip', c: 'sauce', n: 'SFC But-Mil Dip', d: 'Batter dip', p: 75.00, u: 'kg', w: 20, e: 1, vat: 0, img: 'sfc.jpg' },
+  { id: 'garlicmayo', c: 'sauce', n: 'Wernsing Mayonnaise', d: '10 litres', p: 21.50, u: 'l', w: 10, vat: 20, img: '' },
+  { id: 'buns', c: 'bread', n: 'Americana 4.5" Buns', d: 'Frozen', p: 11.00, u: 'ea', w: 48, e: 1, vat: 0, img: 'buns.jpg' },
+  { id: 'buns4', c: 'bread', n: 'Americana 4" Buns', d: 'Frozen', p: 8.50, u: 'ea', w: 48, e: 1, vat: 0, img: 'buns.jpg' },
+  { id: 'buns5', c: 'bread', n: 'Americana 5" Buns', d: 'Frozen', p: 11.00, u: 'ea', w: 48, e: 1, vat: 0, img: 'buns.jpg' },
+  { id: 'baps5', c: 'bread', n: 'Americana 5" Floured Baps', d: 'Frozen', p: 11.00, u: 'ea', w: 48, e: 1, vat: 0, img: 'buns.jpg' },
+  { id: 'wraps', c: 'bread', n: '12" Tortilla Wraps', d: 'Santa Maria', p: 21.50, u: 'ea', w: 108, e: 1, vat: 0, img: '' },
+  { id: 'wraps10', c: 'bread', n: '10" Tortilla Wraps', d: 'Santa Maria', p: 16.00, u: 'ea', w: 108, e: 1, vat: 0, img: '' },
+  { id: 'cheese', c: 'bread', n: 'Kerrymaid Burger Cheese Slices', d: 'Slices', p: 8.50, u: 'ea', w: 112, e: 1, vat: 0, img: 'cheese.webp' },
+  { id: 'box', c: 'pack', n: 'FC1 Box', d: 'Crispy fried chicken box', p: 18.50, u: 'ea', w: 250, e: 1, vat: 20, img: 't_box.png', fav: 1 },
+  { id: 'fc0', c: 'pack', n: 'FC0 Box', d: 'Crispy fried chicken box', p: 17.50, u: 'ea', w: 250, e: 1, vat: 20, img: 't_box.png' },
+  { id: 'fc3', c: 'pack', n: 'FC3 Box', d: 'Crispy fried chicken box', p: 19.50, u: 'ea', w: 250, e: 1, vat: 20, img: 't_box.png' },
+  { id: 'dippots', c: 'pack', n: 'Satco 2oz Cups', d: 'Sauce pots', p: 30.00, u: 'ea', w: 1000, e: 1, vat: 20, img: '' },
+  { id: 'satco4', c: 'pack', n: 'Satco 4oz', d: 'Containers', p: 28.50, u: 'ea', w: 1000, e: 1, vat: 20, img: '' },
+  { id: 'satco8', c: 'pack', n: 'Satco 8oz', d: 'Containers', p: 25.00, u: 'ea', w: 500, e: 1, vat: 20, img: '' },
+  { id: 'satco500', c: 'pack', n: 'Satco 500ml', d: 'Containers', p: 37.00, u: 'ea', w: 250, e: 1, vat: 20, img: '' },
+  { id: 'satco650', c: 'pack', n: 'Satco 650ml Containers', d: 'Containers', p: 37.00, u: 'ea', w: 250, e: 1, vat: 20, img: '' },
+  { id: 'serviettes', c: 'pack', n: 'Wipe Up Serviettes', d: 'Napkins', p: 21.00, u: 'ea', w: 5000, e: 1, vat: 20, img: '' },
+  { id: 'cans', c: 'drinks', n: 'Coke Cans', d: 'Cans', p: 13.50, u: 'ea', w: 24, e: 1, vat: 20, img: 'coke_c.png' },
+  { id: 'dietcoke', c: 'drinks', n: 'Diet Coke', d: 'Cans', p: 11.50, u: 'ea', w: 24, e: 1, vat: 20, img: 'coke_c.png' },
+  { id: 'pepsi', c: 'drinks', n: 'Pepsi', d: 'Cans', p: 11.50, u: 'ea', w: 24, e: 1, vat: 20, img: '' },
+  { id: 'fanta', c: 'drinks', n: 'Fanta', d: 'Cans', p: 11.00, u: 'ea', w: 24, e: 1, vat: 20, img: '' },
+  { id: 'sevenup', c: 'drinks', n: '7up', d: 'Cans', p: 10.00, u: 'ea', w: 24, e: 1, vat: 20, img: '' },
+  { id: 'tango', c: 'drinks', n: 'Tango Orange', d: 'Cans', p: 10.00, u: 'ea', w: 24, e: 1, vat: 20, img: '' },
+  { id: 'salaamcola', c: 'drinks', n: 'Salaam Cola 1.5ltr', d: 'Bottles', p: 12.00, u: 'ea', w: 12, e: 1, vat: 20, img: 't_salaam_cola_c.png' },
+  { id: 'salaamcans', c: 'drinks', n: 'Salaam Cola', d: 'Cans', p: 12.00, u: 'ea', w: 24, e: 1, vat: 20, img: 'salaam_cola_c.png' },
+  { id: 'salaamdiet', c: 'drinks', n: 'Salaam Diet Cola', d: 'Cans', p: 11.00, u: 'ea', w: 24, e: 1, vat: 20, img: 'salaam_cola_c.png' },
+  { id: 'fruitcans', c: 'drinks', n: 'Salaam Yemonade', d: 'Cans', p: 12.00, u: 'ea', w: 24, e: 1, vat: 20, img: 'salaam_yem_c.png' },
+  { id: 'salaammango', c: 'drinks', n: 'Salaam Mango', d: 'Cans', p: 11.00, u: 'ea', w: 24, e: 1, vat: 20, img: 'salaam_yem_c.png' },
+  { id: 'water', c: 'drinks', n: 'Saka Water 500ml', d: '24 pack', p: 3.99, u: 'ea', w: 24, vat: 0, img: '' },
+  { id: 'saka15', c: 'drinks', n: 'Saka Water 1.5l', d: '6 pack', p: 2.99, u: 'ea', w: 6, vat: 0, img: '' },
+  { id: 'avant', c: 'drinks', n: 'Avant Water', d: 'Pack', p: 4.50, u: 'ea', w: 24, e: 1, vat: 0, img: '' },
+  { id: 'deepio', c: 'clean', n: 'Deepio', d: 'Degreaser', p: 18.50, u: 'ea', w: 1, e: 1, vat: 20, img: '' },
+  { id: 'bluerolls', c: 'clean', n: 'Blue Rolls', d: 'Pack', p: 7.00, u: 'ea', w: 6, e: 1, vat: 20, img: '' },
+  { id: 'rice', c: 'misc', n: 'Nasons Basmati Rice', d: 'Sack', p: 31.99, u: 'kg', w: 20, e: 1, vat: 0, img: 't_rice_c.png' },
+  { id: 'oil', c: 'misc', n: 'KTC Vegetable Oil', d: 'Drum', p: 27.00, u: 'l', w: 20, e: 1, vat: 0, img: '' }
 ];
+/* Old demo ids that features or saved baskets may still use → nearest real product. */
+NFT.compat = { thigh: 'minifillet', drums: 'nuggets', chops: 'seekh', mutton: 'seekh', mince: 'cseekh', smash: 'cheeseburgers', burgerbox: 'fc0', bags: 'serviettes', hotwings: 'wings' };
+/* This week's special (example offer: confirm with Nasons). Sites see their group's own special. */
+NFT.special = { id: 'fourway', price: 38.50, title: '4 way cut 1.2', text: 'Example offer for the demo: confirm the real weekly special with Nasons. Same van as your usual order, so there’s no extra delivery.' };
+NFT.specialSite = { id: 'periwings', price: 26.50, title: 'Pepe’s flat wings', text: 'Pepe’s marinated flat wings, skin on, 10kg. Example group offer for the demo.' };
+NFT.products.forEach(function (p) { if (p.id === NFT.special.id) p.special = NFT.special.price; });
 
 /* List price before the account's Gold tier discount (for the price list). */
 NFT.listUplift = 1.06;
-/* Price changes since last week (positive = up). */
+/* Price changes since last week (positive = up). Example movements for the demo. */
 NFT.priceMoves = { wings: 1.20, breast: -1.50, fries: 0.40, doner: -2.00, cans: 0.30 };
 
 /* Last Friday's order (also the default standing order). */
 NFT.lastFriday = { breast: 4, wings: 3, eightway: 2, fries: 6, perihot: 2, box: 1 };
-NFT.usualRank = ['breast', 'fries', 'wings', 'eightway', 'perihot', 'box', 'buns', 'cans', 'periwings', 'garlicmayo', 'cheese', 'dippots'];
+NFT.usualRank = ['breast', 'fries', 'wings', 'eightway', 'perihot', 'box', 'buns', 'cans', 'fourway', 'garlicmayo', 'cheese', 'dippots'];
 
 /* "Goes with" suggestions on add. */
-NFT.goesWith = { breast: 'buns', wings: 'perihot', eightway: 'lemonherb', fries: 'box', whole: 'marinadexh', smash: 'cheese', doner: 'garlicmayo', minifillet: 'breading', burgers: 'buns' };
+NFT.goesWith = { breast: 'buns', wings: 'perihot', eightway: 'lemonherb', fries: 'box', whole: 'marinadexh', fourway: 'marinadexh', cheeseburgers: 'cheese', doner: 'garlicmayo', minifillet: 'breading', burgers: 'buns', seekh: 'wraps', nuggets: 'dippots' };
 
 /* Backup offers when an item is short. */
-NFT.backups = { wings: ['drums', 'periwings'], breast: ['thigh', 'perifillet'], fries: [], eightway: ['fourway'] };
+NFT.backups = { wings: ['nuggets', 'minifillet'], breast: ['fil200', 'fil140'], fries: ['surecrisp', 'lw99'], eightway: ['fourway', 'whole'] };
 
 NFT.subRules = [
   { id: 'alt', n: 'Send an alternative' },
@@ -93,15 +143,15 @@ NFT.dishes = [
   { id: 'wings6', n: '6 wings + chips', price: 6.49, lines: [
     { p: 'wings', q: 300, l: 'Wings (6 pieces)' }, { p: 'fries', q: 200, l: 'Chips' }, { p: 'perihot', q: 20, l: 'Peri-peri sauce' }, { p: 'box', q: 1, l: 'Box' }, { p: 'dippots', q: 1, l: 'Dip pot' } ] },
   { id: 'burgermeal', n: 'Chicken burger meal', price: 7.99, lines: [
-    { p: 'breast', q: 200, l: 'Breast fillet' }, { p: 'buns', q: 1, l: 'Brioche bun' }, { p: 'cheese', q: 1, l: 'Cheese slice' }, { p: 'fries', q: 150, l: 'Chips' }, { p: 'cans', q: 1, l: 'Can of drink' }, { p: 'burgerbox', q: 1, l: 'Burger box' } ] },
+    { p: 'breast', q: 200, l: 'Breast fillet' }, { p: 'buns', q: 1, l: '4.5" bun' }, { p: 'cheese', q: 1, l: 'Cheese slice' }, { p: 'fries', q: 150, l: 'Chips' }, { p: 'cans', q: 1, l: 'Can of drink' }, { p: 'fc0', q: 1, l: 'FC0 box' } ] },
   { id: 'halfperi', n: '½ peri chicken', price: 8.49, lines: [
-    { p: 'whole', q: 700, l: 'Half bird' }, { p: 'marinadexh', q: 30, l: 'Marinade' }, { p: 'perihot', q: 30, l: 'Basting sauce' }, { p: 'box', q: 1, l: 'Box' } ] },
+    { p: 'whole', q: 700, l: '2 quarters (½ bird)' }, { p: 'marinadexh', q: 30, l: 'Marinade' }, { p: 'perihot', q: 30, l: 'Basting sauce' }, { p: 'box', q: 1, l: 'Box' } ] },
   { id: 'wrap', n: 'Peri chicken wrap', price: 6.29, lines: [
-    { p: 'thigh', q: 120, l: 'Boneless thigh' }, { p: 'wraps', q: 1, l: '12" wrap' }, { p: 'perimild', q: 15, l: 'Sauce' }, { p: 'box', q: 1, l: 'Box' } ] },
-  { id: 'smashburger', n: 'Double smash burger', price: 7.49, lines: [
-    { p: 'smash', q: 2, l: 'Smash patties' }, { p: 'buns', q: 1, l: 'Brioche bun' }, { p: 'cheese', q: 2, l: 'Cheese slices' }, { p: 'burgerbox', q: 1, l: 'Burger box' } ] },
+    { p: 'minifillet', q: 120, l: 'Chicken strips' }, { p: 'wraps', q: 1, l: '12" wrap' }, { p: 'perimild', q: 15, l: 'Sauce' }, { p: 'box', q: 1, l: 'Box' } ] },
+  { id: 'smashburger', n: 'Double cheeseburger', price: 6.49, lines: [
+    { p: 'cheeseburgers', q: 2, l: '2oz cheese burgers' }, { p: 'buns', q: 1, l: '4.5" bun' }, { p: 'cheese', q: 2, l: 'Cheese slices' }, { p: 'fc0', q: 1, l: 'FC0 box' } ] },
   { id: 'donerbox', n: 'Doner box', price: 7.99, lines: [
-    { p: 'doner', q: 180, l: 'Doner meat' }, { p: 'fries', q: 150, l: 'Chips' }, { p: 'garlicmayo', q: 30, l: 'Garlic mayo' }, { p: 'box', q: 1, l: 'Box' } ] }
+    { p: 'doner', q: 180, l: 'Doner meat' }, { p: 'fries', q: 150, l: 'Chips' }, { p: 'garlicmayo', q: 30, l: 'Mayo' }, { p: 'box', q: 1, l: 'Box' } ] }
 ];
 NFT.channels = [
   { id: 'counter', n: 'Counter / own app', pct: 0, fixed: 0 },
@@ -112,13 +162,13 @@ NFT.channels = [
 
 /* Out-of-hours locker bays (demo stock). */
 NFT.locker = [
-  { bay: 'C1', t: 'chilled', p: 'breast', n: 'Chicken breast fillets', size: '5kg pack', price: 31.50, left: 3 },
-  { bay: 'C2', t: 'chilled', p: 'wings', n: 'Fresh chicken wings', size: '5kg pack', price: 18.90, left: 2 },
-  { bay: 'C3', t: 'chilled', p: 'eightway', n: '8-way cut chicken', size: '5 birds', price: 22.50, left: 4 },
-  { bay: 'F1', t: 'frozen', p: 'fries', n: 'McCain 9/16 fries', size: '2 × 2.5kg', price: 10.90, left: 6 },
-  { bay: 'F2', t: 'frozen', p: 'doner', n: 'Lamb doner cone', size: '15kg cone', price: 71.00, left: 1 },
-  { bay: 'A1', t: 'ambient', p: 'perihot', n: 'Peri-peri sauce, hot', size: '2.2L tub', price: 9.20, left: 5 },
-  { bay: 'A2', t: 'ambient', p: 'box', n: 'Crispy chicken boxes', size: '100 boxes', price: 9.80, left: 0 }
+  { bay: 'C1', t: 'chilled', p: 'breast', n: 'Chicken Breast', size: '5kg pack', price: 28.50, left: 3 },
+  { bay: 'C2', t: 'chilled', p: 'wings', n: 'Ceekays Hotwings', size: 'Half case', price: 18.50, left: 2 },
+  { bay: 'C3', t: 'chilled', p: 'eightway', n: '8 Way Cut 1.8', size: '5 birds', price: 24.50, left: 4 },
+  { bay: 'F1', t: 'frozen', p: 'fries', n: 'McCain 3/8', size: 'Half case', price: 7.90, left: 6 },
+  { bay: 'F2', t: 'frozen', p: 'doner', n: 'Fakir Doner 10kg', size: '10kg cone', price: 34.50, left: 1 },
+  { bay: 'A1', t: 'ambient', p: 'perihot', n: 'AJ Hot Peri Sauce', size: '1 tub', price: 8.95, left: 5 },
+  { bay: 'A2', t: 'ambient', p: 'box', n: 'FC1 Box', size: '100 boxes', price: 8.90, left: 0 }
 ];
 
 /* Kitchen guides per cut. */
@@ -127,8 +177,6 @@ NFT.cuts = [
   { id: 'wings', n: 'Wings', store: '0–4°C', life: '2–3 days chilled · 6 months frozen', prep: 'Joint into drum and flat, dry well, marinate 4–24h.', cook: 'Grill 18–22 min turning, or fry 10–12 min at 170°C', core: '75°C core', portion: '6 pieces ≈ 300g' },
   { id: 'eightway', n: '8-way cut', store: '0–4°C', life: '2–3 days chilled', prep: 'Score thighs and drums to the bone for even cooking.', cook: 'Pressure fry 10–12 min, or open fry 14–16 min at 165°C', core: '75°C core', portion: '2 or 3 pieces per meal' },
   { id: 'whole', n: 'Whole bird (peri)', store: '0–4°C', life: '3 days chilled', prep: 'Spatchcock, score, marinate overnight.', cook: 'Steam-oven 25 min, finish on the grill 8–10 min', core: '75°C in the thigh', portion: '½ bird ≈ 700g raw' },
-  { id: 'thigh', n: 'Boneless thigh', store: '0–4°C', life: '3 days chilled', prep: 'Flatten to an even 1.5cm, marinate 2–12h.', cook: 'Grill 5–6 min a side', core: '75°C core', portion: '120g per wrap' },
-  { id: 'smash', n: 'Smash patties', store: '0–4°C (fresh) · −18°C (frozen)', life: '2 days chilled once opened', prep: 'Keep fridge-cold until the second they hit the plate.', cook: 'Smash on 230°C plate, 90 sec, flip, cheese, 45 sec', core: '70°C for 2 min (or 75°C)', portion: '2 × 90g per double' },
   { id: 'doner', n: 'Doner cone', store: '−18°C frozen · 0–5°C once thawed', life: 'Cook within 24h of starting the cone', prep: 'Thaw in the fridge 12h, never at room temperature.', cook: 'Shave only the cooked outside; check each batch', core: '75°C on the shaved meat', portion: '150–180g per box' }
 ];
 
@@ -161,18 +209,18 @@ NFT.walkthroughs = [
    DEMO: confirm every line with Nasons before launch. Halal wording is left empty on purpose:
    the assistant hands halal questions to a person until Nasons confirms the certifier wording. */
 NFT.allergens = {
-  breading: ['wheat (gluten)', 'celery', 'mustard'], hotwings: ['wheat (gluten)', 'celery'], nuggets: ['wheat (gluten)'],
+  breading: ['wheat (gluten)', 'celery', 'mustard'], nuggets: ['wheat (gluten)'],
   buns: ['wheat (gluten)', 'milk', 'egg', 'soya'], wraps: ['wheat (gluten)'], cheese: ['milk'],
   garlicmayo: ['egg', 'mustard'], perihot: [], perimild: [], lemonherb: [], mangolime: [], extrahot: [],
-  marinadelh: ['mustard'], marinadexh: ['mustard'], periwings: ['mustard'], perifillet: ['mustard'], smash: [], burgers: ['sulphites'], doner: ['wheat (gluten)', 'soya', 'milk'], seekh: []
+  marinadelh: ['mustard'], marinadexh: ['mustard'], burgers: ['sulphites'], doner: ['wheat (gluten)', 'soya', 'milk'], seekh: []
 };
 /* Out of stock this week (notify me when back). */
-NFT.oos = { chops: 'Back Monday' };
+NFT.oos = { pizzacheese: 'Back Monday (example)' };
 /* Bundles built from what sells together. */
 NFT.bundles = [
   { id: 'starter', n: 'Takeaway starter kit', s: 'For a new or relaunching shop', items: { breast: 2, wings: 2, fries: 4, perihot: 2, box: 1, dippots: 1 } },
   { id: 'friday', n: 'Friday peak pack', s: 'Top-up for the busiest night', items: { wings: 2, eightway: 1, fries: 3, cans: 1 } },
-  { id: 'smashnight', n: 'Smash burger night', s: 'Patties, buns, cheese, boxes', items: { smash: 2, buns: 2, cheese: 1, burgerbox: 1 } }
+  { id: 'smashnight', n: 'Burger night', s: 'Cheese burgers, buns, slices, boxes', items: { cheeseburgers: 2, buns: 2, cheese: 1, fc0: 1 } }
 ];
 /* Order history for the draft-order prediction (last 6 Fridays, cases). */
 NFT.history = [
@@ -197,17 +245,18 @@ NFT.group = {
   ],
   /* Brand spec: what sites may order. s: 'ok' allowed, 'lock' must use (core spec, no swaps), 'off' not allowed. band = HQ-agreed price per case. */
   spec: {
-    breast: { s: 'lock', band: 56.00 }, wings: { s: 'lock', band: 33.50 }, eightway: { s: 'lock', band: 39.80 }, periwings: { s: 'ok', band: 36.50 },
-    perifillet: { s: 'ok', band: 62.00 }, thigh: { s: 'ok', band: 50.50 }, drums: { s: 'ok', band: 23.80 }, minifillet: { s: 'ok', band: 30.50 },
-    fries: { s: 'lock', band: 19.20 }, perihot: { s: 'lock', band: 8.10 }, perimild: { s: 'lock', band: 8.10 }, lemonherb: { s: 'lock', band: 8.10 },
-    extrahot: { s: 'ok', band: 8.60 }, mangolime: { s: 'ok', band: 8.30 }, marinadexh: { s: 'lock', band: 11.40 }, marinadelh: { s: 'ok', band: 11.40 },
-    box: { s: 'lock', band: 21.00 }, burgerbox: { s: 'ok', band: 17.00 }, dippots: { s: 'ok', band: 16.20 }, bags: { s: 'ok', band: 13.80 },
-    buns: { s: 'ok', band: 14.00 }, wraps: { s: 'ok', band: 15.80 }, cheese: { s: 'ok', band: 13.00 }, garlicmayo: { s: 'ok', band: 10.90 },
-    cans: { s: 'ok', band: 13.20 }, salaamcola: { s: 'ok', band: 6.30 }, water: { s: 'ok', band: 4.10 }, whole: { s: 'ok', band: 32.00 }
+    periwings: { s: 'lock', band: 27.00 }, perifillet: { s: 'lock', band: 61.00 }, pinner: { s: 'lock', band: 60.50 }, pwhole: { s: 'lock', band: 43.00 },
+    breast: { s: 'ok', band: 50.50 }, eightway: { s: 'ok', band: 43.00 }, fourway: { s: 'ok', band: 40.00 }, whole: { s: 'ok', band: 40.00 }, minifillet: { s: 'ok', band: 57.50 },
+    fries: { s: 'lock', band: 13.20 }, perihot: { s: 'lock', band: 8.00 }, perimild: { s: 'lock', band: 8.00 }, lemonherb: { s: 'lock', band: 8.50 },
+    extrahot: { s: 'ok', band: 8.50 }, mangolime: { s: 'ok', band: 10.20 }, perisalt: { s: 'ok', band: 12.20 }, marinadexh: { s: 'ok', band: 18.00 }, marinadelh: { s: 'ok', band: 22.00 },
+    box: { s: 'lock', band: 18.00 }, fc0: { s: 'ok', band: 17.00 }, fc3: { s: 'ok', band: 19.00 }, dippots: { s: 'ok', band: 29.20 }, satco8: { s: 'ok', band: 24.40 }, serviettes: { s: 'ok', band: 20.50 },
+    buns: { s: 'ok', band: 10.70 }, wraps: { s: 'ok', band: 21.00 }, cheese: { s: 'ok', band: 8.30 }, garlicmayo: { s: 'ok', band: 21.00 },
+    cans: { s: 'ok', band: 13.20 }, dietcoke: { s: 'ok', band: 11.20 }, salaamcola: { s: 'ok', band: 11.70 }, salaamcans: { s: 'ok', band: 11.70 }, water: { s: 'ok', band: 3.90 },
+    nuggets: { s: 'ok', band: 26.80 }, wings: { s: 'ok', band: 31.20 }, deepio: { s: 'ok', band: 18.00 }, bluerolls: { s: 'ok', band: 6.80 }, oil: { s: 'ok', band: 26.50 }
   },
   approvals: [
     { id: 'A-118', site: 'burypark', who: 'Sana', when: 'Today 11:42', total: 812.40, lines: { breast: 6, wings: 6, fries: 8, box: 2 }, why: 'Over £600' },
-    { id: 'A-117', site: 'dunstable2', who: 'Bilal K', when: 'Today 09:15', total: 96.00, lines: { smash: 2, cheese: 1, buns: 2 }, why: 'Off-list items: smash patties', offList: ['smash'] }
+    { id: 'A-117', site: 'dunstable2', who: 'Bilal K', when: 'Today 09:15', total: 96.00, lines: { cheeseburgers: 2, cheese: 1, buns: 2 }, why: 'Off-list items: 2oz cheese burgers', offList: ['cheeseburgers'] }
   ],
   staff: [
     { n: 'Faisal', role: 'Owner', site: 'All sites' }, { n: 'Hamza', role: 'Manager', site: 'Dunstable Road' }, { n: 'Sana', role: 'Manager', site: 'Bury Park' },
@@ -216,10 +265,10 @@ NFT.group = {
   ],
   /* Group-wide deals (HQ-funded or volume tiers across all sites) */
   offers: [
-    { id: 'o1', n: 'Wings week', d: 'HQ funds £2 off every case of wings at all sites, 5–11 Jan', items: ['wings', 'periwings'], off: 2, on: true },
+    { id: 'o1', n: 'Wings week', d: 'HQ funds £2 off every case of Pepe’s flat wings at all sites, 5–11 Jan', items: ['periwings'], off: 2, on: true },
     { id: 'o2', n: 'Group volume tier', d: '200+ cases of breast a month across the group: £1.20 off a case for every site', items: ['breast'], tier: 200, off: 1.2, progress: 164, on: true },
     { id: 'o4', n: 'Volume rebate (shown openly)', d: '1.5% back on group spend, shared with every site pro rata by spend. £1,842.60 so far this year.', on: true },
-    { id: 'o3', n: 'New site launch pack', d: 'Opening stock for a new site at HQ prices, first delivery free', pack: { breast: 4, wings: 4, eightway: 3, fries: 8, perihot: 3, perimild: 2, lemonherb: 2, marinadexh: 2, box: 3, dippots: 2 }, on: true }
+    { id: 'o3', n: 'New site launch pack', d: 'Opening stock for a new site at HQ prices, first delivery free', pack: { pwhole: 4, periwings: 4, perifillet: 3, fries: 8, perihot: 3, perimild: 2, lemonherb: 2, marinadexh: 2, box: 3, dippots: 2 }, on: true }
   ],
   joinCodes: [ { code: 'PEPES-7Q4K', uses: 'Multi-use, HQ approves each request', exp: 'Expires in 14 days', used: 2 } ],
   deputy: 'Zara (area manager)',
