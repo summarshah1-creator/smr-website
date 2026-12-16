@@ -1,0 +1,20 @@
+[
+ {
+  "name": "pain-empty-chiller",
+  "aspect": "4:5",
+  "prompt": "Photorealistic documentary photo, 35mm, natural available light, believable UK takeaway setting in Luton, real people, no text overlays, no logos, no watermarks. Friday night in a busy peri-peri chicken takeaway kitchen. A stressed British Pakistani owner in a black apron stands in front of an open, almost empty commercial chiller, holding his phone to his ear, looking worried. Order tickets pile up on the rail behind him, staff busy at the grill, warm kitchen light. The feeling: the delivery never came.",
+  "size": "1K"
+ },
+ {
+  "name": "pain-shutters",
+  "aspect": "4:5",
+  "prompt": "Photorealistic documentary photo, 35mm, natural available light, believable UK takeaway setting in Luton, real people, no text overlays, no logos, no watermarks. Late afternoon in winter. A takeaway owner in a hoodie and apron stands outside a generic meat wholesaler's warehouse whose grey roller shutters are already pulled down, an unbranded small sign on the shutter, empty car park, he looks at his watch, frustrated. Cold blue light, wet tarmac.",
+  "size": "1K"
+ },
+ {
+  "name": "pain-chewy",
+  "aspect": "4:5",
+  "prompt": "Photorealistic documentary photo, 35mm, natural available light, believable UK takeaway setting in Luton, real people, no text overlays, no logos, no watermarks. Close-up on a stainless steel takeaway prep counter: a row of raw chicken breast fillets of very different sizes and thicknesses, some thin, some very thick and uneven, next to a digital scale and a chef's knife, a chef's gloved hand holding one thick fillet up. Clinical, honest, slightly moody light.",
+  "size": "1K"
+ }
+]
