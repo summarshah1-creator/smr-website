@@ -1,10 +1,59 @@
 [
- {"name": "a11-carry", "count": 2, "aspect": "16:9", "size": "2K", "refs": ["refs/carry-ref.png", "refs/drop-ref.png"], "prompt": "(done in v1)"},
- {"name": "a11-drop", "count": 2, "aspect": "16:9", "size": "2K", "refs": ["refs/drop-ref.png"], "prompt": "(done in v1)"},
- {"name": "v2-carry-purple", "count": 1, "aspect": "16:9", "size": "2K",
-  "refs": ["refs/case-back-purple.jpg", "refs/case-purple.jpg", "refs/carry-ref.png"],
-  "prompt": "Photorealistic studio product photo, 16:9. The product is EXACTLY the purple kids' tablet case shown in the first two reference images (same shape, handle, stand and details), copy it faithfully. Use the third reference image ONLY for pose, crop, lighting and style, not for the product. Side view of a small girl (about 6) walking left to right on a plain seamless soft pale sage-mint backdrop, cropped from chest to feet so her face is not shown. She wears a long, loose, plain soft grey abaya with long sleeves down to her ankles and small white children's trainers; only her small soft hand shows. She carries the purple case by its top handle at her side, back of the case facing the camera. The small white oval badge on the back of the case must be left completely blank plain white, with no letters. No pen, no stylus, no cord or tether, no straps. Soft even studio light, gentle floor shadow. No text, no logos, no brand marks anywhere."},
- {"name": "v2-drop-green", "count": 1, "aspect": "16:9", "size": "2K",
-  "refs": ["refs/drop-angle-green.png", "refs/case-back-green.jpg", "refs/drop-ref.png"],
-  "prompt": "Photorealistic lifestyle product photo, 16:9. The product is EXACTLY the green kids' tablet case shown in the first two reference images (same shape, handle, stand and details), copy it faithfully, at exactly the same angle and tilt as the first reference image, balanced on its bottom corner as if bouncing on a soft light rug, with slight motion blur. Use the third reference image ONLY for scene, camera height and style, not for the product. Bright modern family living room behind, softly out of focus: light grey sofa with cushions, low wooden shelf with a plant, sheer curtains, warm window daylight. The small white oval badge on the back of the case must be left completely blank plain white, with no letters. No pen, no stylus, no cord or tether, no straps, no people. Leave clean empty space in the top right. No text, no logos, no brand marks anywhere."}
+ {
+  "name": "a11-carry",
+  "count": 2,
+  "aspect": "16:9",
+  "size": "2K",
+  "refs": [
+   "refs/carry-ref.png",
+   "refs/drop-ref.png"
+  ],
+  "prompt": "(done in v1)"
+ },
+ {
+  "name": "a11-drop",
+  "count": 2,
+  "aspect": "16:9",
+  "size": "2K",
+  "refs": [
+   "refs/drop-ref.png"
+  ],
+  "prompt": "(done in v1)"
+ },
+ {
+  "name": "v2-carry-purple",
+  "count": 1,
+  "aspect": "16:9",
+  "size": "2K",
+  "refs": [
+   "refs/case-back-purple.jpg",
+   "refs/case-purple.jpg",
+   "refs/carry-ref.png"
+  ],
+  "prompt": "Photorealistic studio product photo, 16:9. The product is EXACTLY the purple kids' tablet case shown in the first two reference images (same shape, handle, stand and details), copy it faithfully. Use the third reference image ONLY for pose, crop, lighting and style, not for the product. Side view of a small girl (about 6) walking left to right on a plain seamless soft pale sage-mint backdrop, cropped from chest to feet so her face is not shown. She wears a long, loose, plain soft grey abaya with long sleeves down to her ankles and small white children's trainers; only her small soft hand shows. She carries the purple case by its top handle at her side, back of the case facing the camera. The small white oval badge on the back of the case must be left completely blank plain white, with no letters. No pen, no stylus, no cord or tether, no straps. Soft even studio light, gentle floor shadow. No text, no logos, no brand marks anywhere."
+ },
+ {
+  "name": "v2-drop-green",
+  "count": 1,
+  "aspect": "16:9",
+  "size": "2K",
+  "refs": [
+   "refs/drop-angle-green.png",
+   "refs/case-back-green.jpg",
+   "refs/drop-ref.png"
+  ],
+  "prompt": "Photorealistic lifestyle product photo, 16:9. The product is EXACTLY the green kids' tablet case shown in the first two reference images (same shape, handle, stand and details), copy it faithfully, at exactly the same angle and tilt as the first reference image, balanced on its bottom corner as if bouncing on a soft light rug, with slight motion blur. Use the third reference image ONLY for scene, camera height and style, not for the product. Bright modern family living room behind, softly out of focus: light grey sofa with cushions, low wooden shelf with a plant, sheer curtains, warm window daylight. The small white oval badge on the back of the case must be left completely blank plain white, with no letters. No pen, no stylus, no cord or tether, no straps, no people. Leave clean empty space in the top right. No text, no logos, no brand marks anywhere."
+ },
+ {
+  "name": "v3-drop-green",
+  "count": 1,
+  "aspect": "16:9",
+  "size": "2K",
+  "refs": [
+   "refs/case-back-green.jpg",
+   "refs/case-green.jpg",
+   "refs/drop-ref.png"
+  ],
+  "prompt": "Real photograph, not a 3D render: a photorealistic lifestyle product photo, 16:9, shot on a real camera with natural textures. The product is EXACTLY the green foam kids' tablet case shown in the first two reference images (same shape, handle, stand and details, same matte textured EVA foam surface), copied faithfully. Use the third reference image ONLY for scene, camera angle and style, not for the product. The back of the case faces the camera; the case is tilted about 40 degrees, caught mid-bounce on one bottom corner on a soft light rug, with slight motion blur and natural contact shadow. Bright modern family living room behind, softly out of focus: light grey sofa with cushions, low wooden shelf with a plant, sheer curtains, warm window daylight. The small white oval badge on the back of the case must be left completely blank plain white, with no letters. No pen, no stylus, no cord or tether, no straps, no people. Leave clean empty space in the top right. No text, no logos, no brand marks anywhere."
+ }
 ]
