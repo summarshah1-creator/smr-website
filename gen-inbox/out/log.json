@@ -1,0 +1,72 @@
+{
+ "logo-01-modern-badge": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-01-modern-badge.png",
+   "text": []
+  }
+ ],
+ "logo-02-heritage-seal": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-02-heritage-seal.png",
+   "text": []
+  }
+ ],
+ "logo-03-butcher-stamp": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-03-butcher-stamp.png",
+   "text": []
+  }
+ ],
+ "logo-04-monogram": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-04-monogram.png",
+   "text": []
+  }
+ ],
+ "logo-05-line-crest": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-05-line-crest.png",
+   "text": []
+  }
+ ],
+ "logo-06-sunrise-fields": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-06-sunrise-fields.png",
+   "text": []
+  }
+ ],
+ "logo-07-wordmark": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-07-wordmark.png",
+   "text": []
+  }
+ ],
+ "logo-08-trade-crest": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-08-trade-crest.png",
+   "text": []
+  }
+ ],
+ "logo-09-shop-sign": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-09-shop-sign.png",
+   "text": []
+  }
+ ],
+ "logo-10-geometric-icon": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "logo-10-geometric-icon.png",
+   "text": []
+  }
+ ]
+}
