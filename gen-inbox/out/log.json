@@ -36,5 +36,12 @@
    "file": "v2-drop-green.png",
    "text": []
   }
+ ],
+ "v3-drop-green": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "v3-drop-green.png",
+   "text": []
+  }
  ]
 }
