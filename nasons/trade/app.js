@@ -10,6 +10,7 @@
   Object.keys(NFT.compat || {}).forEach(function (k) { if (!P[k] && P[NFT.compat[k]]) P[k] = P[NFT.compat[k]]; });
   function grpOk(p) { return !p.grp || MODE() !== 'single'; }
   var IMG = '../shared/img/';
+  function imgSrc(f) { return /^https?:/.test(f || '') ? f : IMG + f; }
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -115,7 +116,7 @@
     bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'
   };
   function ico(k, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[k] || ICO.meat) + '</svg>'; }
-  function thumb(p) { return '<span class="thumb">' + (p.img ? '<img src="' + IMG + p.img + '" alt="" loading="lazy" decoding="async">' : ico('meat')) + '</span>'; }
+  function thumb(p) { return '<span class="thumb">' + (p.img ? '<img src="' + imgSrc(p.img) + '" alt="" loading="lazy" decoding="async">' : ico('meat')) + '</span>'; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- navigation ---------- */
@@ -203,7 +204,7 @@
   function toast(msg, opt) {
     opt = opt || {};
     var t = document.createElement('div'); t.className = 'toast';
-    if (opt.img) { var im = document.createElement('img'); im.src = IMG + opt.img; im.alt = ''; t.appendChild(im); }
+    if (opt.img) { var im = document.createElement('img'); im.src = imgSrc(opt.img); im.alt = ''; t.appendChild(im); }
     var s = document.createElement('span'); s.style.flex = '1'; s.textContent = msg; t.appendChild(s);
     if (opt.undo) { var b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = function () { opt.undo(); kill(); }; t.appendChild(b); }
     $('#toasts').appendChild(t);
@@ -294,7 +295,7 @@
       '</div>' +
       '<div class="cols"><div class="main">' +
         welcomeCard() + (isSite() ? siteBits() : '') + remindCard() + statusCard() + (t.n ? '' : draftCard()) +
-        (function () { var SP = isFr() ? NFT.specialSite : NFT.special, sp = P[SP.id]; if (!sp || (isSite() && !allowed(SP.id))) return ''; return '<div class="card special"><img src="' + IMG + sp.img + '" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="pill dark">Trade special · this week</div><div class="h">' + esc(SP.title) + ' ' + money(SP.price) + '</div>' +
+        (function () { var SP = isFr() ? NFT.specialSite : NFT.special, sp = P[SP.id]; if (!sp || (isSite() && !allowed(SP.id))) return ''; return '<div class="card special"><img src="' + imgSrc(sp.img) + '" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="pill dark">Trade special · this week</div><div class="h">' + esc(SP.title) + ' ' + money(SP.price) + '</div>' +
           more(esc(sp.n) + ' · ' + esc(sp.d) + ', down from ' + money(sp.p) + '. ' + SP.text, 'sp') +
           '<div><button class="btn" style="margin-top:10px" data-act="add" data-p="' + SP.id + '">Add a case</button></div></div></div>'; })() +
         '<div class="card"><div class="chead"><div class="ctitle h">Heads up</div></div><div class="alerts">' +
@@ -340,7 +341,7 @@
     while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
     return e + (a.length - i) + (b.length - j) <= 1;
   }
-  var ALIASES = { breast: 'fillet seena brest', fil200: 'fillet seena', fil140: 'fillet seena', wings: 'pankh wingz hot wings', minifillet: 'strips tenders mini', fries: 'chips aloo mccain mc cain', surecrisp: 'chips mccain', lw99: 'chips fries', rice: 'chawal basmati', box: 'packaging chicken box', fc0: 'packaging box', fc3: 'packaging box', doner: 'donner donar kebab cone', doner7: 'donner kebab', doner12: 'donner kebab', doner14: 'donner kebab', doner18: 'donner kebab', seekh: 'seek sheekh sheek kabab kebab', cseekh: 'seek sheekh sheek kabab kebab', cans: 'coke cola drink', garlicmayo: 'mayo mayonnaise', cheese: 'slices', perihot: 'peri piri sauce', oil: 'tel cooking', dippots: 'dip pots cups', pola: 'polo burger' };
+  var ALIASES = { breast: 'fillet seena brest', fil200: 'fillet seena', fil140: 'fillet seena', wings: 'pankh wingz hot wings', minifillet: 'strips tenders mini', fries: 'chips aloo mccain mc cain', surecrisp: 'chips mccain', lw99: 'chips fries', rice: 'chawal basmati', box: 'packaging chicken box', fc0: 'packaging box', fc3: 'packaging box', doner: 'donner donar kebab cone', doner7: 'donner kebab', doner12: 'donner kebab', doner14: 'donner kebab', doner18: 'donner kebab', seekh: 'seek sheekh sheek kabab kebab', cseekh: 'seek sheekh sheek kabab kebab', cans: 'coke cola drink', garlicmayo: 'mayo mayonnaise', cheese: 'slices', perihot: 'peri piri sauce', oil: 'tel cooking', dippots: 'dip pots cups', pola: 'polo burger', lcurry: 'gosht curry karahi salan bone in lamb', lboti: 'boti boneless diced lamb tikka', lshoulder: 'shoulder raan', lleg: 'leg raan', lchops: 'chops champ chaamp', lmince: 'qeema keema kima mince', mcurry: 'mutton gosht desi' };
   function drawList() {
     var el = $('#olist'); if (!el) return;
     var uhit = [];
@@ -604,7 +605,7 @@
 
   /* ---------- clicks ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-q],[data-fav],[data-act],[data-walk],[data-kc],[data-bay],[data-inv],[data-addp],[data-sq],[data-pay],[data-chip],[data-addall],[data-notify],[data-askq],[data-bundle],[data-star],[data-pref],[data-mode],[data-req],[data-apv],[data-specs],[data-bill],[data-rpt]');
+    var t = e.target.closest('[data-q],[data-fav],[data-act],[data-walk],[data-kc],[data-bay],[data-inv],[data-addp],[data-sq],[data-pay],[data-chip],[data-addall],[data-notify],[data-askq],[data-bundle],[data-star],[data-pref],.prof[data-mode],[data-req],[data-apv],[data-specs],[data-bill],[data-rpt]');
     if (!t) return;
     if (t.dataset.q) { var id = t.dataset.q, d = +t.dataset.d, was = S.cart[id] || 0; setQty(id, was + d); if (!was && d > 0) afterAdd(id); return; }
     if (t.dataset.fav) { S.favs[t.dataset.fav] = S.favs[t.dataset.fav] ? 0 : 1; save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', !!S.favs[t.dataset.fav]); return; }
@@ -775,7 +776,7 @@
   (function () {
     var hd = $('#ai header'), x = $('#ai .x');
     var tools = document.createElement('div'); tools.className = 'aitools';
-    tools.innerHTML = '<label class="sr" for="aiLang">Reply language</label><select id="aiLang" class="ailang"><option value="auto">Auto</option><option value="en-GB">English</option><option value="ur-PK">اردو Urdu</option><option value="ur-Latn">Roman Urdu</option><option value="pa-PK">پنجابی Punjabi</option><option value="bn-BD">বাংলা Bengali</option><option value="ar">العربية Arabic</option><option value="so">Soomaali</option><option value="ps">پښتو Pashto</option><option value="pl-PL">Polski</option><option value="ro-RO">Română</option></select>' +
+    tools.innerHTML = '<label class="sr" for="aiLang">Reply language</label><select id="aiLang" class="ailang"><option value="auto">Auto</option><option value="en-GB">English</option><option value="ur-PK">اردو Urdu</option><option value="ur-Latn">Roman Urdu</option><option value="pa-PK">پنجابی Punjabi</option><option value="bn-BD">বাংলা Bengali</option><option value="ar">العربية Arabic</option><option value="so">Soomaali</option><option value="ps">پښتو Pashto</option><option value="pl-PL">Polski</option><option value="ro-RO">Română</option><option value="tr">Türkçe</option><option value="fa">فارسی Farsi/Dari</option><option value="gu">ગુજરાતી Gujarati</option><option value="hi">हिन्दी Hindi</option><option value="pa-IN">ਪੰਜਾਬੀ Punjabi (India)</option><option value="syl">Sylheti</option><option value="pot">Pothwari</option><option value="ta">தமிழ் Tamil</option><option value="it">Italiano</option><option value="lt">Lietuvių</option><option value="pt">Português</option><option value="fr">Français</option><option value="es">Español</option></select>' +
       '<button type="button" class="aib" data-act="voiceMode" aria-pressed="false" aria-label="Read replies aloud" title="Read replies aloud">' + ico('spk') + '</button>' +
       '<button type="button" class="aib human" data-act="human" aria-label="Talk to a person" title="Talk to a person">' + ico('person') + '<span>Person</span></button>';
     hd.insertBefore(tools, x);
@@ -807,7 +808,7 @@
 
   function greet() {
     var nd = nextDelivery();
-    botMsg('Hi ' + A.short + ' 👋 Ask me anything: stock, prices, the van, invoices. Type how you like, in English, Urdu or Roman Urdu, typos are fine. Order by **8pm** for **' + nd.day + ' ' + A.slot + '**.', { auto: false });
+    botMsg('Hi ' + A.short + ' 👋 Ask me anything: stock, prices, the van, invoices. Type or speak in any language, typos are fine. Order by **8pm** for **' + nd.day + ' ' + A.slot + '**.', { auto: false });
     quick();
   }
   function quick() {
@@ -859,7 +860,7 @@
       var id = typeof x === 'string' ? x : x.p, q = typeof x === 'string' ? 1 : x.q, p = P[id]; if (!p) return;
       var c = document.createElement('div'); c.className = 'aicard';
       var th = document.createElement('div'); th.className = 'aiimg';
-      if (p.img) { var im = document.createElement('img'); im.src = IMG + p.img; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; th.appendChild(im); } else th.innerHTML = ico('meat');
+      if (p.img) { var im = document.createElement('img'); im.src = imgSrc(p.img); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; th.appendChild(im); } else th.innerHTML = ico('meat');
       c.appendChild(th);
       var n = document.createElement('b'); n.textContent = p.n; c.appendChild(n);
       var dd = document.createElement('span'); dd.className = 'aid'; dd.textContent = p.d; c.appendChild(dd);
@@ -911,11 +912,34 @@
   }
 
   var HIST = [];
+
+  /* Advice questions ("what meat for lamb curry?", "best cut for biryani") are never answered by keyword matching:
+     they go to the live AI, or to this small butcher's guide when the AI is off. */
+  function isAdvice(t) {
+    return /\b(what|which|best|good for|recommend|suggest|should i|for (a |my |our )?(curry|biryani|karahi|nihari|roast|bbq|grill|stew|kebab|tikka|pulao|haleem|menu)|how (much|many)\b.*\bfor\b|kya (lun|loon|lena)|kaunsa|konsa)\b/i.test(t) && !/\b(\d+)\s*(x|×|cases?|kg|boxes?)\b/i.test(t);
+  }
+  var DISH = [
+    { re: /lamb|gosht|mutton/i, dish: /curry|karahi|salan|stew|gosht/i, ids: ['lcurry', 'lboti', 'mcurry'], say: 'For a **lamb curry**, go **bone-in curry cut** (shoulder & leg): the bone gives the gravy its body and it stays juicy after a long cook. Want it quicker and neater on the plate? **Boneless leg (boti)**. For a deeper, desi taste, **mutton curry cut**, cooked low and slow. Rough guide: **4–5kg** of bone-in serves about **20 portions**.' },
+    { re: /lamb|gosht|mutton/i, dish: /biryani|pulao|pilau/i, ids: ['lcurry', 'lboti'], say: 'For **lamb biryani**, most kitchens use **bone-in curry cut** for flavour, or **boneless boti** if customers don’t want bones. Allow about **200g raw per portion**.' },
+    { re: /lamb|gosht|mutton|.*/i, dish: /nihari|slow|roast|raan/i, ids: ['lshoulder', 'lleg', 'mcurry'], say: 'For **nihari or slow roasts**, use **lamb shoulder** (more fat, falls apart after 3–4 hours) or **leg** for cleaner slices. **Mutton** gives the classic nihari flavour.' },
+    { re: /.*/i, dish: /seekh|kebab|kabab|kofta/i, ids: ['lmince', 'seekh', 'cseekh'], say: 'For fresh **seekh kebabs**, use **lamb mince (qeema), about 20% fat** so they stay juicy on the grill. Short on time? Our **frozen seekh kebabs** come **50 in a box**.' },
+    { re: /.*/i, dish: /chops|grill|tandoori|bbq/i, ids: ['lchops', 'eightway', 'periwings'], say: 'For the grill: **lamb chops** marinate well overnight, and for chicken the **8 way cut** and **Pepe’s style flat wings** cook evenly.' },
+    { re: /chicken|murgh|murgi/i, dish: /curry|karahi|salan|biryani/i, ids: ['eightway', 'fourway', 'breast'], say: 'For **chicken curry or karahi**, the **8 way cut** (on the bone) gives the best flavour; **breast** if you want boneless pieces. Biryani: **8 way cut** cooks evenly with the rice.' }
+  ];
+  function adviceAnswer(t) {
+    for (var i = 0; i < DISH.length; i++) { var d = DISH[i]; if (d.dish.test(t) && d.re.test(t)) { var ids = d.ids.filter(function (id) { return P[id] && grpOk(P[id]); }); return { text: d.say + (ids.some(function (id) { return P[id].e && P[id].c === 'lamb'; }) ? '\nLamb prices are **guide prices**: Imran confirms them with your order.' : ''), cards: ids, chips: [{ l: 'Talk to Imran', a: 'human' }] }; } }
+    return null;
+  }
   function send(text) {
     meMsg(text); HIST.push({ role: 'user', text: text });
     var loc = null, ex = null;
     try { ex = demoExtra(text); } catch (e) {}
     if (!ex) { try { loc = localUnderstand(text); } catch (e) {} }
+    var adv = isAdvice(text);
+    // Live AI answers everything except screen actions (ex) and plain order lines like "3 cases breast"
+    var simple = loc && !loc.needsAI && ((loc.adds && loc.adds.length) || (loc.cards && loc.cards.length)) && /\d/.test(text) && text.trim().split(/\s+/).length <= 8 && !adv;
+    if (AI.live && !ex && !simple) return liveAsk();
+    if (adv) { var la = adviceAnswer(text); if (la) { ex = la; loc = null; } }
     var answer = ex || (loc && !loc.needsAI ? loc : null);
     if (answer) {   // answered free on the phone: no AI call
       AI.busy = true; var ty = typing();
@@ -994,6 +1018,7 @@
     if (!c) return;
     var row = btn.parentNode; if (row) $$('button', row).forEach(function (b) { b.disabled = true; }); btn.classList.add('on');
     switch (c.a) {
+      case 'human': handover(); break;
       case 'add': tagChat(c.p); addQty(c.p, c.q || 1); botMsg('✅ **' + (c.q || 1) + ' × ' + P[c.p].n + '** on ' + nextDelivery().day + '’s order. Order total now **' + money(totals().ex) + '**.', { auto: false }); if (route === 'order') render(); break;
       case 'swap': snap(); var q = S.cart[c.from] || 1; S.cart[c.from] = Math.max(0, q - 1); if (!S.cart[c.from]) delete S.cart[c.from]; S.cart[c.to] = (S.cart[c.to] || 0) + 1; save(); bar(); botMsg('Swapped **1 case** to **' + P[c.to].n + '**, same van.', { cards: [c.to], auto: false }); break;
       case 'undo': undoCart(); botMsg('Undone. Your order is back to **' + money(totals().ex) + '**.', { auto: false }); break;
@@ -1030,7 +1055,7 @@
   }
   function welcomeCard() {
     if (S.seenOnb) return '';
-    return '<div class="card welcome"><div class="row" style="justify-content:space-between;gap:10px"><div class="lab m">Welcome to your trade portal</div><button class="x" data-act="welcomeOff" aria-label="Hide">×</button></div><ul class="wl"><li>' + ico('repeat') + '<span><b>Your usual, one tap.</b> Change anything until 8pm the night before.</span></li><li>' + ico('calc') + '<span><b>Know your margins</b> with the price calculator.</span></li><li>' + ico('wa') + '<span><b>Ask, don’t ring.</b> The assistant answers in English, Urdu or Roman Urdu.</span></li></ul><button class="btn full" style="margin-top:10px" data-act="welcomeOff">Got it</button></div>';
+    return '<div class="card welcome"><div class="row" style="justify-content:space-between;gap:10px"><div class="lab m">Welcome to your trade portal</div><button class="x" data-act="welcomeOff" aria-label="Hide">×</button></div><ul class="wl"><li>' + ico('repeat') + '<span><b>Your usual, one tap.</b> Change anything until 8pm the night before.</span></li><li>' + ico('calc') + '<span><b>Know your margins</b> with the price calculator.</span></li><li>' + ico('wa') + '<span><b>Ask, don’t ring.</b> The assistant answers in any language: Urdu, Bengali, Punjabi, Arabic, Polish and more.</span></li></ul><button class="btn full" style="margin-top:10px" data-act="welcomeOff">Got it</button></div>';
   }
   function predictDraft() {
     var H = NFT.history, ids = {}, out = {}, notes = [];
@@ -1186,7 +1211,7 @@
 
   /* ---------- shared understanding layer (typos, Roman Urdu, Urdu, Bengali…) ---------- */
   var U = null;
-  var UMAP = { 'whole-chicken': 'whole', breast: 'breast', thigh: 'minifillet', wings: 'wings', drums: 'nuggets', 'lamb-chops': 'seekh', mutton: 'seekh', seekh: 'seekh', 'beef-mince': 'burgers', burgers: 'burgers', 'peri-wings': 'periwings', 'peri-butterfly': 'perifillet', fries: 'fries', nuggets: 'nuggets', 'hot-wings': 'wings', 'rice-5': 'rice', cola: 'cans', breading: 'breading', doner: 'doner', sauces: 'perihot' };
+  var UMAP = { 'whole-chicken': 'whole', breast: 'breast', thigh: 'minifillet', wings: 'wings', drums: 'nuggets', 'lamb-chops': 'lchops', mutton: 'mcurry', 'lamb-leg': 'lboti', 'lamb-boti': 'lboti', 'lamb-mince': 'lmince', seekh: 'seekh', 'beef-mince': 'burgers', burgers: 'burgers', 'peri-wings': 'periwings', 'peri-butterfly': 'perifillet', fries: 'fries', nuggets: 'nuggets', 'hot-wings': 'wings', 'rice-5': 'rice', cola: 'cans', breading: 'breading', doner: 'doner', sauces: 'perihot' };
   if (window.NasUnderstand && window.fetch) fetch('../shared/understand/lexicon.json').then(function (r) { return r.json(); }).then(function (lex) { U = NasUnderstand.create(lex); if (route === 'order' && OF.q) drawList(); }).catch(function () {});
   function uIds(list) { var out = []; (list || []).forEach(function (x) { var id = UMAP[x.id] || (P[x.id] ? x.id : null); if (id && out.indexOf(id) < 0) out.push(id); }); return out; }
   function localUnderstand(text) {
@@ -1371,7 +1396,7 @@
     var steps = [
       ['repeat', 'Your usual, one tap', 'Last Friday’s order is ready to go again. Change anything until 8pm the night before.'],
       ['calc', 'Know your margins', 'The price calculator shows cost per kilo and per portion, and what each dish makes after app commission.'],
-      ['wa', 'Ask, don’t ring', 'The assistant answers stock, prices and the van in English, Urdu or Roman Urdu. Imran is one tap away.']
+      ['wa', 'Ask, don’t ring', 'The assistant answers stock, prices and the van in any language. Imran is one tap away.']
     ];
     var s = steps[i];
     sheet('<div class="onb"><div class="ill">' + ico(s[0]) + '</div><div class="h st">' + s[1] + '</div><p class="sl">' + s[2] + '</p><div class="dots">' + steps.map(function (_, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="btns">' +
