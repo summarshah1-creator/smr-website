@@ -3,7 +3,7 @@
    Uses the owner's Claude key through demo-lib/ai.php (key saved in SMR Admin → Proofs ⚙, shared monthly cap).
    The key never reaches the browser. The system prompt is kept here (persona-<mode>.md beside this file if present),
    so the endpoint can't be used as a general free AI. Limits: 40 messages/hour per visitor, own Nasons cap per month.
-   ?a=ping (GET) = is the AI set up (spends nothing). ?a=chat (POST JSON {mode, messages:[{role,text}], context}). */
+   ?a=ping (GET) = is the AI set up (spends nothing). ?a=chat (POST JSON {mode, messages:[{role,text}], context, images?:[one data: URL ≤1600px JPEG of a shopping list]}). */
 define('SMR_DEMO', 1);
 require dirname(__DIR__) . '/demo-lib/bootstrap.php';
 security_headers(false);
@@ -55,7 +55,15 @@ if ($a === 'chat') {
 
     $before = ai_spent();
     try {
-        $text = ai_call([['type' => 'text', 'text' => "Conversation so far:\n" . $talk . "\nWrite Nasons' next reply."]], 700, $system);
+        $content = [];
+        foreach (array_slice((array) ($in['images'] ?? []), 0, 1) as $img) {   // photo of a shopping list (one per message)
+            if (!is_string($img) || strlen($img) > 2500000 || !preg_match('#^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$#', $img, $m)) continue;
+            $content[] = ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $m[1], 'data' => $m[2]]];
+        }
+        $ask = $content ? "The customer sent a photo of a shopping list. Read every line (handwriting, any language, typos), match each item to the catalogue, "
+            . "say which you matched and ask about any you couldn't read or don't stock. End with ADD lines for the matches.\n" : '';
+        $content[] = ['type' => 'text', 'text' => $ask . "Conversation so far:\n" . $talk . "\nWrite Nasons' next reply."];
+        $text = ai_call($content, 900, $system);
         ai_kv_set('nasons-spent-' . date('Y-m'), (string) (nas_spent() + max(0, ai_spent() - $before)));
         json_out(['text' => $text]);
     } catch (Throwable $e) { json_out(['error' => 'unavailable', 'msg' => $e->getMessage()], 503); }
