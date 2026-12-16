@@ -1,0 +1,75 @@
+/* Chat extras + small additions on top of app.css */
+html.nast body{font-family:Nast,Arc,system-ui,sans-serif;line-height:1.9}
+html.nast .h{font-family:Nast,BS,sans-serif;font-weight:700;text-transform:none;line-height:1.55;letter-spacing:0}
+html.nast .hero{font-size:clamp(2rem,9vw,3rem)}html.nast .h1{font-size:clamp(1.8rem,7.5vw,2.4rem)}
+html.nast .eyebrow{font-family:Nast,Mono,sans-serif;letter-spacing:0;text-transform:none;font-size:.82rem}
+.ic{display:inline-flex}.ic svg{width:20px;height:20px}
+.tbtn .flag{width:24px;height:18px}
+.chatw[hidden]{display:flex!important;visibility:hidden}
+.chatw.on{visibility:visible}
+.ailab{display:inline-block;vertical-align:2px;margin-inline-start:6px;font-family:Mono;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;background:var(--pink);color:var(--ink);padding:3px 6px;border-radius:6px}
+.chatlang{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff;flex:none;align-items:center}
+.chatlang::-webkit-scrollbar{display:none}
+.lchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:0 10px;min-height:34px;font-size:.82rem;font-weight:700;white-space:nowrap;background:#fff;font-family:Arc,Scr,Nast,sans-serif}
+.lchip img{width:18px;height:13px;border-radius:2px;object-fit:cover}
+.lchip.on{border-color:var(--g);background:#F1F6EF}
+.lmore{font-family:Mono;font-size:.62rem;color:var(--mut);white-space:nowrap;padding:0 6px}
+.mrow{display:flex;flex-direction:column;gap:6px;max-width:100%}
+.mrow.me{align-items:flex-end}.mrow.bot{align-items:flex-start}
+.msg b{font-weight:800}
+.msg.me b{color:#fff}
+.msg.bot b{color:var(--g)}
+.mimg{padding:4px!important;max-width:160px!important;border-radius:14px}
+.ccards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 14px);padding:2px 14px 4px 0;scroll-snap-type:x mandatory}
+.ccards::-webkit-scrollbar{display:none}
+.ccard{flex:0 0 150px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:3px;animation:rise .4s var(--ease) both;min-height:200px}
+.ccard .cpim{height:84px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px}
+.ccard .cpim img{max-height:80px;max-width:100%;object-fit:contain}
+.ccard .cpim svg{height:80px;width:100%}
+.ccard>b{font-size:.84rem;line-height:1.2}
+.ccard small{font-size:.72rem;color:var(--mut);line-height:1.25}
+.ccard .plus{width:40px;height:40px}
+.plus.done{background:var(--red)}
+.addall{width:auto!important;margin-top:6px}
+.dish{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;animation:rise .4s var(--ease) both}
+.dish .dimg{height:120px;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid var(--line)}
+.dish .dimg img{max-height:112px;object-fit:contain}
+.dish .dimg svg{height:110px}
+.dish .db{padding:12px}
+.dish ul{list-style:none;margin-top:8px;display:grid;gap:4px}
+.dish li{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.ocard{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;animation:rise .4s var(--ease) both}
+.ocard .prog i{background:var(--p2)}.ocard .prog i::after{background:var(--g)}
+.ocard .grid3{grid-template-columns:repeat(3,1fr)}
+.ocard .grid3 .chip{padding:0 6px;font-size:.78rem;min-height:40px}
+.ocard .tkt{display:grid;gap:8px;margin-top:8px}
+.btn.wa{background:#25D366;color:#073B1A;width:100%}
+.qr2.inl{padding:0;flex-wrap:wrap}
+.qr2 .chip.human{border-color:var(--red);color:var(--red)}
+.chatf{align-items:center}
+.chatf .camb{width:auto;height:48px;border-radius:24px;background:#fff;color:var(--g);border:1.5px solid var(--line);padding:0 12px;gap:6px;font-size:.78rem;font-weight:800}
+.chatf .camb svg{width:20px;height:20px}
+.chatf .camt{display:none}
+@media (min-width:420px){.chatf .camt{display:inline}}
+.chatnote{font-size:.66rem;color:var(--mut);text-align:center;padding:0 12px calc(6px + var(--safe-b));background:var(--paper)}
+.chatf{padding-bottom:4px}
+/* home extras */
+.usual{display:flex;gap:12px;align-items:center}
+.usual .thumbs{display:flex}.usual .thumbs .thumb{width:46px;height:46px;margin-inline-end:-10px;border-radius:23px}
+.usual .thumbs .thumb img{max-width:36px;max-height:36px}.usual .thumbs .thumb svg{width:40px;height:30px}
+.infostrip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.infostrip div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.82rem}
+.infostrip b{display:block;font-size:.92rem}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media (min-width:960px){.chatw[hidden]{display:flex!important}}
+.tipb{display:flex;align-items:center;gap:6px;margin-top:12px;background:#fff;border:1.5px dashed var(--g);border-radius:14px;padding:4px 4px 4px 14px;font-size:.9rem}
+.tipb .x,.li .x,.card .x{width:44px;height:44px;border-radius:12px;color:var(--mut);display:flex;align-items:center;justify-content:center;flex:none}
+@media print{.top,.tabs,.fab,#act,#view{display:none!important}.sheet{position:static;transform:none;box-shadow:none;max-height:none}.scrim{display:none}}
+.chatf .micb{width:48px;height:48px;border-radius:24px;background:#fff!important;color:var(--g)!important;border:1.5px solid var(--line);flex:none}
+.chatf .micb.rec{background:var(--red)!important;color:#fff!important;border-color:var(--red);animation:pulse 1.2s infinite}
+#talkB[aria-pressed=true]{background:var(--paper);color:var(--g)}
+.chath .tbtn+.tbtn{margin-inline-start:6px}
+.usual{flex-wrap:wrap}
+.usual .grow{min-width:150px}
+@media (max-width:520px){.usual>.btn{width:100%;margin-top:4px}}
+@media (min-width:960px){.chatf .camt{display:none}}

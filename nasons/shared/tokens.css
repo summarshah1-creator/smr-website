@@ -1,0 +1,13 @@
+/* Nasons platform design tokens — shared by retail and trade. Owned by Claude (main). */
+@font-face{font-family:BS;src:url(fonts/big-shoulders-display-latin-900-normal.woff2);font-weight:900;font-display:swap}
+@font-face{font-family:BS;src:url(fonts/big-shoulders-display-latin-800-normal.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:Arc;src:url(fonts/archivo-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Arc;src:url(fonts/archivo-latin-700-normal.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Arc;src:url(fonts/archivo-latin-800-normal.woff2);font-weight:800;font-display:swap}
+:root{--paper:#F2EDE3;--p2:#E8E1D3;--ink:#141414;--mut:#6B665C;--red:#D23A1E;--g:#0B3F1C;--g2:#14592A;--pink:#F4B9A9;--line:#D9D1C1;--white:#fff;
+--r-sm:10px;--r:14px;--r-lg:16px;--ease:cubic-bezier(.2,.8,.2,1)}
+.h{font-family:BS,sans-serif;font-weight:900;text-transform:uppercase;line-height:.9}
+.m{font-family:Mono,monospace;font-weight:500;text-transform:uppercase;letter-spacing:.12em}
+body{font-family:Arc,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}

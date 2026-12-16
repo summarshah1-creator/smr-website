@@ -1,0 +1,1104 @@
+/* Nasons Farm Fresh · retail app (demo). Vanilla JS, hash router, no build step.
+   Every price comes from data.js (DEMO PRICES). User text is never put into innerHTML;
+   only our own SVG strings from ill.js are. */
+(function () {
+  'use strict';
+  const NF = window.NF, NFI = window.NFI;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+
+  /* ---------- tiny DOM builder ---------- */
+  function h(tag, a, ...kids) {
+    const el = document.createElement(tag);
+    if (a) for (const k in a) {
+      const v = a[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'html') el.innerHTML = v;          // only for our own SVG strings
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'style') el.style.cssText = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat(9)) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return el;
+  }
+  const svg = (s, cls) => h('span', { class: cls || 'ic', html: s, 'aria-hidden': 'true' });
+  const IC = {
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10M4 10v9h16v-9M4 10h16M9 19v-5h6v5"/></svg>',
+    cook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1 1-1.5 1-3M12 7c0-1 1-1.5 1-3M16 7c0-1 1-1.5 1-3"/></svg>',
+    offers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+    orders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    basket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    stamp: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c2 0 3.5 1.6 3.5 3.6 0 1.6-1 2.6-1.6 3.9h4.6c1 0 1.5.6 1.5 1.5V14H4v-2c0-.9.5-1.5 1.5-1.5h4.6C9.5 9.2 8.5 8.2 8.5 6.6 8.5 4.6 10 3 12 3zM4 16h16v2.5H4z"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
+  };
+
+  /* ---------- state ---------- */
+  const KEY = 'nf_r';
+  const DEF = () => ({ lang: 'en', dial: '', mode: 'collect', basket: [], orders: [], stamps: 2, user: null, a11y: { fs: 1, hc: false, dys: false, simple: false, rm: false }, ram: false, subst: 'similar', marFlav: '', reward: '', chat: [], pc: '', prefs: {}, notify: [], remind: { basket: true, stock: true, offers: false }, rescueSeen: 0, chatAt: 0,
+    orders: [{ n: 4171, demo: true, at: Date.now() - 6 * 864e5, mode: 'collect', day: 'Last Thu', slot: '17:00', name: 'Aisha', code: 'NF-7Q2K', pay: 'apple', stamp: true, total: 26.45,
+      lines: [{ id: 'whole-chicken', qty: 2, o: { size: '1.3', cut: 'curry', skin: 'off', piece: 'small', split: 1 } }, { id: 'lamb-boti', qty: 1, o: { w: 1, trim: 'trim', piece: 'medium', split: 1 } }, { id: 'naan', qty: 2, o: {} }] }] });
+  let S;
+  try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF(); }
+  S.a11y = Object.assign(DEF().a11y, S.a11y || {}); S.prefs = S.prefs || {}; S.notify = S.notify || []; S.remind = Object.assign(DEF().remind, S.remind || {});
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  /* ---------- languages ---------- */
+  // Muslim communities first, then the other big Luton languages (2021 census). ready = file in i18n/.
+  const LANGS = [
+    { c: 'en', n: 'English', e: 'English', f: 'gb', g: 1 },
+    { c: 'ur', n: 'اردو', e: 'Urdu', f: 'pk', rtl: 1, nast: 1, g: 1 },
+    { c: 'pot', n: 'پوٹھواری', e: 'Pothwari (Pahari)', f: 'pk', rtl: 1, nast: 1, g: 1 },
+    { c: 'bn', n: 'বাংলা', e: 'Bengali', f: 'bd', g: 1 },
+    { c: 'syl', n: 'সিলটি', e: 'Sylheti', f: 'bd', g: 1 },
+    { c: 'pa-PK', n: 'پنجابی', e: 'Punjabi (Pakistan)', f: 'pk', rtl: 1, nast: 1, g: 1 },
+    { c: 'ar', n: 'العربية', e: 'Arabic', f: 'sa', rtl: 1, g: 1, dial: [['lev', 'شامي', 'Levantine', 'lb'], ['egy', 'مصري', 'Egyptian', 'eg'], ['gulf', 'خليجي', 'Gulf', 'sa'], ['mag', 'مغاربي', 'Maghrebi (Darija)', 'ma']] },
+    { c: 'so', n: 'Soomaali', e: 'Somali', f: 'so', g: 1 },
+    { c: 'ps', n: 'پښتو', e: 'Pashto', f: 'af', rtl: 1, g: 1 },
+    { c: 'fa', n: 'فارسی / دری', e: 'Farsi / Dari', f: 'ir', rtl: 1, g: 1, note: 'ax.dari' },
+    { c: 'tr', n: 'Türkçe', e: 'Turkish', f: 'tr', g: 1 },
+    { c: 'ku', n: 'Kurdî', e: 'Kurdish', f: '', g: 1 },
+    { c: 'sd', n: 'سنڌي', e: 'Sindhi', f: 'pk', rtl: 1, g: 1 },
+    { c: 'sq', n: 'Shqip', e: 'Albanian', f: 'al', g: 1 },
+    { c: 'pl', n: 'Polski', e: 'Polish', f: 'pl', g: 2 },
+    { c: 'ro', n: 'Română', e: 'Romanian', f: 'ro', g: 2 },
+    { c: 'gu', n: 'ગુજરાતી', e: 'Gujarati', f: 'in', g: 2 },
+    { c: 'pa-IN', n: 'ਪੰਜਾਬੀ', e: 'Punjabi (India)', f: 'in', g: 2 },
+    { c: 'ta', n: 'தமிழ்', e: 'Tamil', f: 'in', g: 2 },
+    { c: 'it', n: 'Italiano', e: 'Italian', f: 'it', g: 2 },
+    { c: 'lt', n: 'Lietuvių', e: 'Lithuanian', f: 'lt', g: 2 },
+    { c: 'hi', n: 'हिन्दी', e: 'Hindi', f: 'in', g: 2 },
+    { c: 'te', n: 'తెలుగు', e: 'Telugu', f: 'in', g: 2 },
+    { c: 'pt', n: 'Português', e: 'Portuguese', f: 'pt', g: 2 },
+    { c: 'fr', n: 'Français', e: 'French', f: 'fr', g: 2 },
+    { c: 'es', n: 'Español', e: 'Spanish', f: 'es', g: 2 }
+  ];
+  const LG = (c) => LANGS.find((l) => l.c === c) || LANGS[0];
+  const DICT = { en: {} };
+  function T(k, v) {
+    let s = (DICT[S.lang] && DICT[S.lang][k]) || DICT.en[k] || k;
+    if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);
+    return s;
+  }
+  const nm = (o, f) => { f = f || 'en'; const l = S.lang; if (o[l + (f === 'en' ? '' : f)]) return o[l + (f === 'en' ? '' : f)]; if (l === 'ur' && f === 'en' && o.ur) return o.ur; return o[f]; };
+  const N = (o) => (S.lang === 'ur' && o.ur) ? o.ur : o.en;
+  async function loadLang(c) {
+    if (DICT[c] && Object.keys(DICT[c]).length) return true;
+    try { const r = await fetch('i18n/' + c + '.json', { cache: 'no-cache' }); if (!r.ok) return false; DICT[c] = await r.json(); return true; } catch (e) { return false; }
+  }
+  function applyLang() {
+    const L = LG(S.lang);
+    document.documentElement.lang = S.lang === 'en' ? 'en-GB' : S.lang;
+    document.documentElement.dir = L.rtl ? 'rtl' : 'ltr';
+    document.documentElement.classList.toggle('nast', !!L.nast);
+    $$('[data-t]').forEach((el) => { el.textContent = T(el.dataset.t); });
+    const lb = $('#langBtn'); lb.textContent = '';
+    lb.append(flagEl(L)); lb.setAttribute('aria-label', T('a11y.access') + ' · ' + L.e);
+  }
+  function flagEl(L, cls) {
+    return L.f ? h('img', { class: cls || 'flag', src: 'flags/' + L.f + '.svg', alt: '', width: 28, height: 21 }) : svg(IC.globe, 'globe');
+  }
+
+  /* ---------- money & products ---------- */
+  const money = (x) => '£' + (Math.round(x * 100) / 100).toFixed(2);
+  const P = (id) => NF.PRODUCTS.find((p) => p.id === id);
+  const kgTxt = (w) => (w < 1 ? (w * 1000) + 'g' : (+w.toFixed(2)) + 'kg');
+  function defOpts(p) {
+    const o = {};
+    if (p.sizesEach) o.size = p.sizesEach[Math.min(1, p.sizesEach.length - 1)].k;
+    if (p.id === 'rice-5') o.size = '5';
+    if (p.cuts && p.cuts.length) o.cut = p.cuts[0];
+    if (p.unit === 'kg') o.w = p.weights ? (p.weights.includes(1) ? 1 : p.weights[0]) : 1;
+    if (p.skin) o.skin = 'off';
+    if (p.piece) o.piece = 'medium';
+    if (p.trim) o.trim = 'trim';
+    if (p.grade) o.grade = 'std';
+    if (p.thick) o.thick = 'std';
+    if (p.split) o.split = 1;
+    return o;
+  }
+  function unitPrice(p, o) {
+    o = o || defOpts(p);
+    let base = p.price;
+    if (p.sizesEach) { const s = p.sizesEach.find((x) => x.k === o.size) || p.sizesEach[0]; base = s.price; }
+    const cut = o.cut && NF.CUTS[o.cut]; const ex = (cut && cut.extra) || 0;
+    if (p.unit === 'kg') {
+      let per = base + ex + ((o.trim && NF.TRIMS[o.trim].extra) || 0) + ((o.grade && NF.GRADES[o.grade].extra) || 0);
+      return per * (o.w || 1);
+    }
+    return base + ex;
+  }
+  const lineTotal = (l) => unitPrice(P(l.id), l.o) * l.qty;
+  function priceLabel(p) {
+    if (p.unit === 'kg') return { p: money(p.price), u: T('gen.perkg') };
+    if (p.sizesEach) return { p: T('gen.from') + ' ' + money(Math.min(...p.sizesEach.map((s) => s.price))), u: '' };
+    if (p.unit === 'each') return { p: money(p.price), u: T('gen.each') };
+    return { p: money(p.price), u: p.packOf ? T('gen.packOf', { n: p.packOf }) : '' };
+  }
+  function describe(p, o) {
+    const b = [];
+    if (o.size && p.sizesEach) { const s = p.sizesEach.find((x) => x.k === o.size); if (s) b.push(s.en); }
+    if (o.cut) { const c = (p.cutLabels && p.cutLabels[o.cut]) || NF.CUTS[o.cut]; b.push(N(c)); }
+    if (p.unit === 'kg' && o.w) b.push(kgTxt(o.w));
+    if (o.skin) b.push(T('skin.' + o.skin));
+    if (o.piece) b.push(N(NF.SIZES[o.piece]) + ' ' + T('p.piece').toLowerCase());
+    if (o.trim && o.trim !== 'trim') b.push(N(NF.TRIMS[o.trim]));
+    if (o.grade && o.grade !== 'std') b.push(N(NF.GRADES[o.grade]));
+    if (o.thick && o.thick !== 'std') b.push(T('thick.' + o.thick));
+    if (o.split > 1) b.push(T('split.n', { n: o.split }));
+    return b.join(' · ');
+  }
+  function pimg(p, big) {
+    if (p.img && !p.noPhoto) {
+      const im = h('img', { src: 'img/' + p.img + '.webp', alt: '', loading: big ? 'eager' : 'lazy', decoding: 'async', class: 'imgfade' });
+      im.addEventListener('load', () => im.classList.add('ld')); if (im.complete) im.classList.add('ld');
+      return im;
+    }
+    const f = NFI.ILL[p.ill] || NFI.ILL.cubes;
+    const s = h('span', { html: f(p.illCol, p.illTxt), 'aria-hidden': 'true', style: 'display:contents' });
+    if (big) { const el = s.querySelector('svg'); if (el) el.classList.add('ill'); }
+    return s;
+  }
+
+  /* ---------- basket ---------- */
+  const keyOf = (id, o) => id + '|' + JSON.stringify(o || {});
+  const prefOpts = (p) => Object.assign(defOpts(p), S.prefs[p.id] || {});
+  function addLine(id, qty, o, opts) {
+    const p = P(id); if (!p) return;
+    o = Object.assign(defOpts(p), o || {});
+    const k = keyOf(id, o);
+    if (p.cuts && p.cuts.length || p.unit === 'kg') { const pr = Object.assign({}, o); delete pr.note; S.prefs[id] = pr; }
+    if (opts && opts.chat) S.chatAt = Date.now();
+    const ex = S.basket.find((l) => l.key === k);
+    if (ex) ex.qty += qty || 1; else S.basket.push({ key: k, id, qty: qty || 1, o });
+    save(); badge(true);
+    if (!(opts && opts.quiet)) toast(T('gen.added') + ' · ' + N(p), () => { const l = S.basket.find((x) => x.key === k); if (l) { l.qty -= qty || 1; if (l.qty <= 0) S.basket = S.basket.filter((x) => x !== l); save(); badge(); rerender(); } });
+  }
+  const count = () => S.basket.reduce((a, l) => a + l.qty, 0);
+  const subtotal = () => S.basket.reduce((a, l) => a + lineTotal(l), 0);
+  function bundleSaving() {
+    let s = 0; const hit = [];
+    for (const b of NF.BUNDLES) if (b.items.every(([id]) => S.basket.some((l) => l.id === id))) { s += b.save; hit.push(b); }
+    return { s, hit };
+  }
+  function totals() {
+    const sub = subtotal(), bs = bundleSaving().s;
+    const del = S.mode === 'delivery' && sub > 0 ? (sub >= NF.SHOP.freeDeliveryOver ? 0 : NF.SHOP.deliveryFee) : 0;
+    const rew = S.reward === 'off10' ? Math.min(10, sub) : 0;
+    return { sub, bs, del, rew, total: Math.max(0, sub - bs - rew + del) };
+  }
+  function badge(bump) {
+    const n = count();
+    $$('.cnt').forEach((b) => { b.textContent = n; b.hidden = !n; if (bump && n) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } });
+    const d = $('#dBadge'); d.textContent = n; d.hidden = !n; if (bump && n) { d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump'); }
+  }
+  function fly(fromEl, p) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || S.a11y.rm || !fromEl) return;
+    const target = innerWidth >= 960 ? $('#dBasket') : $('.tabs a[data-r="basket"]');
+    if (!target) return;
+    const a = fromEl.getBoundingClientRect(), b = target.getBoundingClientRect();
+    const f = h('div', { class: 'flyer' }, pimg(p));
+    f.style.left = (a.left + a.width / 2 - 32) + 'px'; f.style.top = (a.top + a.height / 2 - 32) + 'px';
+    document.body.append(f);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    f.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 80}px) scale(.8)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: .2 }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => f.remove();
+  }
+
+  /* ---------- fuzzy matching (typos, Roman Urdu, scripts) ---------- */
+  const fold = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/(.)\1{2,}/g, '$1$1').trim();
+  const KB = 'qwertyuiop|asdfghjkl|zxcvbnm'.split('|');
+  const near = (a, b) => { for (let r = 0; r < 3; r++) { const i = KB[r].indexOf(a); if (i < 0) continue; for (let r2 = Math.max(0, r - 1); r2 <= Math.min(2, r + 1); r2++) { const j = KB[r2].indexOf(b); if (j >= 0 && Math.abs(i - j) <= 1) return true; } } return false; };
+  function dist(a, b) { // Damerau-Levenshtein, neighbouring keys cost less
+    const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    const d = [...Array(m + 1)].map((_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : (near(a[i - 1], b[j - 1]) ? .6 : 1);
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + .5);
+    }
+    return d[m][n];
+  }
+  let VOCAB = null;
+  function vocab() {
+    if (VOCAB) return VOCAB;
+    VOCAB = new Map();
+    const add = (w, id) => { w = fold(w); if (w.length < 2) return; if (!VOCAB.has(w)) VOCAB.set(w, new Set()); VOCAB.get(w).add(id); };
+    for (const p of NF.PRODUCTS) {
+      (p.en + ' ' + (p.tags || '') + ' ' + p.cat + ' ' + (p.ur || '')).split(/[\s,&()/0-9.×%]+/).forEach((w) => add(w, p.id));
+    }
+    return VOCAB;
+  }
+  // returns [{p, score}] sorted; meant = corrected query if typos were fixed
+  function findProducts(q) {
+    const U = window.NasU; // shared understanding layer (typos, Roman Urdu, Banglish, Arabizi, scripts)
+    if (U) { try { const r = U.search(q); const list = (r.results || []).map((x) => ({ p: P(x.id), score: x.score })).filter((x) => x.p); if (list.length) return { list, meant: (r.corrections || []).map((c) => c.to || c.word || '').filter(Boolean).join(' ') }; } catch (e) {} }
+    const V = vocab(); const words = fold(q).split(/[\s,]+/).filter((w) => w.length > 1 && !/^(the|and|for|of|a|please|plz|pls|mujhe|chahiye|hai|ka|ki|ke|kitna|kitne|price|how|much)$/.test(w));
+    const sc = new Map(); const fixed = [];
+    for (let w of words) {
+      w = NF.SEARCH_SYNONYMS[w] || w;
+      let best = null, bd = 9;
+      for (const [k, ids] of V) {
+        let d = k === w ? 0 : (k.startsWith(w) && w.length >= 3 ? .3 : dist(w, k));
+        const tol = w.length <= 3 ? .6 : w.length <= 5 ? 1.2 : 2.1;
+        if (d <= tol && d < bd) { bd = d; best = [k, ids]; }
+        if (d <= tol) for (const id of ids) sc.set(id, (sc.get(id) || 0) + (1 - d / 3));
+      }
+      if (best) fixed.push(best[0]); else fixed.push(w);
+    }
+    const list = [...sc].map(([id, s]) => ({ p: P(id), score: s })).sort((a, b) => b.score - a.score);
+    const meant = fixed.join(' ') !== words.join(' ') ? fixed.join(' ') : '';
+    return { list, meant };
+  }
+  function findRecipe(q) {
+    const f = fold(q); let best = null, bd = 9;
+    for (const r of NF.RECIPES) for (const k of r.keys.split(' ')) for (const w of f.split(/\s+/)) {
+      const d = w === k ? 0 : dist(w, k); const tol = k.length <= 5 ? 1 : 2.2;
+      if (d <= tol && d < bd) { bd = d; best = r; }
+    }
+    return best ? { r: best, sure: bd < 1.01 } : null;
+  }
+  const peopleIn = (q) => { const m = String(q).match(/(\d{1,3})/); return m ? Math.max(1, Math.min(200, +m[1])) : 0; };
+
+  /* recipe → basket lines, scaled */
+  function scaleRecipe(r, n) {
+    const f = n / r.serves;
+    return r.items.map(([id, amt, opt]) => {
+      const p = P(id); if (!p) return null;
+      const o = Object.assign(defOpts(p), typeof opt === 'object' ? opt : {});
+      let qty = 1;
+      if (p.unit === 'kg') { o.w = Math.max(.5, Math.ceil(amt * f * 2) / 2); if (p.weights && !p.weights.includes(o.w)) { /* keep custom */ } }
+      else if (p.id === 'rice-5') { qty = 1; o.size = n > 16 ? '20' : n > 8 ? '10' : '5'; }
+      else qty = Math.max(1, Math.ceil(amt * f - .2));
+      if (typeof opt === 'number') { if (p.unit === 'kg') o.w = Math.max(.5, Math.ceil(opt * f * 2) / 2); }
+      return { id, qty, o };
+    }).filter(Boolean);
+  }
+
+  /* ---------- toast & sheets ---------- */
+  let tT;
+  function toast(msg, undo) {
+    const t = $('#toast'); t.textContent = ''; t.append(h('span', null, msg));
+    if (undo) t.append(h('button', { type: 'button', onclick: () => { undo(); t.classList.remove('on'); } }, T('gen.undo')));
+    t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3600);
+  }
+  let lastFocus;
+  function sheet(title, body, opts) {
+    const sh = $('#sheet'), sc = $('#scrim');
+    lastFocus = document.activeElement;
+    sh.textContent = '';
+    sh.append(h('div', { class: 'grab' }), h('div', { class: 'sh' }, h('b', { class: 'h h3', id: 'shT' }, title), h('button', { class: 'tbtn', type: 'button', 'aria-label': T('gen.close'), onclick: closeSheet }, svg(IC.x))), h('div', { class: 'sb' }, body));
+    sh.setAttribute('aria-labelledby', 'shT');
+    sh.hidden = false; sc.hidden = false;
+    requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
+    setTimeout(() => { const f = sh.querySelector('input,button.lrow.on,button:not(.tbtn)') || sh.querySelector('button'); f && f.focus({ preventScroll: true }); }, 60);
+    sh._onclose = opts && opts.onclose;
+    // swipe down to close on phones
+    let y0 = null; const g = sh.querySelector('.grab');
+    sh.ontouchstart = (e) => { if (e.target.closest('.sb') && sh.querySelector('.sb').scrollTop > 0) return; y0 = e.touches[0].clientY; };
+    sh.ontouchmove = (e) => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0 && innerWidth < 960) sh.style.transform = `translateY(${dy}px)`; };
+    sh.ontouchend = (e) => { if (y0 == null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; sh.style.transform = ''; if (dy > 110) closeSheet(); };
+    return sh;
+  }
+  function closeSheet() {
+    const sh = $('#sheet'), sc = $('#scrim');
+    if (sh.hidden) return;
+    sh.classList.remove('on'); sc.classList.remove('on');
+    setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.textContent = ''; }, 380);
+    if (sh._onclose) sh._onclose();
+    lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
+  }
+  $('#scrim').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#sheet').hidden) closeSheet(); else if (window.NFChat && NFChat.isOpen()) NFChat.close(); } });
+
+  /* ---------- show more ---------- */
+  function more(text, lines) {
+    const p = h('p', { class: 'lede more', style: `max-height:${(lines || 2) * 1.45}em` }, text);
+    const b = h('button', { type: 'button', class: 'morebtn', 'aria-expanded': 'false' }, T('gen.more'));
+    b.onclick = () => { const open = b.getAttribute('aria-expanded') === 'true'; p.style.maxHeight = open ? (lines || 2) * 1.45 + 'em' : p.scrollHeight + 'px'; b.setAttribute('aria-expanded', String(!open)); b.textContent = T(open ? 'gen.more' : 'gen.less'); };
+    const w = h('div', null, p, b);
+    requestAnimationFrame(() => { if (p.scrollHeight <= p.clientHeight + 2) b.remove(); });
+    return w;
+  }
+
+  /* ---------- segmented control with sliding pill ---------- */
+  function seg(items, val, on, cls) {
+    const w = h('div', { class: 'seg ' + (cls || ''), role: 'radiogroup' });
+    const pill = h('i', { class: 'pill' }); w.append(pill);
+    const place = () => { const b = w.querySelector('button.on'); if (!b) return; pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px'; };
+    items.forEach(([v, label]) => w.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === val), class: v === val ? 'on' : '', onclick: (e) => { $$('button', w).forEach((b) => { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-checked', String(b === e.currentTarget)); }); place(); on(v); } }, label)));
+    requestAnimationFrame(place); setTimeout(place, 300); new ResizeObserver(place).observe(w);
+    return w;
+  }
+  const chipRow = (items, val, on, cls) => h('div', { class: cls || 'chips', role: 'radiogroup' }, items.map(([v, label, dis]) => h('button', { type: 'button', role: 'radio', class: 'chip' + (v === val ? ' on' : ''), 'aria-checked': String(v === val), disabled: dis || null, onclick: (e) => { $$('.chip', e.currentTarget.parentNode).forEach((c) => { c.classList.toggle('on', c === e.currentTarget); c.setAttribute('aria-checked', String(c === e.currentTarget)); }); on(v); } }, label)));
+  function selectEl(label, items, val, on) {
+    const s = h('select', { class: 'inp', onchange: (e) => on(e.target.value) }, items.map(([v, t]) => h('option', { value: v, selected: v === val || null }, t)));
+    return h('label', { class: 'field' }, h('span', null, label), s);
+  }
+
+  /* ---------- product card ---------- */
+  function pcard(p) {
+    const pl = priceLabel(p);
+    const plus = h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(p), onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (p.oos) return go('#/p/' + p.id); addLine(p.id, 1, S.prefs[p.id]); fly(e.currentTarget, p); } }, svg(IC.plus));
+    return h('a', { class: 'pc rise', href: '#/p/' + p.id },
+      p.oos ? h('span', { class: 'tag pink' }, 'Out today') : p.today ? h('span', { class: 'tag red' }, T('gen.today')) : p.special ? h('span', { class: 'tag' }, '★') : null,
+      h('div', { class: 'pim' }, pimg(p)),
+      h('div', { class: 'pn' }, N(p)),
+      h('div', { class: 'pp2' }, h('div', null, h('b', { class: 'price num' }, pl.p), ' ', h('span', null, pl.u)), plus));
+  }
+
+  /* ---------- header nav ---------- */
+  const NAV = [['', 'shop', 'nav.shop'], ['cook', 'cook', 'nav.cook'], ['offers', 'offers', 'nav.offers'], ['orders', 'orders', 'nav.orders'], ['basket', 'basket', 'nav.basket']];
+  function buildNav() {
+    const d = $('#dnav'); d.textContent = '';
+    NAV.slice(0, 4).forEach(([r, , k]) => d.append(h('a', { href: '#/' + r, 'data-r': r || 'home' }, T(k))));
+    const t = $('#tabs'); t.textContent = '';
+    NAV.forEach(([r, ic, k]) => t.append(h('a', { href: '#/' + r, 'data-r': r || 'home' }, svg(IC[ic]), h('span', null, T(k)), r === 'basket' ? h('span', { class: 'badge cnt', hidden: true }, '0') : null)));
+    badge();
+  }
+  function markNav(root) {
+    const r = root || 'home';
+    const map = { p: 'home', shop: 'home', checkout: 'basket', order: 'orders', rewards: 'account' };
+    const cur = map[r] || r;
+    $$('#dnav a,#tabs a').forEach((a) => { const on = a.dataset.r === cur; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  }
+
+  /* ---------- router ---------- */
+  let curView = null, prevDepth = 0;
+  const DEPTH = { home: 0, shop: 1, cook: 1, offers: 1, orders: 1, basket: 1, account: 1, p: 2, checkout: 2, order: 3, rewards: 2, access: 2 };
+  function parse() {
+    const raw = location.hash.replace(/^#\/?/, '');
+    const [path, qs] = raw.split('?');
+    const parts = path.split('/').filter(Boolean);
+    return { root: parts[0] || 'home', arg: parts[1] ? decodeURIComponent(parts[1]) : '', q: new URLSearchParams(qs || '') };
+  }
+  function go(h2) { location.hash = h2; }
+  function rerender() { render(true); }
+  function setAct(nodes) {
+    const a = $('#actIn'); a.textContent = '';
+    if (nodes) { a.append(...[].concat(nodes)); document.body.classList.add('act'); $('#act').setAttribute('aria-hidden', 'false'); }
+    else { document.body.classList.remove('act'); $('#act').setAttribute('aria-hidden', 'true'); }
+  }
+  function render(same) {
+    const R = parse();
+    const V = VIEWS[R.root] || VIEWS.home;
+    setAct(null);
+    const page = h('div', { class: 'page' });
+    V(page, R);
+    const view = $('#view');
+    const d = DEPTH[R.root] || 1;
+    if (!same && !(S.a11y.rm || matchMedia('(prefers-reduced-motion: reduce)').matches)) page.classList.add('enter'), d < prevDepth && page.classList.add('back');
+    prevDepth = d;
+    view.textContent = ''; view.append(page);
+    if (!same) { scrollTo(0, 0); }
+    markNav(R.root);
+    if (!same) { document.title = (page.dataset.title ? page.dataset.title + ' · ' : '') + 'Nasons Farm Fresh'; $('#live').textContent = page.dataset.title || ''; }
+  }
+  addEventListener('hashchange', () => render(false));
+  addEventListener('scroll', () => $('#top').classList.toggle('sc', scrollY > 4), { passive: true });
+
+  /* ---------- views ---------- */
+  const VIEWS = {};
+  const back = (to) => h('button', { type: 'button', class: 'tbtn back', 'aria-label': T('gen.back'), onclick: () => (history.length > 1 ? history.back() : go(to || '#/')) }, svg(IC.back));
+
+  function modeSeg() {
+    return seg([['collect', T('mode.collect')], ['delivery', T('mode.delivery')]], S.mode, (v) => { S.mode = v; save(); const l = $('#ledeMode'); if (l) l.textContent = T(v === 'collect' ? 'home.ledeC' : 'home.ledeD'); const n = $('#modeNote'); if (n) n.textContent = T(v === 'collect' ? 'home.collectNote' : 'home.deliverNote'); });
+  }
+  function searchBox(val, onq) {
+    const inp = h('input', { type: 'search', id: 'q', enterkeyhint: 'search', placeholder: T('search.ph'), 'aria-label': T('search.label'), value: val || '', autocomplete: 'off' });
+    const w = h('form', { class: 'search' + (val ? ' has' : ''), role: 'search', onsubmit: (e) => { e.preventDefault(); inp.blur(); onq(inp.value, true); } }, svg(IC.search), inp,
+      h('button', { type: 'button', class: 'clr', 'aria-label': T('search.clear'), onclick: () => { inp.value = ''; w.classList.remove('has'); onq('', false); inp.focus(); } }, svg(IC.x)));
+    let t; inp.addEventListener('input', () => { w.classList.toggle('has', !!inp.value); clearTimeout(t); t = setTimeout(() => onq(inp.value, false), 180); });
+    return w;
+  }
+  function ramBlock() {
+    const cd = h('div', { class: 'cd num' });
+    const tick = () => {
+      if (!cd.isConnected) return;
+      const now = new Date(), m = new Date(now); m.setHours(16, 4, 0, 0); // demo Maghrib time for Luton in December
+      let s = Math.floor((m - now) / 1000);
+      cd.textContent = s > 0 ? [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((x) => String(x).padStart(2, '0')).join(':') : T('ram.iftarNow', { t: '16:04' });
+      setTimeout(tick, 1000);
+    };
+    setTimeout(tick, 0);
+    return h('a', { class: 'ramadan', href: '#/offers' },
+      svg('<svg class="moon" viewBox="0 0 86 110"><g class="lantern"><path d="M43 0v14" stroke="#F4B9A9" stroke-width="2"/><path d="M33 16h20l4 8v36l-4 8H33l-4-8V24z" fill="#D23A1E"/><path d="M36 28h14v30H36z" fill="#F7D48A" class="twinkle"/></g><path d="M70 74a18 18 0 1 1-12-30 14 14 0 1 0 12 30z" fill="#F2EDE3"/><circle cx="14" cy="22" r="1.6" fill="#F2EDE3" class="twinkle"/><circle cx="74" cy="20" r="1.4" fill="#F2EDE3" class="twinkle" style="animation-delay:.8s"/></svg>', 'x'),
+      h('div', { class: 'eyebrow', style: 'color:var(--pink)' }, T('ram.eyebrow')),
+      h('div', { class: 'm', style: 'margin-top:8px;font-size:.7rem' }, T('ram.iftarIn')), cd,
+      h('p', { style: 'font-size:.88rem;opacity:.85;margin-top:6px;max-width:70%' }, T('ram.lede')));
+  }
+
+  VIEWS.home = (pg) => {
+    pg.dataset.title = '';
+    const sp = P('peri-wings');
+    const res = h('div', { id: 'qres' });
+    const left = h('div', null,
+      h('div', { class: 'homehead' }, h('div', { class: 'eyebrow' }, T('home.addr')), h('div', { style: 'width:200px' }, modeSeg())),
+      h('h1', { class: 'h hero', style: 'margin-top:14px' }, T('home.t1'), h('br'), h('span', { class: 'red' }, T('home.t2'))),
+      h('p', { class: 'lede', id: 'ledeMode' }, T(S.mode === 'collect' ? 'home.ledeC' : 'home.ledeD')),
+      searchBox('', (q, enter) => { if (enter && q) return go('#/shop?q=' + encodeURIComponent(q)); res.textContent = ''; if (q.trim().length > 1) res.append(searchResults(q, 4)); }),
+      res,
+      infoStrip(),
+      rescueBanner(),
+      S.ram ? ramBlock() : null,
+      h('a', { class: 'special', href: '#/p/' + sp.id },
+        h('span', { class: 'tag red' }, T('home.today')),
+        h('div', { class: 'h' }, N(sp)),
+        h('p', null, sp.sub),
+        h('span', { class: 'pp' }, T('home.todayBtn', { p: money(sp.price) })),
+        h('img', { class: 'plate', src: 'img/wings_plate.webp', alt: '', loading: 'eager' })),
+      h('div', { class: 'cookbox' },
+        h('div', { class: 'h h3' }, T('home.cookT')), h('p', { class: 'lede', style: 'font-size:.9rem' }, T('home.cookL')),
+        (() => { const i = h('input', { class: 'inp', placeholder: T('home.cookPh'), 'aria-label': T('home.cookT'), enterkeyhint: 'go' }); return h('form', { onsubmit: (e) => { e.preventDefault(); go('#/cook?q=' + encodeURIComponent(i.value || 'biryani 6')); } }, i, h('button', { type: 'submit', 'aria-label': T('home.go') }, svg(IC.arrow))); })(),
+        h('button', { type: 'button', class: 'lnk', style: 'gap:6px', onclick: () => NFChat.photo() }, h('span', { html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', style: 'display:contents' }), 'Photo of a list · we fill the basket')),
+      h('div', { class: 'card pad sec stampmini', role: 'link', tabindex: 0, onclick: () => go('#/rewards'), onkeydown: (e) => e.key === 'Enter' && go('#/rewards') },
+        h('div', { class: 'dots' }, [...Array(10)].map((_, i) => h('i', { class: i < S.stamps ? 'on' : '' }))),
+        h('div', null, h('b', null, T('home.stamps')), h('div', { class: 'mut', style: 'font-size:.85rem' }, T('home.stampsL', { n: S.stamps, left: Math.max(0, 10 - S.stamps) })))));
+    const fresh = NF.PRODUCTS.filter((p) => ['whole-chicken', 'breast', 'lamb-chops', 'lamb-boti', 'beef-mince', 'seekh', 'tikka', 'wings'].includes(p.id));
+    const right = h('div', null,
+      usualCard(),
+      h('div', { class: 'sec' }, h('div', { class: 'chips' }, h('a', { class: 'chip on', href: '#/shop' }, T('home.all')), NF.CATS.map((c) => h('a', { class: 'chip', href: '#/shop/' + c.id }, N(c))))),
+      h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, T('home.popular')), h('a', { href: '#/shop' }, T('home.seeAll'))),
+        h('div', { class: 'pgrid' }, fresh.map(pcard))),
+      forYou(),
+      h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, T('home.recipes')), h('a', { href: '#/cook' }, T('home.seeAll'))), recipeCards()),
+      h('p', { class: 'fine', style: 'text-align:center;margin-top:24px' }, T('acc.demoNote')));
+    pg.append(h('div', { class: 'homegrid' }, left, right));
+  };
+  function recipeCards() {
+    return h('div', { class: 'rcards' }, NF.RECIPES.map((r) => h('a', { class: 'rc', href: '#/cook/' + r.id },
+      h('div', { class: 'ri' }, r.img ? h('img', { src: 'img/' + r.img + '.webp', alt: '', loading: 'lazy', class: ['eightway', 'rice', 'seekh'].includes(r.img) ? 'cut' : '' }) : h('span', { html: NFI.ILL[r.ill](), style: 'display:contents' })),
+      h('div', { class: 'rb' }, h('b', null, N(r)), h('small', null, T('k.serves', { n: r.serves }) + ' · ' + (r.mins >= 60 ? T('gen.hrs', { n: Math.round(r.mins / 60) }) : T('gen.mins', { n: r.mins })))))));
+  }
+  function searchResults(q, max) {
+    const { list, meant } = findProducts(q);
+    const w = h('div', { class: 'sec', style: 'margin-top:14px' });
+    const rc = findRecipe(q); const ppl = peopleIn(q);
+    if (rc && rc.sure) w.append(h('a', { class: 'card pad row gap12', href: '#/cook/' + rc.r.id + (ppl ? '?n=' + ppl : ''), style: 'margin-bottom:10px;border-color:var(--g)' }, h('span', { class: 'thumb' }, rc.r.img ? h('img', { src: 'img/' + rc.r.img + '.webp', alt: '' }) : h('span', { html: NFI.ILL[rc.r.ill](), style: 'display:contents' })), h('span', { class: 'grow' }, h('b', null, N(rc.r) + (ppl ? ' · ' + ppl + ' ' + T('gen.people') : '')), h('small', { class: 'mut', style: 'display:block' }, T('home.cookL'))), svg(IC.arrow)));
+    if (!list.length) {
+      // never a dead end: closest products, categories and the chat
+      const V = vocab(); const words = fold(q).split(/\s+/).filter((x) => x.length > 1); const sc = new Map();
+      for (const wd of words) for (const [k, ids] of V) { const d = dist(wd, k) / Math.max(wd.length, k.length); for (const id of ids) sc.set(id, Math.min(sc.get(id) ?? 9, d)); }
+      const close = [...sc].sort((a, b) => a[1] - b[1]).slice(0, 4).map(([id]) => P(id));
+      w.append(h('div', { class: 'card pad' }, h('b', null, T('search.none', { q })), h('p', { class: 'lede', style: 'font-size:.9rem' }, T('search.try')),
+        h('div', { class: 'sugg' }, NF.CATS.slice(0, 4).map((c) => h('a', { class: 'chip', href: '#/shop/' + c.id }, N(c))), h('button', { type: 'button', class: 'chip', style: 'border-color:var(--red);color:var(--red)', onclick: () => NFChat.open(q) }, T('chat.fab')))),
+        h('div', { class: 'sech', style: 'margin-top:14px' }, h('h3', { class: 'h h3' }, T('k.didMean') + '…')), h('div', { class: 'pgrid' }, close.map(pcard)));
+      return w;
+    }
+    if (meant) w.append(h('p', { class: 'mut', style: 'font-size:.88rem;margin-bottom:8px' }, T('search.meant', { q: meant })));
+    w.append(h('div', { class: 'pgrid' }, list.slice(0, max || 40).map((x) => pcard(x.p))));
+    return w;
+  }
+
+  VIEWS.shop = (pg, R) => {
+    const cat = R.arg, q = R.q.get('q') || '';
+    pg.dataset.title = cat ? N(NF.CATS.find((c) => c.id === cat) || { en: T('nav.shop') }) : T('nav.shop');
+    const body = h('div');
+    const draw = (qq) => {
+      body.textContent = '';
+      if (qq && qq.trim().length > 1) { body.append(searchResults(qq)); return; }
+      const ps = NF.PRODUCTS.filter((p) => !cat || p.cat === cat);
+      body.append(h('div', { class: 'pgrid sec' }, ps.map(pcard)));
+    };
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, pg.dataset.title), h('p', { class: 'lede' }, T('p.cutfresh'))),
+      searchBox(q, (v) => draw(v)),
+      h('div', { class: 'sec' }, h('div', { class: 'chips' }, h('a', { class: 'chip' + (!cat ? ' on' : ''), href: '#/shop' }, T('home.all')), NF.CATS.map((c) => h('a', { class: 'chip' + (c.id === cat ? ' on' : ''), href: '#/shop/' + c.id }, N(c))))),
+      body);
+    draw(q);
+  };
+
+  VIEWS.p = (pg, R) => {
+    const p = P(R.arg);
+    if (!p) { pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('p.notfound')), h('a', { class: 'btn', href: '#/shop', style: 'margin-top:16px' }, T('b.shop')))); return; }
+    pg.dataset.title = N(p);
+    const editKey = R.q.get('edit');
+    const editing = editKey && S.basket.find((l) => l.key === editKey);
+    const o = editing ? Object.assign({}, editing.o) : prefOpts(p);
+    const usual = !editing && S.prefs[p.id];
+    jsonLd(p);
+    let qty = editing ? editing.qty : 1;
+    const priceEl = h('b', { class: 'num' });
+    const btnLabel = h('span');
+    const upd = () => { const t = unitPrice(p, o) * qty; priceEl.textContent = money(t); btnLabel.textContent = (editing ? T('p.update') : T('p.add')) + ' · ' + money(t); wn && (wn.lastChild.textContent = T('p.wnote', { w: p.unit === 'kg' ? kgTxt(o.w * qty) : '' })); };
+    const cat = NF.CATS.find((c) => c.id === p.cat);
+    const pl = priceLabel(p);
+    const opts = h('div');
+    // size / bag
+    if (p.sizesEach) opts.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T(p.cat === 'dry' ? 'p.bag' : 'p.size')),
+      chipRow(p.sizesEach.map((s) => [s.k, s.en + ' · ' + money(s.price)]), o.size, (v) => { o.size = v; upd(); })));
+    // cut: visual grid
+    if (p.cuts && p.cuts.length) {
+      const g = h('div', { class: 'cutg', role: 'radiogroup', 'aria-label': T('p.cut') });
+      p.cuts.forEach((c) => {
+        const C = (p.cutLabels && p.cutLabels[c]) || NF.CUTS[c]; const ex = NF.CUTS[c].extra;
+        g.append(h('button', { type: 'button', role: 'radio', class: 'cutb' + (o.cut === c ? ' on' : ''), 'aria-checked': String(o.cut === c), onclick: (e) => { $$('.cutb', g).forEach((b) => { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-checked', String(b === e.currentTarget)); }); o.cut = c; upd(); } },
+          h('span', { html: NFI.cutDiagram(NF.CUTS[c].d), style: 'display:contents' }), N(C), ex ? h('small', null, p.unit === 'kg' ? T('p.kgExtra', { x: money(ex) }) : T('p.extra', { x: money(ex) })) : null));
+      });
+      opts.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('p.cut')), g));
+    }
+    // weight
+    if (p.unit === 'kg') opts.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('p.weight')),
+      chipRow((p.weights || [0.5, 1, 2]).map((w) => [w, kgTxt(w)]), o.w, (v) => { o.w = +v; upd(); })));
+    if (p.skin) opts.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('p.skin')), seg([['off', T('skin.off')], ['on', T('skin.on')]], o.skin, (v) => { o.skin = v; })));
+    if (p.piece) opts.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('p.piece')), seg(Object.keys(NF.SIZES).map((k) => [k, N(NF.SIZES[k])]), o.piece, (v) => { o.piece = v; })));
+    // the rest live in dropdowns, so the page stays short
+    const dd = h('div', { class: 'grid2', style: 'margin-top:18px' });
+    if (p.trim) dd.append(selectEl(T('p.trim'), Object.keys(NF.TRIMS).map((k) => [k, N(NF.TRIMS[k]) + (NF.TRIMS[k].extra ? ' (+' + money(NF.TRIMS[k].extra) + '/kg)' : '')]), o.trim, (v) => { o.trim = v; upd(); }));
+    if (p.grade) dd.append(selectEl(T('p.grade'), Object.keys(NF.GRADES).map((k) => [k, N(NF.GRADES[k]) + (NF.GRADES[k].extra ? ' (+' + money(NF.GRADES[k].extra) + '/kg)' : '')]), o.grade, (v) => { o.grade = v; upd(); }));
+    if (p.thick) dd.append(selectEl(T('p.thick'), ['thin', 'std', 'thick'].map((k) => [k, T('thick.' + k)]), o.thick, (v) => { o.thick = v; }));
+    if (p.split) dd.append(selectEl(T('p.split'), [1, 2, 3, 4].map((n) => [String(n), n === 1 ? T('split.one') : T('split.n', { n })]), String(o.split), (v) => { o.split = +v; }));
+    if (dd.children.length) opts.append(dd);
+    // butcher's note, folded away
+    const noteW = h('div', { class: 'opt' });
+    const ta = h('textarea', { class: 'inp', maxlength: 200, placeholder: T('p.notePh'), oninput: (e) => { o.note = e.target.value; } }); ta.value = o.note || '';
+    if (o.note) noteW.append(h('label', { class: 'field' }, h('span', null, T('p.note')), ta));
+    else noteW.append(h('button', { type: 'button', class: 'lnk', onclick: (e) => { e.currentTarget.replaceWith(h('label', { class: 'field' }, h('span', null, T('p.note')), ta)); ta.focus(); } }, '+ ' + T('p.note')));
+    opts.append(noteW);
+    const wn = p.unit === 'kg' ? h('p', { class: 'wnote' }, svg(IC.info), h('span')) : null;
+    const desc = [p.sub ? p.sub.replace(/\.?$/, '.') : '', p.cuts && p.cuts.length ? T('p.cutfresh') + '.' : '', p.allergens && p.allergens.length ? T('al.contains', { x: p.allergens.join(', ') }) + '.' : (p.brand ? T('al.brand') : T('al.none'))].filter(Boolean).join(' ');
+    const goes = (p.goes || []).map(P).filter(Boolean);
+    pg.append(h('div', { class: 'pd-wrap' },
+      h('div', { class: 'pd-img' }, back('#/shop'), p.today ? h('span', { class: 'tag red' }, T('gen.today')) : null, pimg(p, true)),
+      h('div', { class: 'pd-body' },
+        h('a', { class: 'eyebrow', href: '#/shop/' + p.cat }, N(cat)),
+        h('h1', { class: 'h h1', style: 'margin-top:4px' }, N(p)),
+        h('div', { style: 'margin-top:6px;font-size:1.05rem' }, h('b', { class: 'price num' }, pl.p), ' ', h('span', { class: 'mut' }, pl.u), usual ? h('span', { class: 'tag pink', style: 'margin-inline-start:8px;vertical-align:2px' }, 'Your usual cut') : null),
+        p.oos ? oosBox(p) : null,
+        infoStrip(),
+        more(desc, 2),
+        tipBubble(p),
+        opts, wn,
+        h('div', { class: 'halal' }, h('div', { class: 'hb' }, 'HALAL'), h('div', null, h('b', null, T('p.halalT')), h('p', null, T('p.halal')))),
+        reviewsBox(p),
+        goes.length ? h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, T('p.goes'))), upsellRow(goes)) : null)));
+    upd();
+    const st = h('div', { class: 'step' },
+      h('button', { type: 'button', 'aria-label': T('p.less'), onclick: () => { if (qty > 1) { qty--; qb.textContent = qty; upd(); } } }, '−'),
+      (() => { const b = h('b', { class: 'num', 'aria-live': 'polite' }, qty); return b; })(),
+      h('button', { type: 'button', 'aria-label': T('p.moreq'), onclick: () => { qty++; qb.textContent = qty; upd(); } }, '+'));
+    const qb = st.querySelector('b');
+    const addB = h('button', { type: 'button', class: 'btn grow', disabled: p.oos || null, onclick: (e) => {
+      if (editing) { S.basket = S.basket.filter((l) => l !== editing); }
+      addLine(p.id, qty, o, { quiet: !!editing }); fly(e.currentTarget, p);
+      if (editing) { toast(T('gen.updated')); go('#/basket'); } else upsellSheet(p);
+    } }, btnLabel);
+    setAct([st, addB]);
+  };
+  function upsellRow(list) {
+    return h('div', { class: 'upsell' }, list.map((q) => h('div', { class: 'up' },
+      h('a', { class: 'pim', href: '#/p/' + q.id, 'aria-label': N(q) }, pimg(q)), h('b', null, N(q)),
+      h('div', { class: 'row' }, h('span', { class: 'price num' }, priceLabel(q).p), h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(q), onclick: (e) => { addLine(q.id, 1); fly(e.currentTarget, q); } }, svg(IC.plus))))));
+  }
+  function upsellSheet(p) {
+    const goes = (p.goes || []).map(P).filter((q) => q && !S.basket.some((l) => l.id === q.id));
+    if (!goes.length) return;
+    setTimeout(() => sheet(T('up.title'), h('div', null, h('p', { class: 'lede', style: 'margin:0 0 12px' }, T('up.lede')), upsellRow(goes),
+      h('button', { type: 'button', class: 'btn sec2', style: 'margin-top:14px', onclick: closeSheet }, T('up.no')))), 450);
+  }
+
+  /* ---------- basket ---------- */
+  VIEWS.basket = (pg) => {
+    pg.dataset.title = T('b.title');
+    if (!S.basket.length) {
+      pg.append(h('div', { class: 'phead narrow', style: 'padding-top:40px' },
+        h('div', { style: 'width:120px;margin:0 auto', html: NFI.ILL.cubes() }),
+        h('h1', { class: 'h h1', style: 'margin-top:10px' }, T('b.empty')), h('p', { class: 'lede' }, T('b.emptyL')),
+        h('a', { class: 'btn', href: '#/shop', style: 'margin-top:18px' }, T('b.shop')),
+        h('a', { class: 'btn sec2', href: '#/cook', style: 'margin-top:8px' }, T('home.cookT'))));
+      return;
+    }
+    const t = totals();
+    const lines = h('div', { class: 'card pad' }, S.basket.map((l) => {
+      const p = P(l.id);
+      const qs = h('div', { class: 'step sm' },
+        h('button', { type: 'button', 'aria-label': T('p.less'), onclick: () => { l.qty--; if (l.qty <= 0) { S.basket = S.basket.filter((x) => x !== l); toast(T('gen.removed') + ' · ' + N(p), () => { l.qty = 1; S.basket.push(l); save(); badge(); rerender(); }); } save(); badge(); rerender(); } }, '−'),
+        h('b', { class: 'num' }, l.qty),
+        h('button', { type: 'button', 'aria-label': T('p.moreq'), onclick: () => { l.qty++; save(); badge(); rerender(); } }, '+'));
+      return h('div', { class: 'li' },
+        h('a', { class: 'thumb', href: '#/p/' + p.id + '?edit=' + encodeURIComponent(l.key), 'aria-label': T('b.edit') }, pimg(p)),
+        h('div', { class: 'grow' }, h('b', null, N(p)), h('small', null, describe(p, l.o)), l.o.note ? h('small', null, '“' + l.o.note + '”') : null,
+          h('div', { class: 'row', style: 'justify-content:space-between;margin-top:8px;gap:8px' }, qs, h('b', { class: 'num' }, money(lineTotal(l)))),
+          (p.cuts && p.cuts.length) || p.unit === 'kg' ? h('a', { class: 'lnk', style: 'min-height:36px;font-size:.82rem', href: '#/p/' + p.id + '?edit=' + encodeURIComponent(l.key) }, T('b.edit')) : null));
+    }));
+    // progress to free delivery / marinade
+    const prog = (label, have, need) => h('div', { style: 'margin-top:12px' }, h('div', { style: 'font-size:.88rem;font-weight:700' }, label), h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, have / need * 100) + '%' })));
+    const perks = h('div', { class: 'card pad sec' });
+    if (S.mode === 'delivery') perks.append(t.sub >= NF.SHOP.freeDeliveryOver ? h('div', { class: 'ok' }, '✓ ' + T('b.delivery') + ': ' + T('b.free')) : prog(T('b.toDel', { x: money(NF.SHOP.freeDeliveryOver - t.sub) }), t.sub, NF.SHOP.freeDeliveryOver));
+    if (t.sub >= NF.SHOP.freeMarinadeOver) {
+      perks.append(h('div', { class: 'ok', style: 'margin-top:10px' }, '✓ ' + T('b.gotMar')), h('div', { style: 'margin-top:8px' }, chipRow([['lh', T('mar.lh')], ['peri', T('mar.peri')], ['tikka', T('mar.tikka')]], S.marFlav, (v) => { S.marFlav = v; save(); })));
+    } else perks.append(prog(T('b.toMar', { x: money(NF.SHOP.freeMarinadeOver - t.sub) }), t.sub, NF.SHOP.freeMarinadeOver));
+    // bundle hint
+    for (const b of NF.BUNDLES) {
+      const have = b.items.filter(([id]) => S.basket.some((l) => l.id === id));
+      if (have.length && have.length < b.items.length) { const miss = b.items.find(([id]) => !S.basket.some((l) => l.id === id)); const mp = P(miss[0]); perks.append(h('div', { style: 'margin-top:12px;display:flex;gap:10px;align-items:center' }, h('div', { class: 'grow', style: 'font-size:.88rem' }, T('b.bundleHint', { x: N(mp), b: N(b), s: money(b.save) })), h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(mp), onclick: () => { addLine(mp.id, 1); rerender(); } }, svg(IC.plus)))); break; }
+    }
+    const sub = h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink);margin-bottom:8px' }, T('b.subst')),
+      seg([['similar', T('sub.similar')], ['call', T('sub.call')], ['leave', T('sub.leave')]], S.subst, (v) => { S.subst = v; save(); }, 'sq'));
+    const others = [...new Set(S.basket.flatMap((l) => P(l.id).goes || []))].map(P).filter((q) => q && !S.basket.some((l) => l.id === q.id)).slice(0, 6);
+    const side = h('div', { class: 'side' }, h('div', { class: 'card pad' },
+      h('div', { class: 'sumr' }, h('span', null, T('b.subtotal')), h('b', { class: 'num' }, money(t.sub))),
+      t.bs ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('b.bundle', { x: '' })), h('b', { class: 'num' }, '−' + money(t.bs))) : null,
+      t.rew ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('r.opt1')), h('b', { class: 'num' }, '−' + money(t.rew))) : null,
+      h('div', { class: 'sumr' }, h('span', null, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', { class: 'num' }, t.del ? money(t.del) : T('b.free'))),
+      h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.est')), h('span', { class: 'h num' }, money(t.total))),
+      h('p', { class: 'fine' }, T('b.weightNote') + '.'),
+      h('a', { class: 'btn', href: '#/checkout', style: 'margin-top:12px' }, T('b.checkout') + ' · ' + money(t.total)),
+      h('p', { class: 'fine', style: 'text-align:center' }, h('b', null, T('pay.klarna')), ' · Klarna · Clearpay')));
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('b.title')), h('p', { class: 'lede' }, count() === 1 && S.lang === 'en' ? '1 item' : T('b.items', { n: count() }))),
+      h('div', { style: 'max-width:260px;margin:6px auto 14px' }, modeSeg()),
+      h('div', { class: 'two' }, h('div', null, lines, perks, sub, others.length ? h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, T('b.goes'))), upsellRow(others)) : null), side));
+    if (innerWidth < 960) setAct([h('div', { class: 'grow', style: 'display:flex;flex-direction:column;justify-content:center' }, h('span', { class: 'eyebrow' }, T('b.est')), h('b', { class: 'h num', style: 'font-size:1.7rem' }, money(t.total))), h('a', { class: 'btn', href: '#/checkout', style: 'width:auto;flex:1.3' }, T('b.checkout'))]);
+  };
+
+  /* ---------- checkout ---------- */
+  const DAYS = () => [0, 1, 2, 3].map((i) => { const d = new Date(); d.setDate(d.getDate() + i); return { k: i, d, label: i === 0 ? T('gen.today') : i === 1 ? T('gen.tomorrow') : d.toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { weekday: 'short', day: 'numeric' }) }; });
+  function slots(day, mode) {
+    const now = new Date(); const out = [];
+    if (mode === 'collect') for (let hh = NF.SHOP.open[0] + 1; hh < NF.SHOP.open[1]; hh++) out.push({ k: hh + ':00', t: hh + ':00', full: (hh * 7 + day) % 5 === 0 || (day === 0 && hh <= now.getHours() + 1) });
+    else[[10, 12], [12, 14], [14, 16], [16, 18], [18, 20]].forEach(([a, b]) => out.push({ k: a + '-' + b, t: a + '–' + b, full: (a + day) % 7 === 0 || (day === 0 && a <= now.getHours() + 1) }));
+    return out;
+  }
+  VIEWS.checkout = (pg) => {
+    pg.dataset.title = T('c.title');
+    if (!S.basket.length) return go('#/basket');
+    const C = { day: 0, slot: '', pay: 'apple', name: (S.user && S.user.name) || '', phone: '', addr: '', pc: S.pc || '' };
+    const sl = h('div'); const err = h('div', { class: 'err', role: 'alert' });
+    const t0 = () => totals();
+    const drawSlots = () => {
+      sl.textContent = '';
+      const ss = slots(C.day, S.mode); if (!ss.find((s) => s.k === C.slot && !s.full)) C.slot = (ss.find((s) => !s.full) || {}).k || '';
+      sl.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), C.day, (v) => { C.day = +v; drawSlots(); })),
+        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((s) => h('button', { type: 'button', class: 'chip num' + (s.k === C.slot ? ' on' : ''), disabled: s.full || null, 'aria-label': s.t + (s.full ? ' · ' + T('c.full') : ''), onclick: (e) => { C.slot = s.k; $$('.slots .chip', sl).forEach((c) => c.classList.toggle('on', c === e.currentTarget)); } }, s.t)))));
+    };
+    const where = h('div');
+    const drawWhere = () => {
+      where.textContent = '';
+      if (S.mode === 'collect') { where.append(h('div', { class: 'card pad', style: 'display:flex;gap:12px;align-items:center;margin-top:14px' }, h('img', { src: '../shared/img/map_wingate.png', alt: '', style: 'width:72px;height:72px;border-radius:10px;object-fit:cover' }), h('div', null, h('b', null, 'Nasons Farm Fresh'), h('small', { class: 'mut', style: 'display:block' }, NF.SHOP.addr), h('small', { class: 'mut' }, T('home.collectNote'))))); return; }
+      const pcIn = h('input', { class: 'inp', value: C.pc, placeholder: 'LU4 8PZ', autocomplete: 'postal-code', 'aria-label': T('c.postcode'), style: 'text-transform:uppercase' });
+      const msg = h('div', { role: 'status' });
+      const check = () => {
+        const v = pcIn.value.toUpperCase().replace(/\s+/g, ''); msg.textContent = '';
+        if (!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(v)) { msg.append(h('div', { class: 'err' }, T('pc.bad'))); return false; }
+        const pc = v.slice(0, -3) + ' ' + v.slice(-3); C.pc = S.pc = pc; save();
+        const pre = v.slice(0, -3);
+        if (NF.SHOP.deliverPrefixes.includes(pre)) { msg.append(h('div', { class: 'ok' }, '✓ ' + T('pc.ok', { pc }))); return true; }
+        msg.append(h('div', { class: 'err' }, NF.SHOP.soonPrefixes.includes(pre) ? T('pc.soon', { pc }) : T('pc.no'))); return false;
+      };
+      where.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.postcode')), h('div', { class: 'row gap8' }, pcIn, h('button', { type: 'button', class: 'btn sm', onclick: check }, T('c.check'))), msg));
+      if (t0().sub < NF.SHOP.minDelivery) where.append(h('p', { class: 'err' }, T('c.min', { x: money(NF.SHOP.minDelivery) })));
+      if (C.pc) check();
+    };
+    const fld = (k, label, a) => { const i = h('input', Object.assign({ class: 'inp', value: C[k], oninput: (e) => { C[k] = e.target.value; } }, a || {})); return h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, label), i); };
+    const details = h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3' }, T('c.details')),
+      !S.user ? h('div', { class: 'grid2', style: 'margin-top:10px' },
+        h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => quickSign('google') }, h('img', { src: 'img/google_g.svg', alt: '', width: 18, height: 18 }), 'Google'),
+        h('button', { type: 'button', class: 'btn black sm', style: 'width:100%', onclick: () => quickSign('apple') }, h('span', { html: '<svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C3.4 4.6 1.9 5.6 1 7.1c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.3zM10.8 3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>', style: 'display:contents' }), 'Apple')) : null,
+      fld('name', T('c.name'), { autocomplete: 'given-name' }), fld('phone', T('c.phone'), { type: 'tel', inputmode: 'tel', autocomplete: 'tel' }),
+      h('small', { class: 'mut' }, T('c.phoneHint')),
+      S.mode === 'delivery' ? fld('addr', T('c.addr'), { placeholder: T('c.addrPh'), autocomplete: 'street-address' }) : null);
+    const it = (n) => money(t0().total / n);
+    const PAY = [
+      ['apple', 'pay.apple', 'pay.appleS', h('span', { class: 'lg', style: 'background:#000;color:#fff' }, ' Pay')],
+      ['google', 'pay.google', 'pay.googleS', h('span', { class: 'lg', style: 'background:#fff;border:1.5px solid var(--line)' }, h('img', { src: 'img/google_g.svg', alt: '', width: 18 }), h('span', { style: 'margin-inline-start:4px;color:#3c4043' }, 'Pay'))],
+      ['card', 'pay.card', 'pay.cardS', h('span', { class: 'lg', style: 'background:var(--p2)', html: '<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="4" fill="#0B3F1C"/><rect y="5" width="30" height="4" fill="#141414"/><rect x="4" y="14" width="10" height="3" rx="1" fill="#F2EDE3"/></svg>' })],
+      ['paypal', 'pay.paypal', 'pay.paypalS', h('span', { class: 'lg', style: 'background:#FFC439;color:#003087;font-style:italic' }, 'PayPal')],
+      ['klarna', 'pay.klarna', 'pay.klarnaS', h('span', { class: 'lg', style: 'background:#FFA8CD;color:#17120F' }, 'Klarna.'), 3],
+      ['clear', 'pay.clear', 'pay.clearS', h('span', { class: 'lg', style: 'background:#B2FCE4;color:#000' }, 'clearpay'), 4]
+    ];
+    const payBtn = h('button', { type: 'button', class: 'btn grow' });
+    const updPay = () => { const k = { apple: 'pay.btnApple', google: 'pay.btnGoogle', paypal: 'pay.btnPaypal', klarna: 'pay.btnKlarna', clear: 'pay.btnClear', card: 'pay.btn' }[C.pay]; payBtn.textContent = T(k, { x: C.pay === 'klarna' ? it(3) : C.pay === 'clear' ? it(4) : money(t0().total) }); payBtn.classList.toggle('black', C.pay === 'apple'); };
+    const pays = h('div', { role: 'radiogroup', 'aria-label': T('c.payT') }, PAY.map(([k, a, b, lg, n]) => h('button', { type: 'button', role: 'radio', class: 'payo' + (C.pay === k ? ' on' : ''), 'aria-checked': String(C.pay === k), onclick: (e) => { C.pay = k; $$('.payo', pays).forEach((x) => { x.classList.toggle('on', x === e.currentTarget); x.setAttribute('aria-checked', String(x === e.currentTarget)); }); updPay(); } },
+      lg, h('div', { class: 'grow' }, n ? h('b', null, h('strong', null, T(a))) : h('b', null, T(a)), h('small', null, n ? T(b, { x: it(n) }) : T(b))), h('span', { class: 'radio' }))));
+    const t = t0();
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('c.title'))),
+      h('div', { class: 'two' }, h('div', null,
+        h('div', { class: 'card pad' }, seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { S.mode = v; save(); rerender(); }, 'sq'), where, sl),
+        details,
+        h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3', style: 'margin-bottom:12px' }, T('c.payT')), pays, h('p', { class: 'fine' }, T('pay.note')))),
+        h('div', { class: 'side' }, h('div', { class: 'card pad' }, h('b', null, T('o.items')),
+          S.basket.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
+          h('div', { class: 'hr' }),
+          t.bs ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('b.bundle', { x: '' })), h('b', { class: 'num' }, '−' + money(t.bs))) : null,
+          h('div', { class: 'sumr' }, h('span', null, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', { class: 'num' }, t.del ? money(t.del) : T('b.free'))),
+          h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(t.total))),
+          h('p', { class: 'fine' }, T('pay.demo'))))));
+    drawWhere(); drawSlots(); updPay();
+    payBtn.onclick = () => {
+      err.textContent = '';
+      if (!C.name.trim()) return showErr(T('c.need', { x: T('c.name').toLowerCase() }));
+      if (!/\d{10,}/.test(C.phone.replace(/\D/g, ''))) return showErr(T('c.need', { x: T('c.phone').toLowerCase() }));
+      if (S.mode === 'delivery' && (!C.addr.trim() || !C.pc)) return showErr(T('c.need', { x: T('c.addr').toLowerCase() }));
+      if (!C.slot) return showErr(T('c.time'));
+      payFlow(C);
+    };
+    const showErr = (m) => { err.textContent = m; toast(m); };
+    setAct([h('div', { style: 'display:flex;flex-direction:column;gap:6px;width:100%' }, err, payBtn)]);
+  };
+  function quickSign(kind) {
+    S.user = { name: kind === 'apple' ? 'Aisha' : 'Bilal', via: kind }; save();
+    toast(T('si.done')); rerender();
+  }
+  function payFlow(C) {
+    const t = totals();
+    const box = h('div', { style: 'text-align:center;padding:24px 0' }, h('div', { class: 'skel', style: 'width:64px;height:64px;border-radius:32px;margin:0 auto' }), h('p', { class: 'lede', style: 'margin-top:14px' }, T('pay.proc')));
+    sheet(T('c.payT'), box);
+    setTimeout(() => {
+      const n = 4180 + S.orders.length + 1;
+      const days = DAYS(); const day = days.find((d) => d.k === C.day);
+      const o = { n, viaChat: Date.now() - (S.chatAt || 0) < 2 * 3600e3, at: Date.now(), mode: S.mode, day: day.label, slot: C.slot, lines: S.basket.map((l) => ({ ...l })), total: t.total, pay: C.pay, name: C.name.trim(), code: 'NF-' + (Math.random().toString(36).slice(2, 6).toUpperCase()), stamp: t.sub >= NF.SHOP.stampOver };
+      S.orders.unshift(o); if (o.stamp) S.stamps = Math.min(10, S.stamps + 1);
+      S.basket = []; S.reward = ''; save(); badge(); closeSheet();
+      go('#/order/' + n);
+    }, 1400);
+  }
+
+  /* ---------- order status ---------- */
+  VIEWS.order = (pg, R) => {
+    const o = S.orders.find((x) => String(x.n) === R.arg);
+    if (!o) return go('#/orders');
+    pg.dataset.title = T('o.title', { n: o.n });
+    const age = (Date.now() - o.at) / 1000;
+    const stage = age > 16 ? 2 : age > 6 ? 1 : 0;
+    const keys = ['received', 'cut', 'ready'];
+    const hd = o.mode === 'delivery' && stage === 2 ? 'o.h.readyD' : 'o.h.' + keys[stage];
+    const sd = o.mode === 'delivery' && stage === 2 ? 'o.s.readyD' : 'o.s.' + keys[stage];
+    const fresh = age < 4;
+    pg.append(h('div', { class: 'narrow' },
+      fresh ? h('div', { class: 'phead' }, h('div', { class: 'tick', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }), h('h1', { class: 'h h1', style: 'margin-top:12px' }, T('o.thanks', { n: o.name }))) : h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('o.title', { n: o.n }))),
+      h('div', { class: 'live' },
+        h('div', { class: 'row', style: 'justify-content:space-between;gap:12px;align-items:flex-start' },
+          h('div', null, h('span', { class: 'tag pink' }, '● ' + T('o.live')), h('div', { class: 'h', style: 'font-size:1.8rem;margin-top:10px' }, T(hd)), h('p', { style: 'opacity:.85;font-size:.9rem;margin-top:6px' }, T(sd)),
+            h('div', { class: 'm', style: 'font-size:.62rem;margin-top:12px;opacity:.8' }, T('o.code')), h('div', { class: 'code' }, o.code)),
+          h('div', { class: 'qr', html: NFI.qr(o.code, 92) })),
+        h('div', { class: 'prog' }, keys.map((k, i) => h('i', { class: i < stage ? 'on' : i === stage ? (stage === 2 ? 'on' : 'now') : '' }))),
+        h('div', { class: 'progl' }, keys.map((k, i) => h('span', { class: i <= stage ? 'on' : '' }, T('st.' + k))))),
+      h('div', { class: 'card pad sec' },
+        h('div', { class: 'sumr' }, h('span', { class: 'mut' }, T('o.when')), h('b', null, o.day + ' · ' + o.slot.replace('-', '–'))),
+        h('div', { class: 'sumr' }, h('span', { class: 'mut' }, T('o.where')), h('b', null, o.mode === 'collect' ? 'Wingate Rd' : (S.pc || 'LU'))),
+        h('div', { class: 'sumr' }, h('span', { class: 'mut' }, T('o.paid')), h('b', null, T('pay.' + o.pay))),
+        h('div', { class: 'hr' }),
+        o.lines.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
+        h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(o.total)))),
+      h('div', { class: 'card pad sec row gap12' }, h('div', { class: 'st on', style: 'width:44px;flex:none;color:var(--red);background:var(--p2)', html: IC.stamp }), h('b', null, o.stamp ? T('o.stamp', { n: S.stamps }) : T('o.nostamp', { x: money(NF.SHOP.stampOver) }))),
+      o.mode === 'delivery' && stage === 2 ? etaBox() : null,
+      o.viaChat ? h('p', { class: 'fine', style: 'text-align:center' }, '💬 Started with the Nasons Assistant') : null,
+      h('div', { class: 'grid2 sec' }, h('button', { type: 'button', class: 'btn sec2', onclick: () => again(o) }, T('o.again')), h('a', { class: 'btn', href: '#/cook' }, T('o.tryRecipe'))),
+      h('div', { class: 'grid2', style: 'margin-top:8px' }, h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => receipt(o) }, 'Receipt'), h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => problem(o) }, 'Report a problem'))));
+    if (stage < 2) setTimeout(() => { if (location.hash === '#/order/' + o.n) rerender(); }, stage === 0 ? (6 - age) * 1000 + 50 : (16 - age) * 1000 + 50);
+  };
+  function again(o) { o.lines.forEach((l) => addLine(l.id, l.qty, l.o, { quiet: true })); toast(T('os.again')); go('#/basket'); }
+  VIEWS.orders = (pg) => {
+    pg.dataset.title = T('os.title');
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('os.title')), h('p', { class: 'lede' }, T('os.lede'))));
+    if (!S.orders.length) { pg.append(h('div', { class: 'card pad narrow', style: 'text-align:center' }, h('b', null, T('os.none')), h('p', { class: 'lede' }, T('os.noneL')), h('a', { class: 'btn', href: '#/shop', style: 'margin-top:14px' }, T('b.shop')))); return; }
+    pg.append(h('div', { class: 'narrow' }, S.orders.map((o) => h('div', { class: 'card pad', style: 'margin-bottom:10px' },
+      h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, T('o.title', { n: o.n })), h('b', { class: 'num' }, money(o.total))),
+      h('small', { class: 'mut' }, o.day + ' · ' + o.slot.replace('-', '–') + ' · ' + o.lines.map((l) => N(P(l.id))).join(', ')),
+      h('div', { class: 'grid2', style: 'margin-top:10px' }, h('a', { class: 'btn sm sec2', style: 'width:100%', href: '#/order/' + o.n }, T('o.track')), h('button', { type: 'button', class: 'btn sm', style: 'width:100%', onclick: () => again(o) }, T('o.again')))))));
+  };
+
+  /* ---------- cook ---------- */
+  VIEWS.cook = (pg, R) => {
+    pg.dataset.title = T('nav.cook');
+    const q = R.q.get('q') || '';
+    let rec = R.arg ? NF.RECIPES.find((r) => r.id === R.arg) : null, sure = true;
+    if (!rec && q) { const f = findRecipe(q); if (f) { rec = f.r; sure = f.sure; } }
+    const n0 = +(R.q.get('n') || peopleIn(q) || (rec && rec.serves) || 4);
+    const inp = h('input', { class: 'inp', value: q, placeholder: T('home.cookPh'), 'aria-label': T('home.cookT'), enterkeyhint: 'go' });
+    pg.append(h('div', { class: 'phead' }, h('div', { class: 'eyebrow' }, T('k.eyebrow')), h('h1', { class: 'h hero', style: 'margin-top:6px' }, T('k.t1'), ' ', h('span', { class: 'red' }, T('k.t2'))), h('p', { class: 'lede' }, T('k.lede'))),
+      h('div', { class: 'narrow' }, h('form', { class: 'cookbox', style: 'margin-top:8px', onsubmit: (e) => { e.preventDefault(); go('#/cook?q=' + encodeURIComponent(inp.value)); } }, h('div', { style: 'display:flex;gap:8px' }, inp, h('button', { type: 'submit', 'aria-label': T('home.go'), style: 'width:52px;flex:none;border-radius:12px;background:var(--g);color:var(--paper);display:flex;align-items:center;justify-content:center' }, svg(IC.arrow))))));
+    if (q && !rec) pg.append(h('div', { class: 'card pad sec narrow' }, h('b', null, T('k.no')), h('p', { class: 'lede' }, T('k.noL')), h('button', { type: 'button', class: 'btn sm sec2', style: 'margin-top:10px', onclick: () => NFChat.open(q) }, T('chat.fab'))));
+    if (!rec) { pg.append(h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, T('k.pick'))), recipeCards())); return; }
+    pg.dataset.title = N(rec);
+    const body = h('div', { class: 'sec' });
+    let n = n0; const skip = new Set();
+    const draw = () => {
+      body.textContent = '';
+      const lines = scaleRecipe(rec, n);
+      const tot = lines.reduce((a, l, i) => a + (skip.has(i) ? 0 : unitPrice(P(l.id), l.o) * l.qty), 0);
+      const people = h('div', { class: 'step' }, h('button', { type: 'button', 'aria-label': T('p.less'), onclick: () => { n = Math.max(1, n - 1); draw(); } }, '−'), h('b', { class: 'num' }, n), h('button', { type: 'button', 'aria-label': T('p.moreq'), onclick: () => { n = Math.min(200, n + 1); draw(); } }, '+'));
+      body.append(...[
+        !sure && q ? h('div', { class: 'card pad', style: 'margin-bottom:12px' }, T('k.didMean'), ' ', h('b', null, N(rec)), '?') : null,
+        h('div', { class: 'two' },
+          h('div', null,
+            h('div', { class: 'card', style: 'overflow:hidden' },
+              h('div', { class: 'rc', style: 'max-width:none;border:0;border-radius:0' }, h('div', { class: 'ri', style: 'height:200px' }, rec.img ? h('img', { src: 'img/' + rec.img + '.webp', alt: '', class: 'cut' }) : h('span', { html: NFI.ILL[rec.ill](), style: 'display:contents' }))),
+              h('div', { class: 'pad' }, h('h2', { class: 'h h2' }, N(rec)), more(S.lang === 'ur' && rec.blurbUr ? rec.blurbUr : rec.blurb, 2),
+                h('div', { class: 'row', style: 'justify-content:space-between;margin-top:12px' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('k.people')), people))),
+            h('div', { class: 'card pad sec' }, h('b', null, T('k.forN', { n, d: S.mode === 'collect' ? T('gen.today') : T('gen.tomorrow') })), h('small', { class: 'mut', style: 'display:block' }, T('k.have')),
+              lines.map((l, i) => { const p = P(l.id); return h('label', { class: 'li', style: 'cursor:pointer' + (skip.has(i) ? ';opacity:.5' : '') },
+                h('input', { type: 'checkbox', checked: !skip.has(i) || null, style: 'width:22px;height:22px;accent-color:var(--g)', onchange: (e) => { e.target.checked ? skip.delete(i) : skip.add(i); draw(); } }),
+                h('span', { class: 'thumb' }, pimg(p)), h('span', { class: 'grow' }, h('b', null, (l.qty > 1 ? l.qty + ' × ' : '') + N(p)), h('small', null, describe(p, l.o))), h('b', { class: 'num' }, money(unitPrice(p, l.o) * l.qty))); }))),
+          h('div', { class: 'side' },
+            h('div', { class: 'card pad' }, h('span', { class: 'eyebrow', style: 'color:var(--red)' }, T('k.tip')), h('p', { style: 'margin-top:4px' }, S.lang === 'ur' && rec.tipUr ? rec.tipUr : rec.tip)),
+            h('div', { class: 'card pad sec' }, h('h3', { class: 'h h3' }, T('k.steps')), (() => { const ol = h('ol', { style: 'padding-inline-start:20px;margin-top:8px;display:grid;gap:8px' }, ((S.lang === 'ur' && rec.stepsUr) || rec.steps).map((s) => h('li', null, s))); const w = h('div', { class: 'more', style: 'max-height:7.5em' }, ol); const b = h('button', { type: 'button', class: 'morebtn', 'aria-expanded': 'false', onclick: () => { const o = b.getAttribute('aria-expanded') === 'true'; w.style.maxHeight = o ? '7.5em' : w.scrollHeight + 'px'; b.setAttribute('aria-expanded', String(!o)); b.textContent = T(o ? 'gen.more' : 'gen.less'); } }, T('gen.more')); return h('div', null, w, b); })())))].filter(Boolean));
+      setAct([h('button', { type: 'button', class: 'btn grow', disabled: tot ? null : true, onclick: (e) => { let k = 0; lines.forEach((l, i) => { if (!skip.has(i)) { addLine(l.id, l.qty, l.o, { quiet: true }); k++; } }); fly(e.currentTarget, P(lines[0].id)); toast(T('k.addedAll', { n: k, p: n })); } }, T('k.addAll', { x: money(tot) }))]);
+    };
+    pg.append(body); draw();
+  };
+
+  /* ---------- offers ---------- */
+  VIEWS.offers = (pg) => {
+    pg.dataset.title = T('f.title');
+    const tog = h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(S.ram), 'aria-label': T('f.ram'), onclick: () => { S.ram = !S.ram; save(); toast(T(S.ram ? 'f.ramOn' : 'f.ramOff')); rerender(); } });
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('f.title')), h('p', { class: 'lede' }, T('f.lede'))),
+      h('div', { class: 'narrow' },
+        h('div', { class: 'card pad setrow', style: 'border:1px solid var(--line)' }, h('div', { class: 'grow' }, h('b', null, T('f.ram')), h('small', null, T('f.ramS'))), tog),
+        S.ram ? ramBlock() : null,
+        S.ram ? h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, T('ram.bundles')), NF.IFTAR.map((b) => {
+          const full = b.items.reduce((a, [id, q, w]) => { const p = P(id); const o = defOpts(p); if (w && p.unit === 'kg') o.w = w; return a + unitPrice(p, o) * (p.unit === 'kg' ? 1 : q); }, 0);
+          return h('div', { class: 'card pad', style: 'margin-bottom:10px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, N(b)), h('span', { class: 'tag red' }, T('ram.save', { x: money(Math.max(0, full - b.price)) }))),
+            h('small', { class: 'mut' }, T('ram.for', { n: b.people }) + ' · ' + b.items.map(([id]) => N(P(id))).join(', ')),
+            h('div', { class: 'row', style: 'justify-content:space-between;margin-top:10px' }, h('span', null, h('b', { class: 'num' }, money(b.price)), ' ', h('span', { class: 'strike num' }, money(full))),
+              h('button', { type: 'button', class: 'btn sm', onclick: () => { b.items.forEach(([id, q, w]) => { const p = P(id); addLine(id, p.unit === 'kg' ? 1 : q, w && p.unit === 'kg' ? { w } : {}, { quiet: true }); }); toast(T('gen.added') + ' · ' + N(b)); } }, T('ram.add'))));
+        })) : null,
+        bundlesSection(),
+        S.notify.length ? h('div', { class: 'card pad sec' }, h('b', null, '🔔 Back-in-stock alerts'), S.notify.map((id) => h('div', { class: 'li' }, h('span', { class: 'thumb' }, pimg(P(id))), h('b', { class: 'grow' }, N(P(id))), h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { S.notify = S.notify.filter((x) => x !== id); save(); rerender(); } }, svg(IC.x))))) : null,
+        h('div', { class: 'sec' }, NF.FEED.map((f) => h('article', { class: 'post rise' },
+          h('div', { class: 'pim' }, f.img ? h('img', { src: 'img/' + f.img + '.webp', alt: '', loading: 'lazy' }) : h('span', { html: NFI.ILL[f.ill](), style: 'display:contents' })),
+          h('div', { class: 'pb' }, h('span', { class: 'tag' + (f.kind === 'offer' ? ' red' : f.kind === 'recipe' ? ' pink' : '') }, T('kind.' + f.kind)), h('h3', null, S.lang === 'ur' ? f.ur : f.en), h('p', null, S.lang === 'ur' && f.bodyUr ? f.bodyUr : f.body),
+            f.link ? h('a', { class: 'lnk', href: '#/' + f.link }, T('f.open') + ' →') : null))))));
+  };
+
+  /* ---------- rewards ---------- */
+  VIEWS.rewards = (pg) => {
+    pg.dataset.title = T('r.title');
+    const full = S.stamps >= 10;
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('r.title')), h('p', { class: 'lede' }, T('r.lede'))),
+      h('div', { class: 'narrow' },
+        h('div', { class: 'stampcard' }, h('div', { class: 'eyebrow', style: 'color:var(--pink)' }, T('r.head')), h('div', { class: 'h', style: 'font-size:2rem;margin-top:6px' }, full ? T('r.choose') : T('r.left', { n: 10 - S.stamps })),
+          h('div', { class: 'sg' }, [...Array(10)].map((_, i) => h('div', { class: 'st' + (i < S.stamps ? ' on' + (i === S.stamps - 1 ? ' new' : '') : '') + (i === 9 && i >= S.stamps ? ' last' : ''), html: i < S.stamps ? IC.stamp : '' }, i === 9 && i >= S.stamps ? T('r.reward') : null)))),
+        full ? h('div', { class: 'grid2 sec' }, ['off10', 'kg1'].map((k, i) => h('button', { type: 'button', class: 'btn' + (i ? ' sec2' : ''), onclick: () => { S.reward = k; S.stamps = 0; save(); toast(T('r.claimed')); rerender(); } }, T('r.opt' + (i + 1))))) : null,
+        h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3' }, T('r.how')), ['r.h1', 'r.h2', 'r.h3'].map((k) => h('div', { class: 'li' }, h('span', { class: 'ok', style: 'margin:0' }, '✓'), h('span', null, T(k)))))));
+  };
+
+  /* ---------- account ---------- */
+  VIEWS.account = (pg) => {
+    pg.dataset.title = T('acc.title');
+    const row = (label, sub, on, ic) => h('button', { type: 'button', class: 'setrow', onclick: on }, ic || null, h('div', { class: 'grow' }, h('b', null, label), sub ? h('small', null, sub) : null), h('span', { class: 'mut', html: IC.arrow, style: 'width:20px;display:inline-flex', 'aria-hidden': 'true' }));
+    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, S.user ? T('acc.hi', { n: S.user.name }) : T('acc.title')), h('p', { class: 'lede' }, S.user ? (S.user.via === 'apple' ? 'Apple' : S.user.via === 'google' ? 'Google' : '') : T('acc.guestL'))),
+      h('div', { class: 'narrow' },
+        !S.user ? h('button', { type: 'button', class: 'btn', onclick: signIn }, T('acc.signin')) : null,
+        h('div', { class: 'card pad sec' },
+          row(T('r.title'), T('home.stampsL', { n: S.stamps, left: Math.max(0, 10 - S.stamps) }), () => go('#/rewards')),
+          row(T('os.title'), '', () => go('#/orders')),
+          row(T('a11y.access'), LG(S.lang).n + ' · ' + LG(S.lang).e, () => go('#/access'), flagEl(LG(S.lang))),
+          row(T('acc.help'), T('chat.sub'), () => NFChat.open()),
+          row(T('acc.halal'), '', () => sheet(T('p.halalT'), h('div', null, h('p', null, T('p.halal')), h('p', { class: 'lede' }, T('p.halalQ'))))),
+          row('Your saved cuts', Object.keys(S.prefs).length + ' remembered · used as your defaults', () => prefsSheet()),
+          row('Order on WhatsApp', 'Send your list, we reply with a basket', () => window.open('https://wa.me/447481770435?text=' + encodeURIComponent('Salaam Nasons, I would like to order:\n'), '_blank')),
+          row('Call the shop', '01582 455922 · out of hours, leave a message', () => { location.href = 'tel:+441582455922'; }),
+          row(T('acc.trade'), 'Nasons Trade', () => { location.href = '../trade/'; })),
+        h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink)' }, 'Reminders'),
+          [['basket', 'Basket reminder', 'One nudge if you leave something behind'], ['stock', 'Back in stock', 'When a cut you asked for returns'], ['offers', 'Offers & Ramadan deals', 'At most one a week']].map(([k, a, b]) => h('div', { class: 'setrow' }, h('div', { class: 'grow' }, h('b', null, a), h('small', null, b)), h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(!!S.remind[k]), 'aria-label': a, onclick: (e) => { S.remind[k] = !S.remind[k]; e.currentTarget.setAttribute('aria-checked', String(S.remind[k])); save(); } })))),
+        S.user ? h('button', { type: 'button', class: 'btn sec2 sec', onclick: () => { S.user = null; save(); rerender(); } }, T('acc.signout')) : null,
+        h('button', { type: 'button', class: 'lnk', style: 'margin:18px auto 0;display:flex', onclick: () => { if (confirmSheet()) return; } }, T('acc.reset')),
+        h('p', { class: 'fine', style: 'text-align:center' }, T('acc.demoNote'))));
+  };
+  function confirmSheet() {
+    sheet(T('acc.reset'), h('div', null, h('p', null, T('acc.resetQ')), h('div', { class: 'grid2', style: 'margin-top:16px' },
+      h('button', { type: 'button', class: 'btn sec2', onclick: closeSheet }, T('gen.close')),
+      h('button', { type: 'button', class: 'btn', onclick: () => { const l = S.lang; S = DEF(); S.lang = l; save(); closeSheet(); applyA11y(); badge(); toast(T('acc.resetDone')); rerender(); if (window.NFChat) NFChat.reset(); } }, T('gen.done')))));
+    return true;
+  }
+  function signIn() {
+    const nameIn = h('input', { class: 'inp', autocomplete: 'given-name' });
+    const em = h('input', { class: 'inp', autocomplete: 'email', inputmode: 'email' });
+    sheet(T('si.title'), h('div', null, h('p', { class: 'lede', style: 'margin:0 0 14px' }, T('si.lede')),
+      h('button', { type: 'button', class: 'btn sec2', onclick: () => { closeSheet(); quickSign('google'); } }, h('img', { src: 'img/google_g.svg', alt: '', width: 20, height: 20 }), T('si.google')),
+      h('button', { type: 'button', class: 'btn black', style: 'margin-top:8px', onclick: () => { closeSheet(); quickSign('apple'); } }, h('span', { html: '<svg width="17" height="20" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C3.4 4.6 1.9 5.6 1 7.1c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.3zM10.8 3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>', style: 'display:contents' }), T('si.apple')),
+      h('div', { class: 'hr', style: 'margin:18px 0' }),
+      h('label', { class: 'field' }, h('span', null, T('si.nameL')), nameIn), h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, T('si.emailL')), em),
+      h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => { if (!nameIn.value.trim()) return nameIn.focus(); S.user = { name: nameIn.value.trim(), via: 'email' }; save(); closeSheet(); toast(T('si.done')); rerender(); } }, T('si.go')),
+      h('p', { class: 'fine', style: 'text-align:center' }, T('si.demo'))));
+  }
+
+  /* ---------- language & access ---------- */
+  function applyA11y() {
+    const a = S.a11y; document.documentElement.style.setProperty('--fs', a.fs || 1);
+    document.body.classList.toggle('hc', !!a.hc); document.body.classList.toggle('dys', !!a.dys); document.body.classList.toggle('simple', !!a.simple); document.body.classList.toggle('rm', !!a.rm);
+  }
+  function langSheet() {
+    const list = h('div');
+    const q = h('input', { class: 'inp', type: 'search', placeholder: T('ax.search'), 'aria-label': T('ax.search') });
+    const draw = () => {
+      list.textContent = ''; const f = fold(q.value);
+      [1, 2].forEach((g) => {
+        const ls = LANGS.filter((l) => l.g === g && (!f || fold(l.n + ' ' + l.e).includes(f)));
+        if (!ls.length) return;
+        list.append(h('div', { class: 'lgroup' }, T(g === 1 ? 'ax.g1' : 'ax.g2')));
+        ls.forEach((l) => list.append(h('button', { type: 'button', class: 'lrow' + (l.c === S.lang ? ' on' : ''), lang: l.c, onclick: () => pickLang(l) },
+          flagEl(l), h('div', null, h('div', { class: 'nat', dir: l.rtl ? 'rtl' : 'ltr' }, l.n), h('div', { class: 'en' }, l.e + (l.note ? ' · ' + T(l.note) : ''))),
+          l.c === S.lang ? h('span', { class: 'chk', html: IC.check, style: 'width:22px;display:inline-flex' }) : null)));
+      });
+    };
+    q.addEventListener('input', draw); draw();
+    sheet(T('ax.lang'), h('div', null, q, list));
+  }
+  async function pickLang(l) {
+    if (l.dial && !S.dial) {
+      sheet(T('ax.dialect'), h('div', null, l.dial.map(([k, n2, e, f]) => h('button', { type: 'button', class: 'lrow', onclick: () => { S.dial = k; pickLang(l); } }, h('img', { class: 'flag', src: 'flags/' + f + '.svg', alt: '' }), h('div', null, h('div', { class: 'nat', dir: 'rtl' }, n2), h('div', { class: 'en' }, e))))));
+      return;
+    }
+    const ok = l.c === 'en' || await loadLang(l.c);
+    if (!ok) {
+      sheet(T('ax.soonT', { l: l.n + ' · ' + l.e }), h('div', null, h('p', null, T('ax.soonL')), h('button', { type: 'button', class: 'btn', style: 'margin-top:14px', onclick: () => { closeSheet(); NFChat.open(); } }, T('chat.fab')), h('p', { class: 'fine' }, T('chat.sub'))));
+      return;
+    }
+    S.lang = l.c; save(); closeSheet(); applyLang(); buildNav(); rerender();
+  }
+  VIEWS.access = (pg) => {
+    pg.dataset.title = T('ax.title');
+    const a = S.a11y;
+    const tg = (k, label, sub) => h('div', { class: 'setrow' }, h('div', { class: 'grow' }, h('b', null, label), sub ? h('small', null, sub) : null),
+      h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(!!a[k]), 'aria-label': label, onclick: (e) => { a[k] = !a[k]; e.currentTarget.setAttribute('aria-checked', String(a[k])); save(); applyA11y(); } }));
+    const rng = h('input', { type: 'range', min: 1, max: 1.5, step: .125, value: a.fs || 1, 'aria-label': T('ax.size'), oninput: (e) => { a.fs = +e.target.value; save(); applyA11y(); } });
+    const L = LG(S.lang);
+    let speaking = false;
+    const rd = h('button', { type: 'button', class: 'btn sec2 sm', onclick: () => {
+      if (!('speechSynthesis' in window)) return toast(T('ax.noSpeech'));
+      if (speaking) { speechSynthesis.cancel(); speaking = false; rd.lastChild.textContent = T('ax.play'); return; }
+      const text = $('#view').innerText.slice(0, 1800);
+      const u = new SpeechSynthesisUtterance(text);
+      const vs = speechSynthesis.getVoices(); const v = vs.find((x) => x.lang.toLowerCase().startsWith(S.lang.slice(0, 2))) || vs.find((x) => /en-GB/i.test(x.lang));
+      if (v) u.voice = v; else if (S.lang !== 'en') toast(T('ax.noVoice'));
+      u.lang = v ? v.lang : 'en-GB'; u.rate = .95; u.onend = () => { speaking = false; rd.lastChild.textContent = T('ax.play'); };
+      speechSynthesis.speak(u); speaking = true; rd.lastChild.textContent = T('ax.stop');
+    } }, svg(IC.speaker), h('span', null, T('ax.play')));
+    pg.append(h('div', { class: 'phead' }, h('div', { class: 'eyebrow' }, T('ax.eyebrow')), h('h1', { class: 'h h1' }, T('ax.title')), h('p', { class: 'lede' }, T('ax.lede'))),
+      h('div', { class: 'narrow' },
+        h('div', { class: 'card pad' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink);margin-bottom:10px' }, T('ax.lang')),
+          h('button', { type: 'button', class: 'curlang', onclick: langSheet }, flagEl(L), h('div', { class: 'grow' }, h('b', { dir: L.rtl ? 'rtl' : 'ltr', style: 'display:block' }, L.n), h('small', { class: 'mut' }, L.e)), h('span', { class: 'lnk' }, T('ax.change'))),
+          h('div', { class: 'chips', style: 'margin-top:12px' }, LANGS.filter((l) => l.g === 1).slice(0, 8).map((l) => h('button', { type: 'button', class: 'chip' + (l.c === S.lang ? ' on' : ''), onclick: () => pickLang(l) }, flagEl(l), h('span', { dir: l.rtl ? 'rtl' : 'ltr' }, l.n))))),
+        h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink)' }, T('ax.size')), h('div', { class: 'rangewrap' }, h('span', { style: 'font-size:.85rem;font-weight:700' }, 'A'), rng, h('span', { style: 'font-size:1.4rem;font-weight:700' }, 'A'))),
+        h('div', { class: 'card pad sec' }, tg('hc', T('ax.contrast')), tg('dys', T('ax.dys'), T('ax.dysS')), tg('simple', T('ax.simple'), T('ax.simpleS')), tg('rm', T('ax.motion'))),
+        h('div', { class: 'card pad sec row', style: 'justify-content:space-between;gap:12px' }, h('b', null, T('ax.read')), rd)));
+  };
+
+  /* ---------- extra features (research list) ---------- */
+  function nextSlot() {
+    const now = new Date(); const hh = now.getHours() + 2;
+    if (S.mode === 'delivery') return hh < 16 ? (T('gen.today') + ' ' + (Math.ceil(hh / 2) * 2) + '–' + (Math.ceil(hh / 2) * 2 + 2)) : T('gen.tomorrow') + ' 10–12';
+    return hh < 19 && hh >= 10 ? T('gen.today') + ' ' + hh + ':00' : T('gen.tomorrow') + ' 10:00';
+  }
+  function infoStrip() {
+    const sub = subtotal();
+    return h('div', { class: 'infostrip' },
+      h('div', null, h('span', { class: 'mut' }, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', null, S.mode === 'delivery' ? (sub >= NF.SHOP.freeDeliveryOver ? T('b.free') : money(NF.SHOP.deliveryFee) + ' · free over ' + money(NF.SHOP.freeDeliveryOver)) : T('b.free') + ' · Wingate Rd')),
+      h('div', null, h('span', { class: 'mut' }, 'Next slot'), h('b', null, nextSlot())));
+  }
+  function jsonLd(p) {
+    let el = document.getElementById('ld'); if (!el) { el = h('script', { type: 'application/ld+json', id: 'ld' }); document.head.append(el); }
+    const pl = p.sizesEach ? Math.min(...p.sizesEach.map((x) => x.price)) : p.price;
+    el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.en, sku: p.id, description: (p.sub || '') + '. Halal. ' + (p.allergens && p.allergens.length ? 'Contains: ' + p.allergens.join(', ') + '.' : 'None of the 14 major allergens.'),
+      image: new URL(p.img ? 'img/' + p.img + '.webp' : 'img/icon512.png', location.href).href, brand: { '@type': 'Brand', name: p.brand ? 'Branded' : 'Nasons Farm Fresh' }, category: p.cat,
+      additionalProperty: [{ '@type': 'PropertyValue', name: 'Halal', value: 'Yes (certifier to be confirmed)' }, { '@type': 'PropertyValue', name: 'Sold by', value: p.unit === 'kg' ? 'weight (per kg)' : p.unit }],
+      offers: { '@type': 'Offer', priceCurrency: 'GBP', price: pl.toFixed(2), unitText: p.unit === 'kg' ? 'KGM' : 'EA', availability: p.oos ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', seller: { '@type': 'Organization', name: 'Nasons Farm Fresh', address: NF.SHOP.addr } } });
+  }
+  function oosBox(p) {
+    const sw = P(p.swap); const on = S.notify.includes(p.id);
+    return h('div', { class: 'card pad', style: 'margin-top:12px;border-color:var(--red)' },
+      h('b', { class: 'red' }, 'Out today'), h('p', { class: 'lede', style: 'font-size:.9rem;margin-top:2px' }, 'Back tomorrow morning.' + (sw ? ' The closest cut is ' : ''), sw ? h('b', null, N(sw)) : null, sw ? '.' : ''),
+      h('div', { class: 'grid2', style: 'margin-top:10px' },
+        sw ? h('a', { class: 'btn sm', style: 'width:100%', href: '#/p/' + sw.id }, 'Swap to ' + N(sw).split(' (')[0]) : null,
+        h('button', { type: 'button', class: 'btn sm sec2', style: 'width:100%', onclick: (e) => { if (!S.notify.includes(p.id)) S.notify.push(p.id); save(); e.currentTarget.textContent = '🔔 We’ll tell you'; toast('We’ll let you know when ' + N(p) + ' is back'); } }, on ? '🔔 We’ll tell you' : 'Notify me when back')));
+  }
+  function tipBubble(p) {
+    if (!(p.cuts && p.cuts.length) || S.tipOff) return null;
+    const q = 'How should I get the ' + p.en.toLowerCase() + ' cut for karahi?';
+    const b = h('div', { class: 'tipb rise' }, h('button', { type: 'button', class: 'grow', style: 'text-align:start;min-height:44px', onclick: () => NFChat.open(q) }, '💬 Not sure which cut? ', h('b', null, 'Ask the assistant')),
+      h('button', { type: 'button', class: 'x', 'aria-label': T('gen.close'), onclick: () => { S.tipOff = 1; save(); b.remove(); } }, svg(IC.x)));
+    return b;
+  }
+  function reviewsBox(p) {
+    if (!(p.cat === 'chicken' || p.cat === 'lamb' || p.cat === 'marinated')) return null;
+    return h('div', { class: 'card pad sec' },
+      h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, 'What customers say'), h('span', { class: 'tag pink' }, 'Example layout')),
+      h('p', { class: 'fine', style: 'margin-top:4px' }, 'Real reviews only. This summary appears once customers have left enough reviews, with the count and the downsides shown too.'),
+      h('div', { class: 'row gap8', style: 'margin-top:10px' }, h('span', { class: 'red', style: 'display:inline-flex;gap:2px' }, [1, 2, 3, 4, 5].map((i) => h('span', { style: 'width:16px;display:inline-flex;opacity:' + (i < 5 ? 1 : .35), html: IC.star }))), h('small', { class: 'mut' }, 'e.g. 4.0 from 24 reviews')),
+      h('ul', { style: 'margin:8px 0 0;padding-inline-start:18px;font-size:.88rem;display:grid;gap:4px' }, h('li', null, 'Likes: cut to size, fresh on the day'), h('li', null, 'Not so keen: busy Saturday collections')));
+  }
+  function etaBox() {
+    return h('div', { class: 'card pad sec' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, '🚐 Bilal is 3 stops away'), h('span', { class: 'tag' }, 'ETA 25 min')),
+      h('div', { class: 'bar', style: 'margin-top:10px' }, h('i', { style: 'width:62%' })), h('small', { class: 'mut', style: 'display:block;margin-top:6px' }, 'Live van tracking (demo). Kept chilled all the way.'));
+  }
+  function receipt(o) {
+    sheet('Receipt · #' + o.n, h('div', null,
+      h('p', { class: 'mut', style: 'font-size:.85rem' }, 'Nasons Farm Fresh Ltd · ' + NF.SHOP.addr + ' · (01582) 455922'),
+      h('div', { class: 'hr' }), o.lines.map((l) => h('div', { class: 'sumr' }, h('span', null, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
+      h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(o.total))),
+      h('p', { class: 'fine' }, 'Paid with ' + T('pay.' + o.pay) + '. Final weights confirmed at the counter; we refund any difference.'),
+      h('button', { type: 'button', class: 'btn sec2', style: 'margin-top:12px', onclick: () => print() }, 'Save as PDF / print')));
+  }
+  function problem(o) {
+    const why = h('select', { class: 'inp' }, ['Something was missing', 'Wrong cut or weight', 'Quality problem', 'Late or not delivered', 'Something else'].map((x) => h('option', null, x)));
+    const note = h('textarea', { class: 'inp', placeholder: 'Tell us what happened' });
+    sheet('Report a problem', h('div', null, h('p', { class: 'lede', style: 'margin:0 0 12px' }, 'Order #' + o.n + '. A person reads every report, usually within 2 hours in opening times.'),
+      h('label', { class: 'field' }, h('span', null, 'What went wrong?'), why), h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, 'Details'), note),
+      h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, 'Photo (optional)'), h('input', { type: 'file', accept: 'image/*', class: 'inp' })),
+      h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => { closeSheet(); toast('Sent · ref NF-' + (1000 + o.n % 9000) + '. We’ll be in touch.'); } }, 'Send to the team')));
+  }
+  function rescueBanner() {
+    if (!S.basket.length || !S.remind.basket || Date.now() - S.rescueSeen < 864e5) return null;
+    const p = P(S.basket[0].id);
+    const b = h('div', { class: 'card pad sec row gap12 rise', style: 'border-color:var(--g)' }, h('span', { class: 'thumb' }, pimg(p)),
+      h('a', { class: 'grow', href: '#/basket', onclick: () => { S.rescueSeen = Date.now(); save(); } }, h('b', null, 'Still want the ' + N(p).toLowerCase() + '?'), h('small', { class: 'mut', style: 'display:block' }, 'Your basket is saved. Next slot: ' + nextSlot())),
+      h('button', { type: 'button', class: 'x', 'aria-label': T('gen.close'), onclick: () => { S.rescueSeen = Date.now(); save(); b.remove(); } }, svg(IC.x)));
+    return b;
+  }
+  function usualCard() {
+    const o = S.orders[0]; if (!o) return null;
+    const lines = o.lines.filter((l) => P(l.id));
+    const tot = lines.reduce((a, l) => a + unitPrice(P(l.id), Object.assign(defOpts(P(l.id)), l.o)) * l.qty, 0);
+    return h('div', { class: 'card pad sec usual', style: 'margin-top:16px' },
+      h('div', { class: 'thumbs' }, lines.slice(0, 3).map((l) => h('span', { class: 'thumb' }, pimg(P(l.id))))),
+      h('div', { class: 'grow', style: 'padding-inline-start:8px' }, h('b', null, 'Your usual'), h('small', { class: 'mut', style: 'display:block;font-size:.8rem' }, lines.map((l) => N(P(l.id))).join(', '))),
+      h('button', { type: 'button', class: 'btn sm', onclick: (e) => { lines.forEach((l) => addLine(l.id, l.qty, l.o, { quiet: true })); fly(e.currentTarget, P(lines[0].id)); toast(T('os.again')); } }, '+ ' + money(tot)));
+  }
+  function forYou() {
+    const seen = new Set([...S.orders.flatMap((o) => o.lines.map((l) => l.id)), ...Object.keys(S.prefs)]);
+    if (!seen.size) return null;
+    const rec = [...new Set([...seen].flatMap((id) => (P(id) && P(id).goes) || []))].filter((id) => !seen.has(id) && P(id)).slice(0, 6).map(P);
+    if (!rec.length) return null;
+    return h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, 'Picked for you')), upsellRow(rec));
+  }
+  function bundlesSection() {
+    return h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, 'Bundles'), NF.BUNDLES.map((b) => {
+      const full = b.items.reduce((a, [id, q, w]) => { const p = P(id); const o = defOpts(p); if (w && p.unit === 'kg') o.w = w; return a + unitPrice(p, o) * (p.unit === 'kg' ? 1 : (q || 1)); }, 0);
+      return h('div', { class: 'card pad', style: 'margin-bottom:10px' },
+        h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, N(b)), h('span', { class: 'tag red' }, T('ram.save', { x: money(b.save) }))),
+        h('div', { class: 'row', style: 'gap:6px;margin-top:8px' }, b.items.map(([id]) => h('span', { class: 'thumb', style: 'width:44px;height:44px', title: N(P(id)) }, pimg(P(id))))),
+        h('div', { class: 'row', style: 'justify-content:space-between;margin-top:10px' }, h('span', null, h('b', { class: 'num' }, money(full - b.save)), ' ', h('span', { class: 'strike num' }, money(full))),
+          h('button', { type: 'button', class: 'btn sm', onclick: () => { b.items.forEach(([id, q, w]) => { const p = P(id); addLine(id, p.unit === 'kg' ? 1 : (q || 1), w && p.unit === 'kg' ? { w } : {}, { quiet: true }); }); toast(T('gen.added') + ' · ' + N(b)); } }, T('ram.add'))));
+    }));
+  }
+  function prefsSheet() {
+    const ids = Object.keys(S.prefs);
+    sheet('Your saved cuts', h('div', null, h('p', { class: 'lede', style: 'margin:0 0 10px' }, 'We remember how you like each cut and use it as your default. Change it any time on the product.'),
+      ids.length ? ids.map((id) => h('div', { class: 'li' }, h('span', { class: 'thumb' }, pimg(P(id))), h('div', { class: 'grow' }, h('b', null, N(P(id))), h('small', null, describe(P(id), S.prefs[id]))),
+        h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { delete S.prefs[id]; save(); prefsSheet(); } }, svg(IC.x)))) : h('p', { class: 'mut' }, 'Nothing saved yet.')));
+  }
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    try { const r = await fetch('i18n/en.json', { cache: 'no-cache' }); DICT.en = await r.json(); } catch (e) {}
+    if (window.NasUnderstand) fetch('../shared/understand/lexicon.json').then((r) => r.json()).then((lex) => { window.NasU = NasUnderstand.create(lex); }).catch(() => {});
+    if (S.lang !== 'en' && !(await loadLang(S.lang))) S.lang = 'en';
+    applyLang(); applyA11y(); buildNav();
+    $('#langBtn').onclick = () => go('#/access');
+    $('#fab').onclick = () => NFChat.open();
+    render(false);
+    if (!location.hash) history.replaceState(null, '', '#/');
+  }
+  window.NFApp = { receipt: (o) => receipt(o), problem: (o) => problem(o), nextSlot: () => nextSlot(), T, N, money, P, pimg, addLine, fly, unitPrice, defOpts, describe, priceLabel, findProducts, findRecipe, scaleRecipe, peopleIn, fold, dist, h, svg, IC, S: () => S, save, go, toast, sheet, closeSheet, LANGS, LG, pickLang, totals, count, badge, rerender, setAct };
+  document.addEventListener('DOMContentLoaded', boot);
+})();

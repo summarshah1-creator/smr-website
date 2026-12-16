@@ -1,0 +1,1117 @@
+/* Nasons trade portal: app shell, pages and the assistant chat.
+   Demo account (Flame Yard Peri Peri) with DEMO PRICES from data.js.
+   Live AI: /nasons/api.php on smrgraphics.co.uk (key stays on the server). Anywhere else
+   (a Claude preview, local files) the scripted assistant in assistant.js answers instead. */
+(function () {
+  'use strict';
+  var A = NFT.account, $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var P = {}; NFT.products.forEach(function (p) { P[p.id] = p; });
+  var IMG = '../shared/img/';
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  /* ---------- state (kept on this device) ---------- */
+  var S = load() || {
+    cart: {}, placed: false, favs: {}, subs: { wings: 'alt' },
+    standing: { day: A.standingDay, paused: false, items: JSON.parse(JSON.stringify(NFT.lastFriday)) },
+    offered: {}, chat: [], seenOnb: false, check: null
+  };
+  S.offered = S.offered || {};
+  NFT.products.forEach(function (p) { if (p.fav && S.favs[p.id] == null) S.favs[p.id] = 1; });
+  function load() { try { return JSON.parse(localStorage.getItem('nft-trade') || 'null'); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem('nft-trade', JSON.stringify(S)); } catch (e) {} }
+  var undoStack = [];
+  function snap() { undoStack.push(JSON.stringify(S.cart)); if (undoStack.length > 20) undoStack.shift(); }
+
+  /* ---------- money & dates ---------- */
+  function money(n) { return '£' + (Math.round(n * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function priceOf(p) { return p.special || p.p; }
+  function lineTotal(id, q) { return priceOf(P[id]) * q; }
+  function totals(cart) {
+    cart = cart || S.cart; var ex = 0, vat = 0, n = 0;
+    Object.keys(cart).forEach(function (id) { var q = cart[id]; if (!q || !P[id]) return; var t = lineTotal(id, q); ex += t; vat += t * P[id].vat / 100; n += q; });
+    return { ex: ex, vat: vat, inc: ex + vat, n: n };
+  }
+  function nextDelivery(now) {
+    now = now || new Date(); var d = new Date(now), passed = now.getHours() >= A.cutoffHour;
+    d.setDate(d.getDate() + (passed ? 2 : 1)); var first = new Date(d);
+    if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+    var cut = new Date(d); cut.setDate(cut.getDate() - 1); if (cut.getDay() === 0) cut.setDate(cut.getDate() - 1); cut.setHours(A.cutoffHour, 0, 0, 0);
+    var tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1);
+    return { date: d, day: DAYS[d.getDay()], short: DAYS[d.getDay()].slice(0, 3), slot: A.slot, cut: cut,
+      tomorrow: d.toDateString() === tomorrow.toDateString(),
+      afterCut: passed ? DAYS[first.getDay() === 0 ? 1 : first.getDay() - 1 < 0 ? 6 : (new Date(now.getTime() + 864e5)).getDay()] : null };
+  }
+  function leftTxt(ms) { if (ms <= 0) return 'closed'; var h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h ? h + 'h ' + m + 'm' : m + ' min'; }
+  function cdClass(ms) { return ms < 36e5 ? 'r' : ms < 3 * 36e5 ? 'a' : 'g'; }
+  function fmtDate(d) { return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; }
+
+  /* ---------- account money (demo) ---------- */
+  var today = new Date();
+  function daysAgo(n) { var d = new Date(today); d.setDate(d.getDate() - n); return d; }
+  var INVOICES = [
+    { no: 'NF-48213', d: daysAgo(4), amt: 612.40, paid: false },
+    { no: 'NF-48077', d: daysAgo(11), amt: 588.15, paid: false },
+    { no: 'NF-47902', d: daysAgo(18), amt: 640.90, paid: false },
+    { no: 'NF-47755', d: daysAgo(25), amt: 571.30, paid: false },
+    { no: 'NF-47581', d: daysAgo(32), amt: 603.75, paid: true },
+    { no: 'NF-47402', d: daysAgo(39), amt: 559.20, paid: true },
+    { no: 'NF-47240', d: daysAgo(46), amt: 621.05, paid: true }
+  ];
+  INVOICES.forEach(function (v) { v.due = new Date(v.d.getTime() + A.terms * 864e5); });
+  A.open = INVOICES.filter(function (v) { return !v.paid; }).reduce(function (s, v) { return s + v.amt; }, 0);
+  A.creditLeft = A.creditLimit - A.open;
+
+  /* ---------- icons ---------- */
+  var ICO = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    order: '<path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',
+    van: '<path d="M2 6h11v10H2zM13 9h5l3 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    money: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM19 19v2H6"/>',
+    check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    mark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    spk: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+    a11y: '<circle cx="12" cy="4.5" r="1.8"/><path d="M4 8l8 1.5L20 8M12 9.5V14l-3 7M12 14l3 7"/>',
+    person: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5M19.5 5.5V10.5"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    meat: '<path d="M15 4c3 0 5 2 5 5 0 4-5 9-10 9-3 0-6-2-6-5 0-5 6-9 11-9z"/><circle cx="14" cy="9" r="2"/>',
+    wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.4-2-1.4-2.5-2.5l1-1-1-2z"/>',
+    cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'
+  };
+  function ico(k, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[k] || ICO.meat) + '</svg>'; }
+  function thumb(p) { return '<span class="thumb">' + (p.img ? '<img src="' + IMG + p.img + '" alt="" loading="lazy" decoding="async">' : ico('meat')) + '</span>'; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- navigation ---------- */
+  var NAV = [
+    { r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Next order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' },
+    { r: 'invoices', n: 'Account & invoices', i: 'money' }, { sep: 1 },
+    { r: 'prices', n: 'Price list', i: 'list' }, { r: 'profit', n: 'Price calculator', i: 'calc' }, { r: 'guides', n: 'Kitchen guides', i: 'book' },
+    { r: 'check', n: 'Free Kitchen Check', i: 'check' }, { r: 'locker', n: 'Out-of-hours locker', i: 'lock' }
+  ];
+  var TABS = [{ r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' }, { r: 'invoices', n: 'Account', i: 'money' }, { r: 'more', n: 'More', i: 'more' }];
+  function drawNav(r) {
+    var n = totals().n;
+    if (!$('#a11yTop')) { var ab = document.createElement('button'); ab.id = 'a11yTop'; ab.className = 'a11yb'; ab.dataset.act = 'a11y'; ab.setAttribute('aria-label', 'Accessibility: text size, contrast, read aloud'); ab.innerHTML = ico('a11y'); $('.topm').insertBefore(ab, $('.avatar')); }
+    $('#sideNav').innerHTML = NAV.map(function (x) {
+      if (x.sep) return '<div class="nvsep"></div>';
+      return '<a class="nv' + (x.r === r ? ' on' : '') + '" href="#' + x.r + '"' + (x.r === r ? ' aria-current="page"' : '') + '><i></i>' + x.n + (x.r === 'order' && n ? '<em class="bd">' + n + '</em>' : '') + '</a>';
+    }).join('') + '<div class="nvsep"></div><button class="nv" data-act="a11y"><i></i>Text size & read aloud</button>';
+    $('#tabbar').innerHTML = TABS.map(function (x) {
+      var on = x.r === r || (x.r === 'more' && ['prices', 'profit', 'guides', 'check', 'locker'].indexOf(r) > -1);
+      return x.r === 'more' ? '<button class="tab' + (on ? ' on' : '') + '" data-act="more">' + ico(x.i) + x.n + '</button>'
+        : '<a class="tab' + (on ? ' on' : '') + '" href="#' + x.r + '"' + (on ? ' aria-current="page"' : '') + '>' + ico(x.i) + x.n + (x.r === 'order' && n ? '<em class="bd">' + n + '</em>' : '') + '</a>';
+    }).join('');
+  }
+
+  var route = 'home';
+  function go(r) { if (location.hash.slice(1) === r) render(); else location.hash = r; }
+  window.addEventListener('hashchange', render);
+  function render() {
+    var r = (location.hash.slice(1) || 'home').split('/')[0];
+    if (!PAGES[r]) r = 'home';
+    route = r; drawNav(r);
+    var m = $('#main'); m.innerHTML = '<div class="page">' + PAGES[r]() + '</div>';
+    if (AFTER[r]) AFTER[r]();
+    window.scrollTo(0, 0); m.focus({ preventScroll: true });
+    bar(); tick();
+    document.title = (r === 'home' ? '' : (NAV.filter(function (x) { return x.r === r; })[0] || { n: '' }).n + ' · ') + 'Nasons Trade · ' + A.short;
+  }
+
+  /* ---------- countdown ---------- */
+  function tick() {
+    var nd = nextDelivery(), ms = nd.cut - new Date(), c = $('#cdTop');
+    c.className = 'cdchip ' + cdClass(ms); c.innerHTML = '<i></i><span class="cdw">Cut-off </span>' + leftTxt(ms);
+    c.setAttribute('aria-label', 'Order by 8pm for ' + nd.day + '. ' + leftTxt(ms) + ' left');
+    $$('[data-cd]').forEach(function (e) { e.textContent = leftTxt(ms); e.className = 'h cd-' + cdClass(ms); });
+  }
+  setInterval(tick, 30000);
+
+  /* ---------- order bar (phones) ---------- */
+  function bar() {
+    var t = totals(), b = $('#orderbar'), show = t.n > 0 && route !== 'order';
+    b.classList.toggle('on', show); $('#aiFab').classList.toggle('lift', show);
+    if (show) b.innerHTML = '<div class="ot"><b>' + money(t.ex) + '</b><span>' + t.n + ' case' + (t.n > 1 ? 's' : '') + ' · ' + nextDelivery().day + ' ' + A.slot + '</span></div><a class="btn" href="#order">Review order</a>';
+  }
+
+  /* ---------- cart ops ---------- */
+  function setQty(id, q, quiet) {
+    snap(); q = Math.max(0, Math.min(99, q | 0));
+    if (q) S.cart[id] = q; else delete S.cart[id];
+    S.placed = S.placed && totals().n > 0; save(); bar(); drawNav(route);
+    if (!quiet) refreshOrderBits(id);
+  }
+  function addQty(id, q) { setQty(id, (S.cart[id] || 0) + q); }
+  function refreshOrderBits(id) {
+    $$('[data-row="' + id + '"]').forEach(function (row) { row.outerHTML = prow(P[id]); });
+    var sum = $('#sum'); if (sum) sum.innerHTML = summary();
+    var q = $$('[data-row="' + id + '"] .step span')[0]; if (q && !RM) { q.classList.remove('bump'); void q.offsetWidth; q.classList.add('bump'); }
+  }
+
+  /* ---------- toasts ---------- */
+  function toast(msg, opt) {
+    opt = opt || {};
+    var t = document.createElement('div'); t.className = 'toast';
+    if (opt.img) { var im = document.createElement('img'); im.src = IMG + opt.img; im.alt = ''; t.appendChild(im); }
+    var s = document.createElement('span'); s.style.flex = '1'; s.textContent = msg; t.appendChild(s);
+    if (opt.undo) { var b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = function () { opt.undo(); kill(); }; t.appendChild(b); }
+    $('#toasts').appendChild(t);
+    var tm = setTimeout(kill, opt.ms || 4200);
+    function kill() { clearTimeout(tm); t.classList.add('out'); setTimeout(function () { t.remove(); }, 300); }
+  }
+  function undoCart() { var u = undoStack.pop(); if (u) { S.cart = JSON.parse(u); save(); render(); } }
+
+  /* ---------- sheets ---------- */
+  var lastFocus;
+  function sheet(html, wide) {
+    lastFocus = document.activeElement;
+    var sh = $('#sheet'); sh.classList.toggle('wide', !!wide);
+    $('#sheetBody').innerHTML = '<button class="shx" data-act="close" aria-label="Close">×</button>' + html;
+    sh.classList.add('on'); sh.setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { var f = sh.querySelector('input,select,textarea,.btn,button:not(.shx)'); if (f && matchMedia('(min-width:861px)').matches) f.focus(); }, 60);
+  }
+  function closeSheet() {
+    var sh = $('#sheet'); sh.classList.remove('on'); sh.setAttribute('aria-hidden', 'true'); $('#scrim').classList.remove('on');
+    document.body.style.overflow = ''; document.body.classList.remove('printing-sheet'); if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  // swipe the sheet down to close (phones)
+  (function () {
+    var sh = $('#sheet'), y0 = null, dy = 0;
+    sh.addEventListener('touchstart', function (e) { if (sh.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+    sh.addEventListener('touchmove', function (e) { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { sh.style.transition = 'none'; sh.style.transform = 'translateY(' + dy + 'px)'; } }, { passive: true });
+    sh.addEventListener('touchend', function () { if (y0 == null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 110) closeSheet(); y0 = null; });
+  })();
+
+  /* ---------- show more ---------- */
+  function more(txt, id) { return '<p class="more-t" id="mt-' + id + '">' + txt + '</p><button class="more-b" data-act="more-t" data-id="' + id + '" aria-expanded="false">Show more</button>'; }
+
+  /* ---------- product row ---------- */
+  function prow(p, opts) {
+    opts = opts || {}; var q = S.cart[p.id] || 0, pr = priceOf(p);
+    var sub = (q && p.short) ? '<div class="subsel"><label for="sub-' + p.id + '">If short:</label><select id="sub-' + p.id + '" data-sub="' + p.id + '">' +
+      NFT.subRules.map(function (r) { return '<option value="' + r.id + '"' + ((S.subs[p.id] || 'alt') === r.id ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></div>' : '';
+    var mv = NFT.priceMoves[p.id];
+    return '<div class="prow' + (opts.nowrap ? ' nowrap' : '') + '" data-row="' + p.id + '">' + thumb(p) +
+      '<div class="pinfo"><div class="pn">' + esc(p.n) + (p.short ? '<span class="shortflag">Short this week</span>' : '') + (NFT.oos[p.id] ? '<span class="shortflag oosf">Out · ' + NFT.oos[p.id] + '</span>' : '') + '</div><div class="pd">' + esc(p.d) + ' · ' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + (mv ? ' · <span class="' + (mv > 0 ? 'up' : 'dn') + '">' + (mv > 0 ? '▲ ' : '▼ ') + money(Math.abs(mv)) + '</span>' : '') + '</div>' + sub + '</div>' +
+      '<div class="pp">' + money(pr) + (p.special ? '<s>' + money(p.p) + '</s>' : '') + '</div>' +
+      (opts.nofav ? '' : '<button class="fav' + (S.favs[p.id] ? ' on' : '') + '" data-fav="' + p.id + '" aria-pressed="' + !!S.favs[p.id] + '" aria-label="Save ' + esc(p.n) + ' to favourites">' + ico('mark') + '</button>') +
+      (NFT.oos[p.id] && !q ? '<button class="addb ghostb" data-notify="' + p.id + '" aria-pressed="' + !!(S.notify || {})[p.id] + '">' + ((S.notify || {})[p.id] ? '✓ We’ll tell you' : 'Notify me') + '</button>' : q ? '<div class="step"><button data-q="' + p.id + '" data-d="-1" aria-label="One less ' + esc(p.n) + '">−</button><span aria-live="polite">' + q + '</span><button data-q="' + p.id + '" data-d="1" aria-label="One more ' + esc(p.n) + '">+</button></div>'
+        : '<button class="addb" data-q="' + p.id + '" data-d="1" aria-label="Add ' + esc(p.n) + '">Add</button>') + '</div>';
+  }
+
+  /* ---------- summary ---------- */
+  var FREE = 250;
+  function summary() {
+    var t = totals(), nd = nextDelivery(), pct = Math.min(100, t.ex / FREE * 100);
+    if (!t.n) return '<div class="lab m">Your order for ' + nd.day + '</div><div class="h" style="font-size:26px;margin-top:6px">Nothing on it yet</div><p class="mut" style="margin-top:8px;font-size:14px">Start with your usual. It’s one tap.</p><button class="btn full" style="margin-top:14px" data-act="reorder">' + ico('repeat') + 'Reorder Friday’s order</button>';
+    return '<div class="lab m">' + nd.day + ' · ' + A.slot + ' · ' + A.van + '</div><div class="h" style="font-size:26px;margin-top:6px">' + (S.placed ? 'Order placed' : 'Your order') + '</div>' +
+      '<div class="sgrid"><span>' + t.n + ' case' + (t.n > 1 ? 's' : '') + ', ex VAT</span><span>' + money(t.ex) + '</span><span>VAT (sauces, packaging, drinks)</span><span>' + money(t.vat) + '</span><span>Delivery</span><span>' + (t.ex >= FREE ? 'Free' : money(9.5)) + '</span></div>' +
+      '<div class="stot"><span class="m">Total</span><span class="h">' + money(t.inc + (t.ex >= FREE ? 0 : 9.5)) + '</span></div>' +
+      (t.ex < FREE ? '<div class="thresh">' + money(FREE - t.ex) + ' more for free delivery<div class="bar"><i style="width:' + pct + '%"></i></div></div>' : '<div class="thresh">Free delivery ✓<div class="bar"><i style="width:100%"></i></div></div>') +
+      '<button class="btn full red" style="margin-top:14px" data-act="place">' + (S.placed ? 'Update order' : 'Place order') + '</button>' +
+      '<div class="note">On your 30-day account · edit until <b>8pm ' + DAYS[nd.cut.getDay()].slice(0, 3) + '</b></div>';
+  }
+
+  /* ---------- pages ---------- */
+  var PAGES = {}, AFTER = {};
+  function hour() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+
+  PAGES.home = function () {
+    var nd = nextDelivery(), t = totals(), wings = P.wings;
+    var recs = ['periwings', 'smash', 'garlicmayo', 'dippots', 'cheese'].filter(function (id) { return !S.cart[id]; }).slice(0, 4);
+    return '<div class="dhead"><div><div class="m">' + esc(A.name) + ' · ' + A.tier + ' trade account</div><div class="h">' + hour() + ', ' + esc(A.short) + '</div></div>' +
+      '<div class="hright"><button class="btn ghost" data-act="ai">Ask Nasons</button><a class="btn" href="#order">' + (t.n ? 'Review order' : 'Start order') + '</a></div></div>' +
+      '<div class="kpis stag">' +
+        '<a class="kpi g" href="#order"><div class="m">Order by 8pm for ' + nd.short + '</div><div class="h" data-cd>–</div><div class="s">' + A.slot + ' · ' + A.van + '</div></a>' +
+        '<a class="kpi" href="#order"><div class="m">Next order</div><div class="h">' + money(t.ex) + '</div><div class="s">' + (t.n ? t.n + ' cases' + (S.placed ? ' · placed' : ' · not placed') : 'Nothing yet') + '</div></a>' +
+        '<a class="kpi" href="#deliveries"><div class="m">Last delivery</div><div class="h">7:18am</div><div class="s">Today · van at 3.2°C</div></a>' +
+        '<a class="kpi" href="#invoices"><div class="m">Credit left</div><div class="h">' + money(A.creditLeft) + '</div><div class="s">£0.00 overdue</div></a>' +
+      '</div>' +
+      '<div class="cols"><div class="main">' +
+        remindCard() + (t.n ? '' : draftCard()) +
+        '<div class="card special"><img src="' + IMG + P.periwings.img + '" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="pill dark">Trade special · this week</div><div class="h">Peri-peri wings ' + money(P.periwings.special) + '</div>' +
+          more('Marinated in-house, ready to grill. 10kg case, down from ' + money(P.periwings.p) + '. Same van as your usual order, so there’s no extra delivery. Limited to the stock we marinate on Thursday.', 'sp') +
+          '<div><button class="btn" style="margin-top:10px" data-act="add" data-p="periwings">Add a case</button></div></div></div>' +
+        '<div class="card"><div class="chead"><div class="ctitle h">Heads up</div></div><div class="alerts">' +
+          '<div class="alert"><div class="at"><b>Wings are short this week</b>Your order is set to “send an alternative”. Drumsticks or marinated wings go on the same van.</div><a class="chip sm" href="#order">Check</a></div>' +
+          '<div class="alert gr"><div class="at"><b>Breast fillets down ' + money(1.5) + ' a case</b>' + money(P.breast.p) + ' this week. Good time to stock the freezer.</div><button class="chip sm" data-act="add" data-p="breast">Add</button></div>' +
+          '<div class="alert r"><div class="at"><b>Invoice ' + INVOICES[3].no + ' due in ' + Math.round((INVOICES[3].due - today) / 864e5) + ' days</b>' + money(INVOICES[3].amt) + ' on your 30-day account.</div><a class="chip sm" href="#invoices">View</a></div>' +
+        '</div></div>' +
+        bundlesCard() + '<div class="card"><div class="chead"><div class="ctitle h">Kitchens like yours also order</div></div>' + recs.map(function (id) { return prow(P[id], { nofav: 1 }); }).join('') + '</div>' +
+      '</div><div class="aside">' +
+        '<div class="card"><div class="chead"><div class="ctitle h">Quick jobs</div></div><div class="quick">' +
+          qt('order', 'repeat', 'Reorder', 'Last Friday', 'reorder') + qt('profit', 'calc', 'Price calculator', 'Menu margins') + qt('check', 'check', 'Kitchen Check', 'Free, 20 min') +
+          qt('locker', 'lock', 'Locker', 'Open 24/7') + qt('guides', 'book', 'Guides', 'Cook & store') + qt('invoices', 'money', 'Statements', 'PDF & print') +
+        '</div></div>' +
+        '<div class="card g"><div class="lab m">Your rep</div><div class="h" style="font-size:28px;margin-top:6px">Imran</div><p style="font-size:14px;opacity:.85;margin-top:6px">Chat first: the assistant answers stock, prices, cut-off and the van in seconds, in your language.</p><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" style="background:var(--paper);color:var(--g)" data-act="ai">Ask Nasons</button><a class="btn" style="background:rgba(242,237,227,.14)" href="https://wa.me/' + A.rep.wa + '?text=' + encodeURIComponent('Hi Imran, it’s ' + A.short + '.') + '" target="_blank" rel="noopener">' + ico('wa') + 'WhatsApp</a></div></div>' +
+      '</div></div>';
+  };
+  function qt(r, i, b, s, act) { return (act ? '<button class="qt" data-act="' + act + '">' : '<a class="qt" href="#' + r + '">') + ico(i) + '<b>' + b + '</b><span>' + s + '</span>' + (act ? '</button>' : '</a>'); }
+
+  var OF = { cat: 'usual', q: '' };
+  PAGES.order = function () {
+    var nd = nextDelivery();
+    return '<div class="dhead"><div><div class="m">Delivery ' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + '</div><div class="h">Next order</div></div>' +
+      '<div class="hright"><button class="btn ghost" data-act="reorder">' + ico('repeat') + 'Reorder Friday’s</button></div></div>' +
+      '<div class="cols"><div class="main"><div class="card">' +
+        '<div class="row" style="gap:10px;flex-wrap:wrap"><label class="sr" for="ocat">Show</label><select class="inp" id="ocat" style="flex:1;min-width:170px">' +
+          '<option value="usual">Your usual (' + NFT.usualRank.length + ')</option><option value="fav">Favourites</option><option value="cart">On this order</option>' +
+          NFT.cats.map(function (c) { return '<option value="' + c.id + '">' + c.n + '</option>'; }).join('') + '<option value="all">Everything</option></select>' +
+          '<div style="flex:2;min-width:200px;position:relative"><label class="sr" for="oq">Search products</label><input class="inp" id="oq" type="search" placeholder="Search: wings, keema, boxes…" autocomplete="off" value="' + esc(OF.q) + '"></div></div>' +
+        '<div class="upfront"><span>Next slot <b>' + nd.short + ' ' + A.slot + '</b></span><span>Cut-off <b>8pm</b></span><span>Delivery <b>free over £250</b>, else £9.50</span></div>' +
+        (S.tipOff ? '' : '<div class="ptip">' + ico('bulb') + '<span>Need it cut a certain way, or ordering from a paper list? <button class="lnk" data-act="ai">Ask me</button> or <button class="lnk" data-act="photoOrder">snap the list</button>.</span><button class="x" data-act="tipOff" aria-label="Hide tip">×</button></div>') +
+        '<div id="olist" style="margin-top:8px"></div></div></div>' +
+      '<div class="aside"><div class="card sum" id="sum">' + summary() + '</div>' +
+        '<div class="card"><div class="lab m">Standing order</div><p style="font-size:14px;margin-top:6px">Every <b>' + DAYS[S.standing.day] + '</b>, ' + Object.keys(S.standing.items).length + ' lines · ' + money(totals(S.standing.items).ex) + (S.standing.paused ? ' · <b class="red">paused</b>' : '') + '</p><a class="chip sm" style="margin-top:10px" href="#deliveries">Manage</a></div>' +
+      '</div></div>';
+  };
+  function matches(p, q) {
+    if (!q) return true; q = q.toLowerCase();
+    var hay = (p.n + ' ' + p.d + ' ' + p.c + ' ' + p.id + ' ' + (ALIASES[p.id] || '')).toLowerCase();
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) > -1 || hay.split(/\W+/).some(function (h) { return h.length > 3 && w.length > 3 && lev1(h, w); }); });
+  }
+  function lev1(a, b) { // within one edit (typo-friendly search)
+    if (Math.abs(a.length - b.length) > 1) return false; var i = 0, j = 0, e = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return e + (a.length - i) + (b.length - j) <= 1;
+  }
+  var ALIASES = { breast: 'fillet seena brest', wings: 'pankh wingz', mince: 'keema qeema kima', fries: 'chips aloo mccain', rice: 'chawal basmati', drums: 'tangri leg', box: 'packaging', doner: 'donner kebab', seekh: 'kabab', thigh: 'boneless', mutton: 'gosht curry', cans: 'coke cola drink' };
+  function drawList() {
+    var el = $('#olist'); if (!el) return;
+    var uhit = [];
+    if (OF.q && U) { try { uhit = uIds(U.search(OF.q).results); } catch (e) {} }
+    var list = NFT.products.filter(function (p) {
+      if (OF.q) return uhit.indexOf(p.id) > -1 || matches(p, OF.q);
+      if (OF.cat === 'usual') return NFT.usualRank.indexOf(p.id) > -1;
+      if (OF.cat === 'fav') return S.favs[p.id];
+      if (OF.cat === 'cart') return S.cart[p.id];
+      if (OF.cat === 'all') return true;
+      return p.c === OF.cat;
+    });
+    if (OF.q && uhit.length) list.sort(function (a, b) { var x = uhit.indexOf(a.id), y = uhit.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+    if (OF.cat === 'usual' && !OF.q) list.sort(function (a, b) { return NFT.usualRank.indexOf(a.id) - NFT.usualRank.indexOf(b.id); });
+    if (!list.length && OF.q) {
+      var close = closest(OF.q, 4);
+      el.innerHTML = '<div class="empty" style="padding:16px 6px 6px"><div class="h" style="font-size:20px">No exact match for “' + esc(OF.q) + '”</div>Closest matches:</div>' + close.map(function (p) { return prow(p); }).join('') +
+        '<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="chip sm" data-askq="' + esc(OF.q) + '">Ask the assistant about “' + esc(OF.q) + '”</button><button class="chip sm" data-act="clearSearch">See everything</button></div>';
+      return;
+    }
+    el.innerHTML = list.length ? list.map(function (p) { return prow(p); }).join('') : '<div class="empty"><div class="h">Nothing here yet</div>Tap the star on any product to keep it in Favourites.<br><button class="btn ghost" style="margin-top:12px" data-act="clearSearch">See everything</button></div>';
+  }
+  AFTER.order = function () {
+    $('#ocat').value = OF.cat; drawList();
+    $('#ocat').onchange = function () { OF.cat = this.value; OF.q = ''; $('#oq').value = ''; drawList(); };
+    var tm; $('#oq').oninput = function () { var v = this.value; clearTimeout(tm); tm = setTimeout(function () { OF.q = v.trim(); drawList(); }, 120); };
+  };
+
+  PAGES.deliveries = function () {
+    var nd = nextDelivery(), st = S.standing;
+    return '<div class="dhead"><div><div class="m">' + A.van + ' · Driver ' + A.driver + '</div><div class="h">Deliveries</div></div></div>' +
+      '<div class="cols"><div class="main">' +
+        '<div class="card trk"><div class="chead"><div class="ctitle h">Next: ' + nd.day + ' ' + fmtDate(nd.date) + '</div><span class="pill ok">' + A.slot + '</span></div>' +
+          '<div class="bars"><i class="on"></i><i class="now" style="--p:40%"></i><i></i><i></i></div>' +
+          '<p><b>Order open</b> until <b>8pm ' + DAYS[nd.cut.getDay()] + '</b> (<span data-cd class="h">–</span> left). Picked and packed overnight, chilled at 0–4°C, on the van by 6:15am.</p>' +
+          '<div class="map" aria-label="Delivery route map, demo"><svg viewBox="0 0 400 175"><rect width="400" height="175" fill="#E9E3D6"/>' +
+            '<path d="M0 120 C80 110 120 60 200 70 S330 130 400 90" stroke="#fff" stroke-width="14" fill="none"/><path d="M60 0 L90 175 M250 0 L230 175" stroke="#fff" stroke-width="9"/>' +
+            '<path id="route" d="M30 116 C80 110 120 60 200 70 S300 118 345 100" stroke="#0B3F1C" stroke-width="3" stroke-dasharray="7 6" fill="none"/>' +
+            '<g transform="translate(22 102)"><rect width="22" height="22" rx="5" fill="#0B3F1C"/><text x="11" y="15" font-size="10" fill="#F2EDE3" text-anchor="middle" font-family="sans-serif" font-weight="700">N</text></g>' +
+            '<g transform="translate(336 86)"><circle cx="9" cy="9" r="9" fill="#D23A1E"/><circle cx="9" cy="9" r="3.5" fill="#fff"/></g>' +
+            '<g id="vanIco"><rect x="-13" y="-8" width="26" height="16" rx="4" fill="#D23A1E"/><circle cx="-6" cy="9" r="3" fill="#141414"/><circle cx="7" cy="9" r="3" fill="#141414"/></g></svg></div>' +
+          '<div class="row" style="justify-content:space-between;margin-top:12px;gap:10px;flex-wrap:wrap"><span class="mut" style="font-size:13.5px">Today: delivered <b>7:18am</b>, signed by Ali, van at <b>3.2°C</b>.</span><button class="chip sm" data-act="liveTrack">See live tracking (demo)</button></div><div class="eta" id="eta" aria-live="polite"></div></div>' +
+        rateCard() +
+        '<div class="card"><div class="chead"><div class="ctitle h">Standing order</div><button class="toggle" role="switch" aria-checked="' + !st.paused + '" aria-label="Standing order on" data-act="stPause"></button></div>' +
+          '<p class="mut" style="font-size:14px">Goes on automatically. You get a reminder the day before, and you can change it until 8pm.</p>' +
+          '<div class="field"><label for="stDay">Delivery day</label><select class="inp" id="stDay">' + [1, 2, 3, 4, 5, 6].map(function (d) { return '<option value="' + d + '"' + (d === st.day ? ' selected' : '') + '>Every ' + DAYS[d] + '</option>'; }).join('') + '</select></div>' +
+          '<div id="stList" style="margin-top:8px">' + standingList() + '</div>' +
+          '<div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><label class="sr" for="stAdd">Add a product</label><select class="inp" id="stAdd" style="flex:1;min-width:180px"><option value="">+ Add a product…</option>' + NFT.cats.map(function (c) { return '<optgroup label="' + c.n + '">' + NFT.products.filter(function (p) { return p.c === c.id; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.n) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></div></div>' +
+      '</div><div class="aside">' +
+        '<div class="card"><div class="lab m">Your slot</div><div class="h" style="font-size:30px;margin-top:6px">' + A.slot + '</div><div class="field"><label for="slot">Change slot</label><select class="inp" id="slot"><option>6:00–7:00</option><option selected>7:00–8:00</option><option>8:00–9:00</option><option>9:00–10:00</option></select></div><p class="mut" style="font-size:12.5px;margin-top:8px">Mon–Sat. No Sunday vans. Cut-off is <b>8pm</b> the evening before.</p></div>' +
+        prefsCard() +
+      '</div></div>';
+  };
+  function standingList() {
+    var it = S.standing.items, ids = Object.keys(it);
+    if (!ids.length) return '<div class="empty">No lines yet.</div>';
+    return ids.map(function (id) { var p = P[id]; return '<div class="prow nowrap">' + thumb(p) + '<div class="pinfo"><div class="pn">' + esc(p.n) + '</div><div class="pd">' + money(priceOf(p) * it[id]) + '</div></div><div class="step"><button data-sq="' + id + '" data-d="-1" aria-label="One less">−</button><span>' + it[id] + '</span><button data-sq="' + id + '" data-d="1" aria-label="One more">+</button></div></div>'; }).join('') +
+      '<div class="stot"><span class="m">Each week, ex VAT</span><span class="h" style="font-size:26px">' + money(totals(it).ex) + '</span></div>';
+  }
+  AFTER.deliveries = function () {
+    var path = $('#route'), van = $('#vanIco'), L = path.getTotalLength(), at = L * .08;
+    function place(d) { var pt = path.getPointAtLength(d); van.setAttribute('transform', 'translate(' + pt.x + ' ' + (pt.y - 4) + ')'); }
+    place(at);
+    AFTER._track = function () {
+      var t0 = null, dur = RM ? 1 : 7000;
+      function f(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur); place(at + (L * .97 - at) * (1 - Math.pow(1 - k, 2))); if (k < 1 && document.body.contains(van)) requestAnimationFrame(f); else if (k >= 1) toast('Demo: van arrived 7:18am · 3.2°C · signed by Ali'); }
+      requestAnimationFrame(f); toast('Demo tracking: out for delivery, 2 stops away, ETA 7:24');
+      var eta = $('#eta'), msgs = ['🚐 Bilal is 3 stops away · ETA 7:24', '🚐 2 stops away · ETA 7:21', '🚐 Next stop is you · ETA 7:18', '✅ Delivered 7:18am · 3.2°C · signed by Ali'];
+      msgs.forEach(function (m, i) { setTimeout(function () { if (eta && document.body.contains(eta)) { eta.textContent = m; eta.classList.add('on'); } }, RM ? 0 : i * 2200); });
+    };
+    $('#stDay').onchange = function () { S.standing.day = +this.value; save(); toast('Standing order moved to ' + DAYS[S.standing.day] + 's'); };
+    $('#stAdd').onchange = function () { if (!this.value) return; S.standing.items[this.value] = (S.standing.items[this.value] || 0) + 1; save(); $('#stList').innerHTML = standingList(); this.value = ''; };
+    $('#slot').onchange = function () { A.slot = this.value; toast('Slot changed to ' + this.value + ' from your next delivery'); };
+  };
+
+  PAGES.invoices = function () {
+    var open = INVOICES.filter(function (v) { return !v.paid; });
+    return '<div class="dhead"><div><div class="m">' + esc(A.name) + ' · account NF-2219</div><div class="h">Account & invoices</div></div><div class="hright"><button class="btn ghost" data-act="statement">' + ico('print') + 'Statement</button></div></div>' +
+      '<div class="kpis stag"><div class="kpi g"><div class="m">On account</div><div class="h">' + money(A.open) + '</div><div class="s">Not due yet</div></div>' +
+        '<div class="kpi"><div class="m">Overdue</div><div class="h">£0.00</div><div class="s">All paid on time</div></div>' +
+        '<div class="kpi"><div class="m">Credit limit</div><div class="h">' + money(A.creditLimit) + '</div><div class="s">' + money(A.creditLeft) + ' left</div></div>' +
+        '<div class="kpi"><div class="m">Terms</div><div class="h">' + A.terms + ' days</div><div class="s">From invoice date</div></div></div>' +
+      '<div class="cols"><div class="main"><div class="card"><div class="chead"><div class="ctitle h">Invoices</div><span class="pill">' + open.length + ' open</span></div>' +
+        '<table class="tbl stack"><thead><tr><th>Invoice</th><th>Date</th><th class="hm">Due</th><th class="r">Amount</th><th class="r">Status</th></tr></thead><tbody>' +
+        INVOICES.map(function (v, i) { var dl = Math.round((v.due - today) / 864e5); return '<tr class="click" data-inv="' + i + '" tabindex="0"><td><b>' + v.no + '</b></td><td class="mut">' + fmtDate(v.d) + '</td><td class="hm mut">' + fmtDate(v.due) + '</td><td class="r"><b>' + money(v.amt) + '</b></td><td class="r">' + (v.paid ? '<span class="pill ok">Paid</span>' : '<span class="pill' + (dl < 7 ? ' warn' : '') + '">Due in ' + dl + 'd</span>') + '</td></tr>'; }).join('') +
+        '</tbody></table></div></div>' +
+      '<div class="aside"><div class="card"><div class="lab m">Your account</div><div class="h" style="font-size:26px;margin-top:6px">30 days on account</div>' +
+        more('Approved for ' + esc(A.name) + '. Pay each invoice within ' + A.terms + ' days of its date by card, bank transfer or direct debit. 30-day accounts are offered subject to eligibility and trade references, and the limit is reviewed every six months.', 'acc') +
+        '<button class="btn ghost full" style="margin-top:12px" data-act="pay">Pay an invoice</button></div>' +
+        '<div class="card"><div class="lab m">New site or new business?</div><p style="font-size:14px;margin-top:6px">Apply for 30 days on account. Takes 3 minutes; we’ll check references and come back within 2 working days.</p><button class="btn full" style="margin-top:12px" data-act="apply">Apply for an account</button></div>' +
+      '</div></div>';
+  };
+
+  var PL = { q: '', cat: 'all' };
+  PAGES.prices = function () {
+    return '<div class="dhead"><div><div class="m">Week of ' + fmtDate(today) + ' · ' + A.tier + ' prices, ex VAT · demo prices</div><div class="h">Price list</div></div><div class="hright"><button class="btn ghost" data-act="print">' + ico('print') + 'Print</button></div></div>' +
+      '<div class="card" style="margin-top:20px"><div class="row" style="gap:10px;flex-wrap:wrap"><label class="sr" for="pcat">Category</label><select class="inp" id="pcat" style="flex:1;min-width:170px"><option value="all">All categories</option><option value="moved">Price changed this week</option>' + NFT.cats.map(function (c) { return '<option value="' + c.id + '">' + c.n + '</option>'; }).join('') + '</select>' +
+      '<label class="sr" for="pq">Search</label><input class="inp" id="pq" type="search" style="flex:2;min-width:200px" placeholder="Search prices"></div>' +
+      '<table class="tbl stack" style="margin-top:10px"><thead><tr><th>Product</th><th class="hm">Pack</th><th class="r">Per kg / unit</th><th class="r">Case</th><th class="r hm">Change</th></tr></thead><tbody id="plb"></tbody></table></div>';
+  };
+  function drawPL() {
+    var rows = NFT.products.filter(function (p) { return (PL.cat === 'all' || (PL.cat === 'moved' ? NFT.priceMoves[p.id] : p.c === PL.cat)) && matches(p, PL.q); });
+    $('#plb').innerHTML = rows.map(function (p) { var mv = NFT.priceMoves[p.id], pr = priceOf(p);
+      return '<tr class="click" data-addp="' + p.id + '" tabindex="0"><td><b>' + esc(p.n) + '</b><div class="pd">' + esc(p.d) + '</div></td><td class="hm mut">' + esc(p.d.split(' · ')[0]) + '</td><td class="r mut">' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : '') + '</td><td class="r"><b>' + money(pr) + '</b>' + (p.special ? ' <span class="pill warn">Special</span>' : '') + '</td><td class="r hm">' + (mv ? '<span class="' + (mv > 0 ? 'up' : 'dn') + '">' + (mv > 0 ? '▲ ' : '▼ ') + money(Math.abs(mv)) + '</span>' : '<span class="mut">–</span>') + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="empty">Nothing matches.</td></tr>';
+  }
+  AFTER.prices = function () { drawPL(); $('#pcat').onchange = function () { PL.cat = this.value; drawPL(); }; $('#pq').oninput = function () { PL.q = this.value.trim(); drawPL(); }; };
+
+  /* price calculator: per case / kg / portion + menu margin */
+  var PC = { dish: 'wings6', ch: 'counter', price: null, g: {}, prod: 'breast', portion: 200 };
+  PAGES.profit = function () {
+    return '<div class="phead"><div class="m">Free tool for Nasons trade customers</div><div class="h">Price calculator</div><p>What a case really costs per kilo and per portion, and what each dish makes after the apps take their cut.</p></div>' +
+      '<div class="cols"><div class="main">' +
+        '<div class="card"><div class="ctitle h">Case → kilo → portion</div><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">' +
+          '<div class="field" style="flex:2;min-width:200px"><label for="cprod">Product</label><select class="inp" id="cprod">' + NFT.cats.map(function (c) { return '<optgroup label="' + c.n + '">' + NFT.products.filter(function (p) { return p.c === c.id && p.u !== 'ea'; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.n) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></div>' +
+          '<div class="field" style="flex:1;min-width:120px"><label for="cport">Portion (g)</label><input class="inp" id="cport" type="number" inputmode="numeric" min="10" max="2000" value="' + PC.portion + '"></div></div>' +
+          '<div class="facts" id="cfacts"></div></div>' +
+        '<div class="card"><div class="ctitle h">Menu margin</div>' +
+          '<div class="field"><label for="pdish">Dish</label><select class="inp" id="pdish">' + NFT.dishes.map(function (d) { return '<option value="' + d.id + '">' + esc(d.n) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><span class="flab">Where it’s sold</span><div class="seg" id="pch" role="group" aria-label="Sales channel">' + NFT.channels.map(function (c) { return '<button data-ch="' + c.id + '">' + c.n + '</button>'; }).join('') + '</div></div>' +
+          '<div class="field"><label for="pprice">Menu price (inc VAT)</label><input class="inp" id="pprice" type="number" inputmode="decimal" step="0.01" min="0"></div>' +
+          '<div id="pingr" style="margin-top:12px"></div>' +
+          '<div class="stockup"><div class="field" style="margin-top:0;flex:1"><label for="pport">Portions you sell a week</label><input class="inp" id="pport" type="number" inputmode="numeric" min="1" max="5000" value="' + (PC.week || 150) + '"></div><div id="pneed" style="flex:2;min-width:200px"></div></div></div>' +
+      '</div><div class="aside"><div class="card"><div class="gauge" id="pgauge"></div><div class="sgrid" id="psum"></div></div>' +
+        '<div class="card"><div class="lab m">Ways to lift it</div><div class="tips" id="ptips" style="margin-top:10px"></div></div></div></div>';
+  };
+  function calcCase() {
+    var p = P[PC.prod], pr = priceOf(p), perKg = pr / p.w, port = Math.max(10, PC.portion || 0), per = perKg * port / 1000, n = Math.floor(p.w * 1000 / port);
+    var u = p.u === 'l' ? 'L' : 'kg';
+    $('#cfacts').innerHTML = '<div class="fact"><div class="m">Case</div><b>' + money(pr) + '</b></div><div class="fact"><div class="m">Per ' + u + '</div><b>' + money(perKg) + '</b></div><div class="fact"><div class="m">Per portion</div><b>' + money(per) + '</b></div><div class="fact"><div class="m">Portions a case</div><b>' + n + '</b></div>';
+  }
+  function unitCost(l) { var p = P[l.p], pr = priceOf(p); return p.u === 'ea' ? pr / p.w * l.q : pr / p.w / 1000 * l.q; }
+  function calcDish() {
+    var d = NFT.dishes.filter(function (x) { return x.id === PC.dish; })[0], ch = NFT.channels.filter(function (c) { return c.id === PC.ch; })[0];
+    if (PC.price == null) PC.price = d.price;
+    var cost = 0;
+    $('#pingr').innerHTML = d.lines.map(function (l, i) { var q = PC.g[d.id + i] != null ? PC.g[d.id + i] : l.q, c = unitCost({ p: l.p, q: q }); cost += c; var p = P[l.p];
+      return '<div class="ingr"><span>' + esc(l.l) + '</span><span class="row" style="gap:6px"><input class="inp" type="number" inputmode="decimal" min="0" value="' + q + '" data-gi="' + i + '" aria-label="' + esc(l.l) + ' amount"><span class="u">' + (p.u === 'ea' ? 'x' : p.u === 'l' ? 'ml' : 'g') + '</span></span><b style="text-align:right">' + money(c) + '</b></div>'; }).join('') +
+      '<div class="ingr" style="border-top:2px solid var(--ink)"><b>Food & packaging</b><span></span><b style="text-align:right">' + money(cost) + '</b></div>';
+    var price = +PC.price || 0, net = price / 1.2, fee = price * ch.pct / 100 + ch.fixed, feeVat = fee * .2, keep = net - fee - feeVat - cost, gp = net ? (net - cost) / net : 0, pct = net ? keep / net : 0;
+    var col = pct >= .45 ? '#14592A' : pct >= .25 ? '#C27A0E' : '#D23A1E', ang = Math.max(0, Math.min(1, pct)) * 180;
+    var x = 110 - 90 * Math.cos(ang * Math.PI / 180), y = 115 - 90 * Math.sin(ang * Math.PI / 180);
+    $('#pgauge').innerHTML = '<svg viewBox="0 0 220 125" aria-hidden="true"><path d="M20 115 A90 90 0 0 1 200 115" stroke="#E8E1D3" stroke-width="18" fill="none" stroke-linecap="round"/>' + (ang > 0 ? '<path d="M20 115 A90 90 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="' + col + '" stroke-width="18" fill="none" stroke-linecap="round"/>' : '') + '</svg><div class="h" style="color:' + col + '">' + Math.round(pct * 100) + '%</div><div class="m mut" style="margin-top:6px">You keep, after ' + esc(ch.n) + '</div>';
+    $('#psum').innerHTML = '<span>Menu price</span><span>' + money(price) + '</span><span>VAT (20%)</span><span>−' + money(price - net) + '</span><span>Food & packaging</span><span>−' + money(cost) + '</span>' +
+      (ch.pct || ch.fixed ? '<span>' + esc(ch.n) + ' commission + VAT</span><span>−' + money(fee + feeVat) + '</span>' : '') + '<span><b>Profit per dish</b></span><span><b>' + money(keep) + '</b></span><span>Gross profit (before apps)</span><span>' + Math.round(gp * 100) + '%</span>';
+    var tips = [];
+    if (ch.pct) tips.push(['+' + money((fee + feeVat)), 'Each order through your own app or the counter saves this commission.']);
+    var wing = d.lines.filter(function (l) { return l.p === 'wings'; })[0];
+    if (wing) tips.push([money(unitCost({ p: 'periwings', q: wing.q }) - unitCost(wing)), 'Marinated wings this week: no marinade, no prep time. Price difference per dish.']);
+    tips.push([money(.3), 'Raise the price by 30p: you keep ' + money(.3 / 1.2 * (1 - ch.pct / 100 * 1.2)) + ' more each time.']);
+    var need = {}, wk = PC.week || 150;
+    d.lines.forEach(function (l, i) { var q = PC.g[d.id + i] != null ? PC.g[d.id + i] : l.q, p = P[l.p], amt = q * wk, per = p.u === 'ea' ? p.w : p.w * 1000; need[l.p] = (need[l.p] || 0) + Math.ceil(amt / per); });
+    PC.need = Object.keys(need).map(function (id) { return { p: id, q: need[id] }; });
+    $('#pneed').innerHTML = '<div class="lab m">To make ' + wk + ' a week you need</div><div class="needl">' + PC.need.map(function (l) { return '<span><b>' + l.q + '</b> × ' + esc(P[l.p].n) + '</span>'; }).join('') + '</div><button class="btn full" style="margin-top:10px" data-act="stockUp">Add to next order · ' + money(PC.need.reduce(function (s, l) { return s + priceOf(P[l.p]) * l.q; }, 0)) + '</button>';
+    $('#ptips').innerHTML = tips.map(function (t) { return '<div class="tip"><div class="h">' + t[0] + '</div><div>' + t[1] + '</div></div>'; }).join('');
+  }
+  AFTER.profit = function () {
+    $('#cprod').value = PC.prod; calcCase();
+    $('#cprod').onchange = function () { PC.prod = this.value; calcCase(); };
+    $('#cport').oninput = function () { PC.portion = +this.value; calcCase(); };
+    $('#pdish').value = PC.dish; $('#pprice').value = (PC.price != null ? PC.price : NFT.dishes[0].price).toFixed(2);
+    function seg() { $$('#pch button').forEach(function (b) { b.classList.toggle('on', b.dataset.ch === PC.ch); b.setAttribute('aria-pressed', b.dataset.ch === PC.ch); }); }
+    seg();
+    $('#pch').onclick = function (e) { var b = e.target.closest('[data-ch]'); if (!b) return; PC.ch = b.dataset.ch; seg(); calcDish(); };
+    $('#pdish').onchange = function () { PC.dish = this.value; PC.price = NFT.dishes.filter(function (x) { return x.id === PC.dish; })[0].price; $('#pprice').value = PC.price.toFixed(2); calcDish(); };
+    $('#pprice').oninput = function () { PC.price = +this.value; calcDish(); };
+    $('#pport').oninput = function () { PC.week = Math.max(1, +this.value || 1); calcDish(); };
+    $('#pingr').addEventListener('change', function (e) { var i = e.target.dataset.gi; if (i == null) return; PC.g[PC.dish + i] = +e.target.value; calcDish(); });
+    calcDish();
+  };
+
+  /* guides */
+  var STEPI = { knife: 'M4 20L16 8l3 3L7 23zM16 8l3-5 2 2-2 6', towel: 'M5 4h14v16H5zM5 9h14M5 14h14', bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 6c0-2 2-2 2-4M14 6c0-2 2-2 2-4', flame: 'M12 22c-4 0-7-3-7-7 0-5 5-7 5-12 3 2 9 6 9 12 0 4-3 7-7 7z', thermo: 'M10 14V4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z', book: 'M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14', scale: 'M4 20h16l-2-10H6zM12 10V5M8 5h8', press: 'M6 3h12v5H6zM12 8v6M4 18h16v3H4z', timer: 'M12 22a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM12 14V10M9 2h6', box: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9', fridge: 'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3' };
+  function stepIll(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="#0B3F1C" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><g class="spin" style="transform-origin:12px 12px"><path d="' + (STEPI[k] || STEPI.box) + '"/></g></svg>'; }
+  var GD = { cut: 'breast' };
+  PAGES.guides = function () {
+    var c = NFT.cuts.filter(function (x) { return x.id === GD.cut; })[0];
+    return '<div class="phead"><div class="m">Kitchen guides</div><div class="h">Cook it right, every time</div><p>Storage, prep and core temperatures for every cut, plus short step-by-step walkthroughs for new staff.</p></div>' +
+      '<div class="card"><div class="field" style="margin-top:0"><label for="gcut">Choose a cut</label><select class="inp" id="gcut">' + NFT.cuts.map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="facts"><div class="fact"><div class="m">Store</div><b>' + c.store + '</b></div><div class="fact"><div class="m">Cook</div><b>' + c.cook + '</b></div><div class="fact"><div class="m">Core temp</div><b>' + c.core + '</b></div><div class="fact"><div class="m">Portion</div><b>' + c.portion + '</b></div></div>' +
+        '<div style="margin-top:12px">' + more('<b>Prep:</b> ' + c.prep + ' <b>Shelf life:</b> ' + c.life + '. Always follow your own food safety plan and probe the thickest piece.', 'gc') + '</div></div>' +
+      '<div class="chead" style="margin-top:22px"><div class="ctitle h">Walkthroughs</div></div><div class="walk stag">' +
+        NFT.walkthroughs.map(function (w) { return '<button class="wcard" data-walk="' + w.id + '"><span class="m mut">' + w.steps.length + ' steps · ' + w.time + '</span><span class="h">' + esc(w.n) + '</span><span class="wsteps">' + w.steps.map(function () { return '<i></i>'; }).join('') + '</span></button>'; }).join('') + '</div>';
+  };
+  AFTER.guides = function () { $('#gcut').onchange = function () { GD.cut = this.value; render(); }; };
+  function walk(id, i) {
+    var w = NFT.walkthroughs.filter(function (x) { return x.id === id; })[0], s = w.steps[i || 0]; i = i || 0;
+    sheet('<div class="m mut" style="text-align:center">' + esc(w.n) + '</div><div class="wsteps" style="margin:12px 0">' + w.steps.map(function (_, k) { return '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="wstage wslide"><div class="ill">' + stepIll(s.i) + '</div><div class="m mut">Step ' + (i + 1) + ' of ' + w.steps.length + '</div><div class="h">' + esc(s.t) + '</div><p>' + esc(s.d) + '</p></div>' +
+      '<div class="onb"><div class="btns">' + (i ? '<button class="btn ghost" data-walk="' + id + '" data-i="' + (i - 1) + '">Back</button>' : '') + (i < w.steps.length - 1 ? '<button class="btn" data-walk="' + id + '" data-i="' + (i + 1) + '">Next</button>' : '<button class="btn" data-act="close">Done ✓</button>') + '</div></div>');
+  }
+
+  /* Free Kitchen Check */
+  var KC = { step: 0, d: { type: '', days: {}, buy: {}, pain: {}, when: '' } };
+  var KQ = [
+    { k: 'type', t: 'What kind of kitchen?', o: ['Peri-peri / grill', 'Fried chicken', 'Burgers', 'Kebab & grill', 'Curry house', 'Pizza', 'Café or caterer'] },
+    { k: 'buy', t: 'What do you buy most?', m: 1, o: ['Fresh chicken', 'Wings', 'Lamb & doner', 'Beef & burgers', 'Frozen chips', 'Sauces', 'Packaging', 'Drinks'] },
+    { k: 'pain', t: 'What costs you most right now?', m: 1, o: ['Late or missed deliveries', 'Running out on a Friday', 'Cuts not consistent', 'Prices keep moving', 'Too much waste', 'App commission', 'Ordering takes too long'] },
+    { k: 'days', t: 'When can we visit?', m: 1, days: 1, o: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] }
+  ];
+  PAGES.check = function () {
+    if (S.check) return '<div class="kc"><div class="phead"><div class="m">Free Kitchen Check · booked</div><div class="h">See you soon</div><p>Imran will WhatsApp you to confirm a time. It takes about 20 minutes and you’ll get a written report with savings worked out.</p></div><svg class="tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#14592A" stroke-width="6"/><path d="M30 52l14 14 27-30" fill="none" stroke="#14592A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="text-align:center;margin-top:16px"><a class="btn" href="#home">Back home</a></div></div>';
+    var q = KQ[KC.step];
+    return '<div class="kc"><div class="phead"><div class="m">Free Kitchen Check · step ' + (KC.step + 1) + ' of ' + (KQ.length + 1) + '</div><div class="h">' + (KC.step < KQ.length ? esc(q.t) : 'Where do we send it?') + '</div>' +
+      (KC.step === 0 ? '<p>We look at what you buy, what you waste and what the apps take, then show where you could save. Free, no obligation, price isn’t the only thing we look at.</p>' : '') + '</div>' +
+      '<div class="kcprog">' + KQ.concat([0]).map(function (_, k) { return '<i class="' + (k <= KC.step ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      (KC.step < KQ.length ? '<div class="' + (q.days ? 'days' : 'cklist') + ' stag">' + q.o.map(function (o) { var on = q.m ? !!KC.d[q.k][o] : KC.d[q.k] === o; return '<button class="ck" data-kc="' + esc(o) + '" aria-pressed="' + on + '"><span class="bx"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3 3 7-7" stroke="#fff" stroke-width="2.4" fill="none"/></svg></span>' + esc(o) + '</button>'; }).join('') + '</div>'
+        : '<div class="card"><div class="field" style="margin-top:0"><label for="kcn">Your name</label><input class="inp" id="kcn" autocomplete="name" value="Hamza"></div><div class="field"><label for="kcp">WhatsApp number</label><input class="inp" id="kcp" type="tel" inputmode="tel" autocomplete="tel" value="07700 900123"></div><div class="field"><label for="kct">Best time</label><select class="inp" id="kct"><option>Morning, before service</option><option>Afternoon, 2–5pm</option><option>Late, after close</option></select></div></div>') +
+      '<div class="onb"><div class="btns" style="margin-top:18px">' + (KC.step ? '<button class="btn ghost" data-act="kcBack">Back</button>' : '') + '<button class="btn" data-act="kcNext">' + (KC.step < KQ.length ? 'Next' : 'Book my Kitchen Check') + '</button></div></div></div>';
+  };
+
+  /* locker */
+  PAGES.locker = function () {
+    return '<div class="phead"><div class="m">97–105 Wingate Road · open 24/7</div><div class="h">Never run out</div><p>Ran out mid-service? Reserve emergency stock and collect it from the locker with a PIN, any time. It goes on your account.</p></div>' +
+      '<div class="bays stag">' + NFT.locker.map(function (b) { return '<button class="bay" data-bay="' + b.bay + '"' + (b.left ? '' : ' disabled') + '><span class="bn">BAY ' + b.bay + '</span><span class="pill tp ' + (b.t === 'frozen' ? '' : b.t === 'chilled' ? 'ok' : 'warn') + '">' + b.t + '</span><b>' + esc(b.n) + '</b><span class="mut" style="font-size:13px">' + b.size + '</span><span class="row" style="justify-content:space-between"><b>' + money(b.price) + '</b><span class="mut" style="font-size:12.5px">' + (b.left ? b.left + ' left' : 'Empty, refilled 6am') + '</span></span></button>'; }).join('') + '</div>';
+  };
+
+  PAGES.more = PAGES.home;
+
+  /* ---------- order placing & payment ---------- */
+  function placeSheet() {
+    var t = totals(), nd = nextDelivery();
+    if (!t.n) { toast('Your order is empty'); return; }
+    sheet('<div class="h st">' + (S.placed ? 'Update order' : 'Place order') + '</div><p class="sl">' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + ' · ' + money(t.inc + (t.ex >= FREE ? 0 : 9.5)) + ' inc VAT</p>' +
+      '<div class="opts" role="radiogroup" aria-label="How to pay">' +
+        opt('acc', 'On your 30-day account', 'Due ' + fmtDate(new Date(nd.date.getTime() + A.terms * 864e5)) + ' · ' + money(A.creditLeft) + ' credit left', true) +
+        opt('card', 'Card, Apple Pay or Google Pay', 'Paid now, receipt by email', false, '<span class="paylogo">VISA</span><span class="paylogo"> Pay</span><span class="paylogo">G Pay</span>') +
+        opt('cod', 'Card on delivery', 'Bilal brings the card machine', false) +
+      '</div><button class="btn full red" style="margin-top:16px" data-act="confirm">Confirm order</button><p class="note">You can change it until 8pm ' + DAYS[nd.cut.getDay()] + '. Card payments are secured by Stripe, with fraud checks built in.</p><button class="more-b" style="display:block;margin:6px auto 0" data-act="waOrder">Prefer WhatsApp? Send this order to Imran</button>');
+  }
+  function opt(v, b, s, on, ic) { return '<button class="opt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + !!on + '" data-pay="' + v + '"><span class="rd"></span><span class="ot"><b>' + b + '</b><span>' + s + '</span></span>' + (ic ? '<span class="ic">' + ic + '</span>' : '') + '</button>'; }
+  function confirmed() {
+    S.placed = true; S.lastSource = Object.keys(S.cart).some(function (id) { return (S.chatTag || {})[id]; }) ? 'chat' : 'portal'; save(); var nd = nextDelivery();
+    sheet('<svg class="tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#14592A" stroke-width="6"/><path d="M30 52l14 14 27-30" fill="none" stroke="#14592A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="h st" style="margin-top:12px">Order placed</div><p class="sl">' + nd.day + ' ' + A.slot + ' on ' + A.van + '. We’ll WhatsApp you when the van leaves.</p>' + (S.lastSource === 'chat' ? '<p class="note">Started in the assistant chat · tagged for reporting</p>' : '') +
+      '<div class="opts"><button class="opt" data-act="makeStanding"><span class="ot"><b>Make this my standing order</b><span>Same order every ' + DAYS[S.standing.day] + ', change any time</span></span></button></div><button class="btn full" style="margin-top:14px" data-act="close">Done</button>');
+    drawNav(route); if (route === 'order') { $('#sum').innerHTML = summary(); }
+  }
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-q],[data-fav],[data-act],[data-walk],[data-kc],[data-bay],[data-inv],[data-addp],[data-sq],[data-pay],[data-chip],[data-addall],[data-notify],[data-askq],[data-bundle],[data-star],[data-pref]');
+    if (!t) return;
+    if (t.dataset.q) { var id = t.dataset.q, d = +t.dataset.d, was = S.cart[id] || 0; setQty(id, was + d); if (!was && d > 0) afterAdd(id); return; }
+    if (t.dataset.fav) { S.favs[t.dataset.fav] = S.favs[t.dataset.fav] ? 0 : 1; save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', !!S.favs[t.dataset.fav]); return; }
+    if (t.dataset.walk) { walk(t.dataset.walk, +(t.dataset.i || 0)); return; }
+    if (t.dataset.kc != null) { var q = KQ[KC.step], o = t.dataset.kc; if (q.m) { KC.d[q.k][o] = !KC.d[q.k][o]; t.setAttribute('aria-pressed', KC.d[q.k][o]); } else { KC.d[q.k] = o; $$('[data-kc]').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); setTimeout(function () { KC.step++; render(); }, RM ? 0 : 220); } return; }
+    if (t.dataset.bay) { lockerSheet(t.dataset.bay); return; }
+    if (t.dataset.inv) { invSheet(+t.dataset.inv); return; }
+    if (t.dataset.addp) { addQty(t.dataset.addp, 1); toast('1 case of ' + P[t.dataset.addp].n + ' added', { img: P[t.dataset.addp].img, undo: undoCart }); return; }
+    if (t.dataset.sq) { var it = S.standing.items, k = t.dataset.sq; it[k] = Math.max(0, (it[k] || 0) + +t.dataset.d); if (!it[k]) delete it[k]; save(); $('#stList').innerHTML = standingList(); return; }
+    if (t.dataset.pay) { $$('[data-pay]').forEach(function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-checked', b === t); }); return; }
+    if (t.dataset.notify) { S.notify = S.notify || {}; S.notify[t.dataset.notify] = !S.notify[t.dataset.notify]; save(); refreshOrderBits(t.dataset.notify); toast(S.notify[t.dataset.notify] ? 'We’ll message you when ' + P[t.dataset.notify].n + ' is back' : 'Alert removed'); return; }
+    if (t.dataset.askq) { openAI(); send(t.dataset.askq); return; }
+    if (t.dataset.bundle) { var bd = NFT.bundles.filter(function (x) { return x.id === t.dataset.bundle; })[0]; snap(); Object.keys(bd.items).forEach(function (id) { S.cart[id] = (S.cart[id] || 0) + bd.items[id]; }); save(); bar(); drawNav(route); toast(bd.n + ' added · ' + money(totals(bd.items).ex), { undo: undoCart }); return; }
+    if (t.dataset.star) { S.rated = +t.dataset.star; save(); $$('[data-star]').forEach(function (b) { b.classList.toggle('on', +b.dataset.star <= S.rated); b.setAttribute('aria-pressed', +b.dataset.star <= S.rated); }); var rf = $('#rateMore'); if (rf) rf.hidden = false; return; }
+    if (t.dataset.pref) { var g = t.dataset.pref.split(':'); S.prefs = S.prefs || {}; S.prefs[g[0]] = g[1]; save(); $$('[data-pref^="' + g[0] + ':"]').forEach(function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); return; }
+    if (t.dataset.chip != null) { chipAct(CHIPS[+t.dataset.chip], t); return; }
+    if (t.dataset.addall != null) { addAll(BATCH[+t.dataset.addall], t); return; }
+    var a = t.dataset.act;
+    switch (a) {
+      case 'close': closeSheet(); break;
+      case 'more-t': var p = $('#mt-' + t.dataset.id), op = p.classList.toggle('open'); t.textContent = op ? 'Show less' : 'Show more'; t.setAttribute('aria-expanded', op); break;
+      case 'reorder': S.chatTag = S.chatTag; snap(); Object.keys(NFT.lastFriday).forEach(function (id) { S.cart[id] = Math.max(S.cart[id] || 0, NFT.lastFriday[id]); }); save(); closeSheet(); if (route !== 'order') go('order'); else render(); toast('Friday’s order added: ' + money(totals().ex), { undo: undoCart }); break;
+      case 'add': addQty(t.dataset.p, 1); afterAdd(t.dataset.p); break;
+      case 'place': placeSheet(); break;
+      case 'confirm': confirmed(); break;
+      case 'makeStanding': S.standing.items = JSON.parse(JSON.stringify(S.cart)); save(); closeSheet(); toast('Saved as your ' + DAYS[S.standing.day] + ' standing order'); break;
+      case 'ai': openAI(); break;
+      case 'aiClose': closeAI(); break;
+      case 'more': moreSheet(); break;
+      case 'switcher': switcher(); break;
+      case 'talkImran': e.preventDefault(); window.open('https://wa.me/' + A.rep.wa + '?text=' + encodeURIComponent('Hi Imran, it’s ' + A.short + '.'), '_blank', 'noopener'); break;
+      case 'liveTrack': if (AFTER._track) AFTER._track(); break;
+      case 'stPause': S.standing.paused = !S.standing.paused; save(); t.setAttribute('aria-checked', !S.standing.paused); toast(S.standing.paused ? 'Standing order paused' : 'Standing order back on'); break;
+      case 'saveNote': toast('Note saved for Bilal'); break;
+      case 'statement': statementSheet(); break;
+      case 'print': window.print(); break;
+      case 'printSheet': document.body.classList.add('printing-sheet'); window.print(); setTimeout(function () { document.body.classList.remove('printing-sheet'); }, 500); break;
+      case 'pay': paySheet(); break;
+      case 'apply': applySheet(); break;
+      case 'ssoFill': var f1 = $('#ap1'); if (f1) { f1.value = 'Flame Yard Peri Peri Ltd'; toast('Signed in (demo): name and email filled in'); } break;
+      case 'applySend': closeSheet(); toast('Application sent. We’ll check references and reply within 2 working days.', { ms: 5200 }); break;
+      case 'kcNext': if (KC.step < KQ.length) { KC.step++; render(); } else { S.check = { at: Date.now(), d: KC.d }; save(); render(); toast('Kitchen Check booked'); } break;
+      case 'kcBack': KC.step = Math.max(0, KC.step - 1); render(); break;
+      case 'lockRes': var b = NFT.locker.filter(function (x) { return x.bay === t.dataset.bay; })[0]; lockerDone(b); break;
+      case 'aiPhoto': $('#aiFile').click(); break;
+      case 'photoOrder': openAI(); setTimeout(function () { $('#aiFile').click(); }, 200); break;
+      case 'tipOff': S.tipOff = 1; save(); t.parentNode.remove(); break;
+      case 'clearSearch': OF.q = ''; OF.cat = 'all'; render(); break;
+      case 'draftEdit': applyDraft(); go('order'); toast('Draft added. Change anything, then place it.', { undo: undoCart }); break;
+      case 'draftConfirm': applyDraft(); placeSheet(); break;
+      case 'stockUp': snap(); PC.need.forEach(function (l) { S.cart[l.p] = (S.cart[l.p] || 0) + l.q; }); save(); bar(); drawNav(route); toast('Added ' + PC.need.length + ' lines to ' + nextDelivery().day + '’s order', { undo: undoCart }); break;
+      case 'rateSend': S.ratedSent = true; save(); var rc = $('#rateCard'); if (rc) rc.innerHTML = '<div class="lab m">Today’s delivery</div><p style="margin-top:6px"><b>Thanks.</b> Imran sees every rating, and anything under 4 stars gets a call back.</p>'; break;
+      case 'savePrefs': S.prefs = S.prefs || {}; S.prefs.note = ($('#dnote') || {}).value || ''; save(); toast('Saved. Bilal and the cutting room will see this.'); break;
+      case 'a11y': a11ySheet(); break;
+      case 'human': handover(); break;
+      case 'voiceMode': AI.voice = !AI.voice; t.setAttribute('aria-pressed', AI.voice); t.classList.toggle('on', AI.voice); if (!AI.voice && window.speechSynthesis) speechSynthesis.cancel(); toast(AI.voice ? 'Replies will be read aloud' : 'Read aloud off'); break;
+      case 'mic': dictate(t); break;
+      case 'waOrder': window.open('https://wa.me/' + A.rep.wa + '?text=' + encodeURIComponent('Hi Imran, ' + A.short + ' here. Order for ' + nextDelivery().day + ': ' + (Object.keys(S.cart).map(function (id) { return S.cart[id] + ' × ' + P[id].n; }).join(', ') || 'same as usual')), '_blank', 'noopener'); break;
+      case 'wa': window.open(t.dataset.href, '_blank', 'noopener'); break;
+    }
+  });
+  document.addEventListener('change', function (e) { if (e.target.dataset.sub) { S.subs[e.target.dataset.sub] = e.target.value; save(); toast('If short: ' + NFT.subRules.filter(function (r) { return r.id === e.target.value; })[0].n); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) closeSheet(); else if ($('#ai').classList.contains('open')) closeAI(); }
+    if (e.key === 'Enter' && e.target.matches('tr[data-inv],tr[data-addp]')) e.target.click();
+  });
+  $('#scrim').onclick = closeSheet;
+
+  function afterAdd(id) {
+    var p = P[id], g = NFT.goesWith[id];
+    if (g && !S.cart[g] && !S.offered['t' + g]) { S.offered['t' + g] = 1; save(); toast(p.n + ' added. Need ' + P[g].n + ' too? ' + money(priceOf(P[g])), { img: P[g].img }); }
+    else toast('1 case of ' + p.n + ' added', { img: p.img, undo: undoCart });
+  }
+
+  /* ---------- sheets: more, switcher, invoice, statement, pay, apply, locker ---------- */
+  function moreSheet() {
+    sheet('<div class="h st">More</div><div class="opts">' + [['prices', 'list', 'Price list', 'This week’s prices and changes'], ['profit', 'calc', 'Price calculator', 'Per kg, per portion, menu margins'], ['guides', 'book', 'Kitchen guides', 'Storage, cooking, walkthroughs'], ['check', 'check', 'Free Kitchen Check', 'We show you where to save'], ['locker', 'lock', 'Out-of-hours locker', 'Emergency stock, 24/7']].map(function (x) { return '<a class="opt" href="#' + x[0] + '" data-act="close">' + ico(x[1]) + '<span class="ot"><b>' + x[2] + '</b><span>' + x[3] + '</span></span></a>'; }).join('') + '</div>');
+  }
+  function switcher() {
+    sheet('<div class="h st">Your sites</div><div class="opts"><button class="prof on" data-act="close"><span class="av" style="background:var(--red)">FY</span><span class="ot"><b>Flame Yard Peri Peri</b><span class="mut" style="font-size:12.5px">14 Dunstable Road · account NF-2219</span></span></button><button class="prof" data-act="close"><span class="av" style="background:var(--g2)">FY</span><span class="ot"><b>Flame Yard · Bury Park</b><span class="mut" style="font-size:12.5px">Coming soon: second site on the same login</span></span></button></div><button class="btn ghost full" style="margin-top:14px" data-act="apply">Add a new site</button>');
+  }
+  function invLines(v) {
+    var base = NFT.lastFriday, k = v.amt / totals(base).inc;
+    return Object.keys(base).map(function (id) { var q = base[id]; return [P[id].n, q, priceOf(P[id]) * k]; });
+  }
+  function invSheet(i) {
+    var v = INVOICES[i], L = invLines(v);
+    sheet('<div class="inv"><div class="ih"><div><div class="h" style="font-size:30px">Invoice</div><div class="m mut">' + v.no + '</div></div><img src="' + IMG + 'logo_c.png" alt="Nasons Farm Fresh"></div>' +
+      '<div class="meta"><div><div class="m">Date</div><b>' + fmtDate(v.d) + '</b></div><div><div class="m">Due</div><b>' + fmtDate(v.due) + '</b></div><div><div class="m">Status</div><b>' + (v.paid ? 'Paid' : 'On account') + '</b></div></div>' +
+      '<table class="tbl"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>' + L.map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="r">' + l[1] + '</td><td class="r">' + money(l[1] * l[2]) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<div class="stot"><span class="m">Total inc VAT</span><span class="h">' + money(v.amt) + '</span></div><p class="note">Demo invoice · Nasons Farm Fresh Ltd, 97–105 Wingate Road, Luton LU4 8PZ</p></div>' +
+      '<div class="row noprint" style="gap:10px;margin-top:14px"><button class="btn ghost" style="flex:1" data-act="printSheet">' + ico('print') + 'Print / PDF</button>' + (v.paid ? '' : '<button class="btn" style="flex:1" data-act="pay">Pay now</button>') + '</div>', true);
+  }
+  function statementSheet() {
+    var open = INVOICES.filter(function (v) { return !v.paid; });
+    sheet('<div class="inv"><div class="ih"><div><div class="h" style="font-size:30px">Statement</div><div class="m mut">' + esc(A.name) + ' · ' + fmtDate(today) + '</div></div><img src="' + IMG + 'logo_c.png" alt="Nasons Farm Fresh"></div>' +
+      '<table class="tbl" style="margin-top:14px"><thead><tr><th>Invoice</th><th>Date</th><th>Due</th><th class="r">Amount</th></tr></thead><tbody>' + open.map(function (v) { return '<tr><td>' + v.no + '</td><td>' + fmtDate(v.d) + '</td><td>' + fmtDate(v.due) + '</td><td class="r">' + money(v.amt) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<div class="stot"><span class="m">Balance · £0.00 overdue</span><span class="h">' + money(A.open) + '</span></div></div><button class="btn ghost full noprint" style="margin-top:14px" data-act="printSheet">' + ico('print') + 'Print / PDF</button>', true);
+  }
+  function paySheet() {
+    var open = INVOICES.filter(function (v) { return !v.paid; });
+    sheet('<div class="h st">Pay an invoice</div><div class="field"><label for="payi">Invoice</label><select class="inp" id="payi">' + open.map(function (v) { return '<option>' + v.no + ' · ' + money(v.amt) + ' · due ' + fmtDate(v.due) + '</option>'; }).join('') + '<option>All open invoices · ' + money(A.open) + '</option></select></div>' +
+      '<div class="opts">' + opt('card', 'Card, Apple Pay or Google Pay', 'Secure checkout by Stripe', true) + opt('dd', 'Direct debit', 'Set it once, paid on the due date', false) + '</div><button class="btn full" style="margin-top:16px" data-act="close">Continue (demo)</button>');
+  }
+  function applySheet() {
+    sheet('<div class="h st">Apply for 30 days on account</div><p class="sl">Subject to eligibility and trade references.</p>' +
+      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1" data-act="ssoFill"><img src="' + IMG + 'google_g.svg" alt="" width="18" height="18">Google</button><button class="btn ghost" style="flex:1" data-act="ssoFill"><svg width="16" height="18" viewBox="0 0 16 19" aria-hidden="true"><path fill="currentColor" d="M13.3 10c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.9-3.1-.8C3.7 4.7 2.2 5.6 1.4 7c-1.7 2.9-.4 7.2 1.2 9.6.8 1.1 1.7 2.4 2.9 2.4 1.2-.1 1.6-.8 3-.8s1.8.8 3 .7c1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.4-.9-2.3-3.9zM11 3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>Apple</button></div><p class="note">Sign up with Google or Apple to fill in your name and email.</p>' +
+      '<div class="field"><label for="ap1">Business name</label><input class="inp" id="ap1" autocomplete="organization"></div>' +
+      '<div class="field"><label for="ap2">Business type</label><select class="inp" id="ap2"><option>Limited company</option><option>Sole trader</option><option>Partnership</option><option>Charity or community kitchen</option></select></div>' +
+      '<div class="field"><label for="ap3">Trading for</label><select class="inp" id="ap3"><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></div>' +
+      '<div class="field"><label for="ap4">Two trade references (supplier name and phone)</label><textarea class="inp" id="ap4" rows="3"></textarea></div>' +
+      '<div class="field"><label for="ap5">Monthly spend you expect</label><select class="inp" id="ap5"><option>Up to £1,000</option><option>£1,000–£3,000</option><option>£3,000–£8,000</option><option>£8,000+</option></select></div>' +
+      '<p class="risk">We check references and may run a business credit check. If an account isn’t right yet, you can still order and pay by card.</p><button class="btn full" style="margin-top:14px" data-act="applySend">Send application</button>');
+  }
+  function lockerSheet(bay) {
+    var b = NFT.locker.filter(function (x) { return x.bay === bay; })[0];
+    sheet('<div class="h st">Bay ' + b.bay + '</div><p class="sl">' + esc(b.n) + ' · ' + b.size + ' · <b>' + money(b.price) + '</b> on your account</p><button class="btn full red" style="margin-top:18px" data-act="lockRes" data-bay="' + b.bay + '">Reserve and get my PIN</button><p class="note">Held for 2 hours. 97–105 Wingate Road, side gate.</p>');
+  }
+  function lockerDone(b) {
+    var pin = String(1000 + Math.floor(Math.random() * 9000));
+    b.left = Math.max(0, b.left - 1);
+    sheet('<div class="h st">Your PIN</div><p class="sl">Bay ' + b.bay + ' · ' + esc(b.n) + '</p><div class="pin">' + pin.split('').map(function (n, i) { return '<span style="animation-delay:' + i * .08 + 's">' + n + '</span>'; }).join('') + '</div><p class="note">Valid for 2 hours. We’ve also sent it to your WhatsApp.</p><button class="btn full" style="margin-top:14px" data-act="close">Done</button>');
+    if (route === 'locker') render();
+  }
+
+  /* =====================================================================
+     ASSISTANT CHAT
+     ===================================================================== */
+  var AI = { live: false, busy: false };
+  var CHIPS = [], BATCH = [];
+  var log = $('#aiLog');
+  (function () {
+    var hd = $('#ai header'), x = $('#ai .x');
+    var tools = document.createElement('div'); tools.className = 'aitools';
+    tools.innerHTML = '<label class="sr" for="aiLang">Reply language</label><select id="aiLang" class="ailang"><option value="auto">Auto</option><option value="en-GB">English</option><option value="ur-PK">اردو Urdu</option><option value="ur-Latn">Roman Urdu</option><option value="pa-PK">پنجابی Punjabi</option><option value="bn-BD">বাংলা Bengali</option><option value="ar">العربية Arabic</option><option value="so">Soomaali</option><option value="ps">پښتو Pashto</option><option value="pl-PL">Polski</option><option value="ro-RO">Română</option></select>' +
+      '<button type="button" class="aib" data-act="voiceMode" aria-pressed="false" aria-label="Read replies aloud" title="Read replies aloud">' + ico('spk') + '</button>' +
+      '<button type="button" class="aib human" data-act="human" aria-label="Talk to a person" title="Talk to a person">' + ico('person') + '<span>Person</span></button>';
+    hd.insertBefore(tools, x);
+    var sel = tools.querySelector('#aiLang'); sel.value = S.aiLang || 'auto'; sel.onchange = function () { S.aiLang = sel.value; save(); toast(sel.value === 'auto' ? 'I’ll reply in the language you write in' : 'Replies in ' + sel.options[sel.selectedIndex].text); };
+  })();
+  // photo button + hidden file input (owner: photo of a written order list)
+  (function () {
+    var f = $('#aiForm'), mic = document.createElement('button'); mic.type = 'button'; mic.className = 'ai-cam'; mic.dataset.act = 'mic'; mic.setAttribute('aria-label', 'Speak your message'); mic.innerHTML = ico('mic');
+    f.insertBefore(mic, f.lastElementChild);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ai-cam'; b.dataset.act = 'aiPhoto'; b.setAttribute('aria-label', 'Photo of your order list'); b.title = 'Photo of your order list'; b.innerHTML = ico('cam');
+    f.insertBefore(b, f.firstChild);
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'aiFile'; inp.hidden = true; f.appendChild(inp);
+    inp.onchange = function () { if (inp.files[0]) photoList(inp.files[0]); inp.value = ''; };
+  })();
+
+  function liveHost() { return /(^|\.)smrgraphics\.co\.uk$|(^|\.)smrstudios\.co\.uk$/.test(location.hostname); }
+  if (liveHost()) {
+    fetch('/nasons/api.php?a=ping', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+      AI.live = !!(j.ai && j.withinCap); var tag = $('#ai .demo'); if (tag) tag.textContent = AI.live ? 'Live · replies in seconds' : 'Demo · set replies';
+    }).catch(function () {});
+  }
+
+  function openAI() {
+    var ai = $('#ai'); ai.classList.add('open'); ai.setAttribute('aria-hidden', 'false'); $('#aiFab').classList.add('hide');
+    if (!log.children.length) greet();
+    setTimeout(function () { if (matchMedia('(min-width:861px)').matches) $('#aiText').focus(); }, 80);
+  }
+  function closeAI() { var ai = $('#ai'); ai.classList.remove('open'); ai.setAttribute('aria-hidden', 'true'); $('#aiFab').classList.remove('hide'); $('#aiFab').focus(); }
+
+  function greet() {
+    var nd = nextDelivery();
+    botMsg('Hi ' + A.short + ' 👋 Ask me anything: stock, prices, the van, invoices. Type how you like, in English, Urdu or Roman Urdu, typos are fine. Order by **8pm** for **' + nd.day + ' ' + A.slot + '**.', { auto: false });
+    quick();
+  }
+  function quick() {
+    var q = ['Prices', 'Delivery slot', 'My order', 'Reorder usual', 'Invoice copy', 'Talk to Imran', '📷 Photo of my list', 'wings ka rate?', '100 × 6 wings meals a week'];
+    $('#aiQuick').innerHTML = q.map(function (x) { return '<button class="chip sm" data-qk="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
+  }
+  $('#aiQuick').addEventListener('click', function (e) { var b = e.target.closest('[data-qk]'); if (!b) return; if (/Photo/.test(b.dataset.qk)) { $('#aiFile').click(); return; } if (b.dataset.qk === 'Talk to Imran') { meMsg('Talk to Imran'); handover(); return; } send(b.dataset.qk); });
+  $('#aiForm').addEventListener('submit', function (e) { e.preventDefault(); var v = $('#aiText').value.trim(); if (!v || AI.busy) return; $('#aiText').value = ''; send(v); });
+
+  /* safe rich text: only **bold** (and the demo's <b>) become <strong>; everything else is text */
+  var FACT = /(£\d[\d,]*(?:\.\d\d)?(?:\s?(?:\/kg|\/L|each|a case))?|\b\d{1,2}(?::\d\d)?\s?(?:am|pm)\b|\b\d{1,2}:\d\d–\d{1,2}:\d\d\b|\b\d+(?:\.\d+)?\s?kg\b|\b\d+\s?×\s?[A-Z][^,.;]*?(?=[,.;]|$)|\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b|\b\d+\s?days?\b|\b-?\d+(?:\.\d)?°C\b)/g;
+  function rich(el, text, auto) {
+    text = String(text).replace(/<b>(.*?)<\/b>/g, '**$1**').replace(/<[^>]+>/g, '');
+    String(text).split(/\n/).forEach(function (line, li) {
+      if (li) el.appendChild(document.createElement('br'));
+      line.split(/(\*\*[^*]+\*\*)/).forEach(function (seg) {
+        if (!seg) return;
+        if (/^\*\*[^*]+\*\*$/.test(seg)) { var s = document.createElement('strong'); s.textContent = seg.slice(2, -2); el.appendChild(s); return; }
+        if (!auto) { el.appendChild(document.createTextNode(seg)); return; }
+        var last = 0, m; FACT.lastIndex = 0;
+        while ((m = FACT.exec(seg))) { if (m.index > last) el.appendChild(document.createTextNode(seg.slice(last, m.index))); var st = document.createElement('strong'); st.textContent = m[0]; el.appendChild(st); last = m.index + m[0].length; }
+        if (last < seg.length) el.appendChild(document.createTextNode(seg.slice(last)));
+      });
+    });
+  }
+  function scroll() { log.scrollTo({ top: log.scrollHeight, behavior: RM ? 'auto' : 'smooth' }); }
+  function meMsg(text) { var d = document.createElement('div'); d.className = 'msg me'; d.textContent = text; log.appendChild(d); scroll(); }
+  function botMsg(text, o) {
+    o = o || {};
+    var d = document.createElement('div'), body = document.createElement('div'); d.className = 'msg bot'; rich(body, text, o.auto !== false); d.appendChild(body);
+    if (String(text).length > 260) { body.className = 'more-t'; body.style.webkitLineClamp = 5; var mb = document.createElement('button'); mb.className = 'more-b'; mb.textContent = 'Show more'; mb.onclick = function () { var op = body.classList.toggle('open'); mb.textContent = op ? 'Show less' : 'Show more'; }; d.appendChild(mb); }
+    if (AI.voice && o.speak !== false) readAloud(body.innerText);
+    if (o.cards && o.cards.length) d.appendChild(cards(o.cards));
+    if (o.addLines && o.addLines.length) {
+      var bi = BATCH.push(o.addLines) - 1, ab = document.createElement('button'); ab.className = 'btn full'; ab.style.marginTop = '8px'; ab.style.minHeight = '44px'; ab.dataset.addall = bi;
+      ab.textContent = o.addLines.length > 1 ? 'Add all to order (' + o.addLines.length + ' lines)' : 'Add ' + o.addLines[0].q + ' × ' + P[o.addLines[0].p].n; d.appendChild(ab);
+    }
+    if (o.chips && o.chips.length) {
+      var a = document.createElement('div'); a.className = 'acts';
+      o.chips.forEach(function (c) { var b = document.createElement('button'); b.className = 'chip sm'; b.textContent = c.l; b.dataset.chip = CHIPS.push(c) - 1; a.appendChild(b); });
+      d.appendChild(a);
+    }
+    log.appendChild(d); scroll(); return d;
+  }
+  function cards(ids) {
+    var row = document.createElement('div'); row.className = 'aicards';
+    ids.slice(0, 6).forEach(function (x) {
+      var id = typeof x === 'string' ? x : x.p, q = typeof x === 'string' ? 1 : x.q, p = P[id]; if (!p) return;
+      var c = document.createElement('div'); c.className = 'aicard';
+      var th = document.createElement('div'); th.className = 'aiimg';
+      if (p.img) { var im = document.createElement('img'); im.src = IMG + p.img; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; th.appendChild(im); } else th.innerHTML = ico('meat');
+      c.appendChild(th);
+      var n = document.createElement('b'); n.textContent = p.n; c.appendChild(n);
+      var dd = document.createElement('span'); dd.className = 'aid'; dd.textContent = p.d; c.appendChild(dd);
+      var pr = document.createElement('span'); pr.className = 'aip'; pr.textContent = money(priceOf(p)) + (q > 1 ? ' × ' + q : ''); c.appendChild(pr);
+      var b = document.createElement('button'); b.className = 'addb'; b.textContent = S.cart[id] ? 'On order · ' + S.cart[id] : 'Add'; b.setAttribute('aria-label', 'Add ' + p.n);
+      b.onclick = function () { tagChat(id); addQty(id, q); b.textContent = 'On order · ' + S.cart[id]; b.classList.add('done'); if (!RM) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } if (route === 'order') drawList(); toast(q + ' × ' + p.n + ' added', { img: p.img, undo: undoCart }); };
+      c.appendChild(b); row.appendChild(c);
+    });
+    return row;
+  }
+  function typing() { var d = document.createElement('div'); d.className = 'msg bot typing'; d.setAttribute('aria-label', 'Nasons is typing'); d.innerHTML = '<span></span><span></span><span></span>'; log.appendChild(d); scroll(); return d; }
+
+  function tagChat(id) { S.chatTag = S.chatTag || {}; S.chatTag[id] = 1; }
+  function addAll(lines, btn) {
+    snap(); lines.forEach(function (l) { tagChat(l.p); S.cart[l.p] = (S.cart[l.p] || 0) + l.q; }); save(); bar(); drawNav(route); if (route === 'order') render();
+    btn.textContent = '✓ Added ' + lines.length + ' line' + (lines.length > 1 ? 's' : '') + ' · ' + money(totals().ex); btn.disabled = true;
+    toast('Added to ' + nextDelivery().day + '’s order', { undo: undoCart });
+  }
+
+  function ctxFor() {
+    var nd = nextDelivery(), now = new Date();
+    return {
+      products: P, account: A, next: nd, cutLeft: leftTxt(nd.cut - now), afterCut: nd.afterCut,
+      van: now.getHours() < 9 ? { status: 'Out for delivery, 2 stops away, ETA 7:24', driver: A.driver, van: A.van, temp: '3.1°C' } : { status: 'Today’s delivery arrived 7:18am. Next van ' + nd.day + ' ' + A.slot, driver: A.driver, van: A.van, temp: '3.2°C' },
+      money: money, priceOf: priceOf, cuts: NFT.cuts, backups: NFT.backups, usual: NFT.lastFriday, locker: NFT.locker, goesWith: NFT.goesWith,
+      cart: S.cart, offered: S.offered, standingHas: function (id) { return !!S.standing.items[id]; },
+      previewTotal: function (ops) { var c = JSON.parse(JSON.stringify(S.cart)); ops.forEach(function (o) { if (o.op === 'set') c[o.p] = o.q; else c[o.p] = (c[o.p] || 0) + o.q; if (!c[o.p]) delete c[o.p]; }); return totals(c).ex; }
+    };
+  }
+  function contextText() {
+    var nd = nextDelivery(), t = totals();
+    var cat = NFT.products.map(function (p) { return p.id + ' | ' + p.n + ' | ' + p.d + ' | ' + money(priceOf(p)) + ' a case' + (p.special ? ' (special, was ' + money(p.p) + ')' : '') + ' | ' + money(priceOf(p) / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + ' | VAT ' + p.vat + '%' + (p.short ? ' | SHORT this week, backups: ' + (NFT.backups[p.id] || []).join(', ') : ''); }).join('\n');
+    var cart = Object.keys(S.cart).map(function (id) { return S.cart[id] + ' × ' + id; }).join(', ') || 'empty';
+    var c = 'Account: ' + A.name + ', ' + A.tier + ' tier, 30 days on account, credit limit ' + money(A.creditLimit) + ', on account ' + money(A.open) + ' not due, £0.00 overdue, credit left ' + money(A.creditLeft) + '. Rep Imran, WhatsApp 07481 770435.\n' +
+      'Next delivery: ' + nd.day + ' ' + fmtDate(nd.date) + ', slot ' + A.slot + ', ' + A.van + ', driver ' + A.driver + '. Cut-off 8pm ' + DAYS[nd.cut.getDay()] + ' (' + leftTxt(nd.cut - new Date()) + ' left). No Sunday vans. Free delivery over £250 ex VAT, else £9.50.\n' +
+      'Van now: ' + ctxFor().van.status + ', van temp ' + ctxFor().van.temp + '.\n' +
+      'Order for next delivery: ' + cart + ' (' + money(t.ex) + ' ex VAT, ' + (S.placed ? 'placed' : 'not placed yet') + '). Usual Friday order: ' + Object.keys(NFT.lastFriday).map(function (id) { return NFT.lastFriday[id] + ' × ' + id; }).join(', ') + '. Standing order every ' + DAYS[S.standing.day] + (S.standing.paused ? ' (paused)' : '') + '.\n' +
+      'Goes well together: ' + Object.keys(NFT.goesWith).map(function (k) { return k + '→' + NFT.goesWith[k]; }).join(', ') + '.\n' +
+      'Locker (24/7, Wingate Rd): ' + NFT.locker.map(function (b) { return b.bay + ' ' + b.p + ' ' + b.size + ' ' + money(b.price) + ' (' + b.left + ' left)'; }).join('; ') + '.\n' +
+      'Kitchen guides: ' + NFT.cuts.map(function (x) { return x.n + ': store ' + x.store + ', cook ' + x.cook + ', ' + x.core; }).join('; ') + '.\n' +
+      'Catalogue (id | name | pack | DEMO trade price ex VAT | unit price | VAT | stock):\n' + cat;
+    var pf = S.prefs || {};
+    c = 'Reply language: ' + (S.aiLang && S.aiLang !== 'auto' ? S.aiLang : 'same as the customer writes') + '.\nPreferences: fillets ' + (pf.fillet || 'as they come') + ', lamb trim ' + (pf.trim || 'standard') + (pf.note ? ', delivery note: ' + pf.note : '') + '.\nAllergens (stored data only; if a product is missing, say you will check): ' + Object.keys(NFT.allergens).map(function (k) { return k + ': ' + (NFT.allergens[k].join('/') || 'none of 14'); }).join('; ') + '.\nHalal certification wording: not confirmed yet, hand halal questions to Imran.\nOut of stock: ' + Object.keys(NFT.oos).map(function (k) { return k + ' (' + NFT.oos[k] + ')'; }).join(', ') + '.\nBundles: ' + NFT.bundles.map(function (b) { return b.n + ' = ' + Object.keys(b.items).map(function (k) { return b.items[k] + '×' + k; }).join(' '); }).join('; ') + '.\nDraft order predicted from history: ' + JSON.stringify(predictDraft().items) + '.\n' + c;
+    return c.slice(0, 24000);
+  }
+
+  var HIST = [];
+  function send(text) {
+    meMsg(text); HIST.push({ role: 'user', text: text });
+    var loc = null, ex = null;
+    try { ex = demoExtra(text); } catch (e) {}
+    if (!ex) { try { loc = localUnderstand(text); } catch (e) {} }
+    var answer = ex || (loc && !loc.needsAI ? loc : null);
+    if (answer) {   // answered free on the phone: no AI call
+      AI.busy = true; var ty = typing();
+      return setTimeout(function () { ty.remove(); AI.busy = false; botMsg(answer.text, { cards: answer.adds || answer.cards, addLines: answer.adds, chips: answer.chips, auto: false }); HIST.push({ role: 'assistant', text: answer.text }); AI.free = (AI.free || 0) + 1; }, RM ? 100 : 420);
+    }
+    if (AI.live) return liveAsk();
+    demoAsk(text);
+  }
+  function demoAsk(text) {
+    AI.busy = true; var ty = typing();
+    setTimeout(function () {
+      ty.remove(); AI.busy = false;
+      var out; try { out = window.askAssistant(text, ctxFor()); } catch (e) { out = { text: 'Sorry, I didn’t catch that. Try “3 cases breast” or tap a button.', chips: [] }; }
+      var ids = [];
+      (out.ops || []).forEach(function (o) { if (o.q > 0 && ids.indexOf(o.p) < 0) ids.push(o.p); });
+      // the demo adds straight away (it says "Done"); live mode only suggests
+      if (out.ops && out.ops.length) { out.ops.forEach(function (o) { tagChat(o.p); }); snap(); out.ops.forEach(function (o) { if (o.op === 'set') S.cart[o.p] = o.q; else S.cart[o.p] = (S.cart[o.p] || 0) + o.q; if (!S.cart[o.p]) delete S.cart[o.p]; }); save(); bar(); drawNav(route); if (route === 'order') render(); }
+      if (!ids.length) (out.chips || []).forEach(function (c) { if (c.a === 'add' && P[c.p] && ids.indexOf(c.p) < 0 && ids.length < 3) ids.push(c.p); });
+      botMsg(out.text, { cards: ids.map(function (id) { return id; }), chips: out.chips, auto: true });
+      HIST.push({ role: 'assistant', text: out.text.replace(/<[^>]+>/g, '') });
+    }, RM ? 150 : 550 + Math.min(900, text.length * 12));
+  }
+  function parseReply(t) {
+    var cardsIds = [], adds = [];
+    t = t.replace(/^\s*PRODUCTS:\s*(.+)$/gim, function (_, l) { l.split(/[,\s]+/).forEach(function (id) { id = id.trim(); if (P[id] && cardsIds.indexOf(id) < 0) cardsIds.push(id); }); return ''; });
+    t = t.replace(/^\s*ADD:\s*(.+)$/gim, function (_, l) { l.split(/[,;]/).forEach(function (x) { var m = x.trim().match(/^([a-z0-9]+)\s*[x×*]\s*(\d+)/i); if (m && P[m[1]]) adds.push({ p: m[1], q: Math.min(99, +m[2]) }); }); return ''; });
+    return { text: t.replace(/\n{3,}/g, '\n\n').trim(), cards: cardsIds, adds: adds };
+  }
+  function liveAsk(images) {
+    AI.busy = true; var ty = typing();
+    var body = { mode: 'trade', messages: HIST.slice(-12), context: contextText() };
+    if (images) body.images = images;
+    fetch('/nasons/api.php?a=chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        if (!j.text) throw new Error('empty');
+        ty.remove(); AI.busy = false;
+        var r = parseReply(j.text), addIds = r.adds.map(function (a) { return a.p; });
+        var cs = r.adds.length ? r.adds.concat(r.cards.filter(function (id) { return addIds.indexOf(id) < 0; })) : r.cards;
+        botMsg(r.text, { cards: cs, addLines: r.adds, auto: false, chips: [{ l: 'Talk to Imran', a: 'ticket', who: 'imran' }].filter(function () { return /imran|ticket|whatsapp/i.test(r.text); }) });
+        HIST.push({ role: 'assistant', text: r.text });
+      })
+      .catch(function () {
+        ty.remove(); AI.busy = false; AI.live = false; var tag = $('#ai .demo'); if (tag) tag.textContent = 'Demo · set replies';
+        if (images) return demoPhoto();
+        var last = HIST[HIST.length - 1]; demoAsk(last ? last.text : '');
+      });
+  }
+
+  /* photo of a written order list → shrink in the browser → AI reads it */
+  function photoList(file) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      var data = c.toDataURL('image/jpeg', .8);
+      var d = document.createElement('div'); d.className = 'msg me photo'; var im = document.createElement('img'); im.src = data; im.alt = 'Your order list'; d.appendChild(im); log.appendChild(d); scroll();
+      HIST.push({ role: 'user', text: '[Photo of my written order list. Read each line, match it to the catalogue, and give ADD lines. Ask about any line you can’t read.]' });
+      if (AI.live) liveAsk([data]); else { AI.busy = true; var ty = typing(); setTimeout(function () { ty.remove(); AI.busy = false; demoPhoto(); }, RM ? 200 : 1400); }
+    };
+    img.onerror = function () { botMsg('I couldn’t open that picture. Try a photo (JPG or PNG) of the written list.', { auto: false }); };
+    img.src = url;
+  }
+  function demoPhoto() {
+    var lines = [{ p: 'breast', q: 4 }, { p: 'wings', q: 3 }, { p: 'fries', q: 6 }, { p: 'perihot', q: 2 }, { p: 'box', q: 1 }];
+    var tot = lines.reduce(function (s, l) { return s + priceOf(P[l.p]) * l.q; }, 0);
+    var t = 'Got your list ✅ I read **5 lines**: **4 × breast fillets**, **3 × wings**, **6 × McCain fries**, **2 × hot peri sauce**, **1 × chicken boxes**. That’s **' + money(tot) + '** ex VAT for **' + nextDelivery().day + '**.\nOne line I can’t read: “2 … mayo”. Did you mean **garlic mayo**?';
+    botMsg(t, { cards: lines, addLines: lines, auto: false, chips: [{ l: 'Yes, 2 × garlic mayo', a: 'add', p: 'garlicmayo', q: 2 }, { l: 'No, leave it out', a: 'dismiss' }] });
+    HIST.push({ role: 'assistant', text: t });
+  }
+
+  /* chips from the demo assistant (and live hand-over) */
+  function chipAct(c, btn) {
+    if (!c) return;
+    var row = btn.parentNode; if (row) $$('button', row).forEach(function (b) { b.disabled = true; }); btn.classList.add('on');
+    switch (c.a) {
+      case 'add': tagChat(c.p); addQty(c.p, c.q || 1); botMsg('✅ **' + (c.q || 1) + ' × ' + P[c.p].n + '** on ' + nextDelivery().day + '’s order. Order total now **' + money(totals().ex) + '**.', { auto: false }); if (route === 'order') render(); break;
+      case 'swap': snap(); var q = S.cart[c.from] || 1; S.cart[c.from] = Math.max(0, q - 1); if (!S.cart[c.from]) delete S.cart[c.from]; S.cart[c.to] = (S.cart[c.to] || 0) + 1; save(); bar(); botMsg('Swapped **1 case** to **' + P[c.to].n + '**, same van.', { cards: [c.to], auto: false }); break;
+      case 'undo': undoCart(); botMsg('Undone. Your order is back to **' + money(totals().ex) + '**.', { auto: false }); break;
+      case 'go': closeAI(); go(c.r); break;
+      case 'standing': S.standing.items[c.p] = c.q; save(); botMsg('Added to your **' + DAYS[S.standing.day] + '** standing order. Change it any time in Deliveries.', { auto: false }); break;
+      case 'ticket': ticket(c.who); break;
+      case 'dismiss': break;
+      case 'slot': A.slot = c.v; botMsg('Done ✅ Your slot is now **' + c.v + '** from **' + nextDelivery().day + '**. Bilal has been told.', { auto: false }); tick(); bar(); break;
+      case 'inv': invSheet(c.i); break;
+      case 'place': placeSheet(); break;
+      case 'say': send(c.v); break;
+    }
+  }
+  function ticket(who) {
+    var ref = 'NF-' + (1000 + Math.floor(Math.random() * 9000)), last = (HIST.filter(function (h) { return h.role === 'user'; }).slice(-1)[0] || { text: '' }).text;
+    var href = 'https://wa.me/' + A.rep.wa + '?text=' + encodeURIComponent('Hi ' + (who === 'imran' ? 'Imran' : 'Nasons trade desk') + ', it’s ' + A.short + ' (ticket ' + ref + '). ' + last);
+    botMsg('Sent to ' + (who === 'imran' ? 'Imran' : 'the trade desk') + '. Your reference is **' + ref + '**, they normally reply within **15 minutes** in opening hours. Want to WhatsApp as well?', { auto: false, chips: [{ l: 'WhatsApp ' + (who === 'imran' ? 'Imran' : 'the desk'), a: 'wa', href: href }] });
+    CHIPS[CHIPS.length - 1].a = 'wa';
+  }
+  // wa chip handled here (opens in new tab)
+  var _chipAct = chipAct; chipAct = function (c, b) { if (c && c.a === 'wa') { window.open(c.href, '_blank', 'noopener'); return; } _chipAct(c, b); };
+
+
+  /* =====================================================================
+     RESEARCH FEATURES (draft order, reminders, bundles, search, ratings,
+     preferences, accessibility, hand-over, voice)
+     ===================================================================== */
+  function predictDraft() {
+    var H = NFT.history, ids = {}, out = {}, notes = [];
+    H.forEach(function (o) { Object.keys(o).forEach(function (id) { ids[id] = 1; }); });
+    Object.keys(ids).forEach(function (id) {
+      var seen = H.filter(function (o) { return o[id]; }).length; if (seen < 3) return; // only regulars
+      var last3 = H.slice(-3).map(function (o) { return o[id] || 0; }), avg = last3.reduce(function (a, b) { return a + b; }, 0) / 3;
+      out[id] = Math.max(1, Math.round(avg));
+      if (out[id] !== (NFT.lastFriday[id] || 0) && NFT.lastFriday[id]) notes.push(P[id].n.toLowerCase() + ' ' + (out[id] > NFT.lastFriday[id] ? 'up' : 'down') + ' to ' + out[id]);
+    });
+    if (P.wings.short && out.wings) notes.push('wings set to “send an alternative” if short');
+    return { items: out, notes: notes };
+  }
+  function draftCard() {
+    var d = predictDraft(), t = totals(d.items), ids = Object.keys(d.items);
+    return '<div class="card draft"><div class="row" style="gap:10px;justify-content:space-between;flex-wrap:wrap"><span class="pill dark">Draft order ready</span><span class="m mut" style="font-size:10.5px">From your last 6 Fridays</span></div>' +
+      '<div class="h" style="font-size:28px;margin-top:10px">' + ids.length + ' lines · ' + money(t.ex) + '</div>' +
+      '<div class="dlines">' + ids.map(function (id) { return '<span>' + thumb(P[id]) + '<b>' + d.items[id] + '</b> ' + esc(P[id].n) + '</span>'; }).join('') + '</div>' +
+      (d.notes.length ? '<p class="mut" style="font-size:13px;margin-top:8px">Changed from last week: ' + esc(d.notes.join('; ')) + '.</p>' : '') +
+      '<div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn red" style="flex:1" data-act="draftConfirm">Confirm draft</button><button class="btn ghost" style="flex:1" data-act="draftEdit">Edit first</button></div></div>';
+  }
+  function applyDraft() { var d = predictDraft().items; snap(); Object.keys(d).forEach(function (id) { S.cart[id] = Math.max(S.cart[id] || 0, d[id]); }); save(); bar(); drawNav(route); }
+  function remindCard() {
+    var nd = nextDelivery(), ms = nd.cut - new Date(), t = totals();
+    if (S.placed || ms > 3 * 36e5 || ms <= 0) return '';
+    return '<div class="alert r remind"><div class="at"><b>' + (t.n ? 'Your ' + nd.day + ' order isn’t placed yet' : 'Nothing ordered for ' + nd.day + ' yet') + '</b>' + leftTxt(ms) + ' until the 8pm cut-off. ' + (t.n ? t.n + ' cases waiting, ' + money(t.ex) + '.' : 'Your draft is ready below.') + '</div>' + (t.n ? '<button class="chip sm" data-act="place">Place it</button>' : '') + '</div>';
+  }
+  function bundlesCard() {
+    return '<div class="card"><div class="chead"><div class="ctitle h">Bundles</div><span class="m mut">Built from what sells together</span></div><div class="bundles">' +
+      NFT.bundles.map(function (b) { var ids = Object.keys(b.items); return '<div class="bundle"><div class="bimgs">' + ids.slice(0, 4).map(function (id) { return thumb(P[id]); }).join('') + '</div><b>' + esc(b.n) + '</b><span class="mut">' + esc(b.s) + ' · ' + ids.length + ' lines</span><div class="row" style="justify-content:space-between;margin-top:8px"><b>' + money(totals(b.items).ex) + '</b><button class="addb" data-bundle="' + b.id + '">Add all</button></div></div>'; }).join('') + '</div></div>';
+  }
+  function levd(a, b) { var d = [], i, j; for (i = 0; i <= a.length; i++) d[i] = [i]; for (j = 0; j <= b.length; j++) d[0][j] = j; for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+  function closest(q, n) {
+    q = q.toLowerCase();
+    return NFT.products.map(function (p) {
+      var words = (p.n + ' ' + (ALIASES[p.id] || '') + ' ' + p.id).toLowerCase().split(/\W+/).filter(Boolean), best = 99;
+      q.split(/\s+/).forEach(function (w) { words.forEach(function (x) { best = Math.min(best, levd(w, x) / Math.max(w.length, 1) + (x.indexOf(w.slice(0, 2)) === 0 ? 0 : .3)); }); });
+      return { p: p, s: best };
+    }).sort(function (a, b) { return a.s - b.s; }).slice(0, n).map(function (x) { return x.p; });
+  }
+  function rateCard() {
+    if (S.ratedSent) return '';
+    return '<div class="card" id="rateCard"><div class="lab m">Rate today’s delivery</div><p style="font-size:14px;margin-top:6px">How were the cuts, the temperature and the timing? Only you and Nasons see this.</p><div class="stars" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-star="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '" aria-pressed="' + (n <= (S.rated || 0)) + '" class="' + (n <= (S.rated || 0) ? 'on' : '') + '">' + ico('star') + '</button>'; }).join('') + '</div>' +
+      '<div id="rateMore"' + (S.rated ? '' : ' hidden') + '><label class="sr" for="rateTxt">Comment</label><textarea class="inp" id="rateTxt" rows="2" placeholder="Anything we should know? (optional)"></textarea><button class="btn full" style="margin-top:8px" data-act="rateSend">Send rating</button></div></div>';
+  }
+  function prefsCard() {
+    var pf = S.prefs || {};
+    function seg(k, opts) { return '<div class="seg" role="group">' + opts.map(function (o) { var on = (pf[k] || opts[0]) === o; return '<button data-pref="' + k + ':' + o + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + o + '</button>'; }).join('') + '</div>'; }
+    return '<div class="card"><div class="lab m">Your preferences</div><p class="mut" style="font-size:12.5px;margin-top:4px">The cutting room, Bilal and the assistant all use these.</p>' +
+      '<div class="field"><span class="flab">Breast fillets</span>' + seg('fillet', ['As they come', 'Butterflied', 'Trimmed 200g']) + '</div>' +
+      '<div class="field"><span class="flab">Fat trim on lamb</span>' + seg('trim', ['Standard', 'Lean', 'Extra lean']) + '</div>' +
+      '<div class="field"><label for="dnote">Delivery note for Bilal</label><textarea class="inp" id="dnote" rows="2" placeholder="e.g. Back door on Hastings St, ring twice">' + esc(pf.note || '') + '</textarea></div><button class="btn ghost full" style="margin-top:10px" data-act="savePrefs">Save preferences</button></div>';
+  }
+
+  /* accessibility panel: text size, contrast, motion, read aloud */
+  function applyA11y() {
+    var a = S.a11y || {}, d = document.documentElement;
+    d.style.fontSize = a.size ? (100 + a.size * 12) + '%' : '';
+    document.body.style.zoom = '';
+    d.classList.toggle('hc', !!a.hc); d.classList.toggle('rm', !!a.rm);
+    $$('body, main').forEach(function () {});
+    document.body.style.fontSize = a.size ? (15 * (1 + a.size * .12)) + 'px' : '';
+  }
+  function a11ySheet() {
+    var a = S.a11y || {};
+    sheet('<div class="h st">Make it easier to use</div><div class="opts">' +
+      '<div class="opt" style="cursor:default"><span class="ot"><b>Text size</b><span>Bigger words everywhere</span></span><div class="seg">' + ['A', 'A+', 'A++'].map(function (x, i) { return '<button data-a11y="size:' + i + '" class="' + ((a.size || 0) === i ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>' +
+      '<button class="opt" data-a11y="hc"><span class="ot"><b>High contrast</b><span>Darker text, stronger lines</span></span><span class="toggle" aria-checked="' + !!a.hc + '"></span></button>' +
+      '<button class="opt" data-a11y="rm"><span class="ot"><b>Less movement</b><span>Turns off slides and bounces</span></span><span class="toggle" aria-checked="' + !!a.rm + '"></span></button>' +
+      '<button class="opt" data-a11y="read"><span class="ot"><b>Read this page aloud</b><span>Uses your phone’s own voice</span></span>' + ico('spk') + '</button>' +
+      '<button class="opt" data-a11y="simple"><span class="ot"><b>Simple words</b><span>Ask the assistant to explain anything in plain English or Urdu</span></span></button>' +
+      '</div>');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a11y]'); if (!b) return;
+    var a = S.a11y = S.a11y || {}, k = b.dataset.a11y;
+    if (k.indexOf('size:') === 0) { a.size = +k.split(':')[1]; $$('[data-a11y^="size:"]').forEach(function (x) { x.classList.toggle('on', x === b); }); }
+    else if (k === 'hc' || k === 'rm') { a[k] = !a[k]; b.querySelector('.toggle').setAttribute('aria-checked', !!a[k]); }
+    else if (k === 'read') { closeSheet(); readAloud(($('#main').innerText || '').slice(0, 2500)); }
+    else if (k === 'simple') { closeSheet(); openAI(); send('Explain this page in simple words'); }
+    save(); applyA11y();
+  });
+  function readAloud(txt) {
+    if (!window.speechSynthesis) { toast('Read aloud isn’t available in this browser'); return; }
+    speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt.replace(/\*\*/g, ''));
+    u.lang = /[؀-ۿ]/.test(txt) ? 'ur-PK' : 'en-GB'; u.rate = .98; speechSynthesis.speak(u);
+  }
+
+  /* hand-over to a person with a summary */
+  function handover() {
+    var nd = nextDelivery(), t = totals(), asked = HIST.filter(function (h) { return h.role === 'user'; }).slice(-3).map(function (h) { return '• ' + h.text; }).join('\n');
+    var ref = 'NF-' + (1000 + Math.floor(Math.random() * 9000));
+    var sum = 'Hi Imran, ' + A.short + ' here (chat ' + ref + ').\n' + (asked ? 'I asked:\n' + asked + '\n' : '') + 'Order for ' + nd.day + ': ' + (t.n ? t.n + ' cases, ' + money(t.ex) + (S.placed ? ', placed' : ', not placed') : 'empty') + '.';
+    var open = new Date().getHours() >= 7 && new Date().getHours() < 20;
+    botMsg('I’ll pass this to **Imran** with a summary, so you don’t have to repeat yourself. Reference **' + ref + '**. ' + (open ? 'He usually replies within **15 minutes**.' : 'The desk opens at **7am**; you’ll get a reply first thing.'), { auto: false, chips: [{ l: 'Open WhatsApp with the summary', a: 'wa', href: 'https://wa.me/' + A.rep.wa + '?text=' + encodeURIComponent(sum) }, { l: 'Call the trade desk', a: 'wa', href: 'tel:01582455922' }] });
+  }
+
+  /* voice: phone dictation into the box */
+  function dictate(btn) {
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) { $('#aiText').focus(); toast('Tap the microphone on your keyboard to speak'); return; }
+    var r = new R(); r.lang = (S.aiLang && S.aiLang !== 'auto') ? S.aiLang : 'en-GB'; r.interimResults = true;
+    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
+    r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; $('#aiText').value = t; };
+    r.onend = function () { btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); var v = $('#aiText').value.trim(); if (v) { $('#aiText').value = ''; send(v); } };
+    r.onerror = function () { btn.classList.remove('on'); };
+    try { r.start(); } catch (e) { btn.classList.remove('on'); }
+  }
+
+  /* demo-only extra intents (the live model handles these itself) */
+  var DLANG = function (t) { return /[؀-ۿ]/.test(t) ? 'ur' : /\b(kya|hai|kitna|kab|mera|meri|bhej|chahiye|batao|kardo|nahi)\b/i.test(t) ? 'ru' : 'en'; };
+  function demoExtra(text) {
+    var low = text.toLowerCase(), L = DLANG(text), nd = nextDelivery();
+    function T3(en, ru, ur) { return L === 'ur' ? ur : L === 'ru' ? ru : en; }
+    // allergens: only from stored data
+    var al = low.match(/allerg|gluten|wheat|milk|dairy|egg|mustard|sesame|celery|soya|nuts?\b/);
+    if (al) {
+      var ids = Object.keys(P).filter(function (id) { var n = P[id].n.toLowerCase(); return n.split(/\W+/).some(function (w) { return w.length > 3 && low.indexOf(w) > -1; }) || low.indexOf(id) > -1; });
+      if (ids.length) {
+        var id = ids[0], a = NFT.allergens[id];
+        var txt = a == null ? 'I don’t have checked allergen data for **' + P[id].n + '**, so I won’t guess. I’ll ask Imran to confirm.' : a.length ? '**' + P[id].n + '** contains: **' + a.join(', ') + '** (from our product data).' : '**' + P[id].n + '**: none of the 14 main allergens in our product data.';
+        return { text: txt + ' If anyone has a severe allergy, please check the label and ask us before serving.', cards: [id], chips: a == null ? [{ l: 'Ask Imran', a: 'ticket', who: 'imran' }] : [] };
+      }
+    }
+    if (/explain this page|simple words/.test(low)) return { text: 'This is your **' + (NAV.filter(function (x) { return x.r === route; })[0] || { n: 'home' }).n + '** page. Your next van is **' + nd.day + ' ' + A.slot + '**. Order by **8pm** the night before. Tap **Add** to put a case on the order, and **Place order** when you’re done. Ask me anything, in any language.' };
+    if (/(change|move|different|badal).{0,20}(slot|time)|slot (change|badal)/.test(low)) return { text: T3('Sure. Your slot is **' + A.slot + '**. Which one from **' + nd.day + '**?', 'Zaroor. Abhi slot **' + A.slot + '** hai. ' + nd.day + ' ke liye kaun sa?', 'جی۔ ابھی سلاٹ **' + A.slot + '** ہے۔ کون سا چاہیے؟'), chips: ['6:00–7:00', '8:00–9:00', '9:00–10:00'].map(function (x) { return { l: x, a: 'slot', v: x }; }) };
+    if (/invoice (copy|bhej|send)|copy of (my |the )?invoice|send.*invoice|invoice.*copy/.test(low)) return { text: T3('Here are your latest invoices. Tap one to open, print or save as PDF.', 'Yeh aap ki latest invoices hain. Kholne ke liye tap karein.', 'یہ آپ کی تازہ انوائسز ہیں۔ کھولنے کے لیے ٹیپ کریں۔'), chips: INVOICES.slice(0, 3).map(function (v, i) { return { l: v.no + ' · ' + money(v.amt), a: 'inv', i: i }; }) };
+    if (/my order|mera order|what.?s on (my )?order|order (dikhao|check)|current order/.test(low)) {
+      var ids2 = Object.keys(S.cart), t = totals();
+      if (!ids2.length) return { text: T3('Nothing on **' + nd.day + '**’s order yet. Your draft from the last 6 Fridays is ready:', nd.day + ' ka order abhi khali hai. Aap ka draft tayyar hai:', nd.day + ' کا آرڈر ابھی خالی ہے۔ آپ کا ڈرافٹ تیار ہے:'), adds: Object.keys(predictDraft().items).map(function (id) { return { p: id, q: predictDraft().items[id] }; }) };
+      return { text: T3('**' + nd.day + ' ' + A.slot + '**: ' + t.n + ' cases, **' + money(t.ex) + '** ex VAT, ' + (S.placed ? '**placed**' : '**not placed yet**') + '. Edit until **8pm**.', nd.day + ' ' + A.slot + ': ' + t.n + ' case, **' + money(t.ex) + '**. ' + (S.placed ? 'Placed hai.' : 'Abhi place nahi hua.'), nd.day + ': ' + t.n + ' کیس، **' + money(t.ex) + '**۔'), cards: ids2.map(function (id) { return { p: id, q: S.cart[id] }; }), chips: S.placed ? [] : [{ l: 'Place order', a: 'place' }] };
+    }
+    if (/reorder|usual|same as last|pichli baar|wohi order|wahi order/.test(low)) { var dr = predictDraft().items; return { text: T3('Your usual, from the last 6 Fridays. Check it and tap **Add all**:', 'Aap ka usual order. Dekh kar **Add all** dabaein:', 'آپ کا معمول کا آرڈر۔ دیکھ کر **Add all** دبائیں:'), adds: Object.keys(dr).map(function (id) { return { p: id, q: dr[id] }; }) }; }
+    var dm = low.match(/(\d+)\s*(?:x|×|portions?|meals?|plates?)?\s*(?:of\s*)?(.+)/);
+    if (dm && /portion|meal|plate|week|serve|bana/.test(low)) {
+      var dish = NFT.dishes.filter(function (d) { return d.n.toLowerCase().split(/\W+/).filter(function (w) { return w.length > 3; }).some(function (w) { return low.indexOf(w) > -1; }); })[0];
+      if (dish) {
+        var n = +dm[1], need = {};
+        dish.lines.forEach(function (l) { var p = P[l.p], per = p.u === 'ea' ? p.w : p.w * 1000; need[l.p] = (need[l.p] || 0) + Math.ceil(l.q * n / per); });
+        var lines = Object.keys(need).map(function (id) { return { p: id, q: need[id] }; });
+        return { text: 'For **' + n + ' × ' + dish.n + '** you need ' + lines.map(function (l) { return '**' + l.q + ' × ' + P[l.p].n + '**'; }).join(', ') + '. That’s **' + money(lines.reduce(function (s, l) { return s + priceOf(P[l.p]) * l.q; }, 0)) + '** ex VAT.', adds: lines };
+      }
+    }
+    if (/^(prices?|rates?)$|price list|rate list/.test(low)) return { text: 'This week’s prices that moved: **wings ▲ £1.20**, **breast fillets ▼ £1.50**, **doner ▼ £2.00**. Trade special: **peri-peri wings £36.90**.', cards: ['breast', 'wings', 'periwings', 'doner'], chips: [{ l: 'Full price list', a: 'go', r: 'prices' }] };
+    if (/^delivery slot|^(my )?slot$|delivery (time|slot)|kab aayega|next van|next delivery/.test(low)) return { text: 'Next van: **' + nd.day + ' ' + A.slot + '**, ' + A.van + ', driver ' + A.driver + '. Order by **8pm** the night before.', chips: [{ l: 'Change slot', a: 'say', v: 'change slot' }, { l: 'Open tracking', a: 'go', r: 'deliveries' }] };
+    return null;
+  }
+
+  /* ---------- shared understanding layer (typos, Roman Urdu, Urdu, Bengali…) ---------- */
+  var U = null;
+  var UMAP = { 'whole-chicken': 'whole', breast: 'breast', thigh: 'thigh', wings: 'wings', drums: 'drums', 'lamb-chops': 'chops', mutton: 'mutton', seekh: 'seekh', 'beef-mince': 'mince', burgers: 'burgers', 'peri-wings': 'periwings', 'peri-butterfly': 'perifillet', fries: 'fries', nuggets: 'nuggets', 'hot-wings': 'hotwings', 'rice-5': 'rice', cola: 'cans', breading: 'breading', doner: 'doner', sauces: 'perihot' };
+  if (window.NasUnderstand && window.fetch) fetch('../shared/understand/lexicon.json').then(function (r) { return r.json(); }).then(function (lex) { U = NasUnderstand.create(lex); if (route === 'order' && OF.q) drawList(); }).catch(function () {});
+  function uIds(list) { var out = []; (list || []).forEach(function (x) { var id = UMAP[x.id] || (P[x.id] ? x.id : null); if (id && out.indexOf(id) < 0) out.push(id); }); return out; }
+  function localUnderstand(text) {
+    if (!U) return null;
+    var u; try { u = U.understand(text); } catch (e) { return null; }
+    if (u.intents.indexOf('halal') > -1 || /allerg|gluten|certif|hmc|hfa/i.test(text)) return null;
+    var lang = u.lang.primary === 'ur' ? 'ur' : u.lang.primary === 'bn' ? 'bn' : /^(ur|pa|pot)-Latn/.test(u.lang.primary) || (u.lang.latin && /^ur|^pa/.test(u.lang.latin)) ? 'ru' : 'en';
+    function L(o) { return o[lang] || o.en; }
+    var lines = u.lines.map(function (l) { return { p: UMAP[l.id] || (P[l.id] ? l.id : null), q: l.qty, l: l }; });
+    var known = lines.filter(function (l) { return l.p; });
+    if (!known.length) return u.needsAI ? { needsAI: true } : null;
+    var unknownLine = lines.filter(function (l) { return !l.p; })[0];
+    if (unknownLine) return { needsAI: true };
+    // unsure → did you mean
+    var dym = u.didYouMean && u.didYouMean.length ? (u.didYouMean[0].options ? uIds(u.didYouMean[0].options) : uIds(u.didYouMean)) : [];
+    if (u.confidence !== 'high' && dym.length > 1) {
+      return { text: L({ en: 'Did you mean one of these? 🙂', ru: 'Aap ka matlab in mein se koi hai? 🙂', ur: 'کیا آپ کا مطلب ان میں سے کوئی ہے؟ 🙂', bn: 'আপনি কি এর মধ্যে কোনটা বোঝাচ্ছেন? 🙂' }), cards: dym.slice(0, 3) };
+    }
+    var nd = nextDelivery(), wantQty = known.some(function (l) { return l.q; }), isPrice = u.intents.indexOf('price') > -1, isStock = u.intents.indexOf('stock') > -1 && !isPrice;
+    if (isPrice && !wantQty) {
+      var t = known.map(function (l) { var p = P[l.p], pr = priceOf(p); return L({ en: '**' + p.n + '**: **' + money(pr) + '** a case (' + p.d + '), **' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + '**, ex VAT.', ru: '**' + p.n + '**: **' + money(pr) + '** ek case (' + p.d + '), yani **' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : '') + '**, VAT ke baghair.', ur: '**' + p.n + '**: فی کیس **' + money(pr) + '** (' + p.d + ')، یعنی **' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : '') + '**، وی اے ٹی کے بغیر۔', bn: '**' + p.n + '**: প্রতি কেস **' + money(pr) + '** (' + p.d + '), অর্থাৎ **' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : '') + '**, ভ্যাট ছাড়া।' }) + (p.special ? L({ en: ' Special this week (was ' + money(p.p) + ').', ru: ' Is hafte special hai.', ur: ' اس ہفتے خاص قیمت۔', bn: ' এই সপ্তাহের বিশেষ দাম।' }) : ''); }).join('\n');
+      return { text: t, cards: known.map(function (l) { return l.p; }) };
+    }
+    if (isStock && !wantQty) {
+      var t2 = known.map(function (l) { var p = P[l.p]; if (NFT.oos[p.id]) return L({ en: '**' + p.n + '** is out this week (' + NFT.oos[p.id] + '). Want a message when it’s back?', ru: '**' + p.n + '** is hafte khatam hai (' + NFT.oos[p.id] + ').', ur: '**' + p.n + '** اس ہفتے ختم ہے۔', bn: '**' + p.n + '** এই সপ্তাহে নেই।' }); if (p.short) return L({ en: '**' + p.n + '** are short this week. Backups on the same van: ' + (NFT.backups[p.id] || []).map(function (b) { return '**' + P[b].n + '**'; }).join(' or ') + '.', ru: '**' + p.n + '** is hafte kam hain. Same van pe backup: ' + (NFT.backups[p.id] || []).map(function (b) { return '**' + P[b].n + '**'; }).join(' ya ') + '.', ur: '**' + p.n + '** اس ہفتے کم ہیں۔ اسی وین پر متبادل موجود ہے۔', bn: '**' + p.n + '** এই সপ্তাহে কম আছে।' }); return L({ en: '**' + p.n + '**: in stock for **' + nd.day + '**.', ru: '**' + p.n + '** ' + nd.day + ' ke liye stock mein hai.', ur: '**' + p.n + '** ' + nd.day + ' کے لیے اسٹاک میں ہے۔', bn: '**' + p.n + '** ' + nd.day + '-এর জন্য স্টকে আছে।' }); }).join('\n');
+      var bk = []; known.forEach(function (l) { if (P[l.p].short) bk = bk.concat(NFT.backups[l.p] || []); });
+      return { text: t2, cards: known.map(function (l) { return l.p; }).concat(bk) };
+    }
+    if (wantQty || u.intents.indexOf('order') > -1) {
+      var adds = known.map(function (l) { return { p: l.p, q: Math.min(99, Math.max(1, Math.round(l.q || 1))) }; });
+      var tot = adds.reduce(function (s, a) { return s + priceOf(P[a.p]) * a.q; }, 0);
+      var list = adds.map(function (a) { return '**' + a.q + ' × ' + P[a.p].n + '**'; }).join(', ');
+      var note = adds.some(function (a) { return P[a.p].short; }) ? L({ en: ' Wings are short this week; your line is set to “send an alternative”.', ru: ' Is hafte wings kam hain, alternative bhej denge.', ur: ' اس ہفتے ونگز کم ہیں، متبادل بھیج دیں گے۔', bn: ' এই সপ্তাহে উইংস কম, বিকল্প পাঠানো হবে।' }) : '';
+      var corr = u.corrections && u.corrections.length ? L({ en: ' (I read “' + u.corrections.map(function (c) { return c.from; }).join(', ') + '” as you meant.)', ru: '', ur: '', bn: '' }) : '';
+      return { text: L({ en: 'Ready for **' + nd.day + '**’s van: ' + list + ', **' + money(tot) + '** ex VAT. Tap **Add all** to put it on the order.' + note, ru: nd.day + ' ki van ke liye: ' + list + ', **' + money(tot) + '**. Order mein daalne ke liye **Add all** dabaein.' + note, ur: nd.day + ' کی وین کے لیے: ' + list + '، **' + money(tot) + '**۔ آرڈر میں ڈالنے کے لیے **Add all** دبائیں۔' + note, bn: nd.day + '-এর ভ্যানের জন্য: ' + list + ', **' + money(tot) + '**। অর্ডারে যোগ করতে **Add all** চাপুন।' + note }) + corr, adds: adds };
+    }
+    if (u.needsAI) return { needsAI: true };
+    return { text: L({ en: 'Here’s what I found. Tap **Add** for a case:', ru: 'Yeh mile. Ek case ke liye **Add** dabaein:', ur: 'یہ ملے۔ ایک کیس کے لیے **Add** دبائیں:', bn: 'এগুলো পাওয়া গেছে। এক কেসের জন্য **Add** চাপুন:' }), cards: known.map(function (l) { return l.p; }) };
+  }
+
+  /* ---------- first visit ---------- */
+  function onboarding(i) {
+    var steps = [
+      ['repeat', 'Your usual, one tap', 'Last Friday’s order is ready to go again. Change anything until 8pm the night before.'],
+      ['calc', 'Know your margins', 'The price calculator shows cost per kilo and per portion, and what each dish makes after app commission.'],
+      ['wa', 'Ask, don’t ring', 'The assistant answers stock, prices and the van in English, Urdu or Roman Urdu. Imran is one tap away.']
+    ];
+    var s = steps[i];
+    sheet('<div class="onb"><div class="ill">' + ico(s[0]) + '</div><div class="h st">' + s[1] + '</div><p class="sl">' + s[2] + '</p><div class="dots">' + steps.map(function (_, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="btns">' +
+      (i < steps.length - 1 ? '<button class="btn ghost" data-act="close">Skip</button><button class="btn" id="onbNext">Next</button>' : '<button class="btn" data-act="close">Let’s go</button>') + '</div></div>');
+    var n = $('#onbNext'); if (n) n.onclick = function () { onboarding(i + 1); };
+  }
+
+  var lastY = 0;
+  function fabMini(sc) { $('#aiFab').classList.toggle('mini', sc || (route !== 'home' && matchMedia('(max-width:860px)').matches)); }
+  window.addEventListener('hashchange', function () { fabMini(false); });
+  window.addEventListener('scroll', function () { var y = window.scrollY; fabMini(y > 160 && y > lastY - 4); lastY = y; }, { passive: true });
+  applyA11y();
+  render();
+  fabMini(false);
+  if (!S.seenOnb) { S.seenOnb = true; save(); setTimeout(function () { onboarding(0); }, 500); }
+})();

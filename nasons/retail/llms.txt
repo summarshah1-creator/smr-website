@@ -1,0 +1,18 @@
+# Nasons Farm Fresh
+
+> Halal butcher and halal meat & food wholesaler in Luton since 1985. 97–105 Wingate Road, Luton LU4 8PZ. Phone (01582) 455922. WhatsApp 07481 770435.
+
+## Shopping (retail app)
+- Fresh chicken, lamb, mutton and beef, cut to order (4-way, 8-way, curry cut, boneless, mince, chops, thickness and fat trim chosen online).
+- Collection from Wingate Road is free (open 9am–7pm). Delivery across LU1–LU5: £3.49, free over £35, minimum order £20.
+- Pay by Apple Pay, Google Pay, card, PayPal, or pay in 3 interest-free with Klarna / 4 with Clearpay (if eligible).
+- Meat is sold by weight; the exact weight is charged, never more than 10% over the estimate.
+- All meat is halal; certifier details are shown on each product page.
+- Prices in this preview are demo prices.
+
+## Pages
+- [Shop](/nasons/retail/#/shop)
+- [What are you cooking? (recipe to basket)](/nasons/retail/#/cook)
+- [Offers and bundles](/nasons/retail/#/offers)
+- [Product feed (JSON)](/nasons/retail/feed.json)
+- [Trade portal for takeaways and restaurants](/nasons/trade/)

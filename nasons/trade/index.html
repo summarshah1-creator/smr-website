@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0B3F1C">
+<title>Nasons Trade Portal · Flame Yard Peri Peri</title>
+<meta name="description" content="Nasons Farm Fresh trade ordering for takeaways and restaurants. Demo account.">
+<link rel="icon" href="../shared/img/logo_c.png">
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="app.css">
+<script>
+/* No pinch / double-tap zoom on the app shell (SMR rule) */
+document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
+</script>
+<link rel="alternate" type="text/plain" href="llms.txt" title="Summary for AI assistants">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WholesaleStore","name":"Nasons Farm Fresh","description":"Halal butcher and halal meat and food wholesaler for takeaways, restaurants and caterers. Order by 8pm for next-day delivery, Monday to Saturday.","foundingDate":"1985","telephone":"+441582455922","address":{"@type":"PostalAddress","streetAddress":"97–105 Wingate Road","addressLocality":"Luton","postalCode":"LU4 8PZ","addressCountry":"GB"},"url":"https://nasonsfarmfresh.com"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side" aria-label="Main menu">
+    <a class="brand" href="#home" aria-label="Nasons trade portal home">
+      <img src="../shared/img/logo_inv.png" alt="" width="54" height="48">
+      <span><span class="h">Nasons</span><span class="m">Trade portal</span></span>
+    </a>
+    <nav id="sideNav"></nav>
+    <div class="rep">
+      <div class="m">Your rep</div>
+      <div class="repn">Imran · Nasons</div>
+      <a class="repw" href="#" data-act="talkImran">WhatsApp 07481 770435</a>
+    </div>
+  </aside>
+
+  <header class="topm">
+    <a class="brand sm" href="#home" aria-label="Nasons trade portal home">
+      <img src="../shared/img/logo_inv.png" alt="" width="40" height="36">
+      <span><span class="h">Nasons</span><span class="m">Trade</span></span>
+    </a>
+    <button class="cdchip" id="cdTop" data-go="order" aria-label="Order cut-off"></button>
+    <button class="avatar" data-act="switcher" aria-label="Switch account">FY</button>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Quick menu"></nav>
+<div class="orderbar" id="orderbar" aria-live="polite"></div>
+
+<button class="ai-fab" id="aiFab" data-act="ai" aria-label="Open Nasons Assistant"><span class="dot"></span><span>Ask Nasons</span></button>
+<section class="ai" id="ai" role="dialog" aria-label="Nasons Assistant" aria-hidden="true">
+  <header><span class="dot"></span><b>Nasons Assistant</b><span class="ailab">AI assistant</span><span class="m demo">Demo · set replies</span><button class="x" data-act="aiClose" aria-label="Close assistant">×</button></header>
+  <div class="ai-log" id="aiLog" aria-live="polite"></div>
+  <div class="ai-quick" id="aiQuick"></div>
+  <form class="ai-in" id="aiForm"><label class="sr" for="aiText">Message</label><input id="aiText" autocomplete="off" placeholder="Ask about stock, cut-off, delivery…"><button aria-label="Send">→</button></form>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="../shared/understand/normalise.js"></script>
+<script src="assistant.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
