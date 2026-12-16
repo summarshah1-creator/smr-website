@@ -690,3 +690,6 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
 .kgsafe{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.kgres.kgin{animation:none}}
 .kgsteps.more-t{display:none}.kgsteps.more-t.open{display:block}
+
+/* Wordmark (owner 16 Dec): just NASONS in a green gradient */
+.brand .wm{display:block;height:34px!important;width:auto!important}.brand.sm .wm{height:26px!important}

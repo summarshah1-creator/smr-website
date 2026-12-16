@@ -459,3 +459,7 @@ html[lang=ur] .ramadan .cd{font-family:BS}
 .star:active{transform:scale(.92)}
 .rated{display:block;color:#B88400;font-size:.85rem;margin-top:4px;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){.sg,.star{transition:none}}
+
+/* Wordmark (owner 16 Dec): just NASONS in a dark-to-light green gradient, centred on phones */
+.brand .wm{display:block;height:30px;width:auto}
+@media (max-width:860px){.top-in{position:relative}.brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}.top-in .top-r{margin-left:auto}}

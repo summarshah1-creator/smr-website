@@ -14,7 +14,7 @@ html,body{overscroll-behavior:none;touch-action:manipulation}
 body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px;background:var(--paper)}
 .wrap{width:100%;max-width:980px}
 .top{display:flex;align-items:center;gap:12px;justify-content:center}
-.top img{width:64px}
+.top img{width:180px;height:auto}
 .top b{font-family:BS;font-weight:900;font-size:2rem;text-transform:uppercase;line-height:1}
 .top small{display:block;font-family:Mono;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 h1{text-align:center;font-size:clamp(2.6rem,11vw,4.6rem);margin-top:26px}
@@ -45,7 +45,7 @@ a.c:hover img.pic{transform:rotate(-4deg) scale(1.04)}
 <body>
 <script src="shared/intro/intro.js"></script>
 <div class="wrap">
-  <div class="top"><img src="shared/img/logo_c.png" alt=""><div><b>Nasons</b><small>Farm Fresh · Luton · since 1985</small></div></div>
+  <div class="top"><img class="wm" src="shared/img/nasons-wordmark.svg" alt="Nasons" width="150" height="45"></div>
   <h1 class="h">Fresh, cut <span>your way.</span></h1>
   <p class="lede">One platform for families and for the takeaways of Luton. Pick one to try. Prices are demo prices and no payments are taken.</p>
   <div class="cards">
