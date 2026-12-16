@@ -23,7 +23,8 @@
     + 'wa ya fi min ala ana enta inta ma la '
     + 'iyo ka oo waa '
     + 'van driver late time day week shop store place thing things one ones yeah yep nope good great nice lovely well done mate '
-    + 'today tonight now later soon need want like know think said told sent paid card cash bank').split(/\s+/);
+    + 'today tonight now later soon need want like know think said told sent paid card cash bank '
+    + 'budget cheap cheaper cheapest affordable people persons person portions portion guests party event best good better recommend suggest suggestion idea ideas menu make making cook cooking').split(/\s+/);
   var STOPSET = {}; STOP.forEach(function (w) { STOPSET[w] = 1; });
 
   var ARABIZI = { '2': '', '3': 'a', '5': 'kh', '6': 't', '7': 'h', '8': 'gh', '9': 's' };
@@ -248,6 +249,9 @@
         return scored;
       }
       var scored = scoreWith(conf, heads, styles);
+      // a product whose main word (chicken, lamb, beef…) differs from the one the customer used is never offered
+      function headOk(id) { var h = (byId[id] || {}).head; if (!h || !heads.length) return true; if (heads.indexOf(h) >= 0) return true; return (h === 'mutton' && heads.indexOf('lamb') >= 0) || (h === 'lamb' && heads.indexOf('mutton') >= 0); }
+      if (heads.length) scored = scored.filter(function (s) { return headOk(s.id); });
       // a dish ("biryani") with recipe/order words means the kit, not the masala jar alone
       var kit = null;
       if (dishesNamed.length && lex.dishes) {
@@ -272,6 +276,7 @@
         if (!h2.length && heads.length === 1) h2 = heads.slice();
         var st2 = seg.filter(function (f) { return f.kind === 'style'; }).map(function (f) { return f.c; });
         var sc = scoreWith(c2, h2, st2);
+        if (h2.length) sc = sc.filter(function (x) { var h = (byId[x.id] || {}).head; return !h || h2.indexOf(h) >= 0 || (h === 'mutton' && h2.indexOf('lamb') >= 0) || (h === 'lamb' && h2.indexOf('mutton') >= 0); });
         if (!sc.length) continue;
         var alt = sc.filter(function (x) { return x.raw >= sc[0].raw - 0.1 && x.score >= 0.5; }).slice(0, 3);
         lines.push({ id: sc[0].id, name: sc[0].name, score: sc[0].score, qty: segQ[0] ? segQ[0].value : null, unit: segQ[0] ? segQ[0].unit : null,
@@ -297,7 +302,9 @@
 
       var meaningful = toks.filter(function (t) { return !STOPSET[t] && !/^\d/.test(t) && t !== ',' && t !== '/'; }).length;
       var social = intents.length && intents.every(function (x) { return x === 'greet' || x === 'thanks'; }) && !unknown.length;
-      var needsAI = !social && (!top && !kit && !intents.filter(function (x) { return x !== 'greet' && x !== 'thanks'; }).length && !heads.length)
+      var rawLow = String(text).toLowerCase();
+      var advice = /\b(what|which|how|why|best|good for|recommend|suggest|budget|cheap|cheapest|afford|for \d+ (people|persons|guests|portions)|kya (lun|loon|lena|achha)|kaunsa|konsa|kon sa|ki bhalo|kon ta)\b|\?/.test(rawLow) && !qty.some(function (q) { return q.unit; });
+      var needsAI = advice || !social && (!top && !kit && !intents.filter(function (x) { return x !== 'greet' && x !== 'thanks'; }).length && !heads.length)
         || (meaningful >= 4 && unknown.length / meaningful > 0.5)
         || toks.length > 28
         || intents.indexOf('help') >= 0
@@ -309,7 +316,7 @@
         intents: intents, times: times, quantities: qty.map(function (q) { return { value: q.value, unit: q.unit }; }),
         products: scored.slice(0, 6), lines: lines, kit: kit, category: category,
         corrections: corrections, didYouMean: didYouMean, unknown: unknown,
-        confidence: level, needsAI: !!needsAI
+        confidence: level, needsAI: !!needsAI, advice: !!advice
       };
     }
 

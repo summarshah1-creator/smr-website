@@ -341,7 +341,7 @@
     while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
     return e + (a.length - i) + (b.length - j) <= 1;
   }
-  var ALIASES = { breast: 'fillet seena brest', fil200: 'fillet seena', fil140: 'fillet seena', wings: 'pankh wingz hot wings', minifillet: 'strips tenders mini', fries: 'chips aloo mccain mc cain', surecrisp: 'chips mccain', lw99: 'chips fries', rice: 'chawal basmati', box: 'packaging chicken box', fc0: 'packaging box', fc3: 'packaging box', doner: 'donner donar kebab cone', doner7: 'donner kebab', doner12: 'donner kebab', doner14: 'donner kebab', doner18: 'donner kebab', seekh: 'seek sheekh sheek kabab kebab', cseekh: 'seek sheekh sheek kabab kebab', cans: 'coke cola drink', garlicmayo: 'mayo mayonnaise', cheese: 'slices', perihot: 'peri piri sauce', oil: 'tel cooking', dippots: 'dip pots cups', pola: 'polo burger', lcurry: 'gosht curry karahi salan bone in lamb', lboti: 'boti boneless diced lamb tikka', lshoulder: 'shoulder raan', lleg: 'leg raan', lchops: 'chops champ chaamp', lmince: 'qeema keema kima mince', mcurry: 'mutton gosht desi' };
+  var ALIASES = { breast: 'fillet seena brest', fil200: 'fillet seena', fil140: 'fillet seena', wings: 'pankh wingz hot wings', minifillet: 'strips tenders mini', fries: 'chips aloo mccain mc cain', surecrisp: 'chips mccain', lw99: 'chips fries', rice: 'chawal basmati', box: 'packaging chicken box', fc0: 'packaging box', fc3: 'packaging box', doner: 'donner donar kebab cone', doner7: 'donner kebab', doner12: 'donner kebab', doner14: 'donner kebab', doner18: 'donner kebab', seekh: 'seek sheekh sheek kabab kebab', cseekh: 'seek sheekh sheek kabab kebab', cans: 'coke cola drink', garlicmayo: 'mayo mayonnaise', cheese: 'slices', perihot: 'peri piri sauce', oil: 'tel cooking', dippots: 'dip pots cups', pola: 'polo burger' };
   function drawList() {
     var el = $('#olist'); if (!el) return;
     var uhit = [];
@@ -526,16 +526,64 @@
   var STEPI = { knife: 'M4 20L16 8l3 3L7 23zM16 8l3-5 2 2-2 6', towel: 'M5 4h14v16H5zM5 9h14M5 14h14', bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 6c0-2 2-2 2-4M14 6c0-2 2-2 2-4', flame: 'M12 22c-4 0-7-3-7-7 0-5 5-7 5-12 3 2 9 6 9 12 0 4-3 7-7 7z', thermo: 'M10 14V4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z', book: 'M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14', scale: 'M4 20h16l-2-10H6zM12 10V5M8 5h8', press: 'M6 3h12v5H6zM12 8v6M4 18h16v3H4z', timer: 'M12 22a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM12 14V10M9 2h6', box: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9', fridge: 'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3' };
   function stepIll(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="#0B3F1C" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><g class="spin" style="transform-origin:12px 12px"><path d="' + (STEPI[k] || STEPI.box) + '"/></g></svg>'; }
   var GD = { cut: 'breast' };
+  /* Kitchen guides (owner 16 Dec): pick what you've got → what you're making (or your kitchen) → how-to, temps, yield, menu idea, what you'll need. */
+  var KG = { item: 'breast', dish: 'periGrill', kit: '' };
+  function kgItems() { return NFT.kg.items.filter(function (it) { return P[it.p] && grpOk(P[it.p]); }); }
+  function kgYield(d, p) { var case_ = priceOf(p); if (d.unit) { var per = p.u === 'ea' ? p.w / d.portion : null; return per ? { n: Math.floor(per), cost: case_ / per } : (p.u === 'kg' && d.unit ? { n: null, cost: null } : { n: null, cost: null }); } var n = p.u === 'kg' ? Math.floor(p.w * 1000 / d.portion) : null; return { n: n, cost: n ? case_ / n : null }; }
+  function kgCost(d, p) {
+    var y = kgYield(d, p), meat = y.cost;
+    if (meat == null && d.unit && p.u === 'kg') { var g = { pieces: 130, quarter: 330, wings: 60, half: 700 }[d.unit] || 200; meat = priceOf(p) / p.w * (g * d.portion / 1000); y.n = Math.floor(p.w * 1000 / (g * d.portion)); }
+    var food = (meat || 0) + d.extra, net = d.sell / 1.2;
+    return { yieldN: y.n, food: food, gp: Math.round((net - food) / net * 100) };
+  }
+  function kgCore(d, p) { return p.c === 'frozen' && /doner/.test(p.id) ? '75°C on shaved meat' : '75°C core'; }
+  function kgCards(ids) {
+    return '<div class="kgneed">' + ids.filter(function (id) { return P[id] && grpOk(P[id]); }).map(function (id) {
+      var p = P[id], q = S.cart[id] || 0, ok = allowed(id);
+      return '<div class="kgcard">' + thumb(p) + '<div class="kgci"><b>' + esc(p.n) + '</b><span class="mut">' + esc(p.d) + ' · ' + money(priceOf(p)) + '</span><span class="kgp">' + esc(pitch(id)) + '</span></div>' +
+        (!ok ? '<button class="addb ghostb" data-req="' + id + '">' + ((S.reqs || {})[id] ? '✓ Asked HQ' : 'Ask head office') + '</button>' : q ? '<span class="pill ok">On order · ' + q + '</span>' : '<button class="addb" data-kgadd="' + id + '">Add</button>') + '</div>';
+    }).join('') + '</div>';
+  }
+  function kgResult() {
+    var it = NFT.kg.items.filter(function (x) { return x.id === KG.item; })[0], d = NFT.kg.dishes[KG.dish], p = P[it.p];
+    if (!d || !p) return '';
+    var c = kgCost(d, p), cut = NFT.cuts.filter(function (x) { return x.id === it.id || x.id === it.p; })[0];
+    var q = 'How do I make ' + d.n.toLowerCase() + ' with ' + p.n + '? Give me tips for a busy kitchen.';
+    return '<div class="card kgres" id="kgres"><div class="m mut">' + esc(p.n) + '</div><div class="h" style="font-size:28px">' + esc(d.n) + '</div>' +
+      '<div class="facts"><div class="fact"><div class="m">Method</div><b>' + esc(d.method) + '</b></div><div class="fact"><div class="m">Time</div><b>' + esc(d.time) + '</b></div><div class="fact"><div class="m">Heat</div><b>' + esc(d.heat) + '</b></div><div class="fact"><div class="m">Safe</div><b>' + kgCore(d, p) + '</b></div></div>' +
+      '<ol class="kgsteps">' + d.steps.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+      (d.steps.length > 3 ? '<ol class="kgsteps more-t" start="4" id="mt-kgs">' + d.steps.slice(3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><button class="more-b" data-act="more-t" data-id="kgs" aria-expanded="false">Show more</button>' : '') +
+      '<div class="kgmenu"><div class="m">Menu idea</div><b>' + esc(d.menu) + '</b><div class="kgnums"><span>Sell at <b>' + money(d.sell) + '</b></span><span>Food cost about <b>' + money(c.food) + '</b></span><span><b>' + (c.gp > 0 ? c.gp : 0) + '%</b> gross margin after VAT</span>' + (c.yieldN ? '<span>About <b>' + c.yieldN + '</b> portions a case</span>' : '') + '</div><p class="mut" style="font-size:12px;margin-top:6px">Guide only: based on today’s case price, ' + (d.unit ? d.portion + ' ' + d.unit : d.portion + 'g raw') + ' a portion and about ' + money(d.extra) + ' for sides and packaging.</p></div>' +
+      '<div class="lab m" style="margin-top:14px">What you’ll need</div>' + kgCards([it.p].concat(d.need)) +
+      '<button class="btn ghost full" style="margin-top:12px" data-askq="' + esc(q) + '">' + ico('bulb') + ' Ask the assistant about this</button>' +
+      (cut ? '<div class="kgsafe"><div class="m mut">Storage &amp; safety</div><p style="font-size:13.5px;margin-top:4px"><b>Store</b> ' + cut.store + ' · <b>Shelf life</b> ' + cut.life + ' · <b>Prep</b> ' + cut.prep + '</p></div>' : '') +
+      '<p class="mut" style="font-size:12px;margin-top:10px">Always follow your own food safety plan and probe the thickest piece.</p></div>';
+  }
   PAGES.guides = function () {
-    var c = NFT.cuts.filter(function (x) { return x.id === GD.cut; })[0];
-    return '<div class="phead"><div class="m">Kitchen guides</div><div class="h">Cook it right, every time</div><p>Storage, prep and core temperatures for every cut, plus short step-by-step walkthroughs for new staff.</p></div>' +
-      '<div class="card"><div class="field" style="margin-top:0"><label for="gcut">Choose a cut</label><select class="inp" id="gcut">' + NFT.cuts.map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="facts"><div class="fact"><div class="m">Store</div><b>' + c.store + '</b></div><div class="fact"><div class="m">Cook</div><b>' + c.cook + '</b></div><div class="fact"><div class="m">Core temp</div><b>' + c.core + '</b></div><div class="fact"><div class="m">Portion</div><b>' + c.portion + '</b></div></div>' +
-        '<div style="margin-top:12px">' + more('<b>Prep:</b> ' + c.prep + ' <b>Shelf life:</b> ' + c.life + '. Always follow your own food safety plan and probe the thickest piece.', 'gc') + '</div></div>' +
+    var items = kgItems(); if (!items.some(function (x) { return x.id === KG.item; })) KG.item = items[0].id;
+    var it = NFT.kg.items.filter(function (x) { return x.id === KG.item; })[0];
+    if (it.dishes.indexOf(KG.dish) < 0) KG.dish = it.dishes[0];
+    return '<div class="phead"><div class="m">Kitchen guides</div><div class="h">What are you cooking today?</div><p>Pick what you’ve got and what you’re making: how to cook it, safe temps, portions and what it could earn.</p></div>' +
+      '<div class="card kgpick"><div class="lab m">Your kitchen <span class="mut">(optional)</span></div><div class="kgrow" role="group" aria-label="Your kitchen">' + NFT.kg.kitchens.map(function (k) { return '<button class="chip sm' + (KG.kit === k.id ? ' on' : '') + '" data-kgkit="' + k.id + '" aria-pressed="' + (KG.kit === k.id) + '">' + esc(k.n) + '</button>'; }).join('') + '</div>' +
+      '<div class="lab m" style="margin-top:14px">1 · What have you got?</div><div class="kgprods" role="group" aria-label="Product">' + items.map(function (x) { var p = P[x.p], dim = KG.kit && !NFT.kg.kitchens.filter(function (k) { return k.id === KG.kit; })[0].pick[x.id]; return '<button class="kgprod' + (x.id === KG.item ? ' on' : '') + (dim ? ' dim' : '') + '" data-kgitem="' + x.id + '" aria-pressed="' + (x.id === KG.item) + '">' + thumb(p) + '<span>' + esc(x.n) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="lab m" style="margin-top:14px">2 · What are you making?</div><div class="kgrow" role="group" aria-label="Dish">' + it.dishes.map(function (id) { return '<button class="chip' + (id === KG.dish ? ' on' : '') + '" data-kgdish="' + id + '" aria-pressed="' + (id === KG.dish) + '">' + esc(NFT.kg.dishes[id].n) + '</button>'; }).join('') + '</div></div>' +
+      '<div id="kgout">' + kgResult() + '</div>' +
       '<div class="chead" style="margin-top:22px"><div class="ctitle h">Walkthroughs</div></div><div class="walk stag">' +
         NFT.walkthroughs.map(function (w) { return '<button class="wcard" data-walk="' + w.id + '"><span class="m mut">' + w.steps.length + ' steps · ' + w.time + '</span><span class="h">' + esc(w.n) + '</span><span class="wsteps">' + w.steps.map(function () { return '<i></i>'; }).join('') + '</span></button>'; }).join('') + '</div>';
   };
-  AFTER.guides = function () { $('#gcut').onchange = function () { GD.cut = this.value; render(); }; };
+  function kgRedraw(full) {
+    var y = window.scrollY;
+    if (full) { render(); window.scrollTo(0, y); } else { var o = $('#kgout'); if (o) o.innerHTML = kgResult(); }
+    var r = $('#kgres'); if (r && !RM) { r.classList.remove('kgin'); void r.offsetWidth; r.classList.add('kgin'); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kgitem],[data-kgdish],[data-kgkit],[data-kgadd]'); if (!b) return;
+    if (b.dataset.kgadd) { var id = b.dataset.kgadd; addQty(id, 1); toast('1 × ' + P[id].n + ' added', { img: P[id].img, undo: undoCart }); kgRedraw(false); return; }
+    if (b.dataset.kgkit) { KG.kit = KG.kit === b.dataset.kgkit ? '' : b.dataset.kgkit; if (KG.kit) { var pk = NFT.kg.kitchens.filter(function (k) { return k.id === KG.kit; })[0].pick; if (pk[KG.item]) KG.dish = pk[KG.item]; else { var f = kgItems().filter(function (x) { return pk[x.id]; })[0]; if (f) { KG.item = f.id; KG.dish = pk[f.id]; } } } kgRedraw(true); return; }
+    if (b.dataset.kgitem) { KG.item = b.dataset.kgitem; var it = NFT.kg.items.filter(function (x) { return x.id === KG.item; })[0], pk2 = KG.kit ? NFT.kg.kitchens.filter(function (k) { return k.id === KG.kit; })[0].pick : {}; KG.dish = pk2[KG.item] || it.dishes[0]; kgRedraw(true); return; }
+    if (b.dataset.kgdish) { KG.dish = b.dataset.kgdish; $$('[data-kgdish]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); kgRedraw(false); return; }
+  });
+  AFTER.guides = function () {};
   function walk(id, i) {
     var w = NFT.walkthroughs.filter(function (x) { return x.id === id; })[0], s = w.steps[i || 0]; i = i || 0;
     sheet('<div class="m mut" style="text-align:center">' + esc(w.n) + '</div><div class="wsteps" style="margin:12px 0">' + w.steps.map(function (_, k) { return '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
@@ -702,7 +750,7 @@
 
   function afterAdd(id) {
     var p = P[id], g = NFT.goesWith[id];
-    if (g && !S.cart[g] && !S.offered['t' + g]) { S.offered['t' + g] = 1; save(); toast(p.n + ' added. Need ' + P[g].n + ' too? ' + money(priceOf(P[g])), { img: P[g].img }); }
+    if (g && !S.cart[g] && !S.offered['t' + g]) { S.offered['t' + g] = 1; save(); toast(p.n + ' added. Need ' + P[g].n + ' too? ' + money(priceOf(P[g])) + (NFT.pitch[g] ? ' · ' + NFT.pitch[g] : ''), { img: P[g].img }); }
     else toast('1 case of ' + p.n + ' added', { img: p.img, undo: undoCart });
   }
 
@@ -864,6 +912,7 @@
       c.appendChild(th);
       var n = document.createElement('b'); n.textContent = p.n; c.appendChild(n);
       var dd = document.createElement('span'); dd.className = 'aid'; dd.textContent = p.d; c.appendChild(dd);
+      var pt = pitch(id); if (pt) { var pe = document.createElement('span'); pe.className = 'aipitch'; pe.textContent = pt; c.appendChild(pe); }
       var pr = document.createElement('span'); pr.className = 'aip'; pr.textContent = money(priceOf(p)) + (q > 1 ? ' × ' + q : ''); c.appendChild(pr);
       if (isSite() && !allowed(id)) { var rb = document.createElement('button'); rb.className = 'addb ghostb'; rb.textContent = (S.reqs || {})[id] ? '✓ Asked HQ' : 'Ask head office'; rb.onclick = function () { if (!(S.reqs || {})[id]) requestHQ(id); rb.textContent = '✓ Asked HQ'; }; c.appendChild(rb); row.appendChild(c); return; }
       var b = document.createElement('button'); b.className = 'addb'; b.textContent = S.cart[id] ? 'On order · ' + S.cart[id] : 'Add'; b.setAttribute('aria-label', 'Add ' + p.n);
@@ -915,21 +964,49 @@
 
   /* Advice questions ("what meat for lamb curry?", "best cut for biryani") are never answered by keyword matching:
      they go to the live AI, or to this small butcher's guide when the AI is off. */
+  function pitch(id) { var p = P[id]; if (!p) return ''; return NFT.pitch[id] || ({ sauce: 'Flavour that sells: a little goes a long way.', pack: 'Keeps food hot and looking good on the way home.', drinks: 'Make it a meal: drinks add profit to every order.', frozen: 'Cook from frozen: quick, consistent, no waste.', bread: 'Turn any grilled chicken into a quick seller.', poultry: 'Fresh, halal and cut to spec.', clean: 'Keep the kitchen spotless between rushes.', misc: 'Kitchen basics at a steady price.', pepes: 'Pepe’s brand spec, ready to cook.' })[p.c] || ''; }
+  function pitchLine(ids) { var x = (ids || []).filter(function (id) { return P[id]; }).slice(0, 2).map(function (id) { return '**' + P[id].n + '**: ' + pitch(id); }); return x.join('\n'); }
   function isAdvice(t) {
-    return /\b(what|which|best|good for|recommend|suggest|should i|for (a |my |our )?(curry|biryani|karahi|nihari|roast|bbq|grill|stew|kebab|tikka|pulao|haleem|menu)|how (much|many)\b.*\bfor\b|kya (lun|loon|lena)|kaunsa|konsa)\b/i.test(t) && !/\b(\d+)\s*(x|×|cases?|kg|boxes?)\b/i.test(t);
+    var dishy = /curry|karahi|biryani|pulao|burger|wrap|fried|grill|tandoori|peri|menu|recipe|kaise|how to|banaye|banana|bnaye|kebab curry|for \d+ (people|guests|portions)|budget|cheap|kam paise/i.test(t);
+    if (/\b(lamb|mutton|goat|gosht|bakra)\b/i.test(t) && !/seekh|seek|sheekh|doner|donner|kebab|kabab/i.test(t)) return true;
+    if (/\b(rate|price|prices|how much|kitna|kitne|dam|daam|cost of|koto)\b/i.test(t) && !dishy) return false;
+    if (dishy && !/\b\d+\s*(x|×|cases?|kg|boxes?|box)\b/i.test(t)) return true;
+    try { if (U && U.understand(t).advice) return true; } catch (e) {}
+    return /\b(what|which|best|good for|recommend|suggest|should i|for (a |my |our )?(curry|biryani|karahi|nihari|roast|bbq|grill|stew|kebab|tikka|pulao|haleem|menu)|how (much|many)\b.*\bfor\b|kya (lun|loon|lena)|kaunsa|konsa|budget|cheap|cheapest|what to get|for \d+ (people|guests|portions))\b/i.test(t) && !/\b(\d+)\s*(x|×|cases?|kg|boxes?)\b/i.test(t);
   }
+  var NOLAMB = 'We don’t currently stock **fresh lamb**. ';
   var DISH = [
-    { re: /lamb|gosht|mutton/i, dish: /curry|karahi|salan|stew|gosht/i, ids: ['lcurry', 'lboti', 'mcurry'], say: 'For a **lamb curry**, go **bone-in curry cut** (shoulder & leg): the bone gives the gravy its body and it stays juicy after a long cook. Want it quicker and neater on the plate? **Boneless leg (boti)**. For a deeper, desi taste, **mutton curry cut**, cooked low and slow. Rough guide: **4–5kg** of bone-in serves about **20 portions**.' },
-    { re: /lamb|gosht|mutton/i, dish: /biryani|pulao|pilau/i, ids: ['lcurry', 'lboti'], say: 'For **lamb biryani**, most kitchens use **bone-in curry cut** for flavour, or **boneless boti** if customers don’t want bones. Allow about **200g raw per portion**.' },
-    { re: /lamb|gosht|mutton|.*/i, dish: /nihari|slow|roast|raan/i, ids: ['lshoulder', 'lleg', 'mcurry'], say: 'For **nihari or slow roasts**, use **lamb shoulder** (more fat, falls apart after 3–4 hours) or **leg** for cleaner slices. **Mutton** gives the classic nihari flavour.' },
-    { re: /.*/i, dish: /seekh|kebab|kabab|kofta/i, ids: ['lmince', 'seekh', 'cseekh'], say: 'For fresh **seekh kebabs**, use **lamb mince (qeema), about 20% fat** so they stay juicy on the grill. Short on time? Our **frozen seekh kebabs** come **50 in a box**.' },
-    { re: /.*/i, dish: /chops|grill|tandoori|bbq/i, ids: ['lchops', 'eightway', 'periwings'], say: 'For the grill: **lamb chops** marinate well overnight, and for chicken the **8 way cut** and **Pepe’s style flat wings** cook evenly.' },
-    { re: /chicken|murgh|murgi/i, dish: /curry|karahi|salan|biryani/i, ids: ['eightway', 'fourway', 'breast'], say: 'For **chicken curry or karahi**, the **8 way cut** (on the bone) gives the best flavour; **breast** if you want boneless pieces. Biryani: **8 way cut** cooks evenly with the rice.' }
+    { re: /lamb|gosht|mutton|goat|bakra/i, dish: /curry|karahi|salan|stew|gosht|handi|bhuna/i, ids: ['eightway', 'fourway', 'seekh'], say: NOLAMB + 'But have you tried a **seekh kebab karahi**? 😋 Sear our **Lamb Seekh Kebabs**, drop them into your masala for the last **10–15 min**, and it’s a new curry on the menu for pennies. Or go **chicken curry on the bone** with the **8 Way Cut** (breast for boneless).', imran: 1 },
+    { re: /lamb|gosht|mutton|goat/i, dish: /biryani|pulao|pilau/i, ids: ['eightway', 'breast', 'rice'], say: NOLAMB + 'Chicken biryani is the bigger seller anyway 🍛 **8 Way Cut** on the bone gives the most flavour, **breast** for boneless; allow about **200g raw per portion**.', imran: 1 },
+    { re: /lamb|gosht|mutton|goat/i, dish: /chop|grill|tandoori|roast|nihari|slow|raan|kebab|kabab|seekh|mince|qeema|keema/i, ids: ['seekh', 'doner', 'eightway'], say: NOLAMB + 'For lamb on the grill, our **Lamb Seekh Kebabs** (**50 in a box**, cook from frozen) and **Fakir doner** cones are what kitchens reorder every week 🔥 For a grill plate, the **chicken 8 Way Cut** is a great margin.', imran: 1 },
+    { re: /lamb|gosht|mutton|goat/i, dish: /.*/, ids: ['seekh', 'doner'], say: NOLAMB + 'Our lamb favourites are the **Lamb Seekh Kebabs** and **Fakir doner** cones: both sell fast and cook with no prep.', imran: 1 },
+    { re: /.*/i, dish: /seekh|kebab|kabab|kofta/i, ids: ['seekh', 'cseekh'], say: 'Our **Lamb** and **Chicken Seekh Kebabs** come **50 in a box** and grill from frozen in **8–10 min**. Fancy a new menu item? Sear them and simmer in your karahi masala for **10–15 min**: seekh kebab karahi 😋' },
+    { re: /chicken|murgh|murgi/i, dish: /curry|karahi|salan|biryani|handi/i, ids: ['eightway', 'fourway', 'breast'], say: 'For **chicken karahi**, the **8 Way Cut** on the bone makes the gravy customers come back for; **breast** if they want boneless. Same cut works for biryani 🍛' },
+    { re: /.*/i, dish: /biryani|pulao|pilau/i, ids: ['eightway', 'breast', 'rice'], say: 'Biryani that brings them back 🍛 **8 Way Cut** on the bone for flavour, **breast** if they want boneless, layered with our **basmati**. Allow about **200g raw chicken a portion**.' },
+    { re: /.*/i, dish: /curry|karahi|salan|biryani|handi/i, ids: ['eightway', 'breast', 'seekh'], say: 'Curry winners from our list: **8 Way Cut** on the bone, **breast** for boneless, or try a **seekh kebab curry**: cheap per portion and stands out on the menu.' },
+    { re: /.*/i, dish: /grill|tandoori|peri/i, ids: ['eightway', 'fourway', 'breast'], say: 'Grill plates that sell: **4 Way Cut** quarters for peri or tandoori (a proper main at a great margin), and **breast** butterflied for fast, even cooking 🔥' },
+    { re: /.*/i, dish: /wrap|shawarma|strips?/i, ids: ['breast', 'minifillet', 'wraps'], say: 'Wraps are quick money 🌯 **breast** sliced thin or ready-cut **strips**, griddled hot, in our **12" tortilla wraps** with **garlic mayo**: a lunch seller that takes minutes.' },
+    { re: /.*/i, dish: /burger/i, ids: ['breast', 'burgers', 'buns'], say: 'Burgers are where the margin is 🍔 **crispy or peri fillet burgers** from **breast fillets**, or quick **4oz beef burgers**, in **Americana buns**. Add cheese, add 50p.' },
+    { re: /.*/i, dish: /fried|fry|crispy|bucket/i, ids: ['eightway', 'minifillet', 'breading'], say: 'Fried chicken that brings them back: **8 Way Cut** for bucket pieces, **strips** for tenders (pure profit), both in **SFC breading** for the crunch.' }
+  ];
+  function perPortion(id, g) { var p = P[id]; return p && p.u === 'kg' ? priceOf(p) / p.w * g / 1000 : null; }
+  var BUDGET = [
+    { re: /chicken|murg|.*/i, dish: /curry|karahi|salan|handi|bhuna/i, ids: ['fourway', 'eightway', 'breast'], say: function () { return 'Budget chicken curry? 💷 Go **on the bone**: the **4 Way Cut** works out about **' + money(perPortion('fourway', 250)) + ' a portion** (250g raw) and the bone makes the gravy taste richer for free. **8 Way Cut** is about **' + money(perPortion('eightway', 250)) + '** with smaller pieces that cook faster. Boneless **breast** is about **' + money(perPortion('breast', 180)) + '** for 180g.'; } },
+    { re: /chicken|murg|.*/i, dish: /biryani|pulao|pilau/i, ids: ['eightway', 'fourway', 'rice'], say: function () { return 'Budget biryani that still tastes premium 🍛 **8 Way Cut** on the bone is about **' + money(perPortion('eightway', 200)) + ' a portion** (200g raw), and our **basmati** stretches it to a proper plate.'; } },
+    { re: /chicken|murg|.*/i, dish: /burger|wrap|strip/i, ids: ['breast', 'minifillet', 'buns'], say: function () { return 'Cheapest way to a fillet burger: buy **breast** (about **' + money(perPortion('breast', 180)) + '** per 180g burger) and cut the trim into **strips** for wraps, so nothing is wasted 💪'; } },
+    { re: /chicken|murg|.*/i, dish: /peri|grill|tandoori/i, ids: ['fourway', 'eightway'], say: function () { return 'Budget grill plates: **4 Way Cut** quarters at about **' + money(perPortion('fourway', 330)) + ' a quarter**: a filling main that sells at £6+ 🔥'; } },
+    { re: /chicken|murg|.*/i, dish: /fried|fry|crispy|bucket/i, ids: ['eightway', 'breading'], say: function () { return 'Budget fried chicken: **8 Way Cut** pieces at about **' + money(perPortion('eightway', 130)) + ' a piece**, coated in **SFC breading**. A 2-piece meal costs pennies and sells all night 🍗'; } },
+    { re: /.*/i, dish: /.*/, ids: ['fourway', 'eightway', 'breast'], say: function () { return 'On a budget, **chicken on the bone** gives the most per pound: **4 Way Cut** is about **' + money(perPortion('fourway', 250)) + '** per 250g portion. Tell me the dish and I’ll work out the cost per plate 👍'; } }
   ];
   function adviceAnswer(t) {
-    for (var i = 0; i < DISH.length; i++) { var d = DISH[i]; if (d.dish.test(t) && d.re.test(t)) { var ids = d.ids.filter(function (id) { return P[id] && grpOk(P[id]); }); return { text: d.say + (ids.some(function (id) { return P[id].e && P[id].c === 'lamb'; }) ? '\nLamb prices are **guide prices**: Imran confirms them with your order.' : ''), cards: ids, chips: [{ l: 'Talk to Imran', a: 'human' }] }; } }
+    try { if (U) { var uu = U.understand(t); t = t + ' ' + (uu.corrections || []).map(function (c) { return c.to; }).join(' '); } } catch (e) {}
+    t = t.replace(/\bch[a-z]{0,2}k[a-z]{0,2}n\b|chciken|chikn/ig, 'chicken');
+    var budget = /budget|cheap|cheapest|afford|tight|low cost|sasta|kam (paise|qeemat)/i.test(t);
+    if (budget) { for (var bi = 0; bi < BUDGET.length; bi++) { var bd = BUDGET[bi]; if (bd.dish.test(t) && bd.re.test(t)) { var bids = bd.ids.filter(function (id) { return P[id] && grpOk(P[id]); }); return { text: bd.say(), cards: bids, chips: [{ l: 'Talk to Imran', a: 'human' }] }; } } }
+    for (var i = 0; i < DISH.length; i++) { var d = DISH[i]; if (d.dish.test(t) && d.re.test(t)) { var ids = d.ids.filter(function (id) { return P[id] && grpOk(P[id]); }); return { text: d.say + (d.imran ? '\nNeed fresh lamb quoted? Imran can help.' : ''), cards: ids, chips: [{ l: d.imran ? 'Ask Imran about lamb' : 'Talk to Imran', a: 'human' }] }; } }
     return null;
   }
+
   function send(text) {
     meMsg(text); HIST.push({ role: 'user', text: text });
     var loc = null, ex = null;
@@ -939,7 +1016,7 @@
     // Live AI answers everything except screen actions (ex) and plain order lines like "3 cases breast"
     var simple = loc && !loc.needsAI && ((loc.adds && loc.adds.length) || (loc.cards && loc.cards.length)) && /\d/.test(text) && text.trim().split(/\s+/).length <= 8 && !adv;
     if (AI.live && !ex && !simple) return liveAsk();
-    if (adv) { var la = adviceAnswer(text); if (la) { ex = la; loc = null; } }
+    if (adv) { var la = adviceAnswer(text); if (la) { ex = la; loc = null; } else ex = { text: 'Good question 👍 Which dish is it for, and roughly how many portions? I’ll suggest the best cut from our list and what it costs per plate.', chips: [{ l: 'Chicken curry', a: 'say', t: 'what is good for chicken curry' }, { l: 'Fried chicken', a: 'say', t: 'what is best for fried chicken' }, { l: 'Burgers', a: 'say', t: 'what is best for burgers' }, { l: 'Talk to Imran', a: 'human' }] }; }
     var answer = ex || (loc && !loc.needsAI ? loc : null);
     if (answer) {   // answered free on the phone: no AI call
       AI.busy = true; var ty = typing();
@@ -1020,6 +1097,7 @@
     switch (c.a) {
       case 'human': handover(); break;
       case 'add': tagChat(c.p); addQty(c.p, c.q || 1); botMsg('✅ **' + (c.q || 1) + ' × ' + P[c.p].n + '** on ' + nextDelivery().day + '’s order. Order total now **' + money(totals().ex) + '**.', { auto: false }); if (route === 'order') render(); break;
+      case 'say': send(c.t); break;
       case 'swap': snap(); var q = S.cart[c.from] || 1; S.cart[c.from] = Math.max(0, q - 1); if (!S.cart[c.from]) delete S.cart[c.from]; S.cart[c.to] = (S.cart[c.to] || 0) + 1; save(); bar(); botMsg('Swapped **1 case** to **' + P[c.to].n + '**, same van.', { cards: [c.to], auto: false }); break;
       case 'undo': undoCart(); botMsg('Undone. Your order is back to **' + money(totals().ex) + '**.', { auto: false }); break;
       case 'go': closeAI(); go(c.r); break;
@@ -1211,7 +1289,7 @@
 
   /* ---------- shared understanding layer (typos, Roman Urdu, Urdu, Bengali…) ---------- */
   var U = null;
-  var UMAP = { 'whole-chicken': 'whole', breast: 'breast', thigh: 'minifillet', wings: 'wings', drums: 'nuggets', 'lamb-chops': 'lchops', mutton: 'mcurry', 'lamb-leg': 'lboti', 'lamb-boti': 'lboti', 'lamb-mince': 'lmince', seekh: 'seekh', 'beef-mince': 'burgers', burgers: 'burgers', 'peri-wings': 'periwings', 'peri-butterfly': 'perifillet', fries: 'fries', nuggets: 'nuggets', 'hot-wings': 'wings', 'rice-5': 'rice', cola: 'cans', breading: 'breading', doner: 'doner', sauces: 'perihot' };
+  var UMAP = { 'whole-chicken': 'whole', breast: 'breast', thigh: 'minifillet', wings: 'wings', drums: 'nuggets', 'lamb-chops': null, mutton: null, 'lamb-leg': null, 'lamb-boti': null, 'lamb-mince': null, seekh: 'seekh', 'beef-mince': 'burgers', burgers: 'burgers', 'peri-wings': 'periwings', 'peri-butterfly': 'perifillet', fries: 'fries', nuggets: 'nuggets', 'hot-wings': 'wings', 'rice-5': 'rice', cola: 'cans', breading: 'breading', doner: 'doner', sauces: 'perihot' };
   if (window.NasUnderstand && window.fetch) fetch('../shared/understand/lexicon.json').then(function (r) { return r.json(); }).then(function (lex) { U = NasUnderstand.create(lex); if (route === 'order' && OF.q) drawList(); }).catch(function () {});
   function uIds(list) { var out = []; (list || []).forEach(function (x) { var id = UMAP[x.id] || (P[x.id] ? x.id : null); if (id && out.indexOf(id) < 0) out.push(id); }); return out; }
   function localUnderstand(text) {
@@ -1224,13 +1302,24 @@
     if (/cheese ?burger/i.test(text)) lines.forEach(function (l) { if (l.p === 'burgers') l.p = 'cheeseburgers'; });
     var szF = /200\s*[-–]?\s*230/.test(text) ? 'fil200' : /140\s*[-–]?\s*170/.test(text) ? 'fil140' : null; if (szF) lines.forEach(function (l) { if (l.p === 'breast') l.p = szF; });
     var known = lines.filter(function (l) { return l.p; });
-    if (!known.length) return u.needsAI ? { needsAI: true } : null;
+    if (u.advice) return { needsAI: true, advice: true };
+    if (!known.length) {
+      var hd = null;
+      if (/\bchi?c?k[a-z]{0,3}n\b|murg|murgi|chikn|chiken|chciken/i.test(text)) hd = 'chicken';
+      if (hd === 'chicken') {
+        var opts = ['breast', 'eightway', 'fourway', 'minifillet', 'wings'].filter(function (id) { return P[id] && allowed(id); });
+        var qn = (u.quantities && u.quantities[0]) ? u.quantities[0].value : (text.match(/\d+/) || [''])[0];
+        return { text: L({ en: 'Which chicken did you mean? 🐔', ru: 'Kaunsa chicken chahiye? 🐔', ur: 'کون سا چکن چاہیے؟ 🐔', bn: 'কোন চিকেন চান? 🐔' }), chips: opts.map(function (id) { return { l: P[id].n, a: 'say', t: (qn ? qn + ' cases ' : '') + P[id].n }; }) };
+      }
+      return u.needsAI ? { needsAI: true } : null;
+    }
     var unknownLine = lines.filter(function (l) { return !l.p; })[0];
     if (unknownLine) return { needsAI: true };
     // unsure → did you mean
     var dym = u.didYouMean && u.didYouMean.length ? (u.didYouMean[0].options ? uIds(u.didYouMean[0].options) : uIds(u.didYouMean)) : [];
+    if (u.confidence === 'low' && !known.some(function (l) { return l.q; })) return { needsAI: true };
     if (u.confidence !== 'high' && dym.length > 1) {
-      return { text: L({ en: 'Did you mean one of these? 🙂', ru: 'Aap ka matlab in mein se koi hai? 🙂', ur: 'کیا آپ کا مطلب ان میں سے کوئی ہے؟ 🙂', bn: 'আপনি কি এর মধ্যে কোনটা বোঝাচ্ছেন? 🙂' }), cards: dym.slice(0, 3) };
+      return { text: L({ en: 'Did you mean one of these? 🙂', ru: 'Aap ka matlab in mein se koi hai? 🙂', ur: 'کیا آپ کا مطلب ان میں سے کوئی ہے؟ 🙂', bn: 'আপনি কি এর মধ্যে কোনটা বোঝাচ্ছেন? 🙂' }) + '\n' + pitchLine(dym.slice(0, 2)), cards: dym.slice(0, 3) };
     }
     var blocked = isSite() ? known.filter(function (l) { return !allowed(l.p); }) : [];
     if (blocked.length) {
@@ -1256,7 +1345,8 @@
       return { text: L({ en: 'Ready for **' + nd.day + '**’s van: ' + list + ', **' + money(tot) + '** ex VAT. Tap **Add all** to put it on the order.' + note, ru: nd.day + ' ki van ke liye: ' + list + ', **' + money(tot) + '**. Order mein daalne ke liye **Add all** dabaein.' + note, ur: nd.day + ' کی وین کے لیے: ' + list + '، **' + money(tot) + '**۔ آرڈر میں ڈالنے کے لیے **Add all** دبائیں۔' + note, bn: nd.day + '-এর ভ্যানের জন্য: ' + list + ', **' + money(tot) + '**। অর্ডারে যোগ করতে **Add all** চাপুন।' + note }) + corr, adds: adds };
     }
     if (u.needsAI) return { needsAI: true };
-    return { text: L({ en: 'Here’s what I found. Tap **Add** for a case:', ru: 'Yeh mile. Ek case ke liye **Add** dabaein:', ur: 'یہ ملے۔ ایک کیس کے لیے **Add** دبائیں:', bn: 'এগুলো পাওয়া গেছে। এক কেসের জন্য **Add** চাপুন:' }), cards: known.map(function (l) { return l.p; }) };
+    var kid = known.map(function (l) { return l.p; });
+    return { text: pitchLine(kid) + '\n' + L({ en: 'Tap **Add** for a case 👇', ru: 'Ek case ke liye **Add** dabaein 👇', ur: 'ایک کیس کے لیے **Add** دبائیں 👇', bn: 'এক কেসের জন্য **Add** চাপুন 👇' }), cards: kid };
   }
 
 

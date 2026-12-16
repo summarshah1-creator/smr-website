@@ -497,6 +497,7 @@ select.inp{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=
 .aicard .aiimg svg{width:30px;height:30px;color:var(--g)}
 .aicard b{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
 .aicard .aid{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aicard .aipitch{font-size:11.5px;line-height:1.35;color:#3d4a3f;font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .aicard .aip{font-weight:800;font-size:14px;color:var(--ink);margin-top:2px}
 .aicard .addb{height:36px;margin-top:6px;padding:0 10px;font-size:13px;width:100%}
 .aicard .addb.done{background:var(--g2)}
@@ -662,3 +663,30 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
 .step button:active{background:var(--p2)}
 @media (max-width:860px){.tl li span{display:none}.tl li b{font-size:11px}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* Kitchen guide picker (owner 16 Dec) */
+.kgrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kgprods{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.kgprod{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:12.5px;font-weight:700;line-height:1.25;text-align:center;min-height:44px;transition:border-color .2s,background .2s,transform .15s}
+.kgprod .thumb{width:44px;height:44px}
+.kgprod:active{transform:scale(.97)}
+.kgprod.on{border-color:var(--g);background:#eef4ee;box-shadow:inset 0 0 0 1px var(--g)}
+.kgprod.dim{opacity:.5}
+.kgres{margin-top:14px}
+.kgres.kgin{animation:kgIn .35s var(--ease) both}
+@keyframes kgIn{from{opacity:0;transform:translateY(12px)}}
+.kgsteps{margin:14px 0 0 20px;padding:0;font-size:14.5px;line-height:1.5}
+.kgsteps li{margin-top:6px}
+.kgsteps.more-t{margin-top:0}
+.kgmenu{margin-top:14px;padding:14px;border-radius:14px;background:#f4efe4}
+.kgmenu b{font-size:15px}
+.kgnums{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13.5px}
+.kgneed{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.kgcard{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.kgcard .thumb{width:52px;height:52px;flex:none}
+.kgci{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.kgci .mut{font-size:12px}
+.kgp{font-size:12px;font-style:italic;color:#3d4a3f;line-height:1.35}
+.kgsafe{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.kgres.kgin{animation:none}}
+.kgsteps.more-t{display:none}.kgsteps.more-t.open{display:block}
