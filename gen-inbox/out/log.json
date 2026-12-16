@@ -1,0 +1,23 @@
+{
+ "m-locker-night": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "m-locker-night.png",
+   "text": []
+  }
+ ],
+ "m-locker-owner": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "m-locker-owner.png",
+   "text": []
+  }
+ ],
+ "m-frozen-machine": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "m-frozen-machine.png",
+   "text": []
+  }
+ ]
+}
