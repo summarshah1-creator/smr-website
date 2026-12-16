@@ -435,3 +435,27 @@ html[lang=ur] .ramadan .cd{font-family:BS}
   .upsell{margin:0;padding:2px 0}
   .act-in{max-width:1124px}
 }
+/* round 2: slot grid, savings, use-by, add to order, rating */
+.slotg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:960px){.slotg{grid-template-columns:repeat(4,1fr)}}
+.sg{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:14px;min-height:64px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .2s,border-color .2s,transform .12s;color:var(--ink)}
+.sg b{font-size:.95rem}.sg small{font-size:.78rem;color:var(--mut,#5f5a52);font-weight:600}
+.sg:active{transform:scale(.97)}
+.sg.saver{border-color:#2E8B3E}
+.sg.peak small{color:#9a4a1c}
+.sg .sgb{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#2E8B3E;color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sg.on{background:var(--g);border-color:var(--g);color:var(--paper)}.sg.on small{color:var(--paper);opacity:.9}
+.sg[disabled]{opacity:.45;cursor:not-allowed}.sg[disabled] b{text-decoration:line-through}
+.savestrip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:12px;background:#E6F2E3;color:#1D5C2A;border-radius:12px;padding:10px 12px;font-size:.92rem}
+.savestrip .ic{width:18px;height:18px;display:inline-flex}.savestrip small{flex-basis:100%;opacity:.85;font-size:.8rem}
+.useby{display:block;color:#1D5C2A;font-size:.8rem;font-weight:600;margin-top:2px}
+.pchg{display:block;color:#9a4a1c;font-weight:700;font-size:.8rem;margin-top:2px}
+.notice{border-color:#E7B28E;background:#FFF6EE;margin-bottom:12px}
+.addban{border:2px solid var(--g);margin:6px 0 14px;align-items:center}
+.addcard{align-items:center}
+.stars{display:flex;gap:6px}
+.star{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:1.4rem;color:#c9c2b6;transition:transform .12s,color .15s}
+.star.on{color:#E0A100;border-color:#E0A100}
+.star:active{transform:scale(.92)}
+.rated{display:block;color:#B88400;font-size:.85rem;margin-top:4px;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.sg,.star{transition:none}}

@@ -50,6 +50,12 @@
       lines: [{ id: 'whole-chicken', qty: 2, o: { size: '1.3', cut: 'curry', skin: 'off', piece: 'small', split: 1 } }, { id: 'lamb-boti', qty: 1, o: { w: 1, trim: 'trim', piece: 'medium', split: 1 } }, { id: 'naan', qty: 2, o: {} }] }] });
   let S;
   try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF(); }
+  // never change the basket silently: anything we can't sell any more is listed in S.gone and shown in the basket
+  if (Array.isArray(S.basket)) {
+    const keep = [];
+    S.basket.forEach((l) => { const p = l && NF.PRODUCTS.find((x) => x.id === l.id); if (p) keep.push(l); else if (l) (S.gone = S.gone || []).push(l.name || l.id); });
+    S.basket = keep;
+  } else S.basket = [];
   S.a11y = Object.assign(DEF().a11y, S.a11y || {}); S.prefs = S.prefs || {}; S.notify = S.notify || []; S.remind = Object.assign(DEF().remind, S.remind || {});
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -196,7 +202,7 @@
     if (p.cuts && p.cuts.length || p.unit === 'kg') { const pr = Object.assign({}, o); delete pr.note; S.prefs[id] = pr; }
     if (opts && opts.chat) S.chatAt = Date.now();
     const ex = S.basket.find((l) => l.key === k);
-    if (ex) ex.qty += qty || 1; else S.basket.push({ key: k, id, qty: qty || 1, o });
+    if (ex) ex.qty += qty || 1; else S.basket.push({ key: k, id, qty: qty || 1, o, pp: unitPrice(p, o) });
     save(); badge(true);
     if (!(opts && opts.quiet)) toast(T('gen.added') + ' · ' + N(p), () => { const l = S.basket.find((x) => x.key === k); if (l) { l.qty -= qty || 1; if (l.qty <= 0) S.basket = S.basket.filter((x) => x !== l); save(); badge(); rerender(); } });
   }
@@ -209,7 +215,7 @@
   }
   function totals() {
     const sub = subtotal(), bs = bundleSaving().s;
-    const del = S.mode === 'delivery' && sub > 0 ? (sub >= NF.SHOP.freeDeliveryOver ? 0 : NF.SHOP.deliveryFee) : 0;
+    const del = S.mode === 'delivery' && sub > 0 ? (sub >= NF.SHOP.freeDeliveryOver ? 0 : curFee()) : 0;
     const rew = S.reward === 'off10' ? Math.min(10, sub) : 0;
     return { sub, bs, del, rew, total: Math.max(0, sub - bs - rew + del) };
   }
@@ -610,6 +616,7 @@
         h('a', { class: 'eyebrow', href: '#/shop/' + p.cat }, N(cat)),
         h('h1', { class: 'h h1', style: 'margin-top:4px' }, N(p)),
         h('div', { style: 'margin-top:6px;font-size:1.05rem' }, h('b', { class: 'price num' }, pl.p), ' ', h('span', { class: 'mut' }, pl.u), usual ? h('span', { class: 'tag pink', style: 'margin-inline-start:8px;vertical-align:2px' }, E('x.usualCut', 'Your usual cut')) : null),
+        useBy(p) ? h('div', { class: 'useby', style: 'margin-top:6px' }, useByTxt(p)) : null,
         p.oos ? oosBox(p) : null,
         infoStrip(),
         more(desc, 2),
@@ -655,6 +662,8 @@
       return;
     }
     const t = totals();
+    const addOrd = addTarget();
+    const changed = S.basket.filter((l) => priceMoved(l));
     const lines = h('div', { class: 'card pad' }, S.basket.map((l) => {
       const p = P(l.id);
       const qs = h('div', { class: 'step sm' },
@@ -664,6 +673,8 @@
       return h('div', { class: 'li' },
         h('a', { class: 'thumb', href: '#/p/' + p.id + '?edit=' + encodeURIComponent(l.key), 'aria-label': T('b.edit') }, pimg(p)),
         h('div', { class: 'grow' }, h('b', null, N(p)), h('small', null, describe(p, l.o)), l.o.note ? h('small', null, '“' + l.o.note + '”') : null,
+          useBy(p) ? h('small', { class: 'useby' }, useByTxt(p)) : null,
+          priceMoved(l) ? h('small', { class: 'pchg' }, E('x2.priceMoved', 'Price changed: was {a}, now {b}', { a: money(l.pp * l.qty), b: money(lineTotal(l)) })) : null,
           h('div', { class: 'row', style: 'justify-content:space-between;margin-top:8px;gap:8px' }, qs, h('b', { class: 'num' }, money(lineTotal(l)))),
           (p.cuts && p.cuts.length) || p.unit === 'kg' ? h('a', { class: 'lnk', style: 'min-height:36px;font-size:.82rem', href: '#/p/' + p.id + '?edit=' + encodeURIComponent(l.key) }, T('b.edit')) : null,
           subPick(l, p)));
@@ -690,12 +701,15 @@
       h('div', { class: 'sumr' }, h('span', null, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', { class: 'num' }, t.del ? money(t.del) : T('b.free'))),
       h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.est')), h('span', { class: 'h num' }, money(t.total))),
       h('p', { class: 'fine' }, T('b.weightNote') + '.'),
-      h('a', { class: 'btn', href: '#/checkout', style: 'margin-top:12px' }, T('b.checkout') + ' · ' + money(t.total)),
+      saveStrip(t),
+      addOrd ? h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => addToOrder(addOrd) }, E('x2.addToBtn', 'Add to order #{n}', { n: addOrd.n }) + ' · ' + money(t.sub - t.bs)) : h('a', { class: 'btn', href: '#/checkout', style: 'margin-top:12px' }, T('b.checkout') + ' · ' + money(t.total)),
       h('p', { class: 'fine', style: 'text-align:center' }, h('b', null, T('pay.klarna')), ' · Klarna · Clearpay')));
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('b.title')), h('p', { class: 'lede' }, count() === 1 ? E('x.oneItem', '1 item') : T('b.items', { n: count() }))),
-      h('div', { style: 'display:flex;justify-content:center;margin:6px 0 14px' }, slotPill()),
+      addOrd ? addBanner(addOrd) : h('div', { style: 'display:flex;justify-content:center;margin:6px 0 14px' }, slotPill()),
+      goneNote() || '',
+      changed.length ? h('div', { class: 'card pad notice', role: 'status' }, h('b', null, E('x2.pricesT', 'Some prices changed since you added them')), h('p', { class: 'mut', style: 'margin:4px 0 10px;font-size:.88rem' }, E('x2.pricesL', 'We never change your basket without telling you. Check the new prices below.')), h('button', { type: 'button', class: 'btn sm sec2', onclick: () => { changed.forEach((l) => { l.pp = unitPrice(P(l.id), l.o); }); save(); rerender(); } }, E('x2.pricesOk', 'OK, keep them'))) : '',
       h('div', { class: 'two' }, h('div', null, lines, perks, sub, others.length ? h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, T('b.goes'))), upsellRow(others)) : null), side));
-    if (innerWidth < 960) setAct([h('div', { class: 'grow', style: 'display:flex;flex-direction:column;justify-content:center' }, h('span', { class: 'eyebrow' }, T('b.est')), h('b', { class: 'h num', style: 'font-size:1.7rem' }, money(t.total))), h('a', { class: 'btn', href: '#/checkout', style: 'width:auto;flex:1.3' }, T('b.checkout'))]);
+    if (innerWidth < 960) setAct([h('div', { class: 'grow', style: 'display:flex;flex-direction:column;justify-content:center' }, h('span', { class: 'eyebrow' }, addOrd ? E('x2.toAdd', 'To add') : T('b.est')), h('b', { class: 'h num', style: 'font-size:1.7rem' }, money(addOrd ? t.sub - t.bs : t.total))), addOrd ? h('button', { type: 'button', class: 'btn', style: 'width:auto;flex:1.3', onclick: () => addToOrder(addOrd) }, E('x2.addToBtn', 'Add to order #{n}', { n: addOrd.n })) : h('a', { class: 'btn', href: '#/checkout', style: 'width:auto;flex:1.3' }, T('b.checkout'))]);
   };
 
   /* ---------- checkout ---------- */
@@ -703,12 +717,18 @@
   function slots(day, mode) {
     const now = new Date(); const out = [];
     if (mode === 'collect') for (let hh = NF.SHOP.open[0] + 1; hh < NF.SHOP.open[1]; hh++) out.push({ k: hh + ':00', t: hh + ':00', full: (hh * 7 + day) % 5 === 0 || (day === 0 && hh <= now.getHours() + 1) });
-    else[[10, 12], [12, 14], [14, 16], [16, 18], [18, 20]].forEach(([a, b]) => out.push({ k: a + '-' + b, t: a + '–' + b, full: (a + day) % 7 === 0 || (day === 0 && a <= now.getHours() + 1) }));
+    else[[10, 12], [12, 14], [14, 16], [16, 18], [18, 20]].forEach(([a, b]) => {
+      const kind = a === 14 || (a === 10 && day > 0) ? 'saver' : a === 18 ? 'peak' : 'std';
+      const fee = kind === 'saver' ? Math.max(0, +(NF.SHOP.deliveryFee - 2).toFixed(2)) : kind === 'peak' ? +(NF.SHOP.deliveryFee + 1).toFixed(2) : NF.SHOP.deliveryFee;
+      out.push({ k: a + '-' + b, t: a + '–' + b, kind, fee, full: (a + day) % 7 === 0 || (day === 0 && a <= now.getHours() + 1) });
+    });
+    if (mode === 'collect') out.forEach((x) => { x.kind = 'free'; x.fee = 0; });
     return out;
   }
   VIEWS.checkout = (pg) => {
     pg.dataset.title = T('c.title');
     if (!S.basket.length) return go('#/basket');
+    let drawSide = null, updPay = null;
     const C = { day: (S.slot && S.slot.day) || 0, slot: (S.slot && S.slot.mode === S.mode && S.slot.slot) || '', pay: 'apple', name: (S.user && S.user.name) || '', phone: '', addr: '', pc: S.pc || '' };
     const sl = h('div'); const err = h('div', { class: 'err', role: 'alert' });
     const t0 = () => totals();
@@ -717,7 +737,7 @@
       const ss = slots(C.day, S.mode); if (!ss.find((s) => s.k === C.slot && !s.full)) C.slot = (ss.find((s) => !s.full) || {}).k || '';
       if (C.slot) { S.slot = { mode: S.mode, day: C.day, slot: C.slot }; save(); slotLabel(); }
       sl.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), C.day, (v) => { C.day = +v; drawSlots(); })),
-        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((s) => h('button', { type: 'button', class: 'chip num' + (s.k === C.slot ? ' on' : ''), disabled: s.full || null, 'aria-label': s.t + (s.full ? ' · ' + T('c.full') : ''), onclick: (e) => { C.slot = s.k; S.slot = { mode: S.mode, day: C.day, slot: s.k }; save(); slotLabel(); pulse(e.currentTarget); $$('.slots .chip', sl).forEach((c) => c.classList.toggle('on', c === e.currentTarget)); } }, s.t)))));
+        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), slotGrid(ss, C.slot, (x, e) => { C.slot = x.k; S.slot = { mode: S.mode, day: C.day, slot: x.k }; save(); slotLabel(); pulse(e.currentTarget); $$('.slotg .sg', sl).forEach((c) => { c.classList.toggle('on', c === e.currentTarget); c.setAttribute('aria-pressed', String(c === e.currentTarget)); }); drawSide && drawSide(); })));
     };
     const where = h('div');
     const drawWhere = () => {
@@ -755,22 +775,29 @@
       ['clear', 'pay.clear', 'pay.clearS', h('span', { class: 'lg', style: 'background:#B2FCE4;color:#000' }, 'clearpay'), 4]
     ];
     const payBtn = h('button', { type: 'button', class: 'btn grow' });
-    const updPay = () => { const k = { apple: 'pay.btnApple', google: 'pay.btnGoogle', paypal: 'pay.btnPaypal', klarna: 'pay.btnKlarna', clear: 'pay.btnClear', card: 'pay.btn' }[C.pay]; payBtn.textContent = T(k, { x: C.pay === 'klarna' ? it(3) : C.pay === 'clear' ? it(4) : money(t0().total) }); payBtn.classList.toggle('black', C.pay === 'apple'); };
+    updPay = () => { const k = { apple: 'pay.btnApple', google: 'pay.btnGoogle', paypal: 'pay.btnPaypal', klarna: 'pay.btnKlarna', clear: 'pay.btnClear', card: 'pay.btn' }[C.pay]; payBtn.textContent = T(k, { x: C.pay === 'klarna' ? it(3) : C.pay === 'clear' ? it(4) : money(t0().total) }); payBtn.classList.toggle('black', C.pay === 'apple'); };
     const pays = h('div', { role: 'radiogroup', 'aria-label': T('c.payT') }, PAY.map(([k, a, b, lg, n]) => h('button', { type: 'button', role: 'radio', class: 'payo' + (C.pay === k ? ' on' : ''), 'aria-checked': String(C.pay === k), onclick: (e) => { C.pay = k; $$('.payo', pays).forEach((x) => { x.classList.toggle('on', x === e.currentTarget); x.setAttribute('aria-checked', String(x === e.currentTarget)); }); updPay(); } },
       lg, h('div', { class: 'grow' }, n ? h('b', null, h('strong', null, T(a))) : h('b', null, T(a)), h('small', null, n ? T(b, { x: it(n) }) : T(b))), h('span', { class: 'radio' }))));
-    const t = t0();
+    const side = h('div', { class: 'side' });
+    drawSide = () => {
+      const t = t0(); side.textContent = '';
+      side.append(h('div', { class: 'card pad' }, h('b', null, T('o.items')),
+        S.basket.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
+        h('div', { class: 'hr' }),
+        t.bs ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('b.bundle', { x: '' })), h('b', { class: 'num' }, '−' + money(t.bs))) : null,
+        h('div', { class: 'sumr' }, h('span', null, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', { class: 'num' }, t.del ? money(t.del) : T('b.free'))),
+        saveStrip(t),
+        h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(t.total))),
+        h('p', { class: 'fine' }, T('pay.demo'))));
+      updPay && updPay();
+    };
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('c.title'))),
       h('div', { class: 'two' }, h('div', null,
         h('div', { class: 'card pad' }, seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { S.mode = v; save(); rerender(); }, 'sq'), where, sl),
         details,
         h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3', style: 'margin-bottom:12px' }, T('c.payT')), pays, h('p', { class: 'fine' }, T('pay.note')))),
-        h('div', { class: 'side' }, h('div', { class: 'card pad' }, h('b', null, T('o.items')),
-          S.basket.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
-          h('div', { class: 'hr' }),
-          t.bs ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('b.bundle', { x: '' })), h('b', { class: 'num' }, '−' + money(t.bs))) : null,
-          h('div', { class: 'sumr' }, h('span', null, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', { class: 'num' }, t.del ? money(t.del) : T('b.free'))),
-          h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(t.total))),
-          h('p', { class: 'fine' }, T('pay.demo'))))));
+        side));
+    drawSide();
     drawWhere(); drawSlots(); updPay();
     payBtn.onclick = () => {
       err.textContent = '';
@@ -794,7 +821,7 @@
     setTimeout(() => {
       const n = 4180 + S.orders.length + 1;
       const days = DAYS(); const day = days.find((d) => d.k === C.day);
-      const o = { n, viaChat: Date.now() - (S.chatAt || 0) < 2 * 3600e3, at: Date.now(), mode: S.mode, day: day.label, slot: C.slot, lines: S.basket.map((l) => ({ ...l })), total: t.total, pay: C.pay, name: C.name.trim(), code: 'NF-' + (Math.random().toString(36).slice(2, 6).toUpperCase()), stamp: t.sub >= NF.SHOP.stampOver };
+      const o = { dayK: C.day, n, viaChat: Date.now() - (S.chatAt || 0) < 2 * 3600e3, at: Date.now(), mode: S.mode, day: day.label, slot: C.slot, lines: S.basket.map((l) => ({ ...l })), total: t.total, pay: C.pay, name: C.name.trim(), code: 'NF-' + (Math.random().toString(36).slice(2, 6).toUpperCase()), stamp: t.sub >= NF.SHOP.stampOver };
       S.orders.unshift(o); if (o.stamp) S.stamps = Math.min(10, S.stamps + 1);
       S.basket = []; S.reward = ''; save(); badge(); closeSheet();
       go('#/order/' + n);
@@ -829,6 +856,9 @@
         o.lines.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
         h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(o.total)))),
       h('div', { class: 'card pad sec row gap12' }, h('div', { class: 'st on', style: 'width:44px;flex:none;color:var(--red);background:var(--p2)', html: IC.stamp }), h('b', null, o.stamp ? T('o.stamp', { n: S.stamps }) : T('o.nostamp', { x: money(NF.SHOP.stampOver) }))),
+      canAdd(o) ? h('div', { class: 'card pad sec row gap12 addcard' }, h('div', { class: 'grow' }, h('b', null, E('x2.forgotT', 'Forgot something?')), h('small', { class: 'mut', style: 'display:block' }, E('x2.forgotS', 'Add to this order until {t}. No need to check out again.', { t: cutTxt(o) }))), h('button', { type: 'button', class: 'btn sm', style: 'width:auto', onclick: () => { S.addTo = o.n; save(); toast(E('x2.addingT', 'Adding to order #{n}', { n: o.n })); go('#/shop'); } }, E('x2.addItems', 'Add items'))) : null,
+      o.added && o.added.length ? h('p', { class: 'fine', style: 'text-align:center' }, '＋ ' + E('x2.addedN', '{n} item(s) added after ordering', { n: o.added.reduce((a, x) => a + x.lines.reduce((b, l) => b + l.qty, 0), 0) })) : null,
+      stage === 2 ? rateBox(o) : null,
       o.mode === 'collect' ? h('button', { type: 'button', class: 'btn black sec', onclick: () => showCode(o) }, E('x.showCode', 'Show at counter')) : null,
       o.mode === 'delivery' && stage === 2 ? etaBox() : null,
       o.viaChat ? h('p', { class: 'fine', style: 'text-align:center' }, '💬 ' + E('x.viaChat', 'Started with the Nasons Assistant')) : null,
@@ -846,6 +876,7 @@
     pg.append(h('div', { class: 'narrow' }, S.orders.map((o) => h('div', { class: 'card pad', style: 'margin-bottom:10px' },
       h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, T('o.title', { n: o.n })), h('b', { class: 'num' }, money(o.total))),
       h('small', { class: 'mut' }, o.day + ' · ' + o.slot.replace('-', '–') + ' · ' + o.lines.map((l) => N(P(l.id))).join(', ')),
+      o.rating ? h('small', { class: 'rated', 'aria-label': E('x2.ratedA', 'You rated this {n} out of 5', { n: o.rating.stars }) }, '★'.repeat(o.rating.stars) + '☆'.repeat(5 - o.rating.stars) + (o.rating.tags.length ? ' · ' + o.rating.tags.map((k) => E('x2.tag.' + k, TAGS[k])).join(', ') : '')) : (o.demo || (Date.now() - o.at) / 1000 > 16) ? h('button', { type: 'button', class: 'lnk', style: 'min-height:36px;font-size:.85rem', onclick: () => sheet(E('x2.rateT', 'How was order #{n}?', { n: o.n }), rateBox(o, true)) }, '☆ ' + E('x2.rateBtn', 'Rate this order')) : null,
       h('div', { class: 'grid2', style: 'margin-top:10px' }, h('a', { class: 'btn sm sec2', style: 'width:100%', href: '#/order/' + o.n }, T('o.track')), h('button', { type: 'button', class: 'btn sm', style: 'width:100%', onclick: () => again(o) }, T('o.again')))))));
   };
 
@@ -1134,6 +1165,118 @@
         h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { delete S.prefs[id]; save(); prefsSheet(); } }, svg(IC.x)))) : h('p', { class: 'mut' }, E('x.nothingSaved', 'Nothing saved yet.'))));
   }
 
+  /* ---------- round 2: slot fees, savings, use-by, add to order, rating, basket guard ---------- */
+  function curFee() {
+    const sl = S.slot && S.slot.mode === 'delivery' && S.slot.slot ? S.slot : null;
+    if (!sl) return NF.SHOP.deliveryFee;
+    const x = slots(sl.day, 'delivery').find((y) => y.k === sl.slot);
+    return x ? x.fee : NF.SHOP.deliveryFee;
+  }
+  function slotGrid(ss, curKey, onPick) {
+    const sub = subtotal(), freeD = sub >= NF.SHOP.freeDeliveryOver;
+    return h('div', { class: 'slotg', role: 'group' }, ss.map((x) => {
+      const fee = x.kind === 'free' || freeD ? 0 : x.fee;
+      const lab = fee ? money(fee) : T('b.free');
+      return h('button', { type: 'button', class: 'sg' + (x.k === curKey ? ' on' : '') + (x.kind === 'saver' && !freeD ? ' saver' : '') + (x.kind === 'peak' && !freeD ? ' peak' : ''), disabled: x.full || null, 'aria-pressed': String(x.k === curKey),
+        'aria-label': x.t + ' · ' + (x.full ? T('c.full') : lab + (x.kind === 'saver' && !freeD ? ' · ' + E('x2.saver', 'Saver') : '')), onclick: (e) => onPick(x, e) },
+        h('b', { class: 'num' }, x.t), h('small', null, x.full ? T('c.full') : lab),
+        x.kind === 'saver' && !freeD && !x.full ? h('span', { class: 'sgb' }, E('x2.saver', 'Saver')) : null);
+    }));
+  }
+  function savingsOf(t) {
+    let s = t.bs + t.rew;
+    if (S.mode === 'delivery' && t.sub > 0) s += Math.max(0, NF.SHOP.deliveryFee - t.del);
+    return Math.round(s * 100) / 100;
+  }
+  function saveStrip(t) {
+    const s = savingsOf(t); if (s < 0.01) return null;
+    const why = [];
+    if (t.bs) why.push(E('x2.whyBundle', 'bundle deal'));
+    if (t.rew) why.push(E('x2.whyReward', 'reward'));
+    if (S.mode === 'delivery' && t.sub > 0 && t.del < NF.SHOP.deliveryFee) why.push(t.del === 0 ? E('x2.whyFreeDel', 'free delivery') : E('x2.whySaver', 'Saver slot'));
+    return h('div', { class: 'savestrip', role: 'status' }, h('span', { html: IC.offers, class: 'ic', 'aria-hidden': 'true' }), h('b', null, E('x2.saving', 'You’re saving {x}', { x: money(s) })), why.length ? h('small', null, why.join(' · ')) : null);
+  }
+  const LIFE = { chicken: 3, lamb: 4, beef: 4, marinated: 3 };
+  function useBy(p) {
+    if (!LIFE[p.cat] || p.unit === 'pack' && p.cat !== 'marinated' && p.cat !== 'lamb') return null;
+    let d = LIFE[p.cat]; if (/mince/.test(p.id)) d = 2;
+    const sl = S.slot && S.slot.mode === S.mode ? S.slot.day || 0 : 0;
+    const dt = new Date(); dt.setDate(dt.getDate() + sl + d); return dt;
+  }
+  function useByTxt(p) {
+    const d = useBy(p); if (!d) return '';
+    return E('x2.useBy', 'Use by {d} or later · keep chilled', { d: d.toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { weekday: 'short', day: 'numeric', month: 'short' }) });
+  }
+  function cutoffOf(o) {
+    if (o.dayK == null || !o.slot) return 0;
+    const m = String(o.slot).match(/^(\d+)/); if (!m) return 0;
+    const d = new Date(o.at); d.setDate(d.getDate() + o.dayK); d.setHours(+m[1] - (o.mode === 'delivery' ? 2 : 1), 0, 0, 0);
+    return d.getTime();
+  }
+  const canAdd = (o) => !!o && !o.done && Date.now() < cutoffOf(o);
+  const cutTxt = (o) => { const d = new Date(cutoffOf(o)); const today = new Date().toDateString() === d.toDateString(); return (today ? '' : d.toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { weekday: 'short' }) + ' ') + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+  function addTarget() {
+    if (!S.addTo) return null;
+    const o = S.orders.find((x) => x.n === S.addTo);
+    if (canAdd(o)) return o;
+    S.addTo = null; save();
+    if (o) toast(E('x2.tooLate', 'Order #{n} has passed its cut-off. Check out as a new order instead.', { n: o.n }));
+    return null;
+  }
+  function addBanner(o) {
+    return h('div', { class: 'card pad addban row gap12', role: 'status' },
+      h('div', { class: 'grow' }, h('b', null, E('x2.addingT', 'Adding to order #{n}', { n: o.n })), h('small', { class: 'mut', style: 'display:block' }, E('x2.addingS', '{d} · {s} · until {t}', { d: o.day, s: o.slot.replace('-', '–'), t: cutTxt(o) }))),
+      h('button', { type: 'button', class: 'btn sm sec2', style: 'width:auto', onclick: () => { S.addTo = null; save(); rerender(); } }, E('x2.newOrder', 'New order instead')));
+  }
+  function addToOrder(o) {
+    if (!canAdd(o)) { addTarget(); rerender(); return; }
+    const t = totals(), amt = Math.round((t.sub - t.bs) * 100) / 100;
+    const body = h('div', null,
+      h('p', { class: 'lede', style: 'margin:0 0 10px' }, E('x2.confirmL', 'These go into order #{n} for {d} {s}. Same payment, same collection code.', { n: o.n, d: o.day, s: o.slot.replace('-', '–') })),
+      S.basket.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
+      h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, E('x2.extra', 'Extra to pay')), h('span', { class: 'h num' }, money(amt))),
+      h('p', { class: 'fine' }, E('x2.chargedTo', 'Charged to {p}. Demo: nothing is charged.', { p: T('pay.' + o.pay) })),
+      h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => {
+        const lines = S.basket.map((l) => ({ ...l }));
+        lines.forEach((nl) => { const ex = o.lines.find((x) => x.key === nl.key); if (ex) ex.qty += nl.qty; else o.lines.push({ ...nl }); });
+        o.added = (o.added || []).concat([{ at: Date.now(), lines, amt }]);
+        o.total = Math.round((o.total + amt) * 100) / 100;
+        S.basket = []; S.addTo = null; save(); badge(); closeSheet();
+        toast(E('x2.addedOk', 'Added to order #{n}', { n: o.n })); go('#/order/' + o.n);
+      } }, E('x2.confirmBtn', 'Add to order · {x}', { x: money(amt) })));
+    sheet(E('x2.addToBtn', 'Add to order #{n}', { n: o.n }), body);
+  }
+  const TAGS = { cut: 'Cut right', fresh: 'Fresh', time: 'On time', staff: 'Friendly staff', packed: 'Well packed' };
+  function rateBox(o, inSheet) {
+    if (o.rating && !inSheet) return h('div', { class: 'card pad sec', style: 'text-align:center' }, h('b', null, E('x2.thanksRate', 'Thanks for rating us')), h('div', { class: 'rated', style: 'font-size:1.2rem' }, '★'.repeat(o.rating.stars) + '☆'.repeat(5 - o.rating.stars)));
+    const R = { stars: 0, tags: [], note: '' };
+    const box = h('div', { class: inSheet ? '' : 'card pad sec rate' });
+    const starsEl = h('div', { class: 'stars', role: 'radiogroup', 'aria-label': E('x2.starsA', 'Stars') });
+    const tagsEl = h('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-top:12px' });
+    const ta = h('textarea', { class: 'inp', maxlength: 200, rows: 2, placeholder: E('x2.notePh', 'Anything else? (optional)'), oninput: (e) => { R.note = e.target.value; }, style: 'margin-top:12px' });
+    const send = h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', disabled: true });
+    send.textContent = E('x2.send', 'Send');
+    for (let i = 1; i <= 5; i++) starsEl.append(h('button', { type: 'button', role: 'radio', class: 'star', 'aria-checked': 'false', 'aria-label': String(i), onclick: () => { R.stars = i; $$('.star', starsEl).forEach((b, j) => { b.classList.toggle('on', j < i); b.setAttribute('aria-checked', String(j === i - 1)); }); send.disabled = false; pulse(starsEl.children[i - 1]); } }, '★'));
+    Object.keys(TAGS).forEach((k) => tagsEl.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: (e) => { const on = !R.tags.includes(k); R.tags = on ? R.tags.concat(k) : R.tags.filter((x) => x !== k); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, E('x2.tag.' + k, TAGS[k]))));
+    send.onclick = () => {
+      if (!R.stars) return;
+      o.rating = { stars: R.stars, tags: R.tags, note: R.note.trim(), at: Date.now() }; save();
+      if (inSheet) closeSheet();
+      toast(E('x2.thanksRate', 'Thanks for rating us'));
+      if (R.stars <= 2) setTimeout(() => problem(o), 400);
+      rerender();
+    };
+    box.append(h('b', null, E('x2.howWas', 'How was it?')), h('p', { class: 'mut', style: 'margin:2px 0 8px;font-size:.88rem' }, E('x2.howWasS', 'Two taps. It helps the butchers.')), starsEl, tagsEl, ta, send);
+    return box;
+  }
+  const priceMoved = (l) => { const p = P(l.id); return !!(p && l.pp && Math.abs(unitPrice(p, l.o) - l.pp) > 0.005); };
+  function goneNote() {
+    if (!S.gone || !S.gone.length) return null;
+    const names = S.gone.slice();
+    return h('div', { class: 'card pad notice', role: 'status' }, h('b', null, E('x2.goneT', 'No longer sold')), h('p', { class: 'mut', style: 'margin:4px 0 10px;font-size:.88rem' }, E('x2.goneL', 'We took these out of your basket because we don’t sell them any more: {x}', { x: names.join(', ') })),
+      h('button', { type: 'button', class: 'btn sm sec2', onclick: () => { S.gone = []; save(); rerender(); } }, E('x2.ok', 'OK')));
+  }
+
   /* ---------- method + slot in the header ---------- */
   function slotText() {
     const when = whenText();
@@ -1158,7 +1301,7 @@
       body.append(seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { S.mode = v; save(); slotLabel(); mini(); setTimeout(draw, 250); }, 'sq'),
         S.mode === 'delivery' ? h('label', { class: 'field', style: 'margin-top:12px' }, h('span', null, T('c.postcode')), pc) : h('p', { class: 'mut', style: 'margin-top:12px;font-size:.88rem' }, NF.SHOP.addr + ' · 9am–7pm'),
         h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), cur.day, (v) => { S.slot = { mode: S.mode, day: +v, slot: '' }; save(); draw(); })),
-        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((x) => h('button', { type: 'button', class: 'chip num' + (x.k === cur.slot ? ' on' : ''), disabled: x.full || null, onclick: (e) => { S.slot = { mode: S.mode, day: cur.day, slot: x.k }; save(); slotLabel(); pulse(e.currentTarget); setTimeout(() => { closeSheet(); rerender(); }, 260); } }, x.t)))),
+        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), slotGrid(ss, cur.slot, (x, e) => { S.slot = { mode: S.mode, day: cur.day, slot: x.k }; save(); slotLabel(); pulse(e.currentTarget); setTimeout(() => { closeSheet(); rerender(); }, 260); })),
         h('p', { class: 'fine' }, S.mode === 'delivery' ? T('b.delivery') + ' ' + E('x.delTerms', '{f} · free over {o} · min {m}', { f: money(NF.SHOP.deliveryFee), o: money(NF.SHOP.freeDeliveryOver), m: money(NF.SHOP.minDelivery) }) : T('home.collectNote')));
     };
     draw(); sheet(S.mode === 'delivery' ? T('mode.delivery') : T('mode.collect'), body, { onclose: () => { slotLabel(); } });
