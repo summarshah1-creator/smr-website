@@ -68,4 +68,35 @@ if ($a === 'chat') {
         json_out(['text' => $text]);
     } catch (Throwable $e) { json_out(['error' => 'unavailable', 'msg' => $e->getMessage()], 503); }
 }
+
+if ($a === 'recipe') {
+    // Cook page: any dish, any spelling/language, servings, budget, "I've got these ingredients". Returns JSON.
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !same_origin()) json_out(['error' => 'POST only'], 405);
+    $own = (bool) admin_token();
+    if (!$own) { if (too_many('nasrc:' . $ip, 30, 3600)) json_out(['error' => 'rate_limited'], 429); note_fail('nasrc:' . $ip); }
+    if (nas_spent() >= NAS_CAP) json_out(['error' => 'cap'], 503);
+    $in = json_decode((string) file_get_contents('php://input'), true) ?: [];
+    $ask = mb_substr(trim((string) ($in['ask'] ?? '')), 0, 600);
+    if ($ask === '') json_out(['error' => 'empty'], 400);
+    $serves = max(1, min(200, (int) ($in['serves'] ?? 4)));
+    $mode = ($in['mode'] ?? '') === 'trade' ? 'trade' : 'retail';
+    $cat = mb_substr(trim((string) ($in['catalogue'] ?? '')), 0, 20000);
+    $lang = mb_substr(trim((string) ($in['lang'] ?? 'en')), 0, 20);
+    $system = "You are the recipe helper for Nasons Farm Fresh, a halal butcher and wholesaler in Luton. Understand any dish name in any spelling or language "
+        . "(pilau/pulao/pillau, biryani/biriyani, karahi/karai, qeema/keema, Roman Urdu, Bengali, etc.), and requests like 'I've got chicken, rice and onions, what can I make?', "
+        . "'cheap dinner for 6', 'something fancy for guests'. Everything must be halal. Reply in language code '" . $lang . "' (English if 'en').\n"
+        . "Use ONLY products from the Nasons catalogue below for the 'nasons' list (by id). Everything else (oil, spices, onions, rice if not listed, etc.) goes in 'also' as things the customer needs; "
+        . "never imply Nasons sells them. If the dish needs something Nasons doesn't stock (e.g. lamb), say so briefly in 'note' and adapt the recipe to what Nasons does stock (e.g. chicken), "
+        . "or suggest a clever alternative. Scale every quantity to serves=" . $serves . ". Keep steps short and clear. Give a short, exciting one-line pitch.\n"
+        . "Return ONLY JSON: {\"title\":\"\",\"pitch\":\"\",\"note\":\"\",\"serves\":n,\"time\":\"\",\"budget\":\"approx cost of the Nasons items in £\",\"nasons\":[{\"id\":\"\",\"qty\":\"e.g. 1.2kg\",\"why\":\"one line\"}],"
+        . "\"also\":[{\"item\":\"\",\"qty\":\"\"}],\"steps\":[\"\"],\"tips\":[\"\"],\"alternatives\":[{\"title\":\"\",\"why\":\"\"}]}\n"
+        . "Catalogue (id | name | pack | price):\n" . $cat;
+    $before = ai_spent();
+    try {
+        $text = ai_call([['type' => 'text', 'text' => 'Request: ' . $ask . "\nServes: " . $serves]], 1400, $system);
+        ai_kv_set('nasons-spent-' . date('Y-m'), (string) (nas_spent() + max(0, ai_spent() - $before)));
+        if (preg_match('/\{.*\}/s', $text, $m)) { $j = json_decode($m[0], true); if (is_array($j)) json_out(['recipe' => $j]); }
+        json_out(['error' => 'bad_reply'], 502);
+    } catch (Throwable $e) { json_out(['error' => 'unavailable', 'msg' => $e->getMessage()], 503); }
+}
 json_out(['error' => 'unknown action'], 404);
