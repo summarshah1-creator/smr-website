@@ -415,14 +415,14 @@ html[lang=ur] .ramadan .cd{font-family:BS}
   body.act .page{padding-bottom:120px}
   .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
   .pc .pim{height:150px}.pc .pim img{max-height:140px}.pc .pim svg{height:140px}
-  .homegrid{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:start}
+  .homegrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
   .chips{margin:0;padding:2px 0;flex-wrap:wrap}
   .rcards{margin:0;padding:2px 0 4px}
   .rc{flex-basis:260px}
   .pd-wrap{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
   .pd-img{height:520px;border-radius:22px;position:sticky;top:76px}
   .pd-body{padding:6px 0 0}
-  .two{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
+  .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
   .two>.side{position:sticky;top:76px}
   .narrow{max-width:640px;margin:0 auto}
   .sheet{left:50%;right:auto;width:560px;bottom:50%;border-radius:22px;transform:translate(-50%,calc(50% + 40px)) scale(.96);opacity:0;transition:transform .35s var(--ease),opacity .3s}

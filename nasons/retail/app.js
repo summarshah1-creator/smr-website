@@ -55,7 +55,7 @@
 
   /* ---------- languages ---------- */
   // Muslim communities first, then the other big Luton languages (2021 census). ready = file in i18n/.
-  const LANGS = [
+  let LANGS = [
     { c: 'en', n: 'English', e: 'English', f: 'gb', g: 1 },
     { c: 'ur', n: 'اردو', e: 'Urdu', f: 'pk', rtl: 1, nast: 1, g: 1 },
     { c: 'pot', n: 'پوٹھواری', e: 'Pothwari (Pahari)', f: 'pk', rtl: 1, nast: 1, g: 1 },
@@ -92,15 +92,28 @@
   }
   const nm = (o, f) => { f = f || 'en'; const l = S.lang; if (o[l + (f === 'en' ? '' : f)]) return o[l + (f === 'en' ? '' : f)]; if (l === 'ur' && f === 'en' && o.ur) return o.ur; return o[f]; };
   const N = (o) => (S.lang === 'ur' && o.ur) ? o.ur : o.en;
+  const NAST = ['ur', 'pot', 'pa-PK'];
+  async function loadLangList() {
+    try {
+      const r = await fetch('i18n/languages.json', { cache: 'no-cache' }); if (!r.ok) return;
+      const list = await r.json(); const old = LANGS;
+      LANGS = list.map((l) => ({ c: l.code, n: l.native, e: l.english, f: l.flag || '', rtl: l.dir === 'rtl', nast: NAST.includes(l.code), naskh: l.dir === 'rtl' && !NAST.includes(l.code), g: l.group ?? 1, file: l.file, dial: (old.find((o) => o.c === l.code) || {}).dial }))
+        .sort((a, b) => (a.g === 0 ? -1 : b.g === 0 ? 1 : 0)).map((l) => Object.assign(l, { g: l.g === 0 ? 1 : l.g }));
+      NFApp.LANGS = LANGS;
+    } catch (e) {}
+  }
   async function loadLang(c) {
     if (DICT[c] && Object.keys(DICT[c]).length) return true;
-    try { const r = await fetch('i18n/' + c + '.json', { cache: 'no-cache' }); if (!r.ok) return false; DICT[c] = await r.json(); return true; } catch (e) { return false; }
+    const file = (LANGS.find((l) => l.c === c) || {}).file || (c + '.json');
+    if (file === 'fa.json' && DICT.fa && Object.keys(DICT.fa).length) { DICT[c] = DICT.fa; return true; }
+    try { const r = await fetch('i18n/' + file, { cache: 'no-cache' }); if (!r.ok) return false; DICT[c] = await r.json(); return true; } catch (e) { return false; }
   }
   function applyLang() {
     const L = LG(S.lang);
     document.documentElement.lang = S.lang === 'en' ? 'en-GB' : S.lang;
     document.documentElement.dir = L.rtl ? 'rtl' : 'ltr';
     document.documentElement.classList.toggle('nast', !!L.nast);
+    document.documentElement.classList.toggle('naskh', !!L.naskh);
     $$('[data-t]').forEach((el) => { el.textContent = T(el.dataset.t); });
     const lb = $('#langBtn'); lb.textContent = '';
     lb.append(flagEl(L)); lb.setAttribute('aria-label', T('a11y.access') + ' · ' + L.e);
@@ -161,7 +174,8 @@
   function pimg(p, big) {
     if (p.img && !p.noPhoto) {
       const im = h('img', { src: 'img/' + p.img + '.webp', alt: '', loading: big ? 'eager' : 'lazy', decoding: 'async', class: 'imgfade' });
-      im.addEventListener('load', () => im.classList.add('ld')); if (im.complete) im.classList.add('ld');
+      im.addEventListener('load', () => im.classList.add('ld')); if (im.complete && im.naturalWidth) im.classList.add('ld');
+      im.addEventListener('error', () => { const f = NFI.ILL[p.ill] || NFI.ILL.cubes; im.replaceWith(h('span', { html: f(p.illCol, p.illTxt), 'aria-hidden': 'true', style: 'display:contents' })); });
       return im;
     }
     const f = NFI.ILL[p.ill] || NFI.ILL.cubes;
@@ -201,6 +215,8 @@
     const n = count();
     $$('.cnt').forEach((b) => { b.textContent = n; b.hidden = !n; if (bump && n) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } });
     const d = $('#dBadge'); d.textContent = n; d.hidden = !n; if (bump && n) { d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump'); }
+    $$('.ctl').forEach((w) => w._draw && w._draw(false));
+    mini();
   }
   function fly(fromEl, p) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || S.a11y.rm || !fromEl) return;
@@ -346,9 +362,26 @@
   }
 
   /* ---------- product card ---------- */
+  /* "+" that turns into a − qty + stepper once the product is in the basket (typeable) */
+  const inBasket = (id) => S.basket.filter((l) => l.id === id).reduce((a, l) => a + l.qty, 0);
+  function ctl(p) {
+    const w = h('span', { class: 'ctl', 'data-pid': p.id });
+    const draw = (anim) => {
+      w.textContent = '';
+      const n = inBasket(p.id);
+      if (!n) { w.append(h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(p), onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (p.oos) return go('#/p/' + p.id); addLine(p.id, 1, S.prefs[p.id], { quiet: true }); fly(e.currentTarget, p); buzz(); draw(true); } }, svg(IC.plus))); return; }
+      const set = (q) => { q = Math.max(0, Math.min(999, Math.round(+q || 0))); const ls = S.basket.filter((l) => l.id === p.id); const diff = q - n; if (!ls.length) return; if (diff > 0) ls[0].qty += diff; else { let d = -diff; for (const l of ls.reverse()) { const t = Math.min(d, l.qty); l.qty -= t; d -= t; } S.basket = S.basket.filter((l) => l.qty > 0); } save(); badge(true); refreshCtl(p.id); mini(); };
+      const inp = h('input', { class: 'num', type: 'text', inputmode: 'numeric', value: n, 'aria-label': T('p.qty') + ': ' + N(p), onclick: (e) => { e.preventDefault(); e.stopPropagation(); e.target.select(); }, onchange: (e) => set(e.target.value), onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } });
+      w.append(h('span', { class: 'step sm cstep' + (anim ? ' morph' : ''), onclick: (e) => { e.preventDefault(); e.stopPropagation(); } },
+        h('button', { type: 'button', 'aria-label': T('p.less'), onclick: () => set(n - 1) }, '−'), inp, h('button', { type: 'button', 'aria-label': T('p.moreq'), onclick: () => { set(n + 1); buzz(); } }, '+')));
+    };
+    w._draw = draw; draw(false); return w;
+  }
+  function refreshCtl(id) { $$('.ctl[data-pid="' + id + '"]').forEach((w) => w._draw && w._draw(false)); }
+  const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
   function pcard(p) {
     const pl = priceLabel(p);
-    const plus = h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(p), onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (p.oos) return go('#/p/' + p.id); addLine(p.id, 1, S.prefs[p.id]); fly(e.currentTarget, p); } }, svg(IC.plus));
+    const plus = ctl(p);
     return h('a', { class: 'pc rise', href: '#/p/' + p.id },
       p.oos ? h('span', { class: 'tag pink' }, 'Out today') : p.today ? h('span', { class: 'tag red' }, T('gen.today')) : p.special ? h('span', { class: 'tag' }, '★') : null,
       h('div', { class: 'pim' }, pimg(p)),
@@ -400,7 +433,7 @@
     prevDepth = d;
     view.textContent = ''; view.append(page);
     if (!same) { scrollTo(0, 0); }
-    markNav(R.root);
+    markNav(R.root); mini();
     if (!same) { document.title = (page.dataset.title ? page.dataset.title + ' · ' : '') + 'Nasons Farm Fresh'; $('#live').textContent = page.dataset.title || ''; }
   }
   addEventListener('hashchange', () => render(false));
@@ -442,11 +475,13 @@
     const sp = P('peri-wings');
     const res = h('div', { id: 'qres' });
     const left = h('div', null,
-      h('div', { class: 'homehead' }, h('div', { class: 'eyebrow' }, T('home.addr')), h('div', { style: 'width:200px' }, modeSeg())),
+      trackTile(),
+      h('div', { class: 'eyebrow', style: 'margin-top:6px' }, T('home.addr')),
       h('h1', { class: 'h hero', style: 'margin-top:14px' }, T('home.t1'), h('br'), h('span', { class: 'red' }, T('home.t2'))),
       h('p', { class: 'lede', id: 'ledeMode' }, T(S.mode === 'collect' ? 'home.ledeC' : 'home.ledeD')),
       searchBox('', (q, enter) => { if (enter && q) return go('#/shop?q=' + encodeURIComponent(q)); res.textContent = ''; if (q.trim().length > 1) res.append(searchResults(q, 4)); }),
       res,
+      usualCard(),
       infoStrip(),
       rescueBanner(),
       S.ram ? ramBlock() : null,
@@ -465,7 +500,6 @@
         h('div', null, h('b', null, T('home.stamps')), h('div', { class: 'mut', style: 'font-size:.85rem' }, T('home.stampsL', { n: S.stamps, left: Math.max(0, 10 - S.stamps) })))));
     const fresh = NF.PRODUCTS.filter((p) => ['whole-chicken', 'breast', 'lamb-chops', 'lamb-boti', 'beef-mince', 'seekh', 'tikka', 'wings'].includes(p.id));
     const right = h('div', null,
-      usualCard(),
       h('div', { class: 'sec' }, h('div', { class: 'chips' }, h('a', { class: 'chip on', href: '#/shop' }, T('home.all')), NF.CATS.map((c) => h('a', { class: 'chip', href: '#/shop/' + c.id }, N(c))))),
       h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, T('home.popular')), h('a', { href: '#/shop' }, T('home.seeAll'))),
         h('div', { class: 'pgrid' }, fresh.map(pcard))),
@@ -596,7 +630,7 @@
   function upsellRow(list) {
     return h('div', { class: 'upsell' }, list.map((q) => h('div', { class: 'up' },
       h('a', { class: 'pim', href: '#/p/' + q.id, 'aria-label': N(q) }, pimg(q)), h('b', null, N(q)),
-      h('div', { class: 'row' }, h('span', { class: 'price num' }, priceLabel(q).p), h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(q), onclick: (e) => { addLine(q.id, 1); fly(e.currentTarget, q); } }, svg(IC.plus))))));
+      h('div', { class: 'row' }, h('span', { class: 'price num' }, priceLabel(q).p), ctl(q)))));
   }
   function upsellSheet(p) {
     const goes = (p.goes || []).map(P).filter((q) => q && !S.basket.some((l) => l.id === q.id));
@@ -627,7 +661,8 @@
         h('a', { class: 'thumb', href: '#/p/' + p.id + '?edit=' + encodeURIComponent(l.key), 'aria-label': T('b.edit') }, pimg(p)),
         h('div', { class: 'grow' }, h('b', null, N(p)), h('small', null, describe(p, l.o)), l.o.note ? h('small', null, '“' + l.o.note + '”') : null,
           h('div', { class: 'row', style: 'justify-content:space-between;margin-top:8px;gap:8px' }, qs, h('b', { class: 'num' }, money(lineTotal(l)))),
-          (p.cuts && p.cuts.length) || p.unit === 'kg' ? h('a', { class: 'lnk', style: 'min-height:36px;font-size:.82rem', href: '#/p/' + p.id + '?edit=' + encodeURIComponent(l.key) }, T('b.edit')) : null));
+          (p.cuts && p.cuts.length) || p.unit === 'kg' ? h('a', { class: 'lnk', style: 'min-height:36px;font-size:.82rem', href: '#/p/' + p.id + '?edit=' + encodeURIComponent(l.key) }, T('b.edit')) : null,
+          subPick(l, p)));
     }));
     // progress to free delivery / marinade
     const prog = (label, have, need) => h('div', { style: 'margin-top:12px' }, h('div', { style: 'font-size:.88rem;font-weight:700' }, label), h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, have / need * 100) + '%' })));
@@ -641,8 +676,8 @@
       const have = b.items.filter(([id]) => S.basket.some((l) => l.id === id));
       if (have.length && have.length < b.items.length) { const miss = b.items.find(([id]) => !S.basket.some((l) => l.id === id)); const mp = P(miss[0]); perks.append(h('div', { style: 'margin-top:12px;display:flex;gap:10px;align-items:center' }, h('div', { class: 'grow', style: 'font-size:.88rem' }, T('b.bundleHint', { x: N(mp), b: N(b), s: money(b.save) })), h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(mp), onclick: () => { addLine(mp.id, 1); rerender(); } }, svg(IC.plus)))); break; }
     }
-    const sub = h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink);margin-bottom:8px' }, T('b.subst')),
-      seg([['similar', T('sub.similar')], ['call', T('sub.call')], ['leave', T('sub.leave')]], S.subst, (v) => { S.subst = v; save(); }, 'sq'));
+    const regs = [...new Set([...S.orders.flatMap((o) => o.lines.map((l) => l.id)), ...Object.keys(S.prefs)])].filter((id) => P(id) && !S.basket.some((l) => l.id === id)).map(P);
+    const sub = regs.length ? h('div', { class: 'card pad sec forget' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, 'Did you forget?'), h('small', { class: 'mut' }, 'From your usual')), upsellRow(regs.slice(0, 6))) : null;
     const others = [...new Set(S.basket.flatMap((l) => P(l.id).goes || []))].map(P).filter((q) => q && !S.basket.some((l) => l.id === q.id)).slice(0, 6);
     const side = h('div', { class: 'side' }, h('div', { class: 'card pad' },
       h('div', { class: 'sumr' }, h('span', null, T('b.subtotal')), h('b', { class: 'num' }, money(t.sub))),
@@ -654,7 +689,7 @@
       h('a', { class: 'btn', href: '#/checkout', style: 'margin-top:12px' }, T('b.checkout') + ' · ' + money(t.total)),
       h('p', { class: 'fine', style: 'text-align:center' }, h('b', null, T('pay.klarna')), ' · Klarna · Clearpay')));
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('b.title')), h('p', { class: 'lede' }, count() === 1 && S.lang === 'en' ? '1 item' : T('b.items', { n: count() }))),
-      h('div', { style: 'max-width:260px;margin:6px auto 14px' }, modeSeg()),
+      h('div', { style: 'display:flex;justify-content:center;margin:6px 0 14px' }, slotPill()),
       h('div', { class: 'two' }, h('div', null, lines, perks, sub, others.length ? h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, T('b.goes'))), upsellRow(others)) : null), side));
     if (innerWidth < 960) setAct([h('div', { class: 'grow', style: 'display:flex;flex-direction:column;justify-content:center' }, h('span', { class: 'eyebrow' }, T('b.est')), h('b', { class: 'h num', style: 'font-size:1.7rem' }, money(t.total))), h('a', { class: 'btn', href: '#/checkout', style: 'width:auto;flex:1.3' }, T('b.checkout'))]);
   };
@@ -670,14 +705,14 @@
   VIEWS.checkout = (pg) => {
     pg.dataset.title = T('c.title');
     if (!S.basket.length) return go('#/basket');
-    const C = { day: 0, slot: '', pay: 'apple', name: (S.user && S.user.name) || '', phone: '', addr: '', pc: S.pc || '' };
+    const C = { day: (S.slot && S.slot.day) || 0, slot: (S.slot && S.slot.mode === S.mode && S.slot.slot) || '', pay: 'apple', name: (S.user && S.user.name) || '', phone: '', addr: '', pc: S.pc || '' };
     const sl = h('div'); const err = h('div', { class: 'err', role: 'alert' });
     const t0 = () => totals();
     const drawSlots = () => {
       sl.textContent = '';
       const ss = slots(C.day, S.mode); if (!ss.find((s) => s.k === C.slot && !s.full)) C.slot = (ss.find((s) => !s.full) || {}).k || '';
       sl.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), C.day, (v) => { C.day = +v; drawSlots(); })),
-        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((s) => h('button', { type: 'button', class: 'chip num' + (s.k === C.slot ? ' on' : ''), disabled: s.full || null, 'aria-label': s.t + (s.full ? ' · ' + T('c.full') : ''), onclick: (e) => { C.slot = s.k; $$('.slots .chip', sl).forEach((c) => c.classList.toggle('on', c === e.currentTarget)); } }, s.t)))));
+        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((s) => h('button', { type: 'button', class: 'chip num' + (s.k === C.slot ? ' on' : ''), disabled: s.full || null, 'aria-label': s.t + (s.full ? ' · ' + T('c.full') : ''), onclick: (e) => { C.slot = s.k; S.slot = { mode: S.mode, day: C.day, slot: s.k }; save(); slotLabel(); pulse(e.currentTarget); $$('.slots .chip', sl).forEach((c) => c.classList.toggle('on', c === e.currentTarget)); } }, s.t)))));
     };
     const where = h('div');
     const drawWhere = () => {
@@ -789,6 +824,7 @@
         o.lines.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
         h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(o.total)))),
       h('div', { class: 'card pad sec row gap12' }, h('div', { class: 'st on', style: 'width:44px;flex:none;color:var(--red);background:var(--p2)', html: IC.stamp }), h('b', null, o.stamp ? T('o.stamp', { n: S.stamps }) : T('o.nostamp', { x: money(NF.SHOP.stampOver) }))),
+      o.mode === 'collect' ? h('button', { type: 'button', class: 'btn black sec', onclick: () => showCode(o) }, 'Show at counter') : null,
       o.mode === 'delivery' && stage === 2 ? etaBox() : null,
       o.viaChat ? h('p', { class: 'fine', style: 'text-align:center' }, '💬 Started with the Nasons Assistant') : null,
       h('div', { class: 'grid2 sec' }, h('button', { type: 'button', class: 'btn sec2', onclick: () => again(o) }, T('o.again')), h('a', { class: 'btn', href: '#/cook' }, T('o.tryRecipe'))),
@@ -800,6 +836,8 @@
     pg.dataset.title = T('os.title');
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('os.title')), h('p', { class: 'lede' }, T('os.lede'))));
     if (!S.orders.length) { pg.append(h('div', { class: 'card pad narrow', style: 'text-align:center' }, h('b', null, T('os.none')), h('p', { class: 'lede' }, T('os.noneL')), h('a', { class: 'btn', href: '#/shop', style: 'margin-top:14px' }, T('b.shop')))); return; }
+    const act = activeOrder();
+    if (act) pg.append(h('div', { class: 'narrow', style: 'margin-bottom:14px' }, timeline(act)));
     pg.append(h('div', { class: 'narrow' }, S.orders.map((o) => h('div', { class: 'card pad', style: 'margin-bottom:10px' },
       h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, T('o.title', { n: o.n })), h('b', { class: 'num' }, money(o.total))),
       h('small', { class: 'mut' }, o.day + ' · ' + o.slot.replace('-', '–') + ' · ' + o.lines.map((l) => N(P(l.id))).join(', ')),
@@ -1088,12 +1126,142 @@
         h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { delete S.prefs[id]; save(); prefsSheet(); } }, svg(IC.x)))) : h('p', { class: 'mut' }, 'Nothing saved yet.')));
   }
 
+  /* ---------- method + slot in the header ---------- */
+  function slotText() {
+    const sl = S.slot && S.slot.mode === S.mode ? S.slot : null;
+    const d = sl ? DAYS().find((x) => x.k === sl.day) : null;
+    const when = sl ? d.label + ' ' + sl.slot.replace('-', '–') : nextSlot();
+    return S.mode === 'delivery' ? T('mode.delivery') + ' · ' + (S.pc || 'Add postcode') + ' · ' + when : T('mode.collect') + ' · Wingate Rd · ' + when;
+  }
+  function slotLabel() {
+    ['#slotBtn', '#slotBtnM'].forEach((sel) => { const b = $(sel); if (!b) return; b.textContent = ''; b.append(svg(S.mode === 'delivery' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' : IC.shop), h('span', null, slotText()), h('span', { class: 'car', 'aria-hidden': 'true' }, '▾')); b.setAttribute('aria-label', slotText() + ' · change'); });
+  }
+  const slotPill = () => { const b = h('button', { type: 'button', class: 'slotbtn', onclick: slotSheet }); b.append(h('span', null, slotText()), h('span', { class: 'car' }, '▾')); return b; };
+  function slotSheet() {
+    const body = h('div');
+    const draw = () => {
+      body.textContent = '';
+      const cur = S.slot && S.slot.mode === S.mode ? S.slot : { day: 0, slot: '' };
+      const ss = slots(cur.day, S.mode);
+      const pc = h('input', { class: 'inp', value: S.pc || '', placeholder: 'LU4 8PZ', 'aria-label': T('c.postcode'), style: 'text-transform:uppercase', onchange: (e) => { const v = e.target.value.toUpperCase().replace(/\s+/g, ''); if (/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(v)) { S.pc = v.slice(0, -3) + ' ' + v.slice(-3); save(); slotLabel(); } } });
+      body.append(seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { S.mode = v; save(); slotLabel(); mini(); setTimeout(draw, 250); }, 'sq'),
+        S.mode === 'delivery' ? h('label', { class: 'field', style: 'margin-top:12px' }, h('span', null, T('c.postcode')), pc) : h('p', { class: 'mut', style: 'margin-top:12px;font-size:.88rem' }, NF.SHOP.addr + ' · 9am–7pm'),
+        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), cur.day, (v) => { S.slot = { mode: S.mode, day: +v, slot: '' }; save(); draw(); })),
+        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), h('div', { class: 'slots' }, ss.map((x) => h('button', { type: 'button', class: 'chip num' + (x.k === cur.slot ? ' on' : ''), disabled: x.full || null, onclick: (e) => { S.slot = { mode: S.mode, day: cur.day, slot: x.k }; save(); slotLabel(); pulse(e.currentTarget); setTimeout(() => { closeSheet(); rerender(); }, 260); } }, x.t)))),
+        h('p', { class: 'fine' }, S.mode === 'delivery' ? T('b.delivery') + ' ' + money(NF.SHOP.deliveryFee) + ' · free over ' + money(NF.SHOP.freeDeliveryOver) + ' · min ' + money(NF.SHOP.minDelivery) : T('home.collectNote')));
+    };
+    draw(); sheet(S.mode === 'delivery' ? T('mode.delivery') : T('mode.collect'), body, { onclose: () => { slotLabel(); } });
+  }
+
+  /* ---------- running total with free-delivery / marinade progress ---------- */
+  let miniWas = null;
+  function mini() {
+    const m = $('#mini'); if (!m) return;
+    const r = parse().root;
+    const show = S.basket.length && !['basket', 'checkout', 'p', 'cook', 'order'].includes(r);
+    document.body.classList.toggle('hasmini', !!show);
+    if (!show) { m.hidden = true; return; }
+    m.hidden = false;
+    const t = totals(); const del = S.mode === 'delivery';
+    const goal = del ? NF.SHOP.freeDeliveryOver : NF.SHOP.freeMarinadeOver;
+    const hit = t.sub >= goal;
+    const label = hit ? (del ? '🎉 Free delivery unlocked' : '🎉 Free 500g marinade unlocked') : (del ? T('b.toDel', { x: money(goal - t.sub) }) : T('b.toMar', { x: money(goal - t.sub) }));
+    m.textContent = '';
+    m.append(h('span', { class: 'mt' }, h('b', { class: 'num' }, money(t.total)), h('small', null, count() === 1 ? '1 item' : T('b.items', { n: count() }))),
+      h('span', { class: 'mp grow' }, h('small', null, label), h('span', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, t.sub / goal * 100) + '%' }))),
+      h('span', { class: 'mg' }, T('nav.basket'), svg(IC.arrow)));
+    m.classList.toggle('hit', hit);
+    if (hit && miniWas === false) { m.classList.remove('cele'); void m.offsetWidth; m.classList.add('cele'); pop(m); buzz(); }
+    miniWas = hit;
+  }
+  function pop(el) {
+    if (S.a11y.rm || matchMedia('(prefers-reduced-motion: reduce)').matches || !el) return;
+    const r = el.getBoundingClientRect(); const cx = r.left + r.width * .35, cy = r.top + 10;
+    for (let i = 0; i < 12; i++) {
+      const d = h('i', { class: 'conf', style: `left:${cx}px;top:${cy}px;background:${['#D23A1E', '#F4B9A9', '#0B3F1C', '#F7D48A'][i % 4]}` }); document.body.append(d);
+      const a = (i / 12) * Math.PI * 2, dist = 30 + (i % 3) * 14;
+      d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist - 20}px) scale(.4)`, opacity: 0 }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => d.remove();
+    }
+  }
+  function pulse(el) { if (!el || S.a11y.rm) return; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' }); }
+
+  /* ---------- per-item substitution ---------- */
+  function bestSwap(p) { return P(p.swap) || NF.PRODUCTS.find((q) => q.cat === p.cat && q.id !== p.id && q.unit === p.unit && !q.oos) || null; }
+  function subPick(l, p) {
+    const best = bestSwap(p);
+    const own = l.subId && P(l.subId);
+    const cur = l.subst || (best ? 'best' : 'leave');
+    const s2 = h('select', { class: 'inp subsel', 'aria-label': 'If ' + N(p) + ' is out of stock', onchange: (e) => {
+      const v = e.target.value;
+      if (v === 'own') { ownSheet(l, p); return; }
+      l.subst = v; save();
+    } },
+      best ? h('option', { value: 'best', selected: cur === 'best' || null }, 'Best swap: ' + N(best)) : null,
+      h('option', { value: 'own', selected: cur === 'own' || null }, own ? 'My pick: ' + N(own) : 'Pick my own…'),
+      h('option', { value: 'call', selected: cur === 'call' || null }, T('sub.call')),
+      h('option', { value: 'leave', selected: cur === 'leave' || null }, T('sub.leave')));
+    return h('label', { class: 'subrow' }, h('span', null, 'If out:'), s2);
+  }
+  function ownSheet(l, p) {
+    const q = h('input', { class: 'inp', type: 'search', placeholder: T('search.ph'), 'aria-label': T('search.label') });
+    const list = h('div');
+    const draw = () => {
+      list.textContent = '';
+      const items = q.value.trim().length > 1 ? findProducts(q.value).list.map((x) => x.p) : NF.PRODUCTS.filter((x) => x.cat === p.cat);
+      items.filter((x) => x.id !== p.id).slice(0, 12).forEach((x) => list.append(h('button', { type: 'button', class: 'li', style: 'width:100%;text-align:start', onclick: () => { l.subst = 'own'; l.subId = x.id; save(); closeSheet(); toast('If it’s out, we’ll use ' + N(x)); rerender(); } }, h('span', { class: 'thumb' }, pimg(x)), h('span', { class: 'grow' }, h('b', null, N(x)), h('small', null, priceLabel(x).p + ' ' + priceLabel(x).u)))));
+    };
+    q.addEventListener('input', draw); draw();
+    sheet('If ' + N(p) + ' is out…', h('div', null, h('p', { class: 'lede', style: 'margin:0 0 10px' }, 'Pick what we should use instead. We’ll also tell you when it’s back.'), q, list), { onclose: () => rerender() });
+  }
+
+  /* ---------- order tracking ---------- */
+  const activeOrder = () => S.orders.find((o) => !o.demo && Date.now() - o.at < 12 * 3600e3) || null;
+  const stageOf = (o) => { const a = (Date.now() - o.at) / 1000; return a > 16 ? 2 : a > 6 ? 1 : 0; };
+  function slotCountdown(o) {
+    const m = String(o.slot).match(/^(\d+)/); if (!m || o.day !== T('gen.today')) return '';
+    const t = new Date(); t.setHours(+m[1], 0, 0, 0); const mins = Math.round((t - Date.now()) / 60000);
+    return mins > 0 ? (mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + ' min') + ' to your slot' : 'Your slot is now';
+  }
+  function timeline(o) {
+    const st2 = stageOf(o); const t0 = new Date(o.at);
+    const tm = (s) => new Date(t0.getTime() + s * 60000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const steps = [['received', 'o.h.received', tm(0)], ['cut', 'o.h.cut', tm(4)], ['ready', o.mode === 'delivery' ? 'o.h.readyD' : 'o.h.ready', st2 === 2 ? tm(30) : '']];
+    return h('div', { class: 'card pad tl' },
+      h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, T('o.title', { n: o.n })), h('span', { class: 'tag pink' }, '● ' + T('o.live'))),
+      h('small', { class: 'mut' }, (o.mode === 'collect' ? T('mode.collect') + ' · Wingate Rd · ' : T('mode.delivery') + ' · ') + o.day + ' ' + o.slot.replace('-', '–') + (slotCountdown(o) ? ' · ' + slotCountdown(o) : '')),
+      h('ol', { class: 'tlist' }, steps.map(([k, hd, t], i) => h('li', { class: i < st2 || st2 === 2 ? 'done' : i === st2 ? 'now' : '' }, h('i'), h('div', null, h('b', null, T(hd)), h('small', { class: 'mut' }, t || T('o.s.' + (k === 'ready' && o.mode === 'delivery' ? 'readyD' : k))))))),
+      h('div', { class: 'grid2', style: 'margin-top:10px' }, o.mode === 'collect' ? h('button', { type: 'button', class: 'btn sm black', style: 'width:100%', onclick: () => showCode(o) }, 'Show at counter') : h('a', { class: 'btn sm', style: 'width:100%', href: '#/order/' + o.n }, T('o.track')),
+        h('a', { class: 'btn sm sec2', style: 'width:100%', href: '#/order/' + o.n }, 'Details')));
+  }
+  function trackTile() {
+    const o = activeOrder(); if (!o) return null;
+    const st2 = stageOf(o); const k = ['received', 'cut', 'ready'][st2];
+    return h('a', { class: 'track rise', href: '#/orders' },
+      h('span', { class: 'tdot' + (st2 < 2 ? ' pulsing' : '') }),
+      h('span', { class: 'grow' }, h('b', null, T('o.title', { n: o.n }) + ' · ' + T('st.' + k)), h('small', null, o.day + ' ' + o.slot.replace('-', '–') + (slotCountdown(o) ? ' · ' + slotCountdown(o) : ''))),
+      h('span', { class: 'prog' }, [0, 1, 2].map((i) => h('i', { class: i < st2 || st2 === 2 ? 'on' : i === st2 ? 'now' : '' }))));
+  }
+  function showCode(o) {
+    sheet('Show at counter', h('div', { style: 'text-align:center' }, h('div', { class: 'big-qr', html: NFI.qr(o.code, 220) }), h('div', { class: 'code', style: 'font-size:2rem;margin-top:12px' }, o.code),
+      h('p', { class: 'lede' }, T('o.title', { n: o.n }) + ' · ' + o.name + ' · ' + o.lines.length + ' items'), h('p', { class: 'fine' }, 'Turn your screen brightness up. Counter 2, Wingate Road.')));
+  }
+
+  /* ---------- Ask Nasons never covers what you're typing ---------- */
+  function fabWatch() {
+    document.addEventListener('focusin', (e) => { if (e.target.matches('input,textarea,select') && !e.target.closest('#chat')) document.body.classList.add('kbdon'); });
+    document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches('input,textarea,select')) document.body.classList.remove('kbdon'); }, 60));
+    let y = scrollY;
+    addEventListener('scroll', () => { const f = $('#fab'); if (!f) return; f.classList.toggle('small', scrollY > 160 && scrollY > y); if (scrollY < y - 8) f.classList.remove('small'); y = scrollY; }, { passive: true });
+  }
+
   /* ---------- boot ---------- */
   async function boot() {
     try { const r = await fetch('i18n/en.json', { cache: 'no-cache' }); DICT.en = await r.json(); } catch (e) {}
     if (window.NasUnderstand) fetch('../shared/understand/lexicon.json').then((r) => r.json()).then((lex) => { window.NasU = NasUnderstand.create(lex); }).catch(() => {});
+    await loadLangList();
     if (S.lang !== 'en' && !(await loadLang(S.lang))) S.lang = 'en';
-    applyLang(); applyA11y(); buildNav();
+    applyLang(); applyA11y(); buildNav(); slotLabel(); fabWatch();
+    $('#slotBtn').onclick = slotSheet; $('#slotBtnM').onclick = slotSheet;
     $('#langBtn').onclick = () => go('#/access');
     $('#fab').onclick = () => NFChat.open();
     render(false);
