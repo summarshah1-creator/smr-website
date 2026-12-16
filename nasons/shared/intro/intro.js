@@ -8,7 +8,7 @@
   var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var d = document.createElement('div');
   d.id = 'nIntro'; d.setAttribute('aria-hidden', 'true');
-  d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#F1EBE2;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;cursor:pointer';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#F2EDE3;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;cursor:pointer';
   var m = rm ? document.createElement('img') : document.createElement('video');
   m.style.cssText = 'width:min(86vw,620px);max-height:80vh;height:auto;object-fit:contain';
   var mk = 'linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent)';
