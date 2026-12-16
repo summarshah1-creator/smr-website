@@ -38,6 +38,7 @@
   }
   window.nasonsIntro = play;
 
+  if (/[?&]intro=1/.test(location.search)) { if (document.body) play(); else document.addEventListener('DOMContentLoaded', play); return; }   // ?intro=1 forces it
   if (navigator.webdriver) return;   // automated tests
   // Only when someone arrives from outside (a link, QR code, typed address), never when moving
   // between Nasons pages (landing -> app, Home, logo), on reload or on Back.
