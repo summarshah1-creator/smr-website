@@ -22,5 +22,19 @@
    "file": "a11-drop-2.png",
    "text": []
   }
+ ],
+ "v2-carry-purple": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "v2-carry-purple.png",
+   "text": []
+  }
+ ],
+ "v2-drop-green": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "v2-drop-green.png",
+   "text": []
+  }
  ]
 }
