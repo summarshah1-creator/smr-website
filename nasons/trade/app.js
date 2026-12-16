@@ -17,7 +17,7 @@
     standing: { day: A.standingDay, paused: false, items: JSON.parse(JSON.stringify(NFT.lastFriday)) },
     offered: {}, chat: [], seenOnb: false, check: null
   };
-  S.offered = S.offered || {};
+  S.offered = S.offered || {}; S.carts = S.carts || {}; S.waiting = S.waiting || {};
   NFT.products.forEach(function (p) { if (p.fav && S.favs[p.id] == null) S.favs[p.id] = 1; });
   function load() { try { return JSON.parse(localStorage.getItem('nft-trade') || 'null'); } catch (e) { return null; } }
   function save() { try { localStorage.setItem('nft-trade', JSON.stringify(S)); } catch (e) {} }
@@ -26,7 +26,20 @@
 
   /* ---------- money & dates ---------- */
   function money(n) { return '£' + (Math.round(n * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function priceOf(p) { return p.special || p.p; }
+  /* account types: single business, franchise HQ, franchise site (manager or kitchen staff) */
+  var G = NFT.group, BASE_A = JSON.parse(JSON.stringify(A));
+  function MODE() { return S.mode || 'single'; }
+  function isFr() { return MODE() !== 'single'; }
+  function isSite() { return MODE() === 'site' || MODE() === 'staff'; }
+  function spec(id) { return isFr() ? G.spec[id] : null; }
+  function allowed(id) { if (!isSite()) return true; var x = G.spec[id]; return !!(x && x.s !== 'off'); }
+  function priceOf(p) { var x = spec(p.id); if (x && x.band) return Math.min(x.band, p.special || x.band); return p.special || p.p; }
+  function applyMode() {
+    var m = MODE(); for (var k in BASE_A) A[k] = JSON.parse(JSON.stringify(BASE_A[k]));
+    if (m === 'hq') { A.name = G.name; A.short = G.short; A.initials = 'HQ'; A.tier = 'Franchise'; A.creditLimit = G.creditLimit; }
+    if (m === 'site' || m === 'staff') { var st = G.sites[0]; A.name = st.n; A.short = 'Pepe’s Dunstable Rd'; A.initials = m === 'staff' ? 'DK' : 'PD'; A.tier = 'Pepe’s franchise'; A.address = st.area; A.billing = st.billing; A.slot = st.slot; }
+    var av = $('.avatar'); if (av) av.textContent = A.initials;
+  }
   function lineTotal(id, q) { return priceOf(P[id]) * q; }
   function totals(cart) {
     cart = cart || S.cart; var ex = 0, vat = 0, n = 0;
@@ -102,7 +115,18 @@
     { r: 'check', n: 'Free Kitchen Check', i: 'check' }, { r: 'locker', n: 'Out-of-hours locker', i: 'lock' }
   ];
   var TABS = [{ r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' }, { r: 'invoices', n: 'Account', i: 'money' }, { r: 'more', n: 'More', i: 'more' }];
+  var NAV_SINGLE = NAV, TABS_SINGLE = TABS, MORE_R = ['prices', 'profit', 'guides', 'check', 'locker'];
+  var NAV_HQ = [{ r: 'home', n: 'All sites', i: 'home' }, { r: 'approvals', n: 'Approvals', i: 'check' }, { r: 'spec', n: 'Brand spec & prices', i: 'list' }, { r: 'billing', n: 'Billing', i: 'money' }, { sep: 1 }, { r: 'reports', n: 'Reports', i: 'calc' }, { r: 'compliance', n: 'Compliance', i: 'book' }, { r: 'team', n: 'Sites & staff', i: 'user' }];
+  var TABS_HQ = [{ r: 'home', n: 'Sites', i: 'home' }, { r: 'approvals', n: 'Approvals', i: 'check' }, { r: 'spec', n: 'Spec', i: 'list' }, { r: 'billing', n: 'Billing', i: 'money' }, { r: 'more', n: 'More', i: 'more' }];
+  var NAV_SITE = [{ r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Next order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' }, { r: 'invoices', n: 'Account', i: 'money' }, { sep: 1 }, { r: 'compliance', n: 'Compliance', i: 'book' }, { r: 'profit', n: 'Price calculator', i: 'calc' }, { r: 'guides', n: 'Kitchen guides', i: 'book' }, { r: 'locker', n: 'Out-of-hours locker', i: 'lock' }];
+  function setNav() {
+    var m = MODE();
+    if (m === 'hq') { NAV = NAV_HQ; TABS = TABS_HQ; MORE_R = ['reports', 'compliance', 'team']; }
+    else if (isSite()) { NAV = NAV_SITE.filter(function (x) { return !(m === 'staff' && x.r === 'invoices'); }); TABS = TABS_SINGLE.map(function (x) { return x.r === 'invoices' && m === 'staff' ? { r: 'compliance', n: 'Compliance', i: 'book' } : x; }); MORE_R = ['compliance', 'profit', 'guides', 'locker']; }
+    else { NAV = NAV_SINGLE; TABS = TABS_SINGLE; MORE_R = ['prices', 'profit', 'guides', 'check', 'locker']; }
+  }
   function drawNav(r) {
+    setNav();
     var n = totals().n;
     if (!$('#a11yTop')) { var ab = document.createElement('button'); ab.id = 'a11yTop'; ab.className = 'a11yb'; ab.dataset.act = 'a11y'; ab.setAttribute('aria-label', 'Accessibility: text size, contrast, read aloud'); ab.innerHTML = ico('a11y'); $('.topm').insertBefore(ab, $('.avatar')); }
     $('#sideNav').innerHTML = NAV.map(function (x) {
@@ -110,7 +134,7 @@
       return '<a class="nv' + (x.r === r ? ' on' : '') + '" href="#' + x.r + '"' + (x.r === r ? ' aria-current="page"' : '') + '><i></i>' + x.n + (x.r === 'order' && n ? '<em class="bd">' + n + '</em>' : '') + '</a>';
     }).join('') + '<div class="nvsep"></div><button class="nv" data-act="a11y"><i></i>Text size & read aloud</button>';
     $('#tabbar').innerHTML = TABS.map(function (x) {
-      var on = x.r === r || (x.r === 'more' && ['prices', 'profit', 'guides', 'check', 'locker'].indexOf(r) > -1);
+      var on = x.r === r || (x.r === 'more' && MORE_R.indexOf(r) > -1);
       return x.r === 'more' ? '<button class="tab' + (on ? ' on' : '') + '" data-act="more">' + ico(x.i) + x.n + '</button>'
         : '<a class="tab' + (on ? ' on' : '') + '" href="#' + x.r + '"' + (on ? ' aria-current="page"' : '') + '>' + ico(x.i) + x.n + (x.r === 'order' && n ? '<em class="bd">' + n + '</em>' : '') + '</a>';
     }).join('');
@@ -122,11 +146,14 @@
   function render() {
     var r = (location.hash.slice(1) || 'home').split('/')[0];
     if (!PAGES[r]) r = 'home';
+    setNav(); if (!NAV.some(function (x) { return x.r === r; }) && ['more', 'check', 'prices'].indexOf(r) < 0 && !(isSite() && r === 'invoices' && MODE() !== 'staff')) r = 'home';
+    if (MODE() === 'hq' && ['order', 'deliveries', 'invoices', 'prices', 'profit', 'guides', 'check', 'locker'].indexOf(r) > -1) r = 'home';
     route = r; drawNav(r);
     var m = $('#main'); m.innerHTML = '<div class="page">' + PAGES[r]() + '</div>';
     if (AFTER[r]) AFTER[r]();
     window.scrollTo(0, 0); m.focus({ preventScroll: true });
     bar(); tick();
+    $('.shell').dataset.mode = MODE();
     document.title = (r === 'home' ? '' : (NAV.filter(function (x) { return x.r === r; })[0] || { n: '' }).n + ' · ') + 'Nasons Trade · ' + A.short;
   }
 
@@ -150,6 +177,7 @@
   function setQty(id, q, quiet) {
     snap(); q = Math.max(0, Math.min(99, q | 0));
     if (q) S.cart[id] = q; else delete S.cart[id];
+    if (!navigator.onLine) { S.queued = (S.queued || 0) + 1; offlinePill(); }
     S.placed = S.placed && totals().n > 0; save(); bar(); drawNav(route);
     if (!quiet) refreshOrderBits(id);
   }
@@ -196,19 +224,29 @@
   })();
 
   /* ---------- show more ---------- */
+  function skel(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="prow skel" aria-hidden="true"><span class="thumb sk"></span><div class="pinfo"><div class="sk" style="width:60%;height:14px"></div><div class="sk" style="width:40%;height:11px;margin-top:6px"></div></div><div class="sk" style="width:64px;height:36px;border-radius:10px"></div></div>'; return h; }
+  function offlinePill() { var o = $('#offl'); if (!o) { o = document.createElement('div'); o.id = 'offl'; o.className = 'offl'; o.setAttribute('role', 'status'); document.body.appendChild(o); } o.textContent = navigator.onLine ? '' : 'Offline · ' + (S.queued || 0) + ' change' + (S.queued === 1 ? '' : 's') + ' saved on this phone, syncing when you’re back'; o.classList.toggle('on', !navigator.onLine); }
+  window.addEventListener('offline', offlinePill);
+  window.addEventListener('online', function () { if (S.queued) toast('Back online · ' + S.queued + ' change' + (S.queued > 1 ? 's' : '') + ' synced'); S.queued = 0; save(); offlinePill(); });
   function more(txt, id) { return '<p class="more-t" id="mt-' + id + '">' + txt + '</p><button class="more-b" data-act="more-t" data-id="' + id + '" aria-expanded="false">Show more</button>'; }
 
   /* ---------- product row ---------- */
   function prow(p, opts) {
     opts = opts || {}; var q = S.cart[p.id] || 0, pr = priceOf(p);
-    var sub = (q && p.short) ? '<div class="subsel"><label for="sub-' + p.id + '">If short:</label><select id="sub-' + p.id + '" data-sub="' + p.id + '">' +
-      NFT.subRules.map(function (r) { return '<option value="' + r.id + '"' + ((S.subs[p.id] || 'alt') === r.id ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></div>' : '';
-    var mv = NFT.priceMoves[p.id];
+    var last = NFT.lastFriday[p.id] || (NFT.history[NFT.history.length - 1] || {})[p.id];
+    var yours = isFr() ? !!spec(p.id) : MODE() === 'single';
+    var sub = q ? '<div class="subsel"><label for="sub-' + p.id + '">If short:</label><select id="sub-' + p.id + '" data-sub="' + p.id + '">' +
+      NFT.subRules.map(function (r) { return '<option value="' + r.id + '"' + ((S.subs[p.id] || (p.short ? 'alt' : 'call')) === r.id ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></div>' : '';
+    var mv = isFr() ? 0 : NFT.priceMoves[p.id], sp = spec(p.id);
+    if (isSite() && !allowed(p.id)) {
+      var rq = (S.reqs || {})[p.id];
+      return '<div class="prow off" data-row="' + p.id + '">' + thumb(p) + '<div class="pinfo"><div class="pn">' + esc(p.n) + '</div><div class="pd">Not on your approved list · ' + esc(p.d) + '</div></div><button class="addb ghostb" data-req="' + p.id + '" aria-pressed="' + !!rq + '">' + (rq ? '✓ Asked head office' : 'Ask head office') + '</button></div>';
+    }
     return '<div class="prow' + (opts.nowrap ? ' nowrap' : '') + '" data-row="' + p.id + '">' + thumb(p) +
-      '<div class="pinfo"><div class="pn">' + esc(p.n) + (p.short ? '<span class="shortflag">Short this week</span>' : '') + (NFT.oos[p.id] ? '<span class="shortflag oosf">Out · ' + NFT.oos[p.id] + '</span>' : '') + '</div><div class="pd">' + esc(p.d) + ' · ' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + (mv ? ' · <span class="' + (mv > 0 ? 'up' : 'dn') + '">' + (mv > 0 ? '▲ ' : '▼ ') + money(Math.abs(mv)) + '</span>' : '') + '</div>' + sub + '</div>' +
-      '<div class="pp">' + money(pr) + (p.special ? '<s>' + money(p.p) + '</s>' : '') + '</div>' +
+      '<div class="pinfo"><div class="pn">' + esc(p.n) + (p.short ? '<span class="shortflag">Short this week</span>' : '') + (NFT.oos[p.id] ? '<span class="shortflag oosf">Out · ' + NFT.oos[p.id] + '</span>' : '') + (sp && sp.s === 'lock' ? '<span class="shortflag lockf">Brand spec</span>' : '') + '</div><div class="pd">' + (last ? '<span class="lastq">Last ' + last + '</span> · ' : '') + esc(p.d) + ' · ' + money(pr / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + (mv ? ' · <span class="' + (mv > 0 ? 'up' : 'dn') + '">' + (mv > 0 ? '▲ ' : '▼ ') + money(Math.abs(mv)) + '</span>' : '') + '</div>' + sub + '</div>' +
+      '<div class="pp">' + money(pr) + (yours ? '<span class="yp">Your price</span>' : '') + (p.special && !isFr() ? '<s>' + money(p.p) + '</s>' : '') + '</div>' +
       (opts.nofav ? '' : '<button class="fav' + (S.favs[p.id] ? ' on' : '') + '" data-fav="' + p.id + '" aria-pressed="' + !!S.favs[p.id] + '" aria-label="Save ' + esc(p.n) + ' to favourites">' + ico('mark') + '</button>') +
-      (NFT.oos[p.id] && !q ? '<button class="addb ghostb" data-notify="' + p.id + '" aria-pressed="' + !!(S.notify || {})[p.id] + '">' + ((S.notify || {})[p.id] ? '✓ We’ll tell you' : 'Notify me') + '</button>' : q ? '<div class="step"><button data-q="' + p.id + '" data-d="-1" aria-label="One less ' + esc(p.n) + '">−</button><span aria-live="polite">' + q + '</span><button data-q="' + p.id + '" data-d="1" aria-label="One more ' + esc(p.n) + '">+</button></div>'
+      (NFT.oos[p.id] && !q ? '<button class="addb ghostb" data-notify="' + p.id + '" aria-pressed="' + !!(S.notify || {})[p.id] + '">' + ((S.notify || {})[p.id] ? '✓ We’ll tell you' : 'Notify me') + '</button>' : q ? '<div class="step"><button data-q="' + p.id + '" data-d="-1" aria-label="One less ' + esc(p.n) + '">−</button><input class="qin" type="number" inputmode="numeric" min="0" max="99" value="' + q + '" data-qin="' + p.id + '" aria-label="Cases of ' + esc(p.n) + '"><button data-q="' + p.id + '" data-d="1" aria-label="One more ' + esc(p.n) + '">+</button></div>'
         : '<button class="addb" data-q="' + p.id + '" data-d="1" aria-label="Add ' + esc(p.n) + '">Add</button>') + '</div>';
   }
 
@@ -221,36 +259,39 @@
       '<div class="sgrid"><span>' + t.n + ' case' + (t.n > 1 ? 's' : '') + ', ex VAT</span><span>' + money(t.ex) + '</span><span>VAT (sauces, packaging, drinks)</span><span>' + money(t.vat) + '</span><span>Delivery</span><span>' + (t.ex >= FREE ? 'Free' : money(9.5)) + '</span></div>' +
       '<div class="stot"><span class="m">Total</span><span class="h">' + money(t.inc + (t.ex >= FREE ? 0 : 9.5)) + '</span></div>' +
       (t.ex < FREE ? '<div class="thresh">' + money(FREE - t.ex) + ' more for free delivery<div class="bar"><i style="width:' + pct + '%"></i></div></div>' : '<div class="thresh">Free delivery ✓<div class="bar"><i style="width:100%"></i></div></div>') +
-      '<button class="btn full red" style="margin-top:14px" data-act="place">' + (S.placed ? 'Update order' : 'Place order') + '</button>' +
-      '<div class="note">On your 30-day account · edit until <b>8pm ' + DAYS[nd.cut.getDay()].slice(0, 3) + '</b></div>';
+      (S.waiting[MODE()] && isSite() ? '<div class="waithq">' + ico('lock') + '<span><b>Waiting for HQ</b> · over ' + money(G.approvalOver) + ' needs Faisal’s OK. You’ll get a message.</span></div>' : '') +
+      (MODE() === 'staff' ? '<button class="btn full red" style="margin-top:14px" data-act="sendMgr">Send basket to Hamza</button><div class="note">Kitchen staff build the basket; a manager places it.</div>'
+        : '<button class="btn full red" style="margin-top:14px" data-act="place">' + (S.placed ? 'Update order' : isSite() && t.ex > G.approvalOver ? 'Send to HQ for approval' : 'Place order') + '</button>' +
+      '<div class="note">' + (isSite() ? (A.billing === 'hq' ? 'Billed to HQ' : 'On your 30-day account') + (t.ex > G.approvalOver ? ' · orders over ' + money(G.approvalOver) + ' need HQ approval' : '') : 'On your 30-day account') + ' · edit until <b>8pm ' + DAYS[nd.cut.getDay()].slice(0, 3) + '</b></div>');
   }
 
   /* ---------- pages ---------- */
   var PAGES = {}, AFTER = {};
   function hour() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
-  PAGES.home = function () {
+  PAGES.home = function () { if (MODE() === 'hq') return hqHome(); return homeSB(); };
+  function homeSB() {
     var nd = nextDelivery(), t = totals(), wings = P.wings;
-    var recs = ['periwings', 'smash', 'garlicmayo', 'dippots', 'cheese'].filter(function (id) { return !S.cart[id]; }).slice(0, 4);
+    var recs = (isSite() ? ['periwings', 'extrahot', 'garlicmayo', 'dippots', 'buns', 'cheese'] : ['periwings', 'smash', 'garlicmayo', 'dippots', 'cheese']).filter(function (id) { return !S.cart[id]; }).slice(0, 4);
     return '<div class="dhead"><div><div class="m">' + esc(A.name) + ' · ' + A.tier + ' trade account</div><div class="h">' + hour() + ', ' + esc(A.short) + '</div></div>' +
       '<div class="hright"><button class="btn ghost" data-act="ai">Ask Nasons</button><a class="btn" href="#order">' + (t.n ? 'Review order' : 'Start order') + '</a></div></div>' +
       '<div class="kpis stag">' +
         '<a class="kpi g" href="#order"><div class="m">Order by 8pm for ' + nd.short + '</div><div class="h" data-cd>–</div><div class="s">' + A.slot + ' · ' + A.van + '</div></a>' +
         '<a class="kpi" href="#order"><div class="m">Next order</div><div class="h">' + money(t.ex) + '</div><div class="s">' + (t.n ? t.n + ' cases' + (S.placed ? ' · placed' : ' · not placed') : 'Nothing yet') + '</div></a>' +
         '<a class="kpi" href="#deliveries"><div class="m">Last delivery</div><div class="h">7:18am</div><div class="s">Today · van at 3.2°C</div></a>' +
-        '<a class="kpi" href="#invoices"><div class="m">Credit left</div><div class="h">' + money(A.creditLeft) + '</div><div class="s">£0.00 overdue</div></a>' +
+        (isSite() ? '<a class="kpi" href="#' + (MODE() === 'staff' ? 'compliance' : 'invoices') + '"><div class="m">Billing</div><div class="h" style="font-size:26px">' + (A.billing === 'hq' ? 'HQ pays' : '30 days') + '</div><div class="s">' + esc(G.name) + '</div></a>' : '<a class="kpi" href="#invoices"><div class="m">Credit left</div><div class="h">' + money(A.creditLeft) + '</div><div class="s">£0.00 overdue</div></a>') +
       '</div>' +
       '<div class="cols"><div class="main">' +
-        remindCard() + (t.n ? '' : draftCard()) +
-        '<div class="card special"><img src="' + IMG + P.periwings.img + '" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="pill dark">Trade special · this week</div><div class="h">Peri-peri wings ' + money(P.periwings.special) + '</div>' +
+        welcomeCard() + (isSite() ? siteBits() : '') + remindCard() + statusCard() + (t.n ? '' : draftCard()) +
+        (isSite() && !allowed('periwings') ? '' : '<div class="card special"><img src="' + IMG + P.periwings.img + '" alt="" loading="lazy"><div style="flex:1;min-width:0"><div class="pill dark">Trade special · this week</div><div class="h">Peri-peri wings ' + money(P.periwings.special) + '</div>' +
           more('Marinated in-house, ready to grill. 10kg case, down from ' + money(P.periwings.p) + '. Same van as your usual order, so there’s no extra delivery. Limited to the stock we marinate on Thursday.', 'sp') +
-          '<div><button class="btn" style="margin-top:10px" data-act="add" data-p="periwings">Add a case</button></div></div></div>' +
+          '<div><button class="btn" style="margin-top:10px" data-act="add" data-p="periwings">Add a case</button></div></div></div>') +
         '<div class="card"><div class="chead"><div class="ctitle h">Heads up</div></div><div class="alerts">' +
           '<div class="alert"><div class="at"><b>Wings are short this week</b>Your order is set to “send an alternative”. Drumsticks or marinated wings go on the same van.</div><a class="chip sm" href="#order">Check</a></div>' +
           '<div class="alert gr"><div class="at"><b>Breast fillets down ' + money(1.5) + ' a case</b>' + money(P.breast.p) + ' this week. Good time to stock the freezer.</div><button class="chip sm" data-act="add" data-p="breast">Add</button></div>' +
           '<div class="alert r"><div class="at"><b>Invoice ' + INVOICES[3].no + ' due in ' + Math.round((INVOICES[3].due - today) / 864e5) + ' days</b>' + money(INVOICES[3].amt) + ' on your 30-day account.</div><a class="chip sm" href="#invoices">View</a></div>' +
         '</div></div>' +
-        bundlesCard() + '<div class="card"><div class="chead"><div class="ctitle h">Kitchens like yours also order</div></div>' + recs.map(function (id) { return prow(P[id], { nofav: 1 }); }).join('') + '</div>' +
+        (isSite() ? '' : bundlesCard()) + '<div class="card"><div class="chead"><div class="ctitle h">' + (isSite() ? 'Also on your approved list' : 'Kitchens like yours also order') + '</div></div>' + recs.filter(allowed).map(function (id) { return prow(P[id], { nofav: 1 }); }).join('') + '</div>' +
       '</div><div class="aside">' +
         '<div class="card"><div class="chead"><div class="ctitle h">Quick jobs</div></div><div class="quick">' +
           qt('order', 'repeat', 'Reorder', 'Last Friday', 'reorder') + qt('profit', 'calc', 'Price calculator', 'Menu margins') + qt('check', 'check', 'Kitchen Check', 'Free, 20 min') +
@@ -258,7 +299,7 @@
         '</div></div>' +
         '<div class="card g"><div class="lab m">Your rep</div><div class="h" style="font-size:28px;margin-top:6px">Imran</div><p style="font-size:14px;opacity:.85;margin-top:6px">Chat first: the assistant answers stock, prices, cut-off and the van in seconds, in your language.</p><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" style="background:var(--paper);color:var(--g)" data-act="ai">Ask Nasons</button><a class="btn" style="background:rgba(242,237,227,.14)" href="https://wa.me/' + A.rep.wa + '?text=' + encodeURIComponent('Hi Imran, it’s ' + A.short + '.') + '" target="_blank" rel="noopener">' + ico('wa') + 'WhatsApp</a></div></div>' +
       '</div></div>';
-  };
+  }
   function qt(r, i, b, s, act) { return (act ? '<button class="qt" data-act="' + act + '">' : '<a class="qt" href="#' + r + '">') + ico(i) + '<b>' + b + '</b><span>' + s + '</span>' + (act ? '</button>' : '</a>'); }
 
   var OF = { cat: 'usual', q: '' };
@@ -268,8 +309,8 @@
       '<div class="hright"><button class="btn ghost" data-act="reorder">' + ico('repeat') + 'Reorder Friday’s</button></div></div>' +
       '<div class="cols"><div class="main"><div class="card">' +
         '<div class="row" style="gap:10px;flex-wrap:wrap"><label class="sr" for="ocat">Show</label><select class="inp" id="ocat" style="flex:1;min-width:170px">' +
-          '<option value="usual">Your usual (' + NFT.usualRank.length + ')</option><option value="fav">Favourites</option><option value="cart">On this order</option>' +
-          NFT.cats.map(function (c) { return '<option value="' + c.id + '">' + c.n + '</option>'; }).join('') + '<option value="all">Everything</option></select>' +
+          '<option value="usual">Order guide: your usual (' + NFT.usualRank.length + ')</option><option value="fav">Favourites</option><option value="cart">On this order</option>' +
+          NFT.cats.map(function (c) { return '<option value="' + c.id + '">' + c.n + '</option>'; }).join('') + '<option value="all">' + (isSite() ? 'Everything approved' : 'Everything') + '</option>' + (isSite() ? '<option value="offlist">Not on the approved list (ask HQ)</option>' : '') + '</select>' +
           '<div style="flex:2;min-width:200px;position:relative"><label class="sr" for="oq">Search products</label><input class="inp" id="oq" type="search" placeholder="Search: wings, keema, boxes…" autocomplete="off" value="' + esc(OF.q) + '"></div></div>' +
         '<div class="upfront"><span>Next slot <b>' + nd.short + ' ' + A.slot + '</b></span><span>Cut-off <b>8pm</b></span><span>Delivery <b>free over £250</b>, else £9.50</span></div>' +
         (S.tipOff ? '' : '<div class="ptip">' + ico('bulb') + '<span>Need it cut a certain way, or ordering from a paper list? <button class="lnk" data-act="ai">Ask me</button> or <button class="lnk" data-act="photoOrder">snap the list</button>.</span><button class="x" data-act="tipOff" aria-label="Hide tip">×</button></div>') +
@@ -294,6 +335,8 @@
     var uhit = [];
     if (OF.q && U) { try { uhit = uIds(U.search(OF.q).results); } catch (e) {} }
     var list = NFT.products.filter(function (p) {
+      if (OF.cat === 'offlist') return isSite() && !allowed(p.id);
+      if (isSite() && !allowed(p.id) && !OF.q) return false;
       if (OF.q) return uhit.indexOf(p.id) > -1 || matches(p, OF.q);
       if (OF.cat === 'usual') return NFT.usualRank.indexOf(p.id) > -1;
       if (OF.cat === 'fav') return S.favs[p.id];
@@ -309,10 +352,13 @@
         '<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="chip sm" data-askq="' + esc(OF.q) + '">Ask the assistant about “' + esc(OF.q) + '”</button><button class="chip sm" data-act="clearSearch">See everything</button></div>';
       return;
     }
+    var groupIt = !OF.q && (OF.cat === 'usual' || OF.cat === 'all' || OF.cat === 'fav');
+    if (groupIt && list.length) { var html = ''; NFT.cats.forEach(function (c) { var g = list.filter(function (p) { return p.c === c.id; }); if (g.length) html += '<div class="ghead m">' + c.n + '</div>' + g.map(function (p) { return prow(p); }).join(''); }); el.innerHTML = html; return; }
     el.innerHTML = list.length ? list.map(function (p) { return prow(p); }).join('') : '<div class="empty"><div class="h">Nothing here yet</div>Tap the star on any product to keep it in Favourites.<br><button class="btn ghost" style="margin-top:12px" data-act="clearSearch">See everything</button></div>';
   }
   AFTER.order = function () {
-    $('#ocat').value = OF.cat; drawList();
+    $('#ocat').value = OF.cat;
+    if (!OF.drawn && !RM) { OF.drawn = 1; $('#olist').innerHTML = skel(5); setTimeout(drawList, 260); } else drawList();
     $('#ocat').onchange = function () { OF.cat = this.value; OF.q = ''; $('#oq').value = ''; drawList(); };
     var tm; $('#oq').oninput = function () { var v = this.value; clearTimeout(tm); tm = setTimeout(function () { OF.q = v.trim(); drawList(); }, 120); };
   };
@@ -365,6 +411,10 @@
   };
 
   PAGES.invoices = function () {
+    if (isSite() && A.billing === 'hq') return '<div class="dhead"><div><div class="m">' + esc(A.name) + '</div><div class="h">Account</div></div></div>' +
+      '<div class="cols"><div class="main"><div class="card g"><div class="lab m">Billing</div><div class="h" style="font-size:34px;margin-top:6px">Billed to HQ</div><p style="opacity:.85;margin-top:8px;font-size:14px">Pepe’s HQ pays for every Dunstable Road delivery on one monthly invoice. You don’t need to pay anything here.</p></div>' +
+      '<div class="card"><div class="ctitle h">Delivery notes</div><table class="tbl stack" style="margin-top:8px"><tbody>' + INVOICES.slice(0, 5).map(function (v) { return '<tr><td><b>DN-' + v.no.slice(3) + '</b></td><td class="r">' + fmtDate(v.d) + '</td><td class="r mut">' + money(v.amt * .27) + '</td><td class="r"><span class="pill ok">Signed</span></td></tr>'; }).join('') + '</tbody></table></div></div>' +
+      '<div class="aside"><div class="card"><div class="lab m">Your HQ</div><p style="font-size:14px;margin-top:6px"><b>' + esc(G.name) + '</b><br>' + esc(G.hq) + '</p><p class="mut" style="font-size:13px;margin-top:8px">Orders over <b>' + money(G.approvalOver) + '</b> or off-list items need HQ approval.</p></div></div></div>';
     var open = INVOICES.filter(function (v) { return !v.paid; });
     return '<div class="dhead"><div><div class="m">' + esc(A.name) + ' · account NF-2219</div><div class="h">Account & invoices</div></div><div class="hright"><button class="btn ghost" data-act="statement">' + ico('print') + 'Statement</button></div></div>' +
       '<div class="kpis stag"><div class="kpi g"><div class="m">On account</div><div class="h">' + money(A.open) + '</div><div class="s">Not due yet</div></div>' +
@@ -508,15 +558,29 @@
   PAGES.more = PAGES.home;
 
   /* ---------- order placing & payment ---------- */
+  function forgot() {
+    var miss = NFT.usualRank.filter(function (id) { return !S.cart[id] && allowed(id) && (NFT.lastFriday[id] || NFT.history.filter(function (o) { return o[id]; }).length >= 2); }).slice(0, 4);
+    if (!miss.length) return '';
+    return '<div class="forgot"><div class="lab m">Did you forget?</div><div class="fchips">' + miss.map(function (id) { var lq = NFT.lastFriday[id] || 1; return '<button class="chip sm" data-forgot="' + id + '" data-n="' + lq + '">+ ' + lq + ' × ' + esc(P[id].n) + '</button>'; }).join('') + '</div></div>';
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-forgot]'); if (!b) return; addQty(b.dataset.forgot, +b.dataset.n); b.disabled = true; b.textContent = '✓ ' + b.textContent.slice(2); var sl = $('#sheet .sl'); if (sl) sl.innerHTML = sl.innerHTML.replace(/£[\d,]+\.\d\d/, money(totals().inc + (totals().ex >= FREE ? 0 : 9.5))); });
   function placeSheet() {
     var t = totals(), nd = nextDelivery();
     if (!t.n) { toast('Your order is empty'); return; }
+    if (MODE() === 'staff') { sendMgr(); return; }
+    if (isSite()) {
+      var needs = t.ex > G.approvalOver;
+      sheet('<div class="h st">' + (needs ? 'Send to HQ' : 'Place order') + '</div><p class="sl">' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + ' · <b>' + money(t.ex) + '</b> ex VAT · ' + (A.billing === 'hq' ? 'billed to HQ' : 'your 30-day account') + '</p>' +
+        (needs ? '<p class="risk">Pepe’s HQ approves orders over <b>' + money(G.approvalOver) + '</b>. Faisal gets it straight away; it stays on the ' + nd.day + ' van if approved before 8pm.</p><div class="field"><label for="hqNote">Note for HQ (optional)</label><input class="inp" id="hqNote" placeholder="e.g. Match on Saturday, expecting a busy night"></div>' : '<p class="risk">All items are on your approved list at HQ prices.</p>') +
+        forgot() + '<button class="btn full red" style="margin-top:16px" data-act="' + (needs ? 'sendHQ' : 'confirm') + '">' + (needs ? 'Send for approval' : 'Confirm order') + '</button>');
+      return;
+    }
     sheet('<div class="h st">' + (S.placed ? 'Update order' : 'Place order') + '</div><p class="sl">' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + ' · ' + money(t.inc + (t.ex >= FREE ? 0 : 9.5)) + ' inc VAT</p>' +
       '<div class="opts" role="radiogroup" aria-label="How to pay">' +
         opt('acc', 'On your 30-day account', 'Due ' + fmtDate(new Date(nd.date.getTime() + A.terms * 864e5)) + ' · ' + money(A.creditLeft) + ' credit left', true) +
         opt('card', 'Card, Apple Pay or Google Pay', 'Paid now, receipt by email', false, '<span class="paylogo">VISA</span><span class="paylogo"> Pay</span><span class="paylogo">G Pay</span>') +
         opt('cod', 'Card on delivery', 'Bilal brings the card machine', false) +
-      '</div><button class="btn full red" style="margin-top:16px" data-act="confirm">Confirm order</button><p class="note">You can change it until 8pm ' + DAYS[nd.cut.getDay()] + '. Card payments are secured by Stripe, with fraud checks built in.</p><button class="more-b" style="display:block;margin:6px auto 0" data-act="waOrder">Prefer WhatsApp? Send this order to Imran</button>');
+      '</div>' + forgot() + '<button class="btn full red" style="margin-top:16px" data-act="confirm">Confirm order</button><p class="note">You can change it until 8pm ' + DAYS[nd.cut.getDay()] + '. Card payments are secured by Stripe, with fraud checks built in.</p><button class="more-b" style="display:block;margin:6px auto 0" data-act="waOrder">Prefer WhatsApp? Send this order to Imran</button>');
   }
   function opt(v, b, s, on, ic) { return '<button class="opt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + !!on + '" data-pay="' + v + '"><span class="rd"></span><span class="ot"><b>' + b + '</b><span>' + s + '</span></span>' + (ic ? '<span class="ic">' + ic + '</span>' : '') + '</button>'; }
   function confirmed() {
@@ -528,7 +592,7 @@
 
   /* ---------- clicks ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-q],[data-fav],[data-act],[data-walk],[data-kc],[data-bay],[data-inv],[data-addp],[data-sq],[data-pay],[data-chip],[data-addall],[data-notify],[data-askq],[data-bundle],[data-star],[data-pref]');
+    var t = e.target.closest('[data-q],[data-fav],[data-act],[data-walk],[data-kc],[data-bay],[data-inv],[data-addp],[data-sq],[data-pay],[data-chip],[data-addall],[data-notify],[data-askq],[data-bundle],[data-star],[data-pref],[data-mode],[data-req],[data-apv],[data-specs],[data-bill],[data-rpt]');
     if (!t) return;
     if (t.dataset.q) { var id = t.dataset.q, d = +t.dataset.d, was = S.cart[id] || 0; setQty(id, was + d); if (!was && d > 0) afterAdd(id); return; }
     if (t.dataset.fav) { S.favs[t.dataset.fav] = S.favs[t.dataset.fav] ? 0 : 1; save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', !!S.favs[t.dataset.fav]); return; }
@@ -539,6 +603,12 @@
     if (t.dataset.addp) { addQty(t.dataset.addp, 1); toast('1 case of ' + P[t.dataset.addp].n + ' added', { img: P[t.dataset.addp].img, undo: undoCart }); return; }
     if (t.dataset.sq) { var it = S.standing.items, k = t.dataset.sq; it[k] = Math.max(0, (it[k] || 0) + +t.dataset.d); if (!it[k]) delete it[k]; save(); $('#stList').innerHTML = standingList(); return; }
     if (t.dataset.pay) { $$('[data-pay]').forEach(function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-checked', b === t); }); return; }
+    if (t.dataset.mode) { setMode(t.dataset.mode); return; }
+    if (t.dataset.req) { requestHQ(t.dataset.req); return; }
+    if (t.dataset.apv) { decide(t.dataset.apv, t.dataset.d); return; }
+    if (t.dataset.specs) { var sp = t.dataset.specs.split(':'); G.spec[sp[0]] = G.spec[sp[0]] || { s: 'off', band: P[sp[0]].p }; G.spec[sp[0]].s = sp[1]; saveSpec(); $$('[data-specs^="' + sp[0] + ':"]').forEach(function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); toast(P[sp[0]].n + ': ' + ({ ok: 'sites may order', lock: 'locked brand spec', off: 'not allowed' })[sp[1]]); return; }
+    if (t.dataset.bill) { var bs = t.dataset.bill.split(':'); G.sites.filter(function (x) { return x.id === bs[0]; })[0].billing = bs[1]; saveSpec(); render(); return; }
+    if (t.dataset.rpt) { RPT = t.dataset.rpt; render(); return; }
     if (t.dataset.notify) { S.notify = S.notify || {}; S.notify[t.dataset.notify] = !S.notify[t.dataset.notify]; save(); refreshOrderBits(t.dataset.notify); toast(S.notify[t.dataset.notify] ? 'We’ll message you when ' + P[t.dataset.notify].n + ' is back' : 'Alert removed'); return; }
     if (t.dataset.askq) { openAI(); send(t.dataset.askq); return; }
     if (t.dataset.bundle) { var bd = NFT.bundles.filter(function (x) { return x.id === t.dataset.bundle; })[0]; snap(); Object.keys(bd.items).forEach(function (id) { S.cart[id] = (S.cart[id] || 0) + bd.items[id]; }); save(); bar(); drawNav(route); toast(bd.n + ' added · ' + money(totals(bd.items).ex), { undo: undoCart }); return; }
@@ -552,8 +622,28 @@
       case 'more-t': var p = $('#mt-' + t.dataset.id), op = p.classList.toggle('open'); t.textContent = op ? 'Show less' : 'Show more'; t.setAttribute('aria-expanded', op); break;
       case 'reorder': S.chatTag = S.chatTag; snap(); Object.keys(NFT.lastFriday).forEach(function (id) { S.cart[id] = Math.max(S.cart[id] || 0, NFT.lastFriday[id]); }); save(); closeSheet(); if (route !== 'order') go('order'); else render(); toast('Friday’s order added: ' + money(totals().ex), { undo: undoCart }); break;
       case 'add': addQty(t.dataset.p, 1); afterAdd(t.dataset.p); break;
-      case 'place': placeSheet(); break;
+      case 'place': MODE() === 'staff' ? sendMgr() : placeSheet(); break;
       case 'confirm': confirmed(); break;
+      case 'sendHQ': S.waiting[MODE()] = true; S.placed = true; G.approvals.unshift({ id: 'A-' + (119 + Math.floor(Math.random() * 50)), site: 'dunstable', who: 'Hamza', when: 'Just now', total: totals().ex, lines: JSON.parse(JSON.stringify(S.cart)), why: 'Over ' + money(G.approvalOver), note: ($('#hqNote') || {}).value || '' }); saveSpec(); save();
+        sheet('<svg class="tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#C27A0E" stroke-width="6"/><path d="M50 26v26l14 10" fill="none" stroke="#C27A0E" stroke-width="7" stroke-linecap="round"/></svg><div class="h st" style="margin-top:12px">Waiting for HQ</div><p class="sl">Sent to Faisal at Pepe’s HQ. You’ll get a message when it’s approved, usually within the hour.</p><button class="btn full" style="margin-top:14px" data-act="close">OK</button>'); if (route === 'order') $('#sum').innerHTML = summary(); break;
+      case 'sendMgr': sendMgr(); break;
+      case 'addSite': addSiteSheet(); break;
+      case 'addStaff': addStaffSheet(); break;
+      case 'siteSave': closeSheet(); toast('Site added. Nasons will set up its delivery slot.'); break;
+      case 'staffSave': closeSheet(); toast('Invite sent by WhatsApp'); break;
+      case 'consol': consolSheet(); break;
+      case 'hqMsg': hqMsgSheet(); break;
+      case 'hqMsgSend': var hmv = ($('#hm') || {}).value; if (hmv) G.messages.unshift({ from: 'Faisal · HQ', when: 'Just now', t: hmv }); saveSpec(); closeSheet(); toast('Message sent to all sites'); break;
+      case 'joinOk': var jr = G.joinReqs.splice(+t.dataset.i, 1)[0]; G.sites.push({ id: 'new' + Date.now(), n: jr.biz.replace(' (new)', ''), area: 'To confirm', mgr: jr.n, spendW: 0, spendM: 0, due: 0, overdue: 0, billing: 'hq', par: 'ok', slot: '7:00–8:00' }); G.staff.push({ n: jr.n, role: 'Manager', site: jr.biz.replace(' (new)', '') }); saveSpec(); render(); toast(jr.n + ' approved as manager of ' + jr.biz.replace(' (new)', '')); break;
+      case 'joinNo': G.joinReqs.splice(+t.dataset.i, 1); saveSpec(); render(); toast('Request declined'); break;
+      case 'rmSite': var rs = t.dataset.s; if (t.dataset.sure) { G.sites = G.sites.filter(function (x) { return x.id !== rs; }); saveSpec(); render(); toast('Site removed. Its orders and invoices are kept.'); } else { t.dataset.sure = 1; t.textContent = 'Tap again to remove'; t.classList.add('on'); } break;
+      case 'shareCode': window.open('https://wa.me/?text=' + encodeURIComponent('Join Pepe’s on the Nasons trade portal: sign up and enter code ' + G.joinCodes[0].code + ' (' + G.joinCodes[0].exp + ').'), '_blank', 'noopener'); break;
+      case 'newCode': G.joinCodes = [{ code: 'PEPES-' + Math.random().toString(36).slice(2, 6).toUpperCase(), uses: 'Multi-use, HQ approves each request', exp: 'Expires in 14 days', used: 0 }]; saveSpec(); render(); toast('New single-use code made'); break;
+      case 'offTog': var of = G.offers.filter(function (x) { return x.id === t.dataset.o; })[0]; of.on = !of.on; t.setAttribute('aria-checked', of.on); saveSpec(); toast(of.n + (of.on ? ' is live at every site' : ' paused')); break;
+      case 'newOffer': sheet('<div class="h st">New group deal</div><div class="field"><label for="g1">Type</label><select class="inp" id="g1"><option>HQ-funded money off (all sites)</option><option>Volume tier across the group</option><option>Launch pack for a new site</option></select></div><div class="field"><label for="g2">Products</label><select class="inp" id="g2">' + NFT.products.filter(function (p) { return G.spec[p.id]; }).map(function (p) { return '<option>' + esc(p.n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="g3">Amount off a case</label><input class="inp" id="g3" type="number" inputmode="decimal" value="1.50"></div><div class="field"><label for="g4">Runs</label><select class="inp" id="g4"><option>Next 7 days</option><option>This month</option></select></div><button class="btn full" style="margin-top:14px" data-act="close">Start the deal (demo)</button>'); break;
+      case 'welcomeOff': S.seenOnb = true; save(); var wc = $('.welcome'); if (wc) { wc.classList.add('leaving'); setTimeout(function () { wc.remove(); }, RM ? 0 : 400); } break;
+      case 'docOpen': toast('Opens the PDF (demo)'); break;
+      case 'recallDone': G.recalls[0].done.dunstable = true; saveSpec(); render(); toast('Thanks. HQ and Nasons can see it’s been removed.'); break;
       case 'makeStanding': S.standing.items = JSON.parse(JSON.stringify(S.cart)); save(); closeSheet(); toast('Saved as your ' + DAYS[S.standing.day] + ' standing order'); break;
       case 'ai': openAI(); break;
       case 'aiClose': closeAI(); break;
@@ -590,7 +680,7 @@
       case 'wa': window.open(t.dataset.href, '_blank', 'noopener'); break;
     }
   });
-  document.addEventListener('change', function (e) { if (e.target.dataset.sub) { S.subs[e.target.dataset.sub] = e.target.value; save(); toast('If short: ' + NFT.subRules.filter(function (r) { return r.id === e.target.value; })[0].n); } });
+  document.addEventListener('change', function (e) { if (e.target.dataset.qin) { setQty(e.target.dataset.qin, +e.target.value || 0); return; } if (e.target.dataset.sub) { S.subs[e.target.dataset.sub] = e.target.value; save(); toast('If short: ' + NFT.subRules.filter(function (r) { return r.id === e.target.value; })[0].n); } });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) closeSheet(); else if ($('#ai').classList.contains('open')) closeAI(); }
     if (e.key === 'Enter' && e.target.matches('tr[data-inv],tr[data-addp]')) e.target.click();
@@ -605,10 +695,20 @@
 
   /* ---------- sheets: more, switcher, invoice, statement, pay, apply, locker ---------- */
   function moreSheet() {
-    sheet('<div class="h st">More</div><div class="opts">' + [['prices', 'list', 'Price list', 'This week’s prices and changes'], ['profit', 'calc', 'Price calculator', 'Per kg, per portion, menu margins'], ['guides', 'book', 'Kitchen guides', 'Storage, cooking, walkthroughs'], ['check', 'check', 'Free Kitchen Check', 'We show you where to save'], ['locker', 'lock', 'Out-of-hours locker', 'Emergency stock, 24/7']].map(function (x) { return '<a class="opt" href="#' + x[0] + '" data-act="close">' + ico(x[1]) + '<span class="ot"><b>' + x[2] + '</b><span>' + x[3] + '</span></span></a>'; }).join('') + '</div>');
+    var L = { prices: ['list', 'Price list', 'This week’s prices and changes'], profit: ['calc', 'Price calculator', 'Per kg, per portion, menu margins'], guides: ['book', 'Kitchen guides', 'Storage, cooking, walkthroughs'], check: ['check', 'Free Kitchen Check', 'We show you where to save'], locker: ['lock', 'Out-of-hours locker', 'Emergency stock, 24/7'], reports: ['calc', 'Reports', 'Spend by site and by product'], compliance: ['book', 'Compliance', 'Certificates, allergens, temperatures'], team: ['user', 'Sites & staff', 'Add sites, staff and roles'] };
+    sheet('<div class="h st">More</div><div class="opts">' + MORE_R.map(function (r) { return [r].concat(L[r]); }).map(function (x) { return '<a class="opt" href="#' + x[0] + '" data-act="close">' + ico(x[1]) + '<span class="ot"><b>' + x[2] + '</b><span>' + x[3] + '</span></span></a>'; }).join('') + '</div>');
   }
   function switcher() {
-    sheet('<div class="h st">Your sites</div><div class="opts"><button class="prof on" data-act="close"><span class="av" style="background:var(--red)">FY</span><span class="ot"><b>Flame Yard Peri Peri</b><span class="mut" style="font-size:12.5px">14 Dunstable Road · account NF-2219</span></span></button><button class="prof" data-act="close"><span class="av" style="background:var(--g2)">FY</span><span class="ot"><b>Flame Yard · Bury Park</b><span class="mut" style="font-size:12.5px">Coming soon: second site on the same login</span></span></button></div><button class="btn ghost full" style="margin-top:14px" data-act="apply">Add a new site</button>');
+    var m = MODE(), L = [['single', 'FY', 'var(--red)', 'Flame Yard Peri Peri', 'Single business · account NF-2219'], ['hq', 'HQ', 'var(--g)', 'Pepe’s Piri Piri · franchise HQ', 'Franchise admin · ' + G.sites.length + ' sites'], ['site', 'PD', 'var(--g2)', 'Pepe’s Luton – Dunstable Road', 'Franchise site · manager (Hamza)'], ['staff', 'DK', '#C27A0E', 'Pepe’s Luton – Dunstable Road', 'Kitchen staff (Danyal): can build a basket only']];
+    sheet('<div class="h st">Switch account</div><p class="sl">Demo: see the portal as each type of trade customer.</p><div class="opts">' + L.map(function (x) { return '<button class="prof' + (x[0] === m ? ' on' : '') + '" data-mode="' + x[0] + '" aria-pressed="' + (x[0] === m) + '"><span class="av" style="background:' + x[2] + '">' + x[1] + '</span><span class="ot"><b>' + x[3] + '</b><span class="mut" style="font-size:12.5px;display:block">' + x[4] + '</span></span></button>'; }).join('') + '</div>');
+  }
+  function setMode(m) {
+    S.carts[MODE()] = S.cart; S.waiting = S.waiting || {};
+    var pl = S.placedBy || {}; pl[MODE()] = S.placed; S.placedBy = pl;
+    S.mode = m; S.cart = S.carts[m] || {}; S.placed = !!pl[m]; undoStack = [];
+    applyMode(); save(); closeSheet(); log.innerHTML = ''; HIST = []; $('#aiQuick').innerHTML = '';
+    if (location.hash === '#home' || !location.hash) render(); else location.hash = 'home';
+    toast(m === 'hq' ? 'Now viewing as Pepe’s HQ' : m === 'site' ? 'Now viewing as Pepe’s Dunstable Road (manager)' : m === 'staff' ? 'Now viewing as Dunstable Road kitchen staff' : 'Now viewing as Flame Yard Peri Peri');
   }
   function invLines(v) {
     var base = NFT.lastFriday, k = v.amt / totals(base).inc;
@@ -699,6 +799,7 @@
     quick();
   }
   function quick() {
+    if (MODE() === 'hq') { $('#aiQuick').innerHTML = ['Approvals waiting', 'Which sites are below normal?', 'Group spend this week', 'Talk to Imran'].map(function (x) { return '<button class="chip sm" data-qk="' + esc(x) + '">' + esc(x) + '</button>'; }).join(''); return; }
     var q = ['Prices', 'Delivery slot', 'My order', 'Reorder usual', 'Invoice copy', 'Talk to Imran', '📷 Photo of my list', 'wings ka rate?', '100 × 6 wings meals a week'];
     $('#aiQuick').innerHTML = q.map(function (x) { return '<button class="chip sm" data-qk="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
   }
@@ -751,6 +852,7 @@
       var n = document.createElement('b'); n.textContent = p.n; c.appendChild(n);
       var dd = document.createElement('span'); dd.className = 'aid'; dd.textContent = p.d; c.appendChild(dd);
       var pr = document.createElement('span'); pr.className = 'aip'; pr.textContent = money(priceOf(p)) + (q > 1 ? ' × ' + q : ''); c.appendChild(pr);
+      if (isSite() && !allowed(id)) { var rb = document.createElement('button'); rb.className = 'addb ghostb'; rb.textContent = (S.reqs || {})[id] ? '✓ Asked HQ' : 'Ask head office'; rb.onclick = function () { if (!(S.reqs || {})[id]) requestHQ(id); rb.textContent = '✓ Asked HQ'; }; c.appendChild(rb); row.appendChild(c); return; }
       var b = document.createElement('button'); b.className = 'addb'; b.textContent = S.cart[id] ? 'On order · ' + S.cart[id] : 'Add'; b.setAttribute('aria-label', 'Add ' + p.n);
       b.onclick = function () { tagChat(id); addQty(id, q); b.textContent = 'On order · ' + S.cart[id]; b.classList.add('done'); if (!RM) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } if (route === 'order') drawList(); toast(q + ' × ' + p.n + ' added', { img: p.img, undo: undoCart }); };
       c.appendChild(b); row.appendChild(c);
@@ -761,6 +863,7 @@
 
   function tagChat(id) { S.chatTag = S.chatTag || {}; S.chatTag[id] = 1; }
   function addAll(lines, btn) {
+    if (isSite()) { var bl = lines.filter(function (l) { return !allowed(l.p); }); lines = lines.filter(function (l) { return allowed(l.p); }); if (bl.length) toast(bl.map(function (l) { return P[l.p].n; }).join(', ') + ' not on your approved list'); if (!lines.length) return; }
     snap(); lines.forEach(function (l) { tagChat(l.p); S.cart[l.p] = (S.cart[l.p] || 0) + l.q; }); save(); bar(); drawNav(route); if (route === 'order') render();
     btn.textContent = '✓ Added ' + lines.length + ' line' + (lines.length > 1 ? 's' : '') + ' · ' + money(totals().ex); btn.disabled = true;
     toast('Added to ' + nextDelivery().day + '’s order', { undo: undoCart });
@@ -788,8 +891,10 @@
       'Locker (24/7, Wingate Rd): ' + NFT.locker.map(function (b) { return b.bay + ' ' + b.p + ' ' + b.size + ' ' + money(b.price) + ' (' + b.left + ' left)'; }).join('; ') + '.\n' +
       'Kitchen guides: ' + NFT.cuts.map(function (x) { return x.n + ': store ' + x.store + ', cook ' + x.cook + ', ' + x.core; }).join('; ') + '.\n' +
       'Catalogue (id | name | pack | DEMO trade price ex VAT | unit price | VAT | stock):\n' + cat;
-    var pf = S.prefs || {};
-    c = 'Reply language: ' + (S.aiLang && S.aiLang !== 'auto' ? S.aiLang : 'same as the customer writes') + '.\nPreferences: fillets ' + (pf.fillet || 'as they come') + ', lamb trim ' + (pf.trim || 'standard') + (pf.note ? ', delivery note: ' + pf.note : '') + '.\nAllergens (stored data only; if a product is missing, say you will check): ' + Object.keys(NFT.allergens).map(function (k) { return k + ': ' + (NFT.allergens[k].join('/') || 'none of 14'); }).join('; ') + '.\nHalal certification wording: not confirmed yet, hand halal questions to Imran.\nOut of stock: ' + Object.keys(NFT.oos).map(function (k) { return k + ' (' + NFT.oos[k] + ')'; }).join(', ') + '.\nBundles: ' + NFT.bundles.map(function (b) { return b.n + ' = ' + Object.keys(b.items).map(function (k) { return b.items[k] + '×' + k; }).join(' '); }).join('; ') + '.\nDraft order predicted from history: ' + JSON.stringify(predictDraft().items) + '.\n' + c;
+    var pf = S.prefs || {}, m = MODE();
+    var acct = m === 'single' ? 'Account type: single business.' : m === 'hq' ? 'Account type: FRANCHISE HQ (Pepe’s Piri Piri, ' + G.sites.length + ' sites). Help with approvals (' + G.approvals.filter(function (a) { return !a.done; }).length + ' waiting), brand spec, billing, deals, reports. Sites: ' + G.sites.map(function (x) { return x.n + ' ' + money(x.spendW) + ' this week' + (x.par === 'low' ? ' (below normal: ' + x.why + ')' : ''); }).join('; ') + '.'
+      : 'Account type: FRANCHISE SITE (' + A.name + ', ' + (m === 'staff' ? 'kitchen staff: can build a basket and send it to the manager, cannot place orders' : 'manager') + '). Only items on the HQ approved list can be ordered, at HQ prices; off-list items: say it is not on their approved list and offer "Ask head office". Orders over ' + money(G.approvalOver) + ' need HQ approval ("Waiting for HQ"). Billing: ' + (A.billing === 'hq' ? 'billed to HQ' : 'site pays, 30 days') + '. Approved list: ' + Object.keys(G.spec).filter(function (k) { return G.spec[k].s !== 'off'; }).join(', ') + '.';
+    c = acct + '\nReply language: ' + (S.aiLang && S.aiLang !== 'auto' ? S.aiLang : 'same as the customer writes') + '.\nPreferences: fillets ' + (pf.fillet || 'as they come') + ', lamb trim ' + (pf.trim || 'standard') + (pf.note ? ', delivery note: ' + pf.note : '') + '.\nAllergens (stored data only; if a product is missing, say you will check): ' + Object.keys(NFT.allergens).map(function (k) { return k + ': ' + (NFT.allergens[k].join('/') || 'none of 14'); }).join('; ') + '.\nHalal certification wording: not confirmed yet, hand halal questions to Imran.\nOut of stock: ' + Object.keys(NFT.oos).map(function (k) { return k + ' (' + NFT.oos[k] + ')'; }).join(', ') + '.\nBundles: ' + NFT.bundles.map(function (b) { return b.n + ' = ' + Object.keys(b.items).map(function (k) { return b.items[k] + '×' + k; }).join(' '); }).join('; ') + '.\nDraft order predicted from history: ' + JSON.stringify(predictDraft().items) + '.\n' + c;
     return c.slice(0, 24000);
   }
 
@@ -815,6 +920,7 @@
       var ids = [];
       (out.ops || []).forEach(function (o) { if (o.q > 0 && ids.indexOf(o.p) < 0) ids.push(o.p); });
       // the demo adds straight away (it says "Done"); live mode only suggests
+      if (isSite() && out.ops) { var bo = out.ops.filter(function (o) { return !allowed(o.p); }); if (bo.length) { out.ops = out.ops.filter(function (o) { return allowed(o.p); }); out.text = bo.map(function (o) { return '<b>' + P[o.p].n + '</b>'; }).join(', ') + ' isn’t on your approved list, so I left it off. Ask head office?'; out.chips = bo.map(function (o) { return { l: 'Ask head office for ' + P[o.p].n, a: 'reqHQ', p: o.p }; }); } }
       if (out.ops && out.ops.length) { out.ops.forEach(function (o) { tagChat(o.p); }); snap(); out.ops.forEach(function (o) { if (o.op === 'set') S.cart[o.p] = o.q; else S.cart[o.p] = (S.cart[o.p] || 0) + o.q; if (!S.cart[o.p]) delete S.cart[o.p]; }); save(); bar(); drawNav(route); if (route === 'order') render(); }
       if (!ids.length) (out.chips || []).forEach(function (c) { if (c.a === 'add' && P[c.p] && ids.indexOf(c.p) < 0 && ids.length < 3) ids.push(c.p); });
       botMsg(out.text, { cards: ids.map(function (id) { return id; }), chips: out.chips, auto: true });
@@ -885,8 +991,9 @@
       case 'dismiss': break;
       case 'slot': A.slot = c.v; botMsg('Done ✅ Your slot is now **' + c.v + '** from **' + nextDelivery().day + '**. Bilal has been told.', { auto: false }); tick(); bar(); break;
       case 'inv': invSheet(c.i); break;
-      case 'place': placeSheet(); break;
+      case 'place': MODE() === 'staff' ? sendMgr() : placeSheet(); break;
       case 'say': send(c.v); break;
+      case 'reqHQ': if (!(S.reqs || {})[c.p]) requestHQ(c.p); botMsg('Sent to **Pepe’s HQ**. Faisal will see **' + P[c.p].n + '** in his approvals; you’ll get a message here.', { auto: false }); break;
     }
   }
   function ticket(who) {
@@ -903,6 +1010,16 @@
      RESEARCH FEATURES (draft order, reminders, bundles, search, ratings,
      preferences, accessibility, hand-over, voice)
      ===================================================================== */
+  function statusCard() {
+    var t = totals(), nd = nextDelivery(), step = !t.n ? 0 : S.waiting[MODE()] ? 1 : S.placed ? 2 : 1;
+    var st = [['Building', 'Order open'], [S.waiting[MODE()] ? 'Waiting for HQ' : 'Placed', S.placed ? 'Edit until 8pm' : 'Not placed yet'], ['Picked', 'Overnight, 0–4°C'], ['On the van', nd.short + ' ' + A.slot.split('–')[0]], ['Delivered', A.slot]];
+    return '<div class="card stat"><div class="chead"><div class="ctitle h" style="font-size:22px">' + nd.day + '’s order</div><a class="chip sm" href="#deliveries">' + ico('van') + 'Track</a></div><ol class="tl">' + st.map(function (x, i) { return '<li class="' + (i < step ? 'done' : i === step ? 'now' : '') + '"><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' +
+      '<a class="trackt" href="#deliveries"><span class="m mut" style="font-size:10.5px">Today’s van</span><b>Delivered 7:18am · 3.2°C</b><span class="mut" style="font-size:12.5px">Signed by Ali · ' + A.van + ' · driver ' + A.driver + '</span></a></div>';
+  }
+  function welcomeCard() {
+    if (S.seenOnb) return '';
+    return '<div class="card welcome"><div class="row" style="justify-content:space-between;gap:10px"><div class="lab m">Welcome to your trade portal</div><button class="x" data-act="welcomeOff" aria-label="Hide">×</button></div><ul class="wl"><li>' + ico('repeat') + '<span><b>Your usual, one tap.</b> Change anything until 8pm the night before.</span></li><li>' + ico('calc') + '<span><b>Know your margins</b> with the price calculator.</span></li><li>' + ico('wa') + '<span><b>Ask, don’t ring.</b> The assistant answers in English, Urdu or Roman Urdu.</span></li></ul><button class="btn full" style="margin-top:10px" data-act="welcomeOff">Got it</button></div>';
+  }
   function predictDraft() {
     var H = NFT.history, ids = {}, out = {}, notes = [];
     H.forEach(function (o) { Object.keys(o).forEach(function (id) { ids[id] = 1; }); });
@@ -1015,6 +1132,11 @@
   var DLANG = function (t) { return /[؀-ۿ]/.test(t) ? 'ur' : /\b(kya|hai|kitna|kab|mera|meri|bhej|chahiye|batao|kardo|nahi)\b/i.test(t) ? 'ru' : 'en'; };
   function demoExtra(text) {
     var low = text.toLowerCase(), L = DLANG(text), nd = nextDelivery();
+    if (MODE() === 'hq') {
+      if (/approv/.test(low)) { var w = G.approvals.filter(function (a) { return !a.done; }); return { text: w.length ? '**' + w.length + '** waiting: ' + w.map(function (a) { return '**' + siteName(a.site) + '** ' + money(a.total) + ' (' + a.why + ')'; }).join('; ') + '. Approve before **8pm** to keep them on the van.' : 'Nothing waiting for you 👍', chips: [{ l: 'Open approvals', a: 'go', r: 'approvals' }] }; }
+      if (/below|par|normal|low/.test(low)) return { text: G.sites.filter(function (x) { return x.par === 'low'; }).map(function (x) { return '**' + x.n + '**: ' + x.why; }).join('\n') || 'Every site is ordering normally.', chips: [{ l: 'All sites', a: 'go', r: 'home' }] };
+      if (/spend|week|month/.test(low)) return { text: 'Group spend this week: **' + money(G.sites.reduce(function (s, x) { return s + x.spendW; }, 0)) + '**, this month **' + money(G.sites.reduce(function (s, x) { return s + x.spendM; }, 0)) + '** across **' + G.sites.length + ' sites**.', chips: [{ l: 'Reports', a: 'go', r: 'reports' }] };
+    }
     function T3(en, ru, ur) { return L === 'ur' ? ur : L === 'ru' ? ru : en; }
     // allergens: only from stored data
     var al = low.match(/allerg|gluten|wheat|milk|dairy|egg|mustard|sesame|celery|soya|nuts?\b/);
@@ -1062,6 +1184,7 @@
     var lang = u.lang.primary === 'ur' ? 'ur' : u.lang.primary === 'bn' ? 'bn' : /^(ur|pa|pot)-Latn/.test(u.lang.primary) || (u.lang.latin && /^ur|^pa/.test(u.lang.latin)) ? 'ru' : 'en';
     function L(o) { return o[lang] || o.en; }
     var lines = u.lines.map(function (l) { return { p: UMAP[l.id] || (P[l.id] ? l.id : null), q: l.qty, l: l }; });
+    if (/smash/i.test(text)) lines.forEach(function (l) { if (l.p === 'burgers') l.p = 'smash'; });
     var known = lines.filter(function (l) { return l.p; });
     if (!known.length) return u.needsAI ? { needsAI: true } : null;
     var unknownLine = lines.filter(function (l) { return !l.p; })[0];
@@ -1070,6 +1193,11 @@
     var dym = u.didYouMean && u.didYouMean.length ? (u.didYouMean[0].options ? uIds(u.didYouMean[0].options) : uIds(u.didYouMean)) : [];
     if (u.confidence !== 'high' && dym.length > 1) {
       return { text: L({ en: 'Did you mean one of these? 🙂', ru: 'Aap ka matlab in mein se koi hai? 🙂', ur: 'کیا آپ کا مطلب ان میں سے کوئی ہے؟ 🙂', bn: 'আপনি কি এর মধ্যে কোনটা বোঝাচ্ছেন? 🙂' }), cards: dym.slice(0, 3) };
+    }
+    var blocked = isSite() ? known.filter(function (l) { return !allowed(l.p); }) : [];
+    if (blocked.length) {
+      var bn = blocked.map(function (l) { return '**' + P[l.p].n + '**'; }).join(', ');
+      return { text: L({ en: bn + ' isn’t on your approved list from Pepe’s HQ, so I can’t add it. Want me to ask head office? 🙏', ru: bn + ' aap ki approved list mein nahi hai. Head office se poochun?', ur: bn + ' آپ کی منظور شدہ فہرست میں نہیں ہے۔ ہیڈ آفس سے پوچھوں؟', bn: bn + ' আপনার অনুমোদিত তালিকায় নেই। হেড অফিসকে জিজ্ঞেস করব?' }), chips: blocked.map(function (l) { return { l: 'Ask head office for ' + P[l.p].n, a: 'reqHQ', p: l.p }; }).concat(known.filter(function (l) { return allowed(l.p); }).length ? [] : []) };
     }
     var nd = nextDelivery(), wantQty = known.some(function (l) { return l.q; }), isPrice = u.intents.indexOf('price') > -1, isStock = u.intents.indexOf('stock') > -1 && !isPrice;
     if (isPrice && !wantQty) {
@@ -1093,6 +1221,138 @@
     return { text: L({ en: 'Here’s what I found. Tap **Add** for a case:', ru: 'Yeh mile. Ek case ke liye **Add** dabaein:', ur: 'یہ ملے۔ ایک کیس کے لیے **Add** دبائیں:', bn: 'এগুলো পাওয়া গেছে। এক কেসের জন্য **Add** চাপুন:' }), cards: known.map(function (l) { return l.p; }) };
   }
 
+
+  /* =====================================================================
+     FRANCHISE: HQ pages, site extras, onboarding both ways
+     ===================================================================== */
+  function saveSpec() { try { localStorage.setItem('nft-group', JSON.stringify({ spec: G.spec, sites: G.sites, approvals: G.approvals, offers: G.offers, joinCodes: G.joinCodes, joinReqs: G.joinReqs, approvalOver: G.approvalOver, staff: G.staff })); } catch (e) {} }
+  (function () { try { var x = JSON.parse(localStorage.getItem('nft-group') || 'null'); if (x) for (var k in x) G[k] = x[k]; } catch (e) {} })();
+  function siteIni(n) { var w = n.replace(/^Pepe’s (Luton – )?/, '').split(/\s+/); return esc((w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase()); }
+  var siteName = function (id) { return (G.sites.filter(function (x) { return x.id === id; })[0] || { n: id }).n; };
+  function siteBits() {
+    var out = '';
+    (G.recalls || []).forEach(function (r) { if (r.sites.indexOf('dunstable') > -1 && !r.done.dunstable) out += '<div class="alert r"><div class="at"><b>Recall: check your stock</b>' + esc(r.t) + '</div><button class="chip sm" data-act="recallDone">Confirm removed</button></div>'; });
+    if (S.waiting[MODE()]) out += '<div class="alert"><div class="at"><b>Waiting for HQ</b>Your ' + nextDelivery().day + ' order (' + money(totals().ex) + ') is with Faisal for approval. It stays on the van if approved before 8pm.</div></div>';
+    var reqs = Object.keys(S.reqs || {}); if (reqs.length) out += '<div class="alert"><div class="at"><b>Asked HQ to add</b>' + reqs.map(function (id) { return P[id].n; }).join(', ') + '. You’ll get a message here.</div></div>';
+    out += '<div class="card"><div class="chead"><div class="ctitle h">From HQ</div><span class="pill">' + G.messages.length + '</span></div>' + G.messages.map(function (m, i) { return '<div class="hqmsg"><div class="m mut" style="font-size:10.5px">' + esc(m.from) + ' · ' + esc(m.when) + '</div>' + more(esc(m.t), 'hq' + i) + '</div>'; }).join('') + '</div>';
+    var live = G.offers.filter(function (o) { return o.on && o.items; });
+    if (live.length) out += '<div class="card offer"><div class="pill dark">Group deal</div>' + live.map(function (o) { return '<p style="margin-top:8px;font-size:14px"><b>' + esc(o.n) + ':</b> ' + esc(o.d) + '</p>'; }).join('') + '</div>';
+    return out;
+  }
+  function requestHQ(id) {
+    S.reqs = S.reqs || {}; S.reqs[id] = !S.reqs[id]; save();
+    if (S.reqs[id]) { G.approvals.unshift({ id: 'A-' + (120 + Math.floor(Math.random() * 60)), site: 'dunstable', who: 'Hamza', when: 'Just now', total: priceOf(P[id]), lines: (function () { var o = {}; o[id] = 1; return o; })(), why: 'Off-list item request: ' + P[id].n, offList: [id] }); saveSpec(); }
+    refreshOrderBits(id); toast(S.reqs[id] ? 'Asked HQ to add ' + P[id].n + ' to your list' : 'Request withdrawn');
+  }
+  function sendMgr() { if (!totals().n) { toast('Your basket is empty'); return; } S.waiting.staff = 'mgr'; save(); toast('Basket sent to Hamza to check and place'); if (route === 'order') $('#sum').innerHTML = summary(); }
+
+  function hqHome() {
+    var sw = G.sites.reduce(function (s, x) { return s + x.spendW; }, 0), sm = G.sites.reduce(function (s, x) { return s + x.spendM; }, 0), pend = G.approvals.filter(function (a) { return !a.done; }).length, od = G.sites.filter(function (x) { return x.overdue; }).length;
+    return '<div class="dhead"><div><div class="m">Franchise HQ · ' + G.sites.length + ' sites · demo</div><div class="h">' + hour() + ', Faisal</div></div><div class="hright"><button class="btn ghost" data-act="hqMsg">Message all sites</button><a class="btn" href="#approvals">Approvals · ' + pend + '</a></div></div>' +
+      '<div class="kpis stag"><div class="kpi g"><div class="m">Group spend · this week</div><div class="h">' + money(sw) + '</div><div class="s">' + money(sm) + ' this month</div></div>' +
+        '<a class="kpi" href="#approvals"><div class="m">Waiting for you</div><div class="h">' + pend + '</div><div class="s">Orders to approve</div></a>' +
+        '<div class="kpi"><div class="m">Orders due</div><div class="h">' + G.sites.reduce(function (s, x) { return s + x.due; }, 0) + ' / ' + G.sites.length + '</div><div class="s">For ' + nextDelivery().day + '</div></div>' +
+        '<a class="kpi" href="#billing"><div class="m">Overdue invoices</div><div class="h' + (od ? ' cd-r' : '') + '">' + od + '</div><div class="s">Sites paying their own</div></a></div>' +
+      '<div class="cols"><div class="main"><div class="card"><div class="chead"><div class="ctitle h">Your sites</div><button class="chip sm" data-act="addSite">+ Add a site</button></div>' +
+        G.sites.map(function (x) { var mx = Math.max.apply(null, G.sites.map(function (y) { return y.spendW; })); return '<div class="siter"><div class="sav">' + siteIni(x.n) + '</div><div class="pinfo"><div class="pn">' + esc(x.n) + (x.par === 'low' ? '<span class="shortflag oosf">Below par</span>' : '') + '</div><div class="pd">' + esc(x.mgr) + ' · ' + (x.billing === 'hq' ? 'HQ pays' : 'Pays own') + ' · ' + (x.due ? 'order in for ' + nextDelivery().short : '<b class="red">no order yet</b>') + (x.overdue ? ' · <b class="red">1 overdue</b>' : '') + '</div><div class="bar"><i style="width:' + Math.round(x.spendW / mx * 100) + '%"></i></div>' + (x.why ? '<p class="mut" style="font-size:12.5px;margin-top:4px">' + esc(x.why) + '</p>' : '') + '</div><div class="pp">' + money(x.spendW) + '<s style="text-decoration:none">this week</s></div></div>'; }).join('') + '</div>' +
+        offersCard() + '</div>' +
+      '<div class="aside"><div class="card"><div class="lab m">Order rules</div><div class="field"><label for="apOver">Approve orders over</label><select class="inp" id="apOver">' + [300, 450, 600, 800, 1000].map(function (v) { return '<option value="' + v + '"' + (v === G.approvalOver ? ' selected' : '') + '>' + money(v) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dep">Deputy approver (holidays)</label><select class="inp" id="dep"><option>' + esc(G.deputy || 'No deputy') + '</option><option>No deputy</option></select></div><p class="mut" style="font-size:12.5px;margin-top:8px">Off-list items always need your OK. Locked brand-spec items can’t be swapped. Anything still waiting at <b>6pm</b> pings you and your deputy before the 8pm cut-off.</p></div>' +
+        '<div class="card"><div class="lab m">Off-list buying</div><div class="h" style="font-size:30px;margin-top:6px">4%</div><p class="mut" style="font-size:13px">of group spend this month was off the approved list. Ordering below normal: ' + G.sites.filter(function (x) { return x.par === 'low'; }).map(function (x) { return esc(x.n.replace(/^Pepe’s (Luton – )?/, '')); }).join(', ') + '.</p></div>' +
+        '<div class="card"><div class="lab m">Join requests</div>' + (G.joinReqs.length ? G.joinReqs.map(function (j, i) { return '<p style="font-size:14px;margin-top:8px"><b>' + esc(j.n) + '</b> · ' + esc(j.biz) + '<br><span class="mut" style="font-size:12.5px">Used code ' + esc(j.code) + ' · ' + esc(j.when) + '</span></p><div class="row" style="gap:8px;margin-top:8px"><button class="chip sm" data-act="joinOk" data-i="' + i + '">Approve & assign</button><button class="chip sm" data-act="joinNo" data-i="' + i + '">Decline</button></div>'; }).join('') : '<p class="mut" style="font-size:13px;margin-top:6px">None waiting.</p>') + '<a class="chip sm" style="margin-top:12px" href="#team">Invite & join codes</a></div></div></div>';
+  }
+  AFTER.home = function () { var a = $('#apOver'); if (a) a.onchange = function () { G.approvalOver = +a.value; saveSpec(); toast('Orders over ' + money(G.approvalOver) + ' now need your approval'); }; };
+  function offersCard() {
+    return '<div class="card"><div class="chead"><div class="ctitle h">Group deals</div><span class="m mut" style="font-size:10.5px">HQ-funded and volume tiers</span></div>' + G.offers.map(function (o) {
+      return '<div class="offrow"><div class="pinfo"><div class="pn">' + esc(o.n) + '</div>' + more(esc(o.d), 'of' + o.id) + (o.tier ? '<div class="thresh">' + o.progress + ' of ' + o.tier + ' cases this month<div class="bar"><i style="width:' + Math.min(100, o.progress / o.tier * 100) + '%"></i></div></div>' : '') + '</div><button class="toggle" role="switch" aria-checked="' + !!o.on + '" aria-label="' + esc(o.n) + ' on" data-act="offTog" data-o="' + o.id + '"></button></div>';
+    }).join('') + '<button class="btn ghost full" style="margin-top:12px" data-act="newOffer">+ New group deal</button></div>';
+  }
+
+  PAGES.approvals = function () {
+    var L = G.approvals.filter(function (a) { return !a.done; }), D = G.approvals.filter(function (a) { return a.done; }).slice(0, 4);
+    return '<div class="phead"><div class="m">Pepe’s HQ · orders over ' + money(G.approvalOver) + ' and off-list items</div><div class="h">Approvals</div><p>Approve before 8pm and it goes on the next van.</p></div><div style="max-width:760px;margin:0 auto" class="stag">' +
+      (L.length ? L.map(function (a) { var ids = Object.keys(a.lines); return '<div class="card apv"><div class="chead"><div><div class="m mut" style="font-size:10.5px">' + a.id + ' · ' + esc(a.when) + '</div><div class="ctitle h" style="font-size:24px">' + esc(siteName(a.site)) + '</div></div><div class="h" style="font-size:28px">' + money(a.total) + '</div></div><span class="pill warn">' + esc(a.why) + '</span>' + (a.note ? '<p style="font-size:14px;margin-top:8px">“' + esc(a.note) + '” · ' + esc(a.who) + '</p>' : '') +
+        '<div class="dlines">' + ids.map(function (id) { return '<span' + ((a.offList || []).indexOf(id) > -1 ? ' class="offl"' : '') + '>' + thumb(P[id]) + '<b>' + a.lines[id] + '</b> ' + esc(P[id].n) + '</span>'; }).join('') + '</div>' +
+        '<div class="field"><label for="n-' + a.id + '">Note to the site (optional)</label><input class="inp" id="n-' + a.id + '" placeholder="e.g. OK this week, keep wings to 4 cases next time"></div>' +
+        '<div class="row" style="gap:10px;margin-top:12px"><button class="btn" style="flex:1" data-apv="' + a.id + '" data-d="ok">Approve</button><button class="btn ghost" style="flex:1" data-apv="' + a.id + '" data-d="no">Decline</button></div>' + ((a.offList || []).length ? '<button class="more-b" style="display:block;margin:8px auto 0" data-apv="' + a.id + '" data-d="okadd">Approve and add to the approved list</button>' : '') + '</div>'; }).join('')
+        : '<div class="empty"><div class="h">All clear</div>Nothing waiting for you.</div>') +
+      (D.length ? '<div class="card"><div class="lab m">Recently decided</div>' + D.map(function (a) { return '<p style="font-size:14px;margin-top:8px">' + (a.done === 'ok' ? '✅' : '✖️') + ' <b>' + esc(siteName(a.site)) + '</b> · ' + money(a.total) + (a.hqNote ? ' · “' + esc(a.hqNote) + '”' : '') + '</p>'; }).join('') + '</div>' : '') + '</div>';
+  };
+  function decide(id, d) {
+    var a = G.approvals.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    a.done = d === 'no' ? 'no' : 'ok'; a.hqNote = ($('#n-' + id) || {}).value || '';
+    if (d === 'okadd') (a.offList || []).forEach(function (pid) { G.spec[pid] = { s: 'ok', band: P[pid].p }; });
+    if (a.site === 'dunstable' && S.carts.site !== undefined) { S.waiting.site = false; save(); }
+    saveSpec(); render(); toast(a.done === 'ok' ? 'Approved. ' + siteName(a.site) + ' has been told.' : 'Declined. ' + siteName(a.site) + ' has your note.');
+  }
+
+  var SPQ = '';
+  PAGES.spec = function () {
+    return '<div class="phead"><div class="m">What every Pepe’s site may order, at your agreed prices</div><div class="h">Brand spec & prices</div><p>Locked items keep every site consistent. Sites can ask for anything else; you approve it.</p></div>' +
+      '<div class="card"><div class="row" style="gap:10px;flex-wrap:wrap"><label class="sr" for="spq">Search</label><input class="inp" id="spq" type="search" placeholder="Search products" style="flex:1;min-width:200px" value="' + esc(SPQ) + '"><div class="legend"><span class="pill dark">Locked</span><span class="pill ok">Allowed</span><span class="pill">Not allowed</span></div></div><div id="spl" style="margin-top:8px"></div></div>';
+  };
+  function drawSpec() {
+    $('#spl').innerHTML = NFT.products.filter(function (p) { return !SPQ || matches(p, SPQ); }).map(function (p) {
+      var x = G.spec[p.id] || { s: 'off' };
+      return '<div class="prow spec">' + thumb(p) + '<div class="pinfo"><div class="pn">' + esc(p.n) + '</div><div class="pd">' + esc(p.d) + ' · Nasons list ' + money(p.p) + '</div></div>' +
+        '<label class="band"><span class="sr">HQ price for ' + esc(p.n) + '</span><span class="m">HQ £</span><input class="inp" type="number" inputmode="decimal" step="0.05" min="0" value="' + (x.band || p.p).toFixed(2) + '" data-band="' + p.id + '"></label>' +
+        '<div class="seg sm" role="group" aria-label="' + esc(p.n) + '">' + [['lock', 'Locked'], ['ok', 'Allowed'], ['off', 'No']].map(function (o) { return '<button data-specs="' + p.id + ':' + o[0] + '" class="' + (x.s === o[0] ? 'on' : '') + '" aria-pressed="' + (x.s === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+  }
+  AFTER.spec = function () { drawSpec(); $('#spq').oninput = function () { SPQ = this.value.trim(); drawSpec(); }; $('#spl').addEventListener('change', function (e) { var id = e.target.dataset.band; if (!id) return; G.spec[id] = G.spec[id] || { s: 'ok' }; G.spec[id].band = +e.target.value; saveSpec(); toast('HQ price for ' + P[id].n + ': ' + money(+e.target.value)); }); };
+
+  PAGES.billing = function () {
+    var hq = G.sites.filter(function (x) { return x.billing === 'hq'; }), tot = hq.reduce(function (s, x) { return s + x.spendM; }, 0);
+    return '<div class="phead"><div class="m">Choose who pays for each site</div><div class="h">Billing</div><p>HQ can pay for every site on one monthly invoice on 30 days, or each site can pay its own.</p></div><div class="cols"><div class="main"><div class="card">' +
+      G.sites.map(function (x) { return '<div class="prow nowrap"><div class="sav">' + siteIni(x.n) + '</div><div class="pinfo"><div class="pn">' + esc(x.n) + '</div><div class="pd">' + money(x.spendM) + ' this month' + (x.overdue ? ' · <b class="red">1 overdue</b>' : '') + '</div></div><div class="seg sm" role="group">' + [['hq', 'HQ pays'], ['own', 'Site pays']].map(function (o) { return '<button data-bill="' + x.id + ':' + o[0] + '" class="' + (x.billing === o[0] ? 'on' : '') + '" aria-pressed="' + (x.billing === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div></div>' +
+      '<div class="aside"><div class="card g"><div class="lab m">Consolidated invoice · this month</div><div class="h" style="font-size:36px;margin-top:6px">' + money(tot) + '</div><p style="opacity:.85;font-size:13.5px;margin-top:6px">' + hq.length + ' sites · due 30 days after month end · one line per site and delivery</p><button class="btn" style="margin-top:12px;background:var(--paper);color:var(--g)" data-act="consol">See the invoice</button></div></div></div>';
+  };
+  function consolSheet() {
+    var hq = G.sites.filter(function (x) { return x.billing === 'hq'; });
+    sheet('<div class="inv"><div class="ih"><div><div class="h" style="font-size:30px">Monthly invoice</div><div class="m mut">' + esc(G.name) + ' · ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][today.getMonth()] + ' ' + today.getFullYear() + '</div></div><img src="' + IMG + 'logo_c.png" alt="Nasons Farm Fresh"></div><table class="tbl" style="margin-top:12px"><thead><tr><th>Site</th><th class="r">Deliveries</th><th class="r">Amount</th></tr></thead><tbody>' + hq.map(function (x) { return '<tr><td>' + esc(x.n) + '</td><td class="r">' + (12 + x.n.length % 5) + '</td><td class="r">' + money(x.spendM) + '</td></tr>'; }).join('') + '</tbody></table><div class="stot"><span class="m">Total · 30 days</span><span class="h">' + money(hq.reduce(function (s, x) { return s + x.spendM; }, 0)) + '</span></div><p class="note">Demo invoice</p></div><button class="btn ghost full noprint" style="margin-top:14px" data-act="printSheet">' + ico('print') + 'Print / PDF</button>', true);
+  }
+
+  var RPT = 'site';
+  PAGES.reports = function () {
+    var rows;
+    if (RPT === 'site') { var mx = Math.max.apply(null, G.sites.map(function (x) { return x.spendM; })); rows = G.sites.map(function (x) { return [x.n, x.spendM, x.spendM / mx]; }); }
+    else { var tot = {}; NFT.history.forEach(function (o) { Object.keys(o).forEach(function (id) { tot[id] = (tot[id] || 0) + o[id] * priceOf(P[id]) * G.sites.length * .7; }); }); var ids = Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a]; }), m2 = tot[ids[0]]; rows = ids.map(function (id) { return [P[id].n, tot[id], tot[id] / m2]; }); }
+    return '<div class="phead"><div class="m">Last 30 days · demo figures</div><div class="h">Reports</div></div><div class="card" style="max-width:820px;margin:0 auto"><div class="seg" role="group"><button data-rpt="site" class="' + (RPT === 'site' ? 'on' : '') + '">By site</button><button data-rpt="product" class="' + (RPT === 'product' ? 'on' : '') + '">By product</button></div><div class="rbars stag">' +
+      rows.map(function (r) { return '<div class="rbar"><span>' + esc(r[0]) + '</span><div class="bar"><i style="width:' + Math.round(r[2] * 100) + '%"></i></div><b>' + money(r[1]) + '</b></div>'; }).join('') + '</div><button class="btn ghost" style="margin-top:14px" data-act="print">' + ico('print') + 'Print / export</button></div>';
+  };
+
+  PAGES.compliance = function () {
+    var rc = (G.recalls || []).filter(function (r) { return MODE() === 'hq' || r.sites.indexOf('dunstable') > -1; });
+    return '<div class="phead"><div class="m">Shared with every Pepe’s site</div><div class="h">Compliance</div><p>Certificates, allergen sheets and delivery temperature records in one place, ready for an EHO visit.</p></div>' +
+      rc.map(function (r) { return '<div class="card recall" style="max-width:760px;margin:0 auto 16px"><span class="pill bad">Recall · ' + esc(r.when) + '</span><p style="margin-top:8px;font-weight:700">' + esc(r.t) + '</p><p class="mut" style="font-size:13px;margin-top:6px">Nasons sent this only to the sites that bought this batch: ' + r.sites.map(function (id) { return esc(siteName(id)) + (r.done[id] ? ' ✓ removed' : ' · waiting'); }).join(', ') + '.</p></div>'; }).join('') +
+      '<div class="card" style="max-width:760px;margin:0 auto">' +
+      G.compliance.map(function (c) { return '<div class="prow nowrap"><span class="thumb">' + ico('book') + '</span><div class="pinfo"><div class="pn">' + esc(c.n) + '</div><div class="pd">' + esc(c.t) + ' · ' + esc(c.d) + '</div></div>' + (c.st === 'ok' ? '<button class="chip sm" data-act="docOpen">Open</button>' : '<span class="pill warn">Pending</span>') + '</div>'; }).join('') +
+      '<p class="note">The halal certificate is shown only once Nasons confirms the certifier’s wording.</p></div>';
+  };
+
+  PAGES.team = function () {
+    return '<div class="phead"><div class="m">Pepe’s HQ</div><div class="h">Sites & staff</div><p>Bring new sites on with a join code, or set the account up for them and send an invite.</p></div><div class="cols"><div class="main">' +
+      '<div class="card"><div class="chead"><div class="ctitle h">Sites</div><button class="chip sm" data-act="addSite">+ Set up a site</button></div>' + G.sites.map(function (x) { return '<div class="prow nowrap"><div class="sav">' + siteIni(x.n) + '</div><div class="pinfo"><div class="pn">' + esc(x.n) + '</div><div class="pd">' + esc(x.area) + ' · ' + esc(x.mgr) + ' · slot ' + x.slot + '</div></div><button class="chip sm" data-act="rmSite" data-s="' + x.id + '">Remove</button></div>'; }).join('') + '</div>' +
+      '<div class="card"><div class="chead"><div class="ctitle h">Staff & roles</div><button class="chip sm" data-act="addStaff">+ Invite staff</button></div><table class="tbl stack"><tbody>' + G.staff.map(function (x) { return '<tr><td><b>' + esc(x.n) + '</b><div class="pd">' + esc(x.site) + '</div></td><td class="r"><span class="pill' + (x.role === 'Owner' ? ' dark' : x.role === 'Manager' ? ' ok' : '') + '">' + x.role + '</span></td></tr>'; }).join('') + '</tbody></table>' +
+        more('<b>Owner</b>: everything, all sites. <b>Manager</b>: orders, deliveries and invoices for their site. <b>Kitchen staff</b>: can build a basket and send it to their manager; no prices on invoices, no placing orders.', 'roles') + '</div></div>' +
+      '<div class="aside"><div class="card"><div class="lab m">Best way: set it up for them</div><p style="font-size:14px;margin-top:6px">Fill in the site and send the manager a single-use invite (7 days, tied to their phone or email).</p><button class="btn full" style="margin-top:10px" data-act="addSite">Set up a site</button></div><div class="card"><div class="lab m">Or share a join code</div>' + G.joinCodes.map(function (c) { return '<div class="code">' + c.code + '</div><p class="mut" style="font-size:12.5px;text-align:center">' + c.uses + ' · ' + c.exp + ' · used ' + c.used + ' times</p>'; }).join('') +
+        '<div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" data-act="shareCode">Share link</button><button class="btn ghost" style="flex:1" data-act="newCode">New code</button></div><p class="mut" style="font-size:12.5px;margin-top:10px">A franchisee signs up, types the code, and appears in Join requests. They see no group prices or list until you approve and assign a site and role.</p></div></div></div>';
+  };
+  function addSiteSheet() {
+    sheet('<div class="h st">Set up a site</div><p class="sl">Fill it in for them; they just tap the invite.</p>' +
+      '<div class="field"><label for="s1">Site name</label><input class="inp" id="s1" value="Pepe’s Luton Airport"></div><div class="field"><label for="s2">Address</label><input class="inp" id="s2" value="Airport Way, Luton LU2 9LY"></div>' +
+      '<div class="field"><label for="s3">Manager and WhatsApp</label><input class="inp" id="s3" value="Imran Ali · 07700 900456"></div>' +
+      '<div class="field"><label for="s4">Billing</label><select class="inp" id="s4"><option>HQ pays (consolidated monthly)</option><option>Site pays its own (30 days, subject to references)</option></select></div>' +
+      '<div class="field"><label for="s5">Delivery days and slot</label><select class="inp" id="s5"><option>Mon–Sat · 7:00–8:00</option><option>Tue, Thu, Sat · 8:00–9:00</option><option>Mon, Wed, Fri · 6:00–7:00</option></select></div>' +
+      '<div class="field"><label for="s6">Approved list</label><select class="inp" id="s6"><option>Group brand spec (' + Object.keys(G.spec).filter(function (k) { return G.spec[k].s !== 'off'; }).length + ' items)</option><option>Brand spec + drinks</option></select></div>' +
+      '<div class="field"><label for="s7">First delivery</label><select class="inp" id="s7"><option>New site launch pack (first delivery free)</option><option>No launch pack</option></select></div>' +
+      '<p class="note">Single-use invite, valid 7 days, only for this phone or email.</p><div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-act="siteSave">Send invite on WhatsApp</button><button class="btn ghost" style="flex:1" data-act="siteSave">By email</button></div>');
+  }
+  function addStaffSheet() {
+    sheet('<div class="h st">Invite staff</div><div class="field"><label for="t1">Name</label><input class="inp" id="t1"></div><div class="field"><label for="t2">WhatsApp or email</label><input class="inp" id="t2" inputmode="email"></div>' +
+      '<div class="field"><label for="t3">Site</label><select class="inp" id="t3"><option>All sites</option>' + G.sites.map(function (x) { return '<option>' + esc(x.n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="t4">Role</label><select class="inp" id="t4"><option>Kitchen staff (basket only)</option><option>Manager</option><option>Owner</option></select></div><button class="btn full" style="margin-top:14px" data-act="staffSave">Send invite</button>');
+  }
+  function hqMsgSheet() { sheet('<div class="h st">Message all sites</div><label class="sr" for="hm">Message</label><textarea class="inp" id="hm" rows="4" style="margin-top:14px" placeholder="e.g. New marinade locked from Friday"></textarea><button class="btn full" style="margin-top:12px" data-act="hqMsgSend">Send to ' + G.sites.length + ' sites</button>'); }
+
   /* ---------- first visit ---------- */
   function onboarding(i) {
     var steps = [
@@ -1111,7 +1371,8 @@
   window.addEventListener('hashchange', function () { fabMini(false); });
   window.addEventListener('scroll', function () { var y = window.scrollY; fabMini(y > 160 && y > lastY - 4); lastY = y; }, { passive: true });
   applyA11y();
+  applyMode();
   render();
   fabMini(false);
-  if (!S.seenOnb) { S.seenOnb = true; save(); setTimeout(function () { onboarding(0); }, 500); }
+  offlinePill();
 })();

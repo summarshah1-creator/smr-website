@@ -183,3 +183,59 @@ NFT.history = [
   { breast: 4, wings: 4, eightway: 2, fries: 6, perihot: 2, box: 1, cans: 1 },
   { breast: 4, wings: 4, eightway: 2, fries: 7, perihot: 2, box: 1 }
 ];
+
+/* ---------- franchise demo (Flame Yard Group HQ + its sites) ---------- */
+NFT.group = {
+  name: 'Pepe’s Piri Piri (franchise HQ)', short: 'Pepe’s HQ', initials: 'HQ', hq: 'Head office · 2 Park Street, Luton LU1 3EP',
+  terms: 30, creditLimit: 15000, approvalOver: 600,
+  sites: [
+    { id: 'dunstable', n: 'Pepe’s Luton – Dunstable Road', area: 'Dunstable Road, Luton', mgr: 'Hamza', spendW: 642.10, spendM: 2588.40, due: 1, overdue: 0, billing: 'hq', par: 'ok', slot: '7:00–8:00' },
+    { id: 'burypark', n: 'Pepe’s Luton – Bury Park', area: 'Bury Park Road, Luton', mgr: 'Sana', spendW: 598.75, spendM: 2410.20, due: 1, overdue: 0, billing: 'hq', par: 'ok', slot: '7:00–8:00' },
+    { id: 'leagrave', n: 'Pepe’s Dunstable', area: 'High Street North, Dunstable', mgr: 'Usman', spendW: 311.40, spendM: 1655.90, due: 0, overdue: 1, billing: 'own', par: 'low', why: 'No order placed for Thursday; wings 40% under usual', slot: '8:00–9:00' },
+    { id: 'dunstable2', n: 'Pepe’s Bedford', area: 'Midland Road, Bedford', mgr: 'Bilal K', spendW: 488.20, spendM: 1932.60, due: 1, overdue: 0, billing: 'hq', par: 'ok', slot: '9:00–10:00' },
+    { id: 'stopsley', n: 'Pepe’s Leighton Buzzard', area: 'High Street, Leighton Buzzard', mgr: 'Aisha', spendW: 205.00, spendM: 1210.35, due: 0, overdue: 0, billing: 'own', par: 'low', why: 'Ordering off-spec sauce from elsewhere? Peri sauce 0 cases in 3 weeks', slot: '7:00–8:00' }
+  ],
+  /* Brand spec: what sites may order. s: 'ok' allowed, 'lock' must use (core spec, no swaps), 'off' not allowed. band = HQ-agreed price per case. */
+  spec: {
+    breast: { s: 'lock', band: 56.00 }, wings: { s: 'lock', band: 33.50 }, eightway: { s: 'lock', band: 39.80 }, periwings: { s: 'ok', band: 36.50 },
+    perifillet: { s: 'ok', band: 62.00 }, thigh: { s: 'ok', band: 50.50 }, drums: { s: 'ok', band: 23.80 }, minifillet: { s: 'ok', band: 30.50 },
+    fries: { s: 'lock', band: 19.20 }, perihot: { s: 'lock', band: 8.10 }, perimild: { s: 'lock', band: 8.10 }, lemonherb: { s: 'lock', band: 8.10 },
+    extrahot: { s: 'ok', band: 8.60 }, mangolime: { s: 'ok', band: 8.30 }, marinadexh: { s: 'lock', band: 11.40 }, marinadelh: { s: 'ok', band: 11.40 },
+    box: { s: 'lock', band: 21.00 }, burgerbox: { s: 'ok', band: 17.00 }, dippots: { s: 'ok', band: 16.20 }, bags: { s: 'ok', band: 13.80 },
+    buns: { s: 'ok', band: 14.00 }, wraps: { s: 'ok', band: 15.80 }, cheese: { s: 'ok', band: 13.00 }, garlicmayo: { s: 'ok', band: 10.90 },
+    cans: { s: 'ok', band: 13.20 }, salaamcola: { s: 'ok', band: 6.30 }, water: { s: 'ok', band: 4.10 }, whole: { s: 'ok', band: 32.00 }
+  },
+  approvals: [
+    { id: 'A-118', site: 'burypark', who: 'Sana', when: 'Today 11:42', total: 812.40, lines: { breast: 6, wings: 6, fries: 8, box: 2 }, why: 'Over £600' },
+    { id: 'A-117', site: 'dunstable2', who: 'Bilal K', when: 'Today 09:15', total: 96.00, lines: { smash: 2, cheese: 1, buns: 2 }, why: 'Off-list items: smash patties', offList: ['smash'] }
+  ],
+  staff: [
+    { n: 'Faisal', role: 'Owner', site: 'All sites' }, { n: 'Hamza', role: 'Manager', site: 'Dunstable Road' }, { n: 'Sana', role: 'Manager', site: 'Bury Park' },
+    { n: 'Usman', role: 'Manager', site: 'Dunstable' }, { n: 'Bilal K', role: 'Manager', site: 'Bedford' }, { n: 'Aisha', role: 'Manager', site: 'Leighton Buzzard' },
+    { n: 'Danyal', role: 'Kitchen staff', site: 'Dunstable Road' }, { n: 'Ayaan', role: 'Kitchen staff', site: 'Bury Park' }
+  ],
+  /* Group-wide deals (HQ-funded or volume tiers across all sites) */
+  offers: [
+    { id: 'o1', n: 'Wings week', d: 'HQ funds £2 off every case of wings at all sites, 5–11 Jan', items: ['wings', 'periwings'], off: 2, on: true },
+    { id: 'o2', n: 'Group volume tier', d: '200+ cases of breast a month across the group: £1.20 off a case for every site', items: ['breast'], tier: 200, off: 1.2, progress: 164, on: true },
+    { id: 'o4', n: 'Volume rebate (shown openly)', d: '1.5% back on group spend, shared with every site pro rata by spend. £1,842.60 so far this year.', on: true },
+    { id: 'o3', n: 'New site launch pack', d: 'Opening stock for a new site at HQ prices, first delivery free', pack: { breast: 4, wings: 4, eightway: 3, fries: 8, perihot: 3, perimild: 2, lemonherb: 2, marinadexh: 2, box: 3, dippots: 2 }, on: true }
+  ],
+  joinCodes: [ { code: 'PEPES-7Q4K', uses: 'Multi-use, HQ approves each request', exp: 'Expires in 14 days', used: 2 } ],
+  deputy: 'Zara (area manager)',
+  recalls: [ { id: 'R-23', t: 'Withdrawal: Extra hot peri sauce 2.2L, batch EH-4471 (labelling error, mustard not listed)', sites: ['burypark', 'dunstable2'], when: 'Today 08:10', done: { burypark: true } } ],
+  rebate: { rate: 1.5, ytd: 1842.60, share: 'pro rata by spend' },
+  joinReqs: [ { n: 'Imran Ali', biz: 'Pepe’s Luton Airport (new)', phone: '07700 900456', when: 'Today 10:02', code: 'PEPES-7Q4K' } ],
+  messages: [
+    { from: 'Faisal · HQ', when: 'Mon', t: 'New lemon & herb marinade is locked for all sites from Friday. Please use up the old stock first.' },
+    { from: 'Faisal · HQ', when: 'Last week', t: 'Reminder: core temperature checks on every batch of wings, logged in the app. EHO visits are coming up across Luton.' }
+  ],
+  compliance: [
+    { n: 'Halal certificate (supplier)', t: 'Certificate', d: 'To confirm with Nasons', st: 'pending' },
+    { n: 'Allergen matrix: full Pepe’s menu', t: 'Allergens', d: 'Updated 2 Dec', st: 'ok' },
+    { n: 'Allergen sheets: all Nasons products', t: 'Allergens', d: 'Updated 9 Dec', st: 'ok' },
+    { n: 'Delivery temperature records', t: 'Temperatures', d: 'Every delivery, last 90 days', st: 'ok' },
+    { n: 'Product spec sheets (locked items)', t: 'Spec', d: '9 items', st: 'ok' },
+    { n: 'Food safety plan template', t: 'Template', d: 'Pepe’s version 3', st: 'ok' }
+  ]
+};
