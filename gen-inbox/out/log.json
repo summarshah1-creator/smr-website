@@ -1,0 +1,23 @@
+{
+ "pain-empty-chiller": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pain-empty-chiller.png",
+   "text": []
+  }
+ ],
+ "pain-shutters": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pain-shutters.png",
+   "text": []
+  }
+ ],
+ "pain-chewy": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "pain-chewy.png",
+   "text": []
+  }
+ ]
+}
