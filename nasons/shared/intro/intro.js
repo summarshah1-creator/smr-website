@@ -13,21 +13,20 @@
     d.id = 'nIntro'; d.setAttribute('aria-hidden', 'true');
     d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#F2EDE3;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;cursor:pointer';
     var box = 'width:min(86vw,620px);max-height:80vh;height:auto;object-fit:contain';
-    var mk = 'linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent)';
-    function masked(el) { el.style.cssText = box; el.style.webkitMaskImage = mk; el.style.maskImage = mk; el.style.webkitMaskComposite = 'source-in'; el.style.maskComposite = 'intersect'; return el; }
+    function masked(el) { el.style.cssText = box + ';transform:translateZ(0);backface-visibility:hidden'; return el; }   // no CSS mask: masks on video make iPhones stutter
     var done = false, started = false;
     function end() { if (done) return; done = true; d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 480); }
     function still(src, ms) {
       var i = masked(document.createElement('img')); i.alt = ''; i.src = src;
       d.innerHTML = ''; d.appendChild(i); setTimeout(end, ms);
     }
-    function fallback() { if (started || done) return; started = true; still(base + 'nasons-intro.webp?t=' + Date.now(), 4000); }
+    function fallback() { if (started || done) return; started = true; still(base + 'nasons-intro.webp?v=2&t=' + Date.now(), 4000); }
     d.addEventListener('click', end);
     (document.body || document.documentElement).appendChild(d);
     if (rm) { started = true; still(base + 'nasons-intro-end.webp', 1200); return; }
     var v = masked(document.createElement('video'));
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    v.autoplay = true; v.preload = 'auto'; v.src = base + 'nasons-intro.mp4';
+    v.autoplay = true; v.preload = 'auto'; v.src = base + 'nasons-intro.mp4?v=2';
     d.appendChild(v);
     v.addEventListener('playing', function () { started = true; });
     v.addEventListener('ended', function () { setTimeout(end, 350); });
