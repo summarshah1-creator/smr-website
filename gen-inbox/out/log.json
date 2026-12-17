@@ -194,5 +194,229 @@
    "file": "o-iftar.png",
    "text": []
   }
+ ],
+ "d-chicken-handi": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-handi.png",
+   "text": []
+  }
+ ],
+ "d-chicken-jalfrezi": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-jalfrezi.png",
+   "text": []
+  }
+ ],
+ "d-achari-chicken": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-achari-chicken.png",
+   "text": []
+  }
+ ],
+ "d-white-karahi": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-white-karahi.png",
+   "text": []
+  }
+ ],
+ "d-chicken-keema-matar": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-keema-matar.png",
+   "text": []
+  }
+ ],
+ "d-chicken-chapli-kebab": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-chapli-kebab.png",
+   "text": []
+  }
+ ],
+ "d-chicken-seekh-homemade": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-seekh-homemade.png",
+   "text": []
+  }
+ ],
+ "d-chicken-tikka-naan": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-tikka-naan.png",
+   "text": []
+  }
+ ],
+ "d-aloo-chicken": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-aloo-chicken.png",
+   "text": []
+  }
+ ],
+ "d-beef-aloo-gosht": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-beef-aloo-gosht.png",
+   "text": []
+  }
+ ],
+ "d-beef-keema-aloo": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-beef-keema-aloo.png",
+   "text": []
+  }
+ ],
+ "d-beef-pulao": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-beef-pulao.png",
+   "text": []
+  }
+ ],
+ "d-beef-shami-kebab": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-beef-shami-kebab.png",
+   "text": []
+  }
+ ],
+ "d-beef-haleem": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-beef-haleem.png",
+   "text": []
+  }
+ ],
+ "d-seekh-kebab-curry": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-seekh-kebab-curry.png",
+   "text": []
+  }
+ ],
+ "d-seekh-kebab-wrap": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-seekh-kebab-wrap.png",
+   "text": []
+  }
+ ],
+ "d-seekh-kebab-pulao": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-seekh-kebab-pulao.png",
+   "text": []
+  }
+ ],
+ "d-chicken-mandi": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-mandi.png",
+   "text": []
+  }
+ ],
+ "d-chicken-kabsa": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-kabsa.png",
+   "text": []
+  }
+ ],
+ "d-beef-kofta-kebab": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-beef-kofta-kebab.png",
+   "text": []
+  }
+ ],
+ "d-lahmacun": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-lahmacun.png",
+   "text": []
+  }
+ ],
+ "d-musakhan": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-musakhan.png",
+   "text": []
+  }
+ ],
+ "d-chicken-shawarma-bowl": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-shawarma-bowl.png",
+   "text": []
+  }
+ ],
+ "d-steak-sandwich": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-steak-sandwich.png",
+   "text": []
+  }
+ ],
+ "d-nugget-wraps": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-nugget-wraps.png",
+   "text": []
+  }
+ ],
+ "d-naan-pizza": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-naan-pizza.png",
+   "text": []
+  }
+ ],
+ "d-chicken-tikka-raita-plate": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-chicken-tikka-raita-plate.png",
+   "text": []
+  }
+ ],
+ "d-dates-yoghurt-bowl": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-dates-yoghurt-bowl.png",
+   "text": []
+  }
+ ],
+ "d-family-curry-night": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-family-curry-night.png",
+   "text": []
+  }
+ ],
+ "d-guest-platter-tandoori": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-guest-platter-tandoori.png",
+   "text": []
+  }
+ ],
+ "d-kids-party-box": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-kids-party-box.png",
+   "text": []
+  }
+ ],
+ "d-takeaway-night": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d-takeaway-night.png",
+   "text": []
+  }
  ]
 }
