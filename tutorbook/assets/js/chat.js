@@ -255,6 +255,7 @@
      The chat window
      ========================================================================= */
   const SVG = {
+    agent: (cls = '') => `<svg class="tbc-agent ${cls}" viewBox="0 0 48 48" aria-hidden="true"><circle class="hd" cx="24" cy="19" r="8"/><path class="bd" d="M9.5 41.5c1.2-8.6 7.4-13.5 14.5-13.5s13.3 4.9 14.5 13.5z"/><path class="hs" d="M14.2 20.5a9.8 9.8 0 0 1 19.6 0" fill="none" stroke-width="2.8" stroke-linecap="round"/><rect class="hc" x="11.6" y="17.4" width="5.4" height="8.4" rx="2.6"/><rect class="hc" x="31" y="17.4" width="5.4" height="8.4" rx="2.6"/><path class="hs" d="M14.4 25.4c.2 3.6 2.6 5.6 6.6 5.8" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle class="mc" cx="22" cy="31.2" r="2.1"/></svg>`,
     book: '<svg class="tbc-bk" viewBox="0 0 40 40" aria-hidden="true"><path class="pg" d="M20 11c-3.2-2.4-7.5-3.2-12-2.6v20.4c4.5-.6 8.8.2 12 2.6 3.2-2.4 7.5-3.2 12-2.6V8.4c-4.5-.6-8.8.2-12 2.6Z"/><path class="ln" d="M11 14c2.5-.2 4.6.3 6.4 1.3M11 18.2c2.5-.2 4.6.3 6.4 1.3M11 22.4c2.5-.2 4.6.3 6.4 1.3M22.6 15.3c1.8-1 3.9-1.5 6.4-1.3M22.6 19.5c1.8-1 3.9-1.5 6.4-1.3"/><path class="cv" d="M20 11c3.2-2.4 7.5-3.2 12-2.6v20.4c-4.5-.6-8.8.2-12 2.6Z"/><circle class="dt" cx="26" cy="20" r="2.2"/></svg>',
     dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
     mini: '<svg viewBox="0 0 24 24" aria-hidden="true" class="tbc-mini"><path d="M12 6.5C10 5 7.4 4.5 4.5 4.9v12.4c2.9-.4 5.5.1 7.5 1.6 2-1.5 4.6-2 7.5-1.6V4.9c-2.9-.4-5.5.1-7.5 1.6Z" fill="#fff"/><path d="M12 6.5v12.4" stroke="currentColor" stroke-width="1.4"/></svg>',
@@ -268,12 +269,13 @@
     if (W) return;
     W = document.createElement('div'); W.className = 'tbc'; W.id = 'tbc';
     const name = esc(CFG.assistantName || B.name);
-    W.innerHTML = `<div class="tbc-teaser" hidden role="status"><button type="button" class="tbc-tx" aria-label="Hide this message">${icon('close')}</button><button type="button" class="tbc-tt"><span class="tbc-tav">${SVG.mini}</span><span class="tbc-ttx"></span></button></div>
+    W.innerHTML = `<div class="tbc-teaser" hidden role="status"><button type="button" class="tbc-tx" aria-label="Hide this message">${icon('close')}</button><button type="button" class="tbc-tt"><span class="tbc-tav">${SVG.agent()}</span><span class="tbc-ttx"></span></button></div>
+      <div class="tbc-dim" aria-hidden="true"></div>
       <section class="tbc-panel notranslate-off" role="dialog" aria-modal="false" aria-label="Chat with ${name}" hidden>
-        <div class="tbc-flap" aria-hidden="true"><div class="tbc-flap-in">${SVG.book}<span>${name}</span></div></div>
+        <div class="tbc-flap" aria-hidden="true"><div class="tbc-flap-in"><span class="tbc-flap-av">${SVG.agent()}</span><span>${name}</span></div></div>
         <header class="tbc-cover">
           <button type="button" class="tbc-ib tbc-back" data-min aria-label="Minimise chat">${icon('down')}</button>
-          <span class="tbc-av"><img src="assets/img/icon.svg" alt=""><i></i></span>
+          <span class="tbc-av">${SVG.agent()}<i></i></span>
           <span class="tbc-who"><b>${name}</b><span class="tbc-st">${esc(CFG.status || 'Usually replies straight away')}</span></span>
           <button type="button" class="tbc-ib" data-menu aria-label="Chat options" aria-haspopup="menu" aria-expanded="false">${SVG.dots}</button>
           <button type="button" class="tbc-ib tbc-x" data-min aria-label="Minimise chat">${icon('close')}</button>
@@ -293,6 +295,8 @@
       </section>`;
     document.body.appendChild(W);
     L = W.querySelector('.tbc-log');
+    watchLog();
+    W.querySelector('.tbc-dim').addEventListener('click', () => collapse());
     wire();
     launcher();
   }
@@ -302,7 +306,7 @@
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'fab fab-chat'; b.id = 'tbcLaunch';
     b.setAttribute('aria-label', 'Chat with ' + (CFG.assistantName || B.name)); b.setAttribute('aria-controls', 'tbc'); b.setAttribute('aria-expanded', String(ST.open));
-    b.innerHTML = SVG.book + '<span class="tbc-badge" hidden></span>';
+    b.innerHTML = SVG.agent('lg') + '<i class="tbc-on" aria-hidden="true"></i><span class="tbc-badge" hidden></span>';
     b.addEventListener('click', () => (ST.open ? collapse() : open()));
     wrap.appendChild(b); badge();
   }
@@ -330,20 +334,26 @@
     $('.tbc-tx', tz).addEventListener('click', () => { teaser(false); ssSet('tb.chat.nudged', '1'); });
     $('.tbc-tt', tz).addEventListener('click', () => { teaser(false); open(); });
     // keep the composer above the phone keyboard
-    if (window.visualViewport) { const vv = window.visualViewport; const fit = () => { if (ST.open && phone()) { W.style.setProperty('--tbc-h', vv.height + 'px'); W.style.setProperty('--tbc-top', vv.offsetTop + 'px'); scrollEnd(); } }; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    if (window.visualViewport) { const vv = window.visualViewport; const fit = () => { if (ST.open && phone()) { sheet(); scrollEnd(); } }; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
     window.addEventListener('hashchange', () => { const app = /^#\/(portal|staff|admin|class|meet)/.test(location.hash); if (app && ST.open) collapse(true); nudge(); });
     window.addEventListener('storage', (e) => { if (!live && e.key === LSC && ST.chat) refresh(); if (!live && e.key === LSCFG) S.hello().then(() => {}); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') schedule(500); });
   }
   function showMenu(on) { const p = panel(); const m = $('.tbc-menu', p); const b = $('[data-menu]', p); if (on) { m.hidden = false; requestAnimationFrame(() => m.classList.add('on')); b.setAttribute('aria-expanded', 'true'); const f = $('button, a', m); f && f.focus(); } else { m.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!m.classList.contains('on')) m.hidden = true; }, 220); } }
 
+  function sheet() {
+    const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, top0 = vv ? vv.offsetTop : 0;
+    const kb = innerHeight - vh > 120;   // keyboard up: use the space above it
+    const h = Math.round(kb ? vh - 8 : Math.min(vh * 0.74, 620));
+    W.style.setProperty('--tbc-h', h + 'px'); W.style.setProperty('--tbc-top', Math.round(top0 + vh - h) + 'px');
+  }
   async function open(opts = {}) {
     mount(); teaser(false); ssSet('tb.chat.opened', '1');
     const p = panel(); if (ST.open && !opts.force) return;
     ST.open = true; ST.unread = 0; badge();
     W.classList.add('is-open'); p.hidden = false;
     const l = document.getElementById('tbcLaunch'); if (l) { l.setAttribute('aria-expanded', 'true'); l.classList.add('on'); }
-    if (phone()) { lockScroll(true); if (window.visualViewport) { W.style.setProperty('--tbc-h', visualViewport.height + 'px'); } }
+    if (phone()) { lockScroll(true); sheet(); }
     if (!L.childElementCount) draw(); else scrollEnd(true);
     requestAnimationFrame(() => { p.classList.remove('closing'); p.classList.add('opening'); requestAnimationFrame(() => p.classList.add('in')); });
     setTimeout(() => { p.classList.remove('opening'); if (!phone()) $('textarea', p).focus(); else $('[data-min]', p).focus({ preventScroll: true }); }, reduce() ? 10 : 720);
@@ -380,11 +390,31 @@
     const row = document.createElement('div');
     row.className = `tbc-msg ${who}${m.who === 'staff' ? ' staff' : ''}${instant ? '' : ' pop'}`; row.dataset.id = m.id; row.dataset.who = who; row.dataset.by = m.by || '';
     const tick = who === 'me' ? `<span class="tbc-tick ${m.seen ? 'seen' : m.pending ? '' : 'got'}" aria-label="${m.seen ? 'Seen' : m.pending ? 'Sending' : 'Delivered'}">${m.pending ? SVG.tick1 : SVG.tick2}</span>` : '';
-    row.innerHTML = `${who === 'them' && !grp ? `<span class="tbc-mav">${m.who === 'staff' ? esc((m.by || 'T')[0]) : SVG.mini}</span>` : '<span class="tbc-mav sp"></span>'}<div class="tbc-col">${m.who === 'staff' && !grp ? `<span class="tbc-by">${esc(m.by || 'TutorBook')} from the team</span>` : ''}<div class="tbc-b">${linkify(m.text)}<span class="tbc-meta"><time datetime="${esc(m.at)}">${fmtTime(m.at)}</time>${tick}</span></div></div>`;
+    row.innerHTML = `${who === 'them' && !grp ? `<span class="tbc-mav">${m.who === 'staff' ? esc((m.by || 'T')[0]) : SVG.agent()}</span>` : '<span class="tbc-mav sp"></span>'}<div class="tbc-col">${m.who === 'staff' && !grp ? `<span class="tbc-by">${esc(m.by || 'TutorBook')} from the team</span>` : ''}<div class="tbc-b">${linkify(m.text)}<span class="tbc-meta"><time datetime="${esc(m.at)}">${fmtTime(m.at)}</time>${tick}</span></div></div>`;
     if (who === 'me' && !grp && last) row.classList.add('first');
+    if (!instant && who === 'them' && !reduce()) inkWords(row.querySelector('.tbc-b'));
     L.appendChild(row);
     if (m.offer) offerCard(m.offer, instant);
   }
+  /* each word of a reply is "written" onto the line one after another */
+  function inkWords(el) {
+    const nodes = []; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('.tbc-meta') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    while (tw.nextNode()) nodes.push(tw.currentNode);
+    const total = nodes.reduce((a, n) => a + (n.nodeValue.match(/\S+/g) || []).length, 0); const step = Math.min(42, 1100 / Math.max(1, total)); let k = 0;
+    nodes.forEach((n) => { const f = document.createDocumentFragment(); n.nodeValue.split(/(\s+)/).forEach((w) => { if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(w)); return; } const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--d', Math.round(k++ * step) + 'ms'); s.textContent = w; f.appendChild(s); }); n.replaceWith(f); });
+    const meta = el.querySelector('.tbc-meta'); if (meta) meta.style.setProperty('--d', Math.round(k * step) + 'ms');
+  }
+  /* keep every block a whole number of ruled lines tall, so the writing always sits on the lines */
+  const RULE = 28;
+  const snapRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => es.forEach((e) => snap(e.target))) : null;
+  function snap(el) {
+    if (!el.isConnected || el.classList.contains('tbc-jump')) return;
+    el.style.marginBottom = '0px';
+    const cs = getComputedStyle(el); if (cs.position === 'absolute' || cs.display === 'none') return;
+    const h = el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0);
+    const r = Math.max(RULE, Math.ceil(h / RULE - 0.02) * RULE); el.style.marginBottom = Math.max(0, r - h) + 'px';
+  }
+  function watchLog() { if (!snapRO || !L) return; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { snapRO.observe(n); snap(n); } }))).observe(L, { childList: true }); }
   function offerCard(id, instant) {
     const o = (CFG.offers || []).find((x) => x.id === id && x.on !== false); if (!o) return;
     const d = document.createElement('div'); d.className = 'tbc-card' + (instant ? '' : ' pop');
@@ -399,7 +429,7 @@
   function typing(on, by) {
     const ex = L.querySelector('.tbc-typing');
     const st = $('.tbc-st', panel());
-    if (on && !ex) { const d = document.createElement('div'); d.className = 'tbc-msg them tbc-typing pop'; d.innerHTML = `<span class="tbc-mav">${by ? esc(by[0]) : SVG.mini}</span><div class="tbc-col"><div class="tbc-b"><i></i><i></i><i></i><span class="sr-only">typing</span></div></div>`; L.appendChild(d); scrollEnd(); st.textContent = 'typing…'; st.classList.add('typ'); }
+    if (on && !ex) { const d = document.createElement('div'); d.className = 'tbc-msg them tbc-typing pop'; d.innerHTML = `<span class="tbc-mav">${by ? esc(by[0]) : SVG.agent()}</span><div class="tbc-col"><div class="tbc-b"><i></i><i></i><i></i><span class="sr-only">typing</span></div></div>`; L.appendChild(d); scrollEnd(); st.textContent = 'typing…'; st.classList.add('typ'); }
     if (!on && ex) { ex.remove(); st.textContent = CFG.status || 'Usually replies straight away'; st.classList.remove('typ'); }
   }
   function scrollEnd(force) {
