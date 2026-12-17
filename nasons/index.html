@@ -53,15 +53,29 @@ a.c:hover img.pic{transform:rotate(-4deg) scale(1.04)}
 @media (max-width:520px){.lang span{display:none}.lang{padding:0 11px}}
 html[lang]:not([lang=en]) .h{overflow-wrap:anywhere;line-height:1.35}
 body{font-family:Arc,Scr,Nast,system-ui,sans-serif}html.nast body{font-family:Nast,Arc,system-ui,sans-serif;line-height:1.8}html.nast .h{line-height:1.7}
+.hero{position:relative;width:calc(100% + 36px);margin:-28px -18px 0;padding:30px 18px 110px;text-align:center;overflow:hidden;isolation:isolate}
+.hero .bg{position:absolute;inset:0;z-index:-1;background:url(shared/img/hero-counter-1000.webp) center 30%/cover}
+@media(min-width:760px){.hero .bg{background-image:url(shared/img/hero-counter.webp)}.hero{padding:44px 18px 130px}}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(242,237,227,.76) 0%,rgba(242,237,227,.86) 50%,rgba(242,237,227,.97) 80%,var(--paper) 92%)}
+.hero .logo{display:block;width:clamp(190px,26vw,290px);height:auto;margin:6px auto 0}
+.hero h1{margin-top:18px}
+.hero .lede{color:#3d3a33}
+.hero .lang{top:20px;transform:none;inset-inline-end:20px}
+.hero .lang:active{transform:scale(.95)}
+.hero+.wrap .cards{margin-top:-78px;position:relative}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <script src="shared/intro/intro.js"></script>
-<div class="wrap">
-  <div class="top"><img class="wm" src="shared/img/nasons-wordmark.svg" alt="Nasons" width="150" height="45"><button class="lang" type="button" onclick="window.NFDom&&NFDom.pop()" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg><span>Language</span></button></div>
+<header class="hero">
+  <div class="bg" aria-hidden="true"></div>
+  <button class="lang" type="button" onclick="window.NFDom&&NFDom.pop()" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg><span>Language</span></button>
+  <img class="logo" src="shared/img/logo-full.webp" alt="Nasons Farm Fresh, est. 1985" width="900" height="729">
   <h1 class="h">Fresh, cut <span>your way.</span></h1>
   <p class="lede">One platform for families and for the takeaways of Luton. Pick one to try. Prices are demo prices and no payments are taken.</p>
+</header>
+<div class="wrap">
   <div class="cards">
     <a class="c r" href="retail/">
       <span class="m">For families · app & website</span>
