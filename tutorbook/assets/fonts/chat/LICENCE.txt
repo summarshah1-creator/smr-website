@@ -1,0 +1,2 @@
+Noto Nastaliq Urdu, Noto Naskh Arabic and Noto Sans (Bengali, Devanagari, Gurmukhi, Gujarati) by Google.
+SIL Open Font License 1.1: https://openfontlicense.org

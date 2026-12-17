@@ -44,7 +44,7 @@ function chat_mine(): ?array {
 function chat_new(array $d): array {
     rate_limit('chatnew', 8, 3600, 'Please wait a little before starting another chat.');
     $c = put('chats', ['id' => uid('cht'), 'secret' => bin2hex(random_bytes(16)), 'status' => 'open', 'mode' => 'ai', 'at' => iso(), 'msgs' => [],
-        'page' => mb_substr(norm($d['page'] ?? ''), 0, 120), 'ref' => mb_substr(norm($d['ref'] ?? ''), 0, 200), 'lang' => mb_substr(norm($d['lang'] ?? ''), 0, 12),
+        'page' => mb_substr(norm($d['page'] ?? ''), 0, 120), 'ref' => mb_substr(norm($d['ref'] ?? ''), 0, 200), 'lang' => mb_substr(norm($d['lang'] ?? ''), 0, 12), 'langName' => mb_substr(norm($d['langName'] ?? ''), 0, 40), 'browser' => mb_substr(norm($d['browser'] ?? ''), 0, 20),
         'lead' => ['folder' => 'cold', 'score' => 0], 'ip' => hash('sha256', client_ip() . 'tb'), 'ua' => mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 160)]);
     chat_cookie($c['id'] . '.' . $c['secret']);
     return $c;
@@ -146,7 +146,8 @@ function chat_ai(array $c, array $cfg): ?array {
     }
     while ($msgs && $msgs[0]['role'] !== 'user') array_shift($msgs);
     if (!$msgs || end($msgs)['role'] !== 'user') return null;
-    $ctx = 'Page they are on: ' . ($c['page'] ?: '/') . '. Their browser language: ' . ($c['lang'] ?: 'unknown') . '. UK time now: ' . date('D j M Y, H:i') . '.';
+    $lg = ($c['lang'] ?? '') ?: 'en'; $ln = ($c['langName'] ?? '') ?: ($lg === 'en' ? 'English' : $lg);
+    $ctx = 'Page they are on: ' . ($c['page'] ?: '/') . '. Language picked in the chat: ' . $ln . ' (' . $lg . ')' . ($lg === 'en' ? '' : '. Write your reply and chips in ' . $ln . ' unless they write in a different language or script, then match how they write') . '. Browser language: ' . (($c['browser'] ?? '') ?: 'unknown') . '. UK time now: ' . date('D j M Y, H:i') . '.';
     if (!empty($c['name']) || !empty($c['email'])) $ctx .= ' They saved the chat as ' . ($c['name'] ?? '') . ' ' . ($c['email'] ?? '') . '.';
     $msgs[count($msgs) - 1]['content'] = "(Context, not from the visitor: $ctx)\n\n" . $msgs[count($msgs) - 1]['content'];
     $body = ['model' => $model, 'max_tokens' => 2000, 'system' => chat_system($cfg), 'messages' => $msgs,
@@ -198,6 +199,7 @@ try {
         $text = trim(mb_substr((string)($d['text'] ?? ''), 0, 1000)); if ($text === '') fail('Type a message first.');
         $c = chat_mine(); if (!$c || ($c['status'] ?? '') === 'ended') $c = chat_new($d);
         if (!empty($d['page'])) $c['page'] = mb_substr(norm($d['page']), 0, 120);
+        if (!empty($d['lang'])) { $c['lang'] = mb_substr(norm($d['lang']), 0, 12); $c['langName'] = mb_substr(norm($d['langName'] ?? ''), 0, 40); }
         $mine = chat_add($c, 'me', $text);
         $c = put('chats', $c);
         $human = ($c['mode'] ?? 'ai') === 'human' && !empty($c['humanAt']) && time() - strtotime($c['humanAt']) < 1800;

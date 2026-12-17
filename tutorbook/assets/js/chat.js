@@ -22,6 +22,21 @@
 
   let CFG = null, DEF = null, live = false, csrf = '', aiOn = false;
 
+  /* ----- languages: the chat speaks the site's languages. UI text comes from assets/chat/lang.json (written for meaning, not word for word);
+     replies come from the assistant in the chosen language. English is the source; anything missing falls back to English. ----- */
+  let LG = { langs: [['en', 'English', 'English', 'gb']], t: {}, rtl: [] }, CL = 'en', CLpicked = false;
+  const LSL = 'tb.chat.lang';
+  const siteLang = () => { const m = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([^;]+)/); return m ? decodeURIComponent(m[1]) : 'en'; };
+  const T = (s, v) => { let r = (CL !== 'en' && LG.t[CL] && LG.t[CL][s]) || s; if (v) Object.keys(v).forEach((k) => { r = r.split('{' + k + '}').join(v[k]); }); return r; };
+  const has = (s) => CL === 'en' || !!(LG.t[CL] && LG.t[CL][s]);
+  const langRow = (c) => LG.langs.find((x) => x[0] === c) || LG.langs[0];
+  const isRtl = (c) => (LG.rtl || []).includes(c);
+  async function loadLangs() {
+    try { const j = await (await fetch('assets/chat/lang.json', { cache: 'no-cache' })).json(); if (j && j.langs) LG = j; } catch (e) {}
+    const saved = lsGet(LSL, null); const ok = (c) => c && LG.langs.some((x) => x[0] === c);
+    if (ok(saved)) { CL = saved; CLpicked = true; } else { const sl = siteLang(); CL = ok(sl) ? sl : 'en'; }
+  }
+
   /* =========================================================================
      Back ends: the PHP API, or this browser (demo mode)
      ========================================================================= */
@@ -74,7 +89,7 @@
       return out(Local.mine());
     },
     async send(text) {
-      if (live) return post('send', { text, page: path(), lang: navigator.language, ref: document.referrer });
+      if (live) return post('send', { text, page: path(), lang: CL, langName: langRow(CL)[2], browser: navigator.language, ref: document.referrer });
       let c = Local.mine() || Local.create({ page: path() });
       const m = Local.add(c, 'me', text); c.page = path(); Local.put(c);
       const human = c.mode === 'human' && c.humanAt && Date.now() - new Date(c.humanAt) < 1800000;
@@ -267,31 +282,34 @@
 
   function mount() {
     if (W) return;
-    W = document.createElement('div'); W.className = 'tbc'; W.id = 'tbc';
+    W = document.createElement('div'); W.className = 'tbc notranslate'; W.id = 'tbc'; W.setAttribute('translate', 'no');
+    const lr = langRow(CL);
     const name = esc(CFG.assistantName || B.name);
-    W.innerHTML = `<div class="tbc-teaser" hidden role="status"><button type="button" class="tbc-tx" aria-label="Hide this message">${icon('close')}</button><button type="button" class="tbc-tt"><span class="tbc-tav">${SVG.agent()}</span><span class="tbc-ttx"></span></button></div>
+    W.innerHTML = `<div class="tbc-teaser" hidden role="status"><button type="button" class="tbc-tx" aria-label="${esc(T('Hide this message'))}">${icon('close')}</button><button type="button" class="tbc-tt"><span class="tbc-tav">${SVG.agent()}</span><span class="tbc-ttx"></span></button></div>
       <div class="tbc-dim" aria-hidden="true"></div>
-      <section class="tbc-panel notranslate-off" role="dialog" aria-modal="false" aria-label="Chat with ${name}" hidden>
+      <section class="tbc-panel" role="dialog" aria-modal="false" aria-label="Chat with ${name}" lang="${esc(CL)}" data-lang="${esc(CL)}" hidden>
         <div class="tbc-flap" aria-hidden="true"><div class="tbc-flap-in"><span class="tbc-flap-av">${SVG.agent()}</span><span>${name}</span></div></div>
         <header class="tbc-cover">
           <button type="button" class="tbc-ib tbc-back" data-min aria-label="Minimise chat">${icon('down')}</button>
           <span class="tbc-av">${SVG.agent()}<i></i></span>
-          <span class="tbc-who"><b>${name}</b><span class="tbc-st">${esc(CFG.status || 'Usually replies straight away')}</span></span>
-          <button type="button" class="tbc-ib" data-menu aria-label="Chat options" aria-haspopup="menu" aria-expanded="false">${SVG.dots}</button>
+          <span class="tbc-who"><b>${name}</b><span class="tbc-st">${esc(T(CFG.status || 'Usually replies straight away'))}</span></span>
+          <button type="button" class="tbc-ib tbc-lang" data-langs aria-label="${esc(T('Chat language'))}: ${esc(lr[1])}" aria-haspopup="menu" aria-expanded="false"><img src="assets/img/flags/${lr[3]}.svg" alt="" width="22" height="16"><span>${esc(CL === 'zh-CN' ? 'ZH' : CL.toUpperCase())}</span></button>
+          <button type="button" class="tbc-ib" data-menu aria-label="${esc(T('Chat options'))}" aria-haspopup="menu" aria-expanded="false">${SVG.dots}</button>
           <button type="button" class="tbc-ib tbc-x" data-min aria-label="Minimise chat">${icon('close')}</button>
         </header>
-        <div class="tbc-menu" role="menu" hidden>
-          <button type="button" role="menuitem" data-act="save">${icon('book')}<span>Save chat and carry on later</span></button>
-          <button type="button" role="menuitem" data-act="copy">${icon('mail')}<span>Email me a copy</span></button>
-          <button type="button" role="menuitem" data-act="human">${icon('user')}<span>Talk to the team</span></button>
-          <a role="menuitem" href="${waLink("Hi TutorBook, I've got a question about tuition.")}" target="_blank" rel="noopener">${icon('whatsapp')}<span>WhatsApp us instead</span></a>
-          <a role="menuitem" href="tel:${esc(B.contact.phoneIntl || B.contact.phone)}">${icon('phone')}<span>Call ${esc(B.contact.phone)}</span></a>
-          <button type="button" role="menuitem" data-act="end" class="tbc-danger">${icon('close')}<span>End chat</span></button>
+        <div class="tbc-menu tbc-langs" role="menu" aria-label="${esc(T('Chat language'))}" hidden>${LG.langs.map((l) => `<button type="button" role="menuitemradio" aria-checked="${l[0] === CL}" data-setlang="${esc(l[0])}" lang="${esc(l[0])}"><img src="assets/img/flags/${l[3]}.svg" alt="" width="22" height="16"><b>${esc(l[1])}</b>${l[0] === 'en' ? '' : `<span>${esc(l[2])}</span>`}</button>`).join('')}</div>
+        <div class="tbc-menu tbc-opts" role="menu" hidden>
+          <button type="button" role="menuitem" data-act="save">${icon('book')}<span>${esc(T('Save chat and carry on later'))}</span></button>
+          <button type="button" role="menuitem" data-act="copy">${icon('mail')}<span>${esc(T('Email me a copy'))}</span></button>
+          <button type="button" role="menuitem" data-act="human">${icon('user')}<span>${esc(T('Talk to the team'))}</span></button>
+          <a role="menuitem" href="${waLink("Hi TutorBook, I've got a question about tuition.")}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(T('WhatsApp us instead'))}</span></a>
+          <a role="menuitem" href="tel:${esc(B.contact.phoneIntl || B.contact.phone)}">${icon('phone')}<span>${esc(T('Call {phone}', { phone: B.contact.phone }))}</span></a>
+          <button type="button" role="menuitem" data-act="end" class="tbc-danger">${icon('close')}<span>${esc(T('End chat'))}</span></button>
         </div>
         <div class="tbc-page"><div class="tbc-log" role="log" aria-live="polite" aria-relevant="additions"></div><button type="button" class="tbc-jump" hidden aria-label="New messages, scroll down">${icon('down')}</button></div>
         <div class="tbc-chips" role="group" aria-label="Quick replies"></div>
-        <form class="tbc-comp" autocomplete="off"><label class="sr-only" for="tbcIn">Your message</label><textarea id="tbcIn" rows="1" maxlength="1000" placeholder="Type a message" enterkeyhint="send"></textarea><button type="submit" class="tbc-send" aria-label="Send" disabled>${icon('send')}</button></form>
-        <p class="tbc-foot">TutorBook's assistant, with the team on hand · <a href="#/privacy">Privacy</a></p>
+        <form class="tbc-comp" autocomplete="off"><label class="sr-only" for="tbcIn">${esc(T('Your message'))}</label><textarea id="tbcIn" rows="1" maxlength="1000" dir="auto" placeholder="${esc(T('Type a message'))}" enterkeyhint="send"></textarea><button type="submit" class="tbc-send" aria-label="${esc(T('Send'))}" disabled>${icon('send')}</button></form>
+        <p class="tbc-foot">${esc(T("TutorBook's assistant, with the team on hand"))} · <a href="#/privacy">${esc(T('Privacy'))}</a></p>
       </section>`;
     document.body.appendChild(W);
     L = W.querySelector('.tbc-log');
@@ -313,7 +331,7 @@
   function badge() { const el = document.querySelector('#tbcLaunch .tbc-badge'); if (!el) return; el.hidden = !ST.unread; el.textContent = ST.unread > 9 ? '9+' : ST.unread; const l = document.getElementById('tbcLaunch'); if (l) l.setAttribute('aria-label', ST.unread ? `Chat with ${CFG.assistantName || B.name}, ${ST.unread} new` : 'Chat with ' + (CFG.assistantName || B.name)); }
 
   function wire() {
-    const p = panel(), ta = $('textarea', p), send = $('.tbc-send', p), menu = $('.tbc-menu', p), mbtn = $('[data-menu]', p);
+    const p = panel(), ta = $('textarea', p), send = $('.tbc-send', p), menu = $('.tbc-opts', p), mbtn = $('[data-menu]', p), lmenu = $('.tbc-langs', p), lbtn = $('[data-langs]', p);
     const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; send.disabled = !ta.value.trim(); };
     ta.addEventListener('input', grow);
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !phone()) { e.preventDefault(); $('.tbc-comp', p).requestSubmit(); } });
@@ -323,11 +341,13 @@
       const ch = e.target.closest('.tbc-chip'); if (ch) chip(ch.dataset.v || ch.textContent);
       const of = e.target.closest('[data-offer]'); if (of && phone()) setTimeout(collapse, 60);
       const a = e.target.closest('[data-act]'); if (a) { showMenu(false); act(a.dataset.act); }
+      const sl = e.target.closest('[data-setlang]'); if (sl) { showMenu(false, lmenu, lbtn); setLang(sl.dataset.setlang, true); }
       if (e.target.closest('.tbc-jump')) scrollEnd(true);
     });
-    mbtn.addEventListener('click', () => showMenu(menu.hidden));
-    document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.tbc-menu, [data-menu]')) showMenu(false); });
-    p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!menu.hidden) { showMenu(false); mbtn.focus(); } else collapse(); } });
+    mbtn.addEventListener('click', () => { showMenu(false, lmenu, lbtn); showMenu(menu.hidden); });
+    lbtn.addEventListener('click', () => { showMenu(false); showMenu(lmenu.hidden, lmenu, lbtn); });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.tbc-menu, [data-menu], [data-langs]')) { if (!menu.hidden) showMenu(false); if (!lmenu.hidden) showMenu(false, lmenu, lbtn); } });
+    p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!menu.hidden) { showMenu(false); mbtn.focus(); } else if (!lmenu.hidden) { showMenu(false, lmenu, lbtn); lbtn.focus(); } else collapse(); } });
     $('.tbc-page', p).addEventListener('scroll', () => { const pg = $('.tbc-page', p); if (pg.scrollHeight - pg.scrollTop - pg.clientHeight < 40) $('.tbc-jump', p).hidden = true; }, { passive: true });
     // teaser
     const tz = $('.tbc-teaser', W);
@@ -339,8 +359,18 @@
     window.addEventListener('storage', (e) => { if (!live && e.key === LSC && ST.chat) refresh(); if (!live && e.key === LSCFG) S.hello().then(() => {}); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') schedule(500); });
   }
-  function showMenu(on) { const p = panel(); const m = $('.tbc-menu', p); const b = $('[data-menu]', p); if (on) { m.hidden = false; requestAnimationFrame(() => m.classList.add('on')); b.setAttribute('aria-expanded', 'true'); const f = $('button, a', m); f && f.focus(); } else { m.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!m.classList.contains('on')) m.hidden = true; }, 220); } }
+  function showMenu(on, m0, b0) { const p = panel(); if (!p) return; const m = m0 || $('.tbc-opts', p); const b = b0 || $('[data-menu]', p); if (on) { m.hidden = false; requestAnimationFrame(() => m.classList.add('on')); b.setAttribute('aria-expanded', 'true'); const f = $('[aria-checked=true], button, a', m); f && f.focus(); } else { m.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!m.classList.contains('on')) m.hidden = true; }, 220); } }
 
+  function setLang(c, picked) {
+    if (!LG.langs.some((x) => x[0] === c)) c = 'en';
+    if (picked) { CLpicked = true; lsSet(LSL, c); }
+    if (c === CL && W) return;
+    CL = c; if (!W) return;
+    const wasOpen = ST.open; const draft = W.querySelector('textarea') ? W.querySelector('textarea').value : '';
+    W.remove(); W = null; ST.open = false; mount(); draw();
+    if (wasOpen) { open({ force: true }); const ta = $('textarea', panel()); ta.value = draft; }
+    if (picked && wasOpen && ST.chat && ST.chat.msgs && ST.chat.msgs.length) { addBubble({ id: rid('s'), who: 'sys', text: T('Chat language') + ': ' + langRow(c)[1] }); scrollEnd(true); }
+  }
   function sheet() {
     const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, top0 = vv ? vv.offsetTop : 0;
     const kb = innerHeight - vh > 120;   // keyboard up: use the space above it
@@ -372,9 +402,9 @@
 
   /* ----- drawing messages ----- */
   function draw() {
-    L.innerHTML = `<div class="tbc-day"><span>Today</span></div>`;
+    L.innerHTML = `<div class="tbc-day"><span>${esc(T('Today'))}</span></div>`;
     const msgs = ST.chat ? ST.chat.msgs : [];
-    if (!msgs.length) { addBubble({ id: 'greet', who: 'bot', text: CFG.greeting || 'Hi, how can I help?', at: nowIso(), chips: CFG.quickReplies || [] }, true); }
+    if (!msgs.length) { addBubble({ id: 'greet', who: 'bot', text: T(CFG.greeting || 'Hi, how can I help?'), at: nowIso(), chips: CFG.quickReplies || [] }, true); }
     else msgs.forEach((m) => addBubble(m, true));
     chipsFrom(msgs.length ? msgs[msgs.length - 1] : { who: 'bot', chips: CFG.quickReplies || [] });
     if (ST.chat && ST.chat.status === 'ended') endedCard();
@@ -390,7 +420,7 @@
     const row = document.createElement('div');
     row.className = `tbc-msg ${who}${m.who === 'staff' ? ' staff' : ''}${instant ? '' : ' pop'}`; row.dataset.id = m.id; row.dataset.who = who; row.dataset.by = m.by || '';
     const tick = who === 'me' ? `<span class="tbc-tick ${m.seen ? 'seen' : m.pending ? '' : 'got'}" aria-label="${m.seen ? 'Seen' : m.pending ? 'Sending' : 'Delivered'}">${m.pending ? SVG.tick1 : SVG.tick2}</span>` : '';
-    row.innerHTML = `${who === 'them' && !grp ? `<span class="tbc-mav">${m.who === 'staff' ? esc((m.by || 'T')[0]) : SVG.agent()}</span>` : '<span class="tbc-mav sp"></span>'}<div class="tbc-col">${m.who === 'staff' && !grp ? `<span class="tbc-by">${esc(m.by || 'TutorBook')} from the team</span>` : ''}<div class="tbc-b">${linkify(m.text)}<span class="tbc-meta"><time datetime="${esc(m.at)}">${fmtTime(m.at)}</time>${tick}</span></div></div>`;
+    row.innerHTML = `${who === 'them' && !grp ? `<span class="tbc-mav">${m.who === 'staff' ? esc((m.by || 'T')[0]) : SVG.agent()}</span>` : '<span class="tbc-mav sp"></span>'}<div class="tbc-col">${m.who === 'staff' && !grp ? `<span class="tbc-by">${esc(T('{name} from the team', { name: m.by || 'TutorBook' }))}</span>` : ''}<div class="tbc-b" dir="auto">${linkify(m.text)}<span class="tbc-meta"><time datetime="${esc(m.at)}">${fmtTime(m.at)}</time>${tick}</span></div></div>`;
     if (who === 'me' && !grp && last) row.classList.add('first');
     if (!instant && who === 'them' && !reduce()) inkWords(row.querySelector('.tbc-b'));
     L.appendChild(row);
@@ -411,26 +441,27 @@
     if (!el.isConnected || el.classList.contains('tbc-jump')) return;
     el.style.marginBottom = '0px';
     const cs = getComputedStyle(el); if (cs.position === 'absolute' || cs.display === 'none') return;
-    const h = el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0);
-    const r = Math.max(RULE, Math.ceil(h / RULE - 0.02) * RULE); el.style.marginBottom = Math.max(0, r - h) + 'px';
+    const R = parseFloat(getComputedStyle(L).getPropertyValue('--R')) || RULE; // per-language line height
+    const h = el.offsetHeight + (parseFloat(cs.marginTop) || 0); // layout size, so the opening animation's scale can't throw it off
+    const r = Math.max(R, Math.ceil(h / R - 0.02) * R); el.style.marginBottom = Math.max(0, r - h) + 'px';
   }
   function watchLog() { if (!snapRO || !L) return; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { snapRO.observe(n); snap(n); } }))).observe(L, { childList: true }); }
   function offerCard(id, instant) {
     const o = (CFG.offers || []).find((x) => x.id === id && x.on !== false); if (!o) return;
     const d = document.createElement('div'); d.className = 'tbc-card' + (instant ? '' : ' pop');
-    d.innerHTML = `<span class="tbc-card-rib" aria-hidden="true"></span><b>${esc(o.title)}</b><p>${esc(o.pitch || '')}</p><a class="tbc-card-btn" href="${esc(o.link || '#/book')}" data-offer>${esc(o.button || 'Open')}${icon('chev')}</a>`;
+    d.innerHTML = `<span class="tbc-card-rib" aria-hidden="true"></span><b>${esc(T(o.title))}</b><p>${esc(T(o.pitch || ''))}</p><a class="tbc-card-btn" href="${esc(o.link || '#/book')}" data-offer>${esc(T(o.button || 'Open'))}${icon('chev')}</a>`;
     L.appendChild(d);
   }
   function chipsFrom(m) {
     const box = $('.tbc-chips', panel()); const list = m && m.who !== 'me' && ST.chat?.status !== 'ended' ? (m.chips || []) : [];
-    box.innerHTML = list.map((c, i) => `<button type="button" class="tbc-chip" style="--i:${i}" data-v="${esc(c)}">${esc(c)}</button>`).join('');
+    box.innerHTML = list.map((c, i) => `<button type="button" class="tbc-chip" style="--i:${i}" data-v="${esc(c)}">${esc(T(c))}</button>`).join('');
     box.classList.toggle('has', !!list.length);
   }
   function typing(on, by) {
     const ex = L.querySelector('.tbc-typing');
     const st = $('.tbc-st', panel());
-    if (on && !ex) { const d = document.createElement('div'); d.className = 'tbc-msg them tbc-typing pop'; d.innerHTML = `<span class="tbc-mav">${by ? esc(by[0]) : SVG.agent()}</span><div class="tbc-col"><div class="tbc-b"><i></i><i></i><i></i><span class="sr-only">typing</span></div></div>`; L.appendChild(d); scrollEnd(); st.textContent = 'typing…'; st.classList.add('typ'); }
-    if (!on && ex) { ex.remove(); st.textContent = CFG.status || 'Usually replies straight away'; st.classList.remove('typ'); }
+    if (on && !ex) { const d = document.createElement('div'); d.className = 'tbc-msg them tbc-typing pop'; d.innerHTML = `<span class="tbc-mav">${by ? esc(by[0]) : SVG.agent()}</span><div class="tbc-col"><div class="tbc-b"><i></i><i></i><i></i><span class="sr-only">${esc(T('typing…'))}</span></div></div>`; L.appendChild(d); scrollEnd(); st.textContent = T('typing…'); st.classList.add('typ'); }
+    if (!on && ex) { ex.remove(); st.textContent = T(CFG.status || 'Usually replies straight away'); st.classList.remove('typ'); }
   }
   function scrollEnd(force) {
     const pg = $('.tbc-page', panel()); if (!pg) return;
@@ -448,17 +479,17 @@
     if (v === 'WhatsApp us') { window.open(waLink("Hi TutorBook, I've got a question."), '_blank', 'noopener'); return; }
     if (o && o.button === v) { location.hash = o.link.replace(/^#/, ''); if (phone()) collapse(); return; }
     if (v === 'Pick a time myself') { go('/book'); if (phone()) collapse(); return; }
-    say(v);
+    say(T(v), v);
   }
   let Q = Promise.resolve();
-  function say(text) {
+  function say(text, en) {
     const box = $('.tbc-chips', panel()); box.innerHTML = ''; box.classList.remove('has');
     const temp = { id: 'tmp' + Date.now() + Math.random().toString(16).slice(2, 6), who: 'me', text, at: nowIso(), pending: true };
     addBubble(temp); scrollEnd(true);
-    Q = Q.then(() => process(text, temp)).catch(() => { ST.busy = false; });
+    Q = Q.then(() => process(text, temp, en)).catch(() => { ST.busy = false; });
     return Q;
   }
-  async function process(text, temp) {
+  async function process(text, temp, en) {
     ST.busy = true; const t0 = Date.now();
     let r;
     try { r = await S.send(text); }
@@ -467,9 +498,19 @@
     ST.chat = Object.assign(ST.chat || {}, r.chat, { msgs: ((ST.chat && ST.chat.msgs) || []).concat((r.chat.msgs || []).filter((m) => !(ST.chat && ST.chat.msgs || []).some((x) => x.id === m.id))) });
     if (r.human) { ST.busy = false; ST.since = last(); schedule(1500); return; }
     let replies = (r.chat.msgs || []).filter((m) => m.who === 'bot');
-    if (r.local) { const o = brain(ST.chat, text); const rr = await S.botLocal(o, r.chat.msgs.length ? r.chat.msgs[r.chat.msgs.length - 1].at : '').catch(() => null); replies = rr && rr.chat ? (rr.chat.msgs || []).filter((m) => m.who === 'bot') : [{ id: rid('m'), who: 'bot', text: o.reply, at: nowIso(), chips: o.chips, offer: o.offer }]; if (rr && rr.chat) mergeMsgs(rr.chat.msgs); }
+    if (r.local) { const o = local(text, en); const rr = await S.botLocal(o, r.chat.msgs.length ? r.chat.msgs[r.chat.msgs.length - 1].at : '').catch(() => null); replies = rr && rr.chat ? (rr.chat.msgs || []).filter((m) => m.who === 'bot') : [{ id: rid('m'), who: 'bot', text: o.reply, at: nowIso(), chips: o.chips, offer: o.offer }]; if (rr && rr.chat) mergeMsgs(rr.chat.msgs); }
     await play(replies, Date.now() - t0);
     ST.busy = false; ST.since = last(); schedule(4000);
+  }
+  /* Built-in replies (no AI key, or the monthly cap is reached). They're written in English; in another language
+     the fixed lines are swapped for their translations, and anything that can't be said properly becomes an honest hand-over. */
+  function local(text, en) {
+    const o = brain(ST.chat, en || text);
+    if (CL === 'en') return o;
+    if (has(o.reply)) o.reply = T(o.reply);
+    else { o.reply = T("Thanks. I'll pass this to the team so they can reply properly.") + '\n\n' + T("What's the best number or email for you?"); o.handoff = o.handoff || !/[A-Za-z]/.test(text); o.chips = ['Leave my number']; }
+    o.lead = Object.assign({}, o.lead, { language: langRow(CL)[2] });
+    return o;
   }
   /* Human pacing: "seen", a pause to read, then typing for about as long as a person would take */
   async function play(replies, spent) {
@@ -509,7 +550,7 @@
       typing(false); addBubble(m); if (m.who === 'staff') { seenAll(); if (!ST.open) { ST.unread++; badge(); teaser(true, `${m.by || 'TutorBook'}: ${m.text}`); } }
       chipsFrom(m);
     }
-    if (prevMode !== c.mode && c.mode === 'human') $('.tbc-st', panel()).textContent = 'The team is here';
+    if (prevMode !== c.mode && c.mode === 'human') $('.tbc-st', panel()).textContent = T('The team is here');
     ST.since = last(); scrollEnd();
   }
   async function refresh() { try { const r = await S.poll(ST.since, ST.open); if (r.chat) merge(r.chat); } catch (e) {} }
@@ -522,24 +563,25 @@
 
   /* ----- menu actions, saving, ending ----- */
   async function act(a) {
-    if (a === 'human') return say('Can I talk to someone from the team?');
+    if (a === 'human') return say(T('Can I talk to someone from the team?'), 'Can I talk to someone from the team?');
     if (a === 'save') return saveCard();
     if (a === 'copy') {
       if (!ST.chat || !ST.chat.saved) return saveCard('copy');
-      try { const r = await S.copy(); toast(r.ok ? 'Sent. Check your inbox.' : 'Copies are emailed on the live site.'); } catch (e) { toast(e.message, 'err'); }
+      try { const r = await S.copy(); toast(r.ok ? T('Sent. Check your inbox.') : 'Copies are emailed on the live site.'); } catch (e) { toast(e.message, 'err'); }
     }
     if (a === 'end') return endCard();
   }
   function saveCard(why) {
     const ex = L.querySelector('.tbc-form'); if (ex) ex.remove();
     const d = document.createElement('form'); d.className = 'tbc-form pop';
-    const wording = 'Yes, email me TutorBook news and offers now and then. I can unsubscribe at any time.';
-    d.innerHTML = `<b>${why === 'copy' ? 'Where should we send it?' : 'Carry on later'}</b><p>${why === 'copy' ? 'Pop your email in and we\'ll send a copy of this chat.' : 'Pop your email in and we\'ll send you a link back to this chat. No account needed.'}</p>
-      <label><span>First name <i>(optional)</i></span><input name="name" autocomplete="given-name" maxlength="60"></label>
-      <label><span>Email</span><input name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120"></label>
-      <label class="tbc-chk"><input type="checkbox" name="marketing"><span>${esc(wording)} <i>(optional)</i></span></label>
-      <div class="tbc-row"><button class="tbc-btn" type="submit">${why === 'copy' ? 'Send it' : 'Save my chat'}</button><button class="tbc-btn ghost" type="button" data-x>No thanks</button></div>
-      <small>We only use your email for this chat unless you tick the box. <a href="#/privacy">Privacy notice</a></small>`;
+    const wording = T('Yes, email me TutorBook news and offers now and then. I can unsubscribe at any time.');
+    const opt = `<i>(${esc(T('optional'))})</i>`;
+    d.innerHTML = `<b>${esc(why === 'copy' ? T('Where should we send it?') : T('Carry on later'))}</b><p>${esc(why === 'copy' ? T("Pop your email in and we'll send a copy of this chat.") : T("Pop your email in and we'll send you a link back to this chat. No account needed."))}</p>
+      <label><span>${esc(T('First name'))} ${opt}</span><input name="name" autocomplete="given-name" maxlength="60"></label>
+      <label><span>${esc(T('Email'))}</span><input name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" dir="ltr"></label>
+      <label class="tbc-chk"><input type="checkbox" name="marketing"><span>${esc(wording)} ${opt}</span></label>
+      <div class="tbc-row"><button class="tbc-btn" type="submit">${esc(why === 'copy' ? T('Send it') : T('Save my chat'))}</button><button class="tbc-btn ghost" type="button" data-x>${esc(T('No thanks'))}</button></div>
+      <small>${esc(T('We only use your email for this chat unless you tick the box.'))} <a href="#/privacy">${esc(T('Privacy notice'))}</a></small>`;
     L.appendChild(d); scrollEnd(true); setTimeout(() => $('input[name=name]', d).focus({ preventScroll: true }), 300);
     d.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { d.classList.add('out'); setTimeout(() => d.remove(), 250); ssSet('tb.chat.savenag', '1'); } });
     d.addEventListener('submit', async (e) => {
@@ -547,7 +589,7 @@
       try {
         const r = await S.save({ name: f.name, email: f.email, marketing: !!f.marketing, wording: f.marketing ? wording : '', page: path() });
         ST.chat = Object.assign(ST.chat || { msgs: [] }, { saved: true, name: f.name || (ST.chat && ST.chat.name) }); if (r.chat) { ST.chat.id = r.chat.id; mergeMsgs(r.chat.msgs); }
-        d.outerHTML = `<div class="tbc-sys pop"><span>${icon('check')} Saved. ${live ? 'We\'ve emailed you a link back to this chat.' : 'On the live site we\'d email a link back to this chat.'}</span></div>`;
+        d.outerHTML = `<div class="tbc-sys pop"><span>${icon('check')} ${esc(live ? T("Saved. We've emailed you a link back to this chat.") : 'Saved. On the live site we\'d email a link back to this chat.')}</span></div>`;
         if (why === 'copy' && live) S.copy().catch(() => {});
         scrollEnd(true);
       } catch (er) { btn.disabled = false; toast(er.message, 'err'); }
@@ -556,18 +598,18 @@
   function endCard() {
     const ex = L.querySelector('.tbc-form'); if (ex) ex.remove();
     const d = document.createElement('form'); d.className = 'tbc-form end pop';
-    d.innerHTML = `<b>End this chat?</b><p>You can start a new one any time.</p>${ST.chat && ST.chat.saved ? '<label class="tbc-chk"><input type="checkbox" name="copy" checked><span>Email me a copy</span></label>' : ''}<div class="tbc-row"><button class="tbc-btn danger" type="submit">End chat</button><button class="tbc-btn ghost" type="button" data-x>Keep chatting</button></div>`;
+    d.innerHTML = `<b>${esc(T('End this chat?'))}</b><p>${esc(T('You can start a new one any time.'))}</p>${ST.chat && ST.chat.saved ? `<label class="tbc-chk"><input type="checkbox" name="copy" checked><span>${esc(T('Email me a copy'))}</span></label>` : ''}<div class="tbc-row"><button class="tbc-btn danger" type="submit">${esc(T('End chat'))}</button><button class="tbc-btn ghost" type="button" data-x>${esc(T('Keep chatting'))}</button></div>`;
     L.appendChild(d); scrollEnd(true);
     d.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { d.classList.add('out'); setTimeout(() => d.remove(), 250); } });
     d.addEventListener('submit', async (e) => {
       e.preventDefault(); const f = formData(d);
-      try { const r = await S.end(!!f.copy); d.remove(); if (ST.chat) ST.chat.status = 'ended'; addBubble({ id: rid('s'), who: 'sys', text: r.emailed ? 'Chat ended. A copy is on its way to your inbox.' : 'Chat ended' }); endedCard(); chipsFrom(null); clearTimeout(ST.pollT); }
+      try { const r = await S.end(!!f.copy); d.remove(); if (ST.chat) ST.chat.status = 'ended'; addBubble({ id: rid('s'), who: 'sys', text: r.emailed ? T('Chat ended. A copy is on its way to your inbox.') : T('Chat ended') }); endedCard(); chipsFrom(null); clearTimeout(ST.pollT); }
       catch (er) { toast(er.message, 'err'); }
     });
   }
   function endedCard() {
     const d = document.createElement('div'); d.className = 'tbc-card ended pop';
-    d.innerHTML = `<b>Thanks for chatting</b><p>Need anything else? Start a new chat whenever you like.</p><button type="button" class="tbc-card-btn" data-new>Start a new chat${icon('chev')}</button>`;
+    d.innerHTML = `<b>${esc(T('Thanks for chatting'))}</b><p>${esc(T('Need anything else? Start a new chat whenever you like.'))}</p><button type="button" class="tbc-card-btn" data-new>${esc(T('Start a new chat'))}${icon('chev')}</button>`;
     L.appendChild(d); scrollEnd(true);
     $('[data-new]', d).addEventListener('click', () => { ST.chat = null; ST.since = ''; draw(); $('textarea', panel()).focus(); });
   }
@@ -583,15 +625,16 @@
     clearTimeout(nudgeT);
     const n = CFG.nudge || {}; if (!n.on || CFG.enabled === false) return;
     if (ssGet('tb.chat.nudged') || ssGet('tb.chat.opened') || (ST.chat && ST.chat.msgs.length)) return;
-    if (/^\/(portal|staff|admin|class|meet|login|signup)/.test(path())) return;
+    if (/^\/(portal|staff|admin|class|meet|login|signup|book|level-check|checkout|basket|consultation)/.test(path())) return;
     const p = path(); const key = p === '/' ? 'home' : p === '/prices' ? 'prices' : p === '/faq' ? 'faq' : 'other';
     let secs = +(n[key] || n.other || 75); if (phone()) secs += +(n.mobileExtra || 30);
-    nudgeT = setTimeout(() => { if (ST.open || ssGet('tb.chat.nudged')) return; ssSet('tb.chat.nudged', '1'); teaser(true, (n.pages || {})[p] || n.text || 'Any questions? Just ask here.'); setTimeout(() => teaser(false), 14000); }, secs * 1000);
+    nudgeT = setTimeout(() => { if (ST.open || ssGet('tb.chat.nudged')) return; ssSet('tb.chat.nudged', '1'); teaser(true, T((n.pages || {})[p] || n.text || 'Any questions? Just ask here.')); setTimeout(() => teaser(false), 14000); }, secs * 1000);
   }
 
   /* ----- start ----- */
   async function boot() {
     let chat = null;
+    await loadLangs();
     try { chat = await S.hello(); } catch (e) { return; }
     if (!CFG || CFG.enabled === false) return;
     mount(); ST.chat = chat ? Object.assign({ msgs: [] }, chat) : null; ST.since = last();
@@ -605,6 +648,11 @@
     } else if (location.hash === '#chat') { location.replace(location.pathname + location.search + '#/'); open(); }
     window.addEventListener('hashchange', () => { if (location.hash === '#chat') { history.back(); open(); } });
     nudge(); schedule();
+    // the site's own language picker: follow it unless the visitor chose a language inside the chat
+    let lastSite = siteLang();
+    const follow = () => { const sl = siteLang(); if (sl === lastSite) return; lastSite = sl; if (!CLpicked) setLang(LG.langs.some((x) => x[0] === sl) ? sl : 'en'); };
+    new MutationObserver(follow).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
+    document.addEventListener('click', () => setTimeout(follow, 400));
   }
   window.TBChat = { open: () => open(), close: () => collapse(), say: (t) => { open(); setTimeout(() => say(t), 500); }, brain: (t) => brain(null, t), get live() { return live; }, get ai() { return aiOn; } };
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-chat], a[href="#chat"]'); if (a) { e.preventDefault(); open(); if (a.dataset.chat) setTimeout(() => say(a.dataset.chat), 600); } });

@@ -30,7 +30,7 @@ body[data-area=app] .fab-chat, body[data-area=classroom] .fab-chat { display: no
 body[data-area=app] .tbc-teaser, body[data-area=classroom] .tbc-teaser { display: none; }
 
 /* ---------- the panel ---------- */
-.tbc-panel { --pap: #FFFDF8; --rule: rgba(106, 3, 180, .14); --margin: rgba(245, 33, 127, .42); --ink: #2A1A45; --R: 28px; --ml: 44px;
+.tbc-panel { --pap: #FFFDF8; --rule: rgba(106, 3, 180, .14); --margin: rgba(245, 33, 127, .42); --ink: #2A1A45; --R: 28px; --rl: 19px; --ml: 44px;
   position: fixed; z-index: 150; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); width: 384px; height: min(640px, calc(100vh - 120px)); height: min(640px, calc(100dvh - 120px));
   display: flex; flex-direction: column; background: var(--pap); color: var(--ink, #1D1328); border-radius: 10px 22px 22px 10px; overflow: hidden;
   box-shadow: -8px 0 0 -2px var(--plum), 0 24px 60px rgba(31, 10, 54, .28), 0 2px 6px rgba(31, 10, 54, .12);
@@ -81,7 +81,7 @@ body[data-area=app] .tbc-teaser, body[data-area=classroom] .tbc-teaser { display
 .tbc-page { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
   background:
     linear-gradient(90deg, transparent calc(var(--ml) - 4px), var(--margin) calc(var(--ml) - 4px), var(--margin) calc(var(--ml) - 2.5px), transparent calc(var(--ml) - 2.5px), transparent calc(var(--ml) - 1px), var(--margin) calc(var(--ml) - 1px), var(--margin) calc(var(--ml) + .5px), transparent calc(var(--ml) + .5px)),
-    repeating-linear-gradient(to bottom, transparent 0 19px, var(--rule) 19px 20px, transparent 20px var(--R)),
+    repeating-linear-gradient(to bottom, transparent 0 var(--rl), var(--rule) var(--rl) calc(var(--rl) + 1px), transparent calc(var(--rl) + 1px) var(--R)),
     var(--pap);
   background-attachment: local; }
 .tbc-page::before { content: ''; position: sticky; display: block; top: 0; height: 10px; margin-bottom: -10px; z-index: 2; background: linear-gradient(var(--pap), transparent); pointer-events: none; }
@@ -93,11 +93,13 @@ body[data-area=app] .tbc-teaser, body[data-area=classroom] .tbc-teaser { display
 /* lines of writing */
 .tbc-msg { position: relative; display: block; margin: 0; padding-left: calc(var(--ml) + 10px); }
 .tbc-msg[data-who=them] + .tbc-msg[data-who=me], .tbc-msg[data-who=me] + .tbc-msg[data-who=them], :is(.tbc-card, .tbc-form, .tbc-sys) + .tbc-msg { margin-top: var(--R); }
-.tbc-mav { position: absolute; left: 9px; top: -5px; width: 24px; height: 24px; border-radius: 7px; background: var(--purple); color: #fff; display: grid; place-items: center; font: 800 12px/1 var(--f-b); box-shadow: 0 1px 0 rgba(31, 10, 54, .15); }
-.tbc-mav .tbc-agent { width: 20px; height: 20px; color: #fff; }
+/* the helper sits in the margin on the first line of a reply: just the picture, centred between the edge and the red line, and between that line's rules */
+.tbc-mav { position: absolute; left: calc((var(--ml) - 4px - 24px) / 2); top: calc(var(--rl) - var(--R) / 2 - 12px); width: 24px; height: 24px; display: grid; place-items: center; background: none; color: var(--purple); font: 800 17px/1 var(--f-d, var(--f-b)); }
+.tbc-mav .tbc-agent { width: 24px; height: 24px; color: var(--purple); }
+:root[data-theme=dark] .tbc-mav, :root[data-theme=dark] .tbc-mav .tbc-agent { color: #D9B8FF; }
 .tbc-mav.sp { display: none; }
 .tbc-msg.me .tbc-mav { display: none; }
-.tbc-msg.staff .tbc-mav { background: var(--sun); color: var(--plum); }
+.tbc-msg.staff .tbc-mav { color: var(--rose); }
 .tbc-col { display: block; max-width: none; min-width: 0; }
 .tbc-by { display: block; height: var(--R); font: 700 12.5px/var(--R) var(--f-b); color: var(--purple); padding: 0; }
 .tbc-b { position: relative; display: block; padding: 0; background: none; box-shadow: none; border-radius: 0; color: var(--ink); font-size: 16px; line-height: var(--R); overflow-wrap: anywhere; word-break: normal; }
@@ -243,3 +245,32 @@ html.a11y-motion .tbc-panel.opening .tbc-flap { animation: none; }
 .tbca-offer { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin: 10px 0 0; }
 .tbca-offer legend { font-weight: 800; padding: 0 6px; }
 .tbca-save { position: sticky; bottom: 0; padding: 12px 0; background: var(--bg); z-index: 2; }
+
+/* ---------- languages: the chat has its own picker; scripts get fonts that read well, lines get taller where the script needs it ---------- */
+@font-face { font-family: TBCNast; src: url(../fonts/chat/noto-nastaliq-urdu-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: TBCNaskh; src: url(../fonts/chat/noto-naskh-arabic-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: TBCIndic; src: url(../fonts/chat/noto-sans-bengali-500.woff2) format('woff2'); font-display: swap; unicode-range: U+0980-09FF, U+200C-200D; }
+@font-face { font-family: TBCIndic; src: url(../fonts/chat/noto-sans-devanagari-500.woff2) format('woff2'); font-display: swap; unicode-range: U+0900-097F, U+A8E0-A8FF, U+200C-200D; }
+@font-face { font-family: TBCIndic; src: url(../fonts/chat/noto-sans-gurmukhi-500.woff2) format('woff2'); font-display: swap; unicode-range: U+0A00-0A7F, U+200C-200D; }
+@font-face { font-family: TBCIndic; src: url(../fonts/chat/noto-sans-gujarati-500.woff2) format('woff2'); font-display: swap; unicode-range: U+0A80-0AFF, U+200C-200D; }
+.tbc-panel { font-family: var(--f-b), TBCNaskh, TBCIndic, system-ui, sans-serif; }
+.tbc-panel :is(.tbc-b, textarea, .tbc-chip, .tbc-card, .tbc-form, .tbc-menu, .tbc-st, .tbc-foot) { font-family: var(--f-b), TBCNaskh, TBCIndic, system-ui, sans-serif; }
+.tbc-panel[data-lang=ur] { --R: 40px; --rl: 27px; }
+.tbc-panel[data-lang=ur] :is(.tbc-b, textarea, .tbc-chip, .tbc-card, .tbc-form, .tbc-menu, .tbc-st) { font-family: TBCNast, var(--f-b), serif; }
+.tbc-panel[data-lang=ur] .tbc-b { font-size: 17px; }
+.tbc-panel:is([data-lang=ar]) { --R: 34px; --rl: 23px; }
+.tbc-panel:is([data-lang=bn], [data-lang=hi], [data-lang=pa], [data-lang=gu]) { --R: 32px; --rl: 22px; }
+.tbc-panel[data-lang=zh-CN] { --R: 30px; --rl: 21px; }
+.tbc-b[dir=rtl] { text-align: right; }
+.tbc-msg.me .tbc-b[dir=rtl] { text-align: inherit; }
+.tbc-lang { width: auto; min-width: 44px; padding: 0 6px; border-radius: 22px; gap: 6px; grid-auto-flow: column; font: 700 12.5px/1 var(--f-b); letter-spacing: .02em; }
+.tbc-lang img { width: 22px; height: 16px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+.tbc-langs { right: 60px; min-width: 230px; max-height: min(420px, calc(100% - 80px)); overflow-y: auto; overscroll-behavior: contain; }
+.tbc-langs > button { justify-content: flex-start; }
+.tbc-langs img { width: 22px; height: 16px; border-radius: 3px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(31, 10, 54, .12); }
+.tbc-langs b { font-weight: 700; }
+.tbc-langs span { margin-left: auto; font: 500 12.5px var(--f-b); color: var(--muted, #6b6078); }
+.tbc-langs button[aria-checked=true] { background: var(--lilac); }
+.tbc-langs button[aria-checked=true]::after { content: '\2713'; color: var(--purple); font-weight: 800; margin-left: 6px; }
+.tbc-langs [lang=ur] b { font-family: TBCNast, serif; font-weight: 400; line-height: 2; }
+.tbc-langs [lang=ar] b { font-family: TBCNaskh, serif; }
