@@ -125,7 +125,7 @@
   function gBadge(cls = '', hero = false) {
     const g = gRating(); if (!g) return '';
     // Hero (Shah, 17 Dec): five real gold stars and the score, no review count.
-    if (hero) return `<a class="g-badge g-hero ${cls}" href="${B.contact.googleReviewUrl}" target="_blank" rel="noopener" aria-label="Rated ${g.rating.toFixed(1)} out of 5 on Google. Opens Google."><span class="g-g" aria-hidden="true">G</span><span class="g-stars" aria-hidden="true">${gStars(g.rating)}</span><b>${g.rating.toFixed(1)}</b><span class="g-n">on Google</span></a>`;
+    if (hero) return `<a class="g-badge g-hero ${cls}" href="${B.contact.googleReviewUrl}" target="_blank" rel="noopener" aria-label="Rated ${g.rating.toFixed(1)} out of 5 on Google. Opens Google."><span class="g-g" aria-hidden="true">G</span><span class="g-stars" aria-hidden="true">${gStars(g.rating)}</span><b>${g.rating.toFixed(1)}</b></a>`;
     return `<a class="g-badge ${cls}" href="${B.contact.googleReviewUrl}" target="_blank" rel="noopener" aria-label="Rated ${g.rating.toFixed(1)} out of 5 on Google from ${g.count} reviews. Opens Google."><span class="g-g" aria-hidden="true">G</span><span class="g-stars" aria-hidden="true">${gStars(g.rating)}</span><b>${g.rating.toFixed(1)}</b><span class="g-n">on Google${g.count ? ` · ${g.count} reviews` : ''}</span></a>`;
   }
   function tpBadge(cls = '') {
