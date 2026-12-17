@@ -1,0 +1,44 @@
+{
+ "tb-mock-marking": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "tb-mock-marking.png",
+   "text": []
+  }
+ ],
+ "tb-essay-marking": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "tb-essay-marking.png",
+   "text": []
+  }
+ ],
+ "tb-course-maths": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "tb-course-maths.png",
+   "text": []
+  }
+ ],
+ "tb-dl-pastpapers": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "tb-dl-pastpapers.png",
+   "text": []
+  }
+ ],
+ "tb-dl-chem-cards": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "tb-dl-chem-cards.png",
+   "text": []
+  }
+ ],
+ "tb-dl-ks2-sats": [
+  {
+   "model": "gemini-3.1-flash-image",
+   "file": "tb-dl-ks2-sats.png",
+   "text": []
+  }
+ ]
+}
