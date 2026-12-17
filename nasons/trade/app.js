@@ -1014,18 +1014,22 @@
     var nd = nextDelivery(), t = totals();
     var cat = NFT.products.filter(grpOk).map(function (p) { return p.id + ' | ' + p.n + ' | ' + p.d + ' | ' + money(priceOf(p)) + ' a case' + (p.special ? ' (special, was ' + money(p.p) + ')' : '') + ' | ' + money(priceOf(p) / p.w) + (p.u === 'kg' ? '/kg' : p.u === 'l' ? '/L' : ' each') + ' | VAT ' + p.vat + '%' + (p.short ? ' | SHORT this week, backups: ' + (NFT.backups[p.id] || []).join(', ') : ''); }).join('\n');
     var cart = Object.keys(S.cart).map(function (id) { return S.cart[id] + ' × ' + id; }).join(', ') || 'empty';
+    var stat = 'Goes well together: ' + Object.keys(NFT.goesWith).map(function (k) { return k + '→' + NFT.goesWith[k]; }).join(', ') + '.\n' +
+      'Kitchen guides: ' + NFT.cuts.map(function (x) { return x.n + ': store ' + x.store + ', cook ' + x.cook + ', ' + x.core; }).join('; ') + '.\n' +
+      'Allergens (stored data only; if a product is missing, say you will check): ' + Object.keys(NFT.allergens).map(function (k) { return k + ': ' + (NFT.allergens[k].join('/') || 'none of 14'); }).join('; ') + '.\nHalal certification wording: not confirmed yet, hand halal questions to Imran.\n' +
+      'Bundles: ' + NFT.bundles.map(function (b) { return b.n + ' = ' + Object.keys(b.items).map(function (k) { return b.items[k] + '×' + k; }).join(' '); }).join('; ') + '.\n' +
+      'No Sunday vans. Free delivery over £250 ex VAT, else £9.50.\n' +
+      'Catalogue (id | name | pack | Nasons trade price ex VAT | unit price | VAT | stock):\n' + cat;
     var c = 'Account: ' + A.name + ', ' + A.tier + ' tier, 30 days on account, credit limit ' + money(A.creditLimit) + ', on account ' + money(A.open) + ' not due, £0.00 overdue, credit left ' + money(A.creditLeft) + '. Rep Imran, WhatsApp 07481 770435.\n' +
       'Next delivery: ' + nd.day + ' ' + fmtDate(nd.date) + ', slot ' + A.slot + ', ' + A.van + ', driver ' + A.driver + '. Cut-off 8pm ' + DAYS[nd.cut.getDay()] + ' (' + leftTxt(nd.cut - new Date()) + ' left). No Sunday vans. Free delivery over £250 ex VAT, else £9.50.\n' +
       'Van now: ' + ctxFor().van.status + ', van temp ' + ctxFor().van.temp + '.\n' +
-      'Order for next delivery: ' + cart + ' (' + money(t.ex) + ' ex VAT, ' + (S.placed ? 'placed' : 'not placed yet') + '). Usual Friday order: ' + Object.keys(NFT.lastFriday).map(function (id) { return NFT.lastFriday[id] + ' × ' + id; }).join(', ') + '. Standing order every ' + DAYS[S.standing.day] + (S.standing.paused ? ' (paused)' : '') + '.\n' +
-      'Goes well together: ' + Object.keys(NFT.goesWith).map(function (k) { return k + '→' + NFT.goesWith[k]; }).join(', ') + '.\n' +
-      'Kitchen guides: ' + NFT.cuts.map(function (x) { return x.n + ': store ' + x.store + ', cook ' + x.cook + ', ' + x.core; }).join('; ') + '.\n' +
-      'Catalogue (id | name | pack | Nasons trade price ex VAT | unit price | VAT | stock):\n' + cat;
+      'Order for next delivery: ' + cart + ' (' + money(t.ex) + ' ex VAT, ' + (S.placed ? 'placed' : 'not placed yet') + '). Usual Friday order: ' + Object.keys(NFT.lastFriday).map(function (id) { return NFT.lastFriday[id] + ' × ' + id; }).join(', ') + '. Standing order every ' + DAYS[S.standing.day] + (S.standing.paused ? ' (paused)' : '') + '.';
     var pf = S.prefs || {}, m = MODE();
     var acct = m === 'single' ? 'Account type: single business.' : m === 'hq' ? 'Account type: FRANCHISE HQ (Pepe’s Piri Piri, ' + G.sites.length + ' sites). Help with approvals (' + G.approvals.filter(function (a) { return !a.done; }).length + ' waiting), brand spec, billing, deals, reports. Sites: ' + G.sites.map(function (x) { return x.n + ' ' + money(x.spendW) + ' this week' + (x.par === 'low' ? ' (below normal: ' + x.why + ')' : ''); }).join('; ') + '.'
       : 'Account type: FRANCHISE SITE (' + A.name + ', ' + (m === 'staff' ? 'kitchen staff: can build a basket and send it to the manager, cannot place orders' : 'manager') + '). Only items on the HQ approved list can be ordered, at HQ prices; off-list items: say it is not on their approved list and offer "Ask head office". Orders over ' + money(G.approvalOver) + ' need HQ approval ("Waiting for HQ"). Billing: ' + (A.billing === 'hq' ? 'billed to HQ' : 'site pays, 30 days') + '. Approved list: ' + Object.keys(G.spec).filter(function (k) { return G.spec[k].s !== 'off'; }).join(', ') + '.';
-    c = acct + '\nReply language: ' + (S.aiLang && S.aiLang !== 'auto' ? S.aiLang : 'same as the customer writes') + '.\nPreferences: fillets ' + (pf.fillet || 'as they come') + ', lamb trim ' + (pf.trim || 'standard') + (pf.note ? ', delivery note: ' + pf.note : '') + '.\nAllergens (stored data only; if a product is missing, say you will check): ' + Object.keys(NFT.allergens).map(function (k) { return k + ': ' + (NFT.allergens[k].join('/') || 'none of 14'); }).join('; ') + '.\nHalal certification wording: not confirmed yet, hand halal questions to Imran.\nOut of stock: ' + Object.keys(NFT.oos).map(function (k) { return k + ' (' + NFT.oos[k] + ')'; }).join(', ') + '.\nBundles: ' + NFT.bundles.map(function (b) { return b.n + ' = ' + Object.keys(b.items).map(function (k) { return b.items[k] + '×' + k; }).join(' '); }).join('; ') + '.\nDraft order predicted from history: ' + JSON.stringify(predictDraft().items) + '.\n' + c;
-    return c.slice(0, 24000);
+    c = acct + '\nReply language: ' + (S.aiLang && S.aiLang !== 'auto' ? S.aiLang : 'same as the customer writes') + '.\nPreferences: fillets ' + (pf.fillet || 'as they come') + ', lamb trim ' + (pf.trim || 'standard') + (pf.note ? ', delivery note: ' + pf.note : '') + '.\nOut of stock: ' + Object.keys(NFT.oos).map(function (k) { return k + ' (' + NFT.oos[k] + ')'; }).join(', ') + '.\nDraft order predicted from history: ' + JSON.stringify(predictDraft().items) + '.\n' + c;
+    // ctxStatic = the same for the whole chat (cached on the server); context = what changes (account, delivery, order)
+    return { ctxStatic: stat.slice(0, 21500), context: c.slice(0, 8000) };
   }
 
   var HIST = [];
@@ -1134,7 +1138,7 @@
   }
   function liveAsk(images) {
     AI.busy = true; var ty = typing();
-    var body = { mode: 'trade', messages: HIST.slice(-12), context: contextText() };
+    var cx = contextText(); var body = { mode: 'trade', messages: HIST.slice(-12), context: cx.context, ctxStatic: cx.ctxStatic };
     if (images) body.images = images;
     fetch('/nasons/api.php?a=chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })

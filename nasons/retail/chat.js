@@ -302,11 +302,13 @@
     const dishes = NF.RECIPES.map((r) => `${r.id}: ${r.en}, serves ${r.serves}: ${r.items.map((i) => i[0]).join(', ')}`).join('\n');
     const bask = S.basket.map((l) => `${l.qty} x ${l.id} (${A.describe(P(l.id), l.o)})`).join('; ') || 'empty';
     const ord = S.orders[0] ? `#${S.orders[0].n} ${S.orders[0].day} ${S.orders[0].slot}` : 'none';
-    return `Language chosen: ${S.lang}. Mode: ${S.mode}. Delivery £3.49, free over £35, min £20, LU1–LU5. Open 9am–7pm. Cut-off for changes 8pm the night before.\nCatalogue (id | name | demo price | category | tags | allergens):\n${cat}\nDishes:\n${dishes}\nBasket: ${bask}\nLast order: ${ord}`.slice(0, 23500);
+    // ctxStatic is the same for every message, so the server can cache it (prompt caching); context is the small changing part
+    return { ctxStatic: `Delivery £3.49, free over £35, min £20, LU1–LU5. Open 9am–7pm. Cut-off for changes 8pm the night before.\nCatalogue (id | name | demo price | category | tags | allergens):\n${cat}\nDishes:\n${dishes}`.slice(0, 21500),
+      context: `Language chosen: ${S.lang}. Mode: ${S.mode}.\nBasket: ${bask}\nLast order: ${ord}`.slice(0, 2000) };
   }
   async function askLive(text, images) {
     const hist = msgs().filter((m) => m.t).slice(-12).map((m) => ({ role: m.from === 'me' ? 'user' : 'assistant', text: m.t }));
-    const r = await fetch(API + '?a=chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'retail', messages: hist, context: context(), images: images || undefined }) });
+    const r = await fetch(API + '?a=chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ mode: 'retail', messages: hist, images: images || undefined }, context())) });
     if (!r.ok) return null;
     const j = await r.json(); if (!j.text) return null;
     return parseLive(j.text);

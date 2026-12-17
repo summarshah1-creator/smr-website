@@ -20,13 +20,27 @@ function ai_cap(): float { return (float) (ai_kv('cap', '5') ?: 5); }
 function ai_spent(): float { return (float) ai_kv('spent-' . date('Y-m'), '0'); }
 function ai_public(): array { $k = ai_key(); return ['on' => $k !== '', 'hint' => $k !== '' ? substr($k, 0, 10) . '…' . substr($k, -4) : '', 'cap' => ai_cap(), 'spent' => round(ai_spent(), 3)]; }
 
-/* One Messages API call. $content = list of content blocks. Returns the text answer. */
-function ai_call(array $content, int $maxOut = 900, string $system = ''): string {
+/* One Messages API call. $content = list of content blocks. Returns the text answer.
+   $system: a plain string (as before), or (optional, opt-in) a list of parts ['text' => '…', 'cache' => true] sent as system blocks;
+   a part with 'cache' gets cache_control ephemeral (prompt caching: the prefix up to it is re-read at 0.1× the input price within
+   ~5 minutes; first write costs 1.25×). Prefixes shorter than the model's minimum are simply not cached. Callers passing a string
+   are unchanged. */
+function ai_call(array $content, int $maxOut = 900, $system = ''): string {
     $key = ai_key();
     if ($key === '') throw new RuntimeException('The AI isn\'t set up yet: add your Anthropic API key in Proofs ⚙.');
     if (ai_spent() >= ai_cap()) throw new RuntimeException('This month\'s AI spending limit ($' . ai_cap() . ') is used up.');
     $body = ['model' => AI_MODEL, 'max_tokens' => $maxOut, 'messages' => [['role' => 'user', 'content' => $content]]];
-    if ($system !== '') $body['system'] = $system;
+    if (is_array($system)) {
+        $blocks = [];
+        foreach ($system as $part) {
+            $t = is_array($part) ? (string) ($part['text'] ?? '') : (string) $part;
+            if ($t === '') continue;
+            $b = ['type' => 'text', 'text' => $t];
+            if (is_array($part) && !empty($part['cache'])) $b['cache_control'] = ['type' => 'ephemeral'];
+            $blocks[] = $b;
+        }
+        if ($blocks) $body['system'] = $blocks;
+    } elseif ((string) $system !== '') $body['system'] = (string) $system;
     $c = curl_init('https://api.anthropic.com/v1/messages');
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body),
         CURLOPT_HTTPHEADER => ['x-api-key: ' . $key, 'anthropic-version: 2023-06-01', 'content-type: application/json']]);
@@ -40,7 +54,9 @@ function ai_call(array $content, int $maxOut = 900, string $system = ''): string
         throw new RuntimeException('AI: ' . $m);
     }
     $u = $j['usage'] ?? [];
-    $cost = ((int) ($u['input_tokens'] ?? 0) * AI_PRICE_IN + (int) ($u['output_tokens'] ?? 0) * AI_PRICE_OUT) / 1e6;
+    // cache writes cost 1.25× and cache reads 0.1× the normal input price (both are reported apart from input_tokens)
+    $cost = ((int) ($u['input_tokens'] ?? 0) * AI_PRICE_IN + (int) ($u['cache_creation_input_tokens'] ?? 0) * AI_PRICE_IN * 1.25
+        + (int) ($u['cache_read_input_tokens'] ?? 0) * AI_PRICE_IN * 0.1 + (int) ($u['output_tokens'] ?? 0) * AI_PRICE_OUT) / 1e6;
     ai_kv_set('spent-' . date('Y-m'), (string) (ai_spent() + $cost));
     $t = '';
     foreach ($j['content'] ?? [] as $b) if (($b['type'] ?? '') === 'text') $t .= $b['text'];
