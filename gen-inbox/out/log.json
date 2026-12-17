@@ -1,0 +1,73 @@
+{
+ "na-chai": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "na-chai.png",
+   "text": []
+  }
+ ],
+ "na-sauces": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "na-sauces.png",
+   "text": []
+  }
+ ],
+ "na-biscuits": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "na-biscuits.png",
+   "text": []
+  }
+ ],
+ "na-plate": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "na-plate.png",
+   "text": []
+  }
+ ],
+ "na-samosa": [
+  {
+   "model": "gemini-3-pro-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image",
+   "error": 429,
+   "msg": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n"
+  },
+  {
+   "model": "gemini-3-pro-image-preview",
+   "file": "na-samosa.png",
+   "text": []
+  }
+ ],
+ "na-naan": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "na-naan.png",
+   "text": []
+  }
+ ],
+ "na-falooda": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "na-falooda.png",
+   "text": []
+  }
+ ],
+ "na-biryani": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "na-biryani.png",
+   "text": []
+  }
+ ]
+}
