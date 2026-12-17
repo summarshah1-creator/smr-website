@@ -50,6 +50,8 @@
       lines: [{ id: 'whole-chicken', qty: 2, o: { size: '1.3', cut: 'curry', skin: 'off', piece: 'small', split: 1 } }, { id: 'breast', qty: 1, o: { w: 1 } }, { id: 'naan', qty: 2, o: {} }] }] });
   let S;
   try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF(); }
+  /* switched-off products (NF.OFF, e.g. fresh lamb) never stay in a basket; old orders keep them for the record */
+  try { S.basket = (S.basket || []).filter((l) => !(NF.isOff && NF.isOff(l.id)) && NF.PRODUCTS.some((p) => p.id === l.id)); S.orders = (S.orders || []).filter((o) => o && Array.isArray(o.lines)); } catch (e) {}
   // never change the basket silently: anything we can't sell any more is listed in S.gone and shown in the basket
   if (Array.isArray(S.basket)) {
     const keep = [];
@@ -132,7 +134,7 @@
 
   /* ---------- money & products ---------- */
   const money = (x) => '£' + (Math.round(x * 100) / 100).toFixed(2);
-  const P = (id) => NF.PRODUCTS.find((p) => p.id === id);
+  const P = (id) => NF.PRODUCTS.find((p) => p.id === id) || (NF.PRODUCTS_OFF || []).find((p) => p.id === id);   // off products still name old orders
   const kgTxt = (w) => (w < 1 ? (w * 1000) + 'g' : (+w.toFixed(2)) + 'kg');
   function defOpts(p) {
     const o = {};
@@ -572,7 +574,9 @@
   };
 
   VIEWS.p = (pg, R) => {
-    const p = P(R.arg);
+    const p0 = P(R.arg);
+    if (p0 && NF.isOff && NF.isOff(p0.id)) { pg.dataset.title = N(p0); pg.append(h('div', { class: 'phead narrow' }, h('h1', { class: 'h h1' }, N(p0)), h('p', { class: 'lede' }, E('x.offNow', 'Not available right now. Have a look at what we do have.')), h('a', { class: 'btn', href: '#/shop', style: 'margin-top:16px' }, T('b.shop')), h('a', { class: 'btn sec2', href: '#/', style: 'margin-top:8px' }, E('x.home', 'Home')))); return; }
+    const p = p0;
     if (!p) { pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('p.notfound')), h('a', { class: 'btn', href: '#/shop', style: 'margin-top:16px' }, T('b.shop')))); return; }
     pg.dataset.title = N(p);
     const editKey = R.q.get('edit');
@@ -930,7 +934,7 @@
       h('div', { class: 'grid2', style: 'margin-top:8px' }, h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => receipt(o) }, E('x.receipt', 'Receipt')), h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => problem(o) }, E('x.problem', 'Report a problem')))));
     if (stage < 2) setTimeout(() => { if (location.hash === '#/order/' + o.n) rerender(); }, stage === 0 ? (6 - age) * 1000 + 50 : (16 - age) * 1000 + 50);
   };
-  function again(o) { o.lines.forEach((l) => addLine(l.id, l.qty, l.o, { quiet: true })); toast(T('os.again')); go('#/basket'); }
+  function again(o) { const ok = o.lines.filter((l) => !(NF.isOff && NF.isOff(l.id)) && NF.PRODUCTS.some((p) => p.id === l.id)); ok.forEach((l) => addLine(l.id, l.qty, l.o, { quiet: true })); toast(T('os.again') + (ok.length < o.lines.length ? ' · ' + E('x.someOff', 'Some items aren’t available right now') : '')); go('#/basket'); }
   VIEWS.orders = (pg) => {
     pg.dataset.title = T('os.title');
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('os.title')), h('p', { class: 'lede' }, T('os.lede'))));
