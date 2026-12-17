@@ -26,8 +26,22 @@
   };
   function url(id, w, fp) { return 'https://images.unsplash.com/photo-' + id + '?w=' + (w || 800) + '&q=80&auto=format&fit=crop' + (fp ? '&crop=focalpoint&fp-x=' + fp[0] + '&fp-y=' + fp[1] : '&crop=entropy'); }
   function srcset(id, fp) { return [600, 1200, 1800].map(function (w) { return url(id, w, fp) + ' ' + w + 'w'; }).join(', '); }
+  /* Offer banners made for Nasons (owner approved, 17 Dec 2026): local files, each one different */
+  var BASE = (document.currentScript && document.currentScript.src || '').replace(/photos\.js.*$/, '');
+  var LOCAL = { 'offer-wings': ['wings', 'Peri peri chicken wings in a butcher\u2019s tray'], 'offer-multibuy': ['marinated', 'Three tubs of marinated chicken'],
+    'offer-bundle': ['family', 'Two whole chickens, mince, naan and a drink'], 'offer-jummah': ['jummah', 'Chicken, sella rice and biryani spices'],
+    'offer-ramadan': ['iftar', 'Iftar tray with seekh kebabs, wings, dates and naan'] };
+  function local(key, o) {
+    var L = LOCAL[key]; var f = document.createElement('figure'); f.className = 'nfph' + (o.cls ? ' ' + o.cls : ''); f.style.backgroundColor = '#F2EDE3';
+    var i = document.createElement('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = o.alt != null ? o.alt : L[1];
+    i.src = BASE + 'img/offers/' + L[0] + '.webp'; i.srcset = BASE + 'img/offers/' + L[0] + '-800.webp 800w, ' + BASE + 'img/offers/' + L[0] + '.webp 1600w';
+    i.sizes = o.sizes || '(min-width: 960px) 600px, 100vw'; i.style.objectPosition = '72% 50%';
+    i.onload = function () { f.classList.add('ld'); }; i.onerror = function () { i.remove(); };
+    f.appendChild(i); return f;
+  }
   function img(key, o) {
     o = o || {};
+    if (LOCAL[key]) return local(key, o);
     if (window.NFArt && NFArt.has(key) && !(o && o.photo)) return NFArt.fig(key, o.cls);   // drawn graphic: photos only where they add something (owner 17 Dec)
     var p = P[key]; var f = document.createElement('figure'); f.className = 'nfph' + (o.cls ? ' ' + o.cls : ''); f.style.backgroundColor = p ? p.c : '#d9d1c1';
     if (!p) return f;

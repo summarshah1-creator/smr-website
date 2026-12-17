@@ -342,6 +342,11 @@ NF.OFFERS = [
     t: 'Ramadan special: iftar packs from £29.99', s: 'Pre-order and collect before iftar.', terms: 'During Ramadan only. Iftar packs for 6 or 10. Example offer.' }
 ];
 
+/* Product photos made for the shop (owner approved, 17 Dec 2026): one matching look, product alone on white,
+   800×600, files retail/img/p-<id>.webp (see-through versions in retail/img/cut/<id>.png). */
+NF.PHOTOS = ['whole-chicken', 'thigh', 'drums', 'chicken-mince', 'lamb-chops', 'lamb-leg', 'lamb-boti', 'mutton', 'lamb-mince', 'paya', 'beef-mince', 'beef-boti', 'beef-shin', 'ribeye', 'tandoori-legs', 'biryani-masala', 'karahi-masala', 'nihari-masala', 'onions', 'ginger', 'yoghurt', 'naan', 'dates'];
+NF.PRODUCTS.forEach(function (p) { if (NF.PHOTOS.indexOf(p.id) > -1) { p.img = 'p-' + p.id; delete p.noPhoto; } });
+
 /* Products switched OFF for now (owner, 17 Dec 2026: no fresh lamb yet; frozen lamb seekh kebabs stay on).
    They stay listed here so they can come back: take an id out of NF.OFF and it's on sale again everywhere.
    Off products are removed from the shop, search, bundles, offers, the old recipe list and the chat/AI catalogue. */
