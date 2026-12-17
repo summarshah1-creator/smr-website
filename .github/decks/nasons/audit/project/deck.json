@@ -1,0 +1,77 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T14:31:02Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Nasons Farm Fresh – Online presence audit",
+ "order": [
+  "cover",
+  "summary",
+  "div-a",
+  "search",
+  "names",
+  "ai",
+  "div-b",
+  "first",
+  "blank",
+  "shop",
+  "fake",
+  "checkout",
+  "policies",
+  "contact",
+  "div-c",
+  "social",
+  "facebook",
+  "div-d",
+  "vs",
+  "everywhere",
+  "next",
+  "close"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s0": {
+   "description": "Cover and summary",
+   "start": "cover"
+  },
+  "s1": {
+   "description": "01 · Found online",
+   "start": "div-a"
+  },
+  "s2": {
+   "description": "02 · The website",
+   "start": "div-b"
+  },
+  "s3": {
+   "description": "03 · Social media",
+   "start": "div-c"
+  },
+  "s4": {
+   "description": "04 · How we fix it",
+   "start": "div-d"
+  }
+ },
+ "faces": {
+  "big-shoulders": {
+   "family": "Big Shoulders",
+   "href": "https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&display=swap"
+  },
+  "archivo": {
+   "family": "Archivo",
+   "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap"
+  },
+  "dm-mono": {
+   "family": "DM Mono",
+   "href": "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"
+  }
+ },
+ "designSystems": []
+}

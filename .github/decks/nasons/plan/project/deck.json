@@ -1,0 +1,134 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T12:54:55Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Nasons Farm Fresh – 2027 relaunch marketing plan",
+ "order": [
+  "cover",
+  "inside",
+  "div-s1",
+  "vision",
+  "goal",
+  "market",
+  "today",
+  "trade-reality",
+  "ramadan",
+  "div-s2",
+  "strategy",
+  "timeline",
+  "launch",
+  "partners",
+  "media",
+  "stunts",
+  "div-s3",
+  "logo",
+  "logo-options",
+  "logo-ideas",
+  "creative",
+  "div-s4",
+  "ongoing",
+  "social",
+  "posting",
+  "automated",
+  "content",
+  "testimonials",
+  "casestudies",
+  "paid",
+  "div-s5",
+  "google",
+  "found",
+  "reviews-why",
+  "reviews-market",
+  "reviews-plan",
+  "ai",
+  "div-s6",
+  "trade-engine",
+  "price",
+  "painposts",
+  "kitchencheck",
+  "promise",
+  "franchise",
+  "div-s7",
+  "platform-live",
+  "future-retail",
+  "future-trade",
+  "languages",
+  "livechat",
+  "signpay",
+  "oneofakind",
+  "benefits",
+  "div-s8",
+  "future-emergency",
+  "div-s9",
+  "measure",
+  "next",
+  "together"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s0": {
+   "description": "Cover and what’s inside",
+   "start": "cover"
+  },
+  "s1": {
+   "description": "01 · Why now",
+   "start": "div-s1"
+  },
+  "s2": {
+   "description": "02 · The launch",
+   "start": "div-s2"
+  },
+  "s3": {
+   "description": "03 · The new brand",
+   "start": "div-s3"
+  },
+  "s4": {
+   "description": "04 · Always-on marketing",
+   "start": "div-s4"
+  },
+  "s5": {
+   "description": "05 · Found on Google & AI",
+   "start": "div-s5"
+  },
+  "s6": {
+   "description": "06 · Winning kitchens",
+   "start": "div-s6"
+  },
+  "s7": {
+   "description": "07 · The Nasons app",
+   "start": "div-s7"
+  },
+  "s8": {
+   "description": "08 · A future idea",
+   "start": "div-s8"
+  },
+  "s9": {
+   "description": "09 · Measure & next steps",
+   "start": "div-s9"
+  }
+ },
+ "faces": {
+  "big-shoulders": {
+   "family": "Big Shoulders",
+   "href": "https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&display=swap"
+  },
+  "archivo": {
+   "family": "Archivo",
+   "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap"
+  },
+  "dm-mono": {
+   "family": "DM Mono",
+   "href": "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"
+  }
+ },
+ "designSystems": []
+}
