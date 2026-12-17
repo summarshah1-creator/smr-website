@@ -9,8 +9,8 @@ button{cursor:pointer;background:none;border:0}
 a{color:inherit}
 :focus-visible{outline:3px solid #E9A23B;outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:10px 14px;border-radius:10px;z-index:99}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;background:#fff;padding:10px 14px;border-radius:10px;z-index:99;transform:translateY(-200%);opacity:0;pointer-events:none}
+.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .row{display:flex;align-items:center}
 .mut{color:var(--mut)}
 .g2{color:var(--g2)}
@@ -787,3 +787,6 @@ html.nast .btn,html.nast .chip,html.nast .addb{line-height:1.8}
 .kgalt{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:#fff}
 .kgalt ul{margin:6px 0 0;padding-inline-start:18px;font-size:14px;line-height:1.55;display:grid;gap:4px}
 html:not([lang=en]) .kgsteps .kgn::before{content:""}
+/* RTL + non-Latin polish: no letter-spaced mono on Arabic/Indic script, English product names keep their own order */
+html:not([lang=en]):not([lang=pl]):not([lang=ro]):not([lang=tr]):not([lang=it]):not([lang=lt]):not([lang=pt]):not([lang=fr]):not([lang=es]):not([lang=sq]):not([lang=ku]):not([lang=so]) .m{font-family:Arc,Scr,Nast,system-ui,sans-serif;letter-spacing:0;text-transform:none;font-size:max(12px,1em)}
+[dir=rtl] .pn,[dir=rtl] .pinfo,[dir=rtl] .kgprod span,[dir=rtl] .tbl-i .nm b,[dir=rtl] .bundle b,[dir=rtl] .deal .dt,[dir=rtl] .inp,[dir=rtl] input{unicode-bidi:plaintext}

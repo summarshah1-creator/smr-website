@@ -3,7 +3,7 @@ Checks
  1. retail: every T()/E() key used in retail/*.js (dynamic ones expanded from the data) is in retail/i18n/en.json,
     and every language file has every en.json key (non-empty).
  2. shared sign-in sheet (shared/auth/auth.js): every t('…') string has a translation in shared/i18n/auth/<lang>.json.
- 3. trade portal + landing: every string in trade/i18n/en.json (keys = English text) is in trade/i18n/<lang>.json.
+ 3. trade portal + landing (shared/i18n/dom.js): every string in shared/i18n/ui/en.json (keys = English text) is in shared/i18n/ui/<lang>.json.
  4. shared/i18n/*.json stays a copy of retail/i18n/*.json.
 Run: python3 .github/tools/nasons_i18n_check.py [--list]"""
 import json, glob, os, re, sys
@@ -68,6 +68,7 @@ if not astr:
 for s in astr:
     if s not in aen:
         fails.append(f'auth en.json lacks "{s}"')
+astr |= set(aen)
 for c in LANGS:
     f = R('shared/i18n/auth', c + '.json')
     d = load(f) if os.path.exists(f) else {}
@@ -76,12 +77,12 @@ for c in LANGS:
         fails.append(f'auth {c}: {len(miss)} missing: {miss[:6]}')
 
 # ---------- 3. trade + landing ----------
-for app in ['trade']:
-    ten = load(R(app, 'i18n', 'en.json'))
+for app in ['ui']:
+    ten = load(R('shared/i18n', app, 'en.json'))
     if not ten:
-        fails.append(f'{app}/i18n/en.json empty')
+        fails.append(f'shared/i18n/{app}/en.json empty')
     for c in LANGS:
-        f = R(app, 'i18n', c + '.json')
+        f = R('shared/i18n', app, c + '.json')
         d = load(f) if os.path.exists(f) else {}
         miss = [s for s in ten if not str(d.get(s, '')).strip()]
         if miss:
