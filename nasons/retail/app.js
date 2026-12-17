@@ -946,6 +946,7 @@
 
   /* ---------- cook ---------- */
   VIEWS.cook = (pg, R) => {
+    if (window.NFCook && NFCook.view) return NFCook.view(pg, R);   // Cook with Nasons (cook.js): recipe book, scaling, no-waste packs
     pg.dataset.title = T('nav.cook');
     const q = R.q.get('q') || '';
     let rec = R.arg ? NF.RECIPES.find((r) => r.id === R.arg) : null, sure = true;

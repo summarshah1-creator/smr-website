@@ -140,6 +140,7 @@
     if (m.t) { const b = h('div', { class: 'msg ' + (m.from === 'me' ? 'me' : 'bot'), dir: 'auto' }); b.append(rich(m.t)); w.append(b); }
     if (m.cards && m.cards.length) w.append(cardsRow(m.cards));
     if (m.dish) w.append(dishCard(m.dish));
+    if (m.cook && window.NFCook) { const ck = NFCook.chatCard(m.cook); if (ck) w.append(ck); }
     if (m.list) w.append(listCard(m.list));
     if (m.order) w.append(orderCard(m.order));
     if (m.handoff) w.append(handoffCard());
@@ -223,6 +224,8 @@
     let reply = null;
     // free layer first; the AI only for what it can't do (needsAI) or open-ended questions
     let u = null; try { u = window.NasU ? NasU.understand(text) : null; } catch (e) {}
+    // recipes: "what can I make", a dish name, "biryani for 10" → a card from the recipe book (or the AI chef)
+    if (!(u && u.lines && u.lines.length > 1) && window.NFCook) { try { const ck = NFCook.chatReply(text); if (ck) { await wait(450); ty.remove(); busy = false; push({ from: 'bot', t: ck.t, cook: ck.cook }); speak(ck.t); return; } } catch (e) {} }
     const openEnded = !u || u.needsAI || /\b(why|recommend|suggest|best|difference|which is better|how do i|how to)\b/i.test(text);
     if (live && openEnded) { try { reply = await askLive(text); } catch (e) { reply = null; } }
     if (!reply && u && u.lines && u.lines.length > 1) { await wait(500); reply = { t: tl(lang(text), 'found'), list: u.lines.map(lineItem).filter(Boolean) }; const unsure = u.lines.find((l) => !l.sure && l.options.length > 1); if (unsure) reply = [reply, { t: tl(lang(text), 'meant', { x: unsure.options.map((o) => o.name).join(' / ') }), ask: unsure.options.slice(0, 3).map((o) => [o.name, o.name]) }]; }

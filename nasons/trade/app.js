@@ -1024,6 +1024,7 @@
 
   function send(text) {
     meMsg(text); HIST.push({ role: 'user', text: text });
+    if (COOKQ.test(text)) return cookAsk(text);
     var loc = null, ex = null;
     try { ex = demoExtra(text); } catch (e) {}
     if (!ex) { try { loc = localUnderstand(text); } catch (e) {} }
@@ -1039,6 +1040,23 @@
     }
     if (AI.live) return liveAsk();
     demoAsk(text);
+  }
+  /* "what can I make / recipe ideas" → dishes from the Nasons recipe book with cost per portion (retail/cook.js, loaded on first use) */
+  var COOKQ = /\b(recipes?|what (can|could|should) (i|we) (make|cook|sell|put on)|menu ideas?|new (menu )?items?|how (do|to) (i )?(make|cook))\b|ترکیب|ترکيب/i;
+  function cookLoad(cb) {
+    if (window.NFCook && window.NFCook.trade) return cb();
+    if (!document.querySelector('link[href*="retail/cook.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../retail/cook.css'; document.head.appendChild(l); }
+    var fs = ['../retail/data.js', '../retail/recipes.js', '../retail/cook-i18n.js', '../retail/cook.js'], i = 0;
+    (function nx() { if (i >= fs.length) return cb(); var sc = document.createElement('script'); sc.src = fs[i++]; sc.onload = nx; sc.onerror = function () { cb(); }; document.head.appendChild(sc); })();
+  }
+  function cookAsk(text) {
+    AI.busy = true; var ty = typing();
+    cookLoad(function () {
+      var out = null; try { out = window.NFCook && window.NFCook.trade(text); } catch (e) {}
+      ty.remove(); AI.busy = false;
+      if (!out) { if (AI.live) return liveAsk(); return demoAsk(text); }
+      var d = botMsg(out.text, { auto: false }); d.appendChild(out.node); scroll(); HIST.push({ role: 'assistant', text: out.text });
+    });
   }
   function demoAsk(text) {
     AI.busy = true; var ty = typing();
