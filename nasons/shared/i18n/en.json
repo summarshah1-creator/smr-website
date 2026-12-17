@@ -146,7 +146,7 @@
 "pc.ok": "We deliver to {pc}.",
 "pc.soon": "{pc} is coming soon. Collection is free in the meantime.",
 "pc.no": "Sorry, we only deliver in Luton (LU1–LU5) for now.",
-"pc.bad": "Please enter a full UK postcode, e.g. LU4 8PZ.",
+"pc.bad": "Please enter a full UK postcode, e.g. LU4 8QA.",
 "c.min": "Delivery needs a {x} minimum order.",
 "c.details": "Your details",
 "c.name": "Name",

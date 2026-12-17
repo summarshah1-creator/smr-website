@@ -777,7 +777,7 @@
     const drawWhere = () => {
       where.textContent = ''; pcOk = () => true;
       if (S.mode === 'collect') { where.append(h('div', { class: 'card pad', style: 'display:flex;gap:12px;align-items:center;margin-top:14px' }, h('img', { src: '../shared/img/map_wingate.png', alt: '', style: 'width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none' }), h('div', { class: 'grow' }, h('b', null, 'Nasons Farm Fresh'), h('small', { class: 'mut', style: 'display:block' }, NF.SHOP.addr), h('small', { class: 'mut' }, T('home.collectNote'))))); return; }
-      const pcIn = h('input', { class: 'inp', value: C.pc, placeholder: 'LU4 8PZ', autocomplete: 'postal-code', 'aria-label': T('c.postcode'), style: 'text-transform:uppercase' });
+      const pcIn = h('input', { class: 'inp', value: C.pc, placeholder: 'LU4 8QA', autocomplete: 'postal-code', 'aria-label': T('c.postcode'), style: 'text-transform:uppercase' });
       const msg = h('div', { role: 'status' });
       const check = () => {
         const v = pcIn.value.toUpperCase().replace(/\s+/g, ''); msg.textContent = '';
@@ -1589,7 +1589,7 @@
       body.textContent = '';
       const cur = S.slot && S.slot.mode === S.mode ? S.slot : { day: 0, slot: '' };
       const ss = slots(cur.day, S.mode);
-      const pc = h('input', { class: 'inp', value: S.pc || '', placeholder: 'LU4 8PZ', 'aria-label': T('c.postcode'), style: 'text-transform:uppercase', onchange: (e) => { const v = e.target.value.toUpperCase().replace(/\s+/g, ''); if (/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(v)) { S.pc = v.slice(0, -3) + ' ' + v.slice(-3); save(); slotLabel(); } } });
+      const pc = h('input', { class: 'inp', value: S.pc || '', placeholder: 'LU4 8QA', 'aria-label': T('c.postcode'), style: 'text-transform:uppercase', onchange: (e) => { const v = e.target.value.toUpperCase().replace(/\s+/g, ''); if (/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(v)) { S.pc = v.slice(0, -3) + ' ' + v.slice(-3); save(); slotLabel(); } } });
       body.append(seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { S.mode = v; save(); slotLabel(); mini(); setTimeout(draw, 250); }, 'sq'),
         S.mode === 'delivery' ? h('label', { class: 'field', style: 'margin-top:12px' }, h('span', null, T('c.postcode')), pc) : h('p', { class: 'mut', style: 'margin-top:12px;font-size:.88rem' }, NF.SHOP.addr + ' · 9am–7pm'),
         h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), cur.day, (v) => { S.slot = { mode: S.mode, day: +v, slot: '' }; save(); draw(); })),

@@ -146,7 +146,7 @@
 "pc.ok": "Livrăm în {pc}.",
 "pc.soon": "{pc} vine în curând. Până atunci ridicarea e gratuită.",
 "pc.no": "Ne pare rău, deocamdată livrăm doar în Luton (LU1–LU5).",
-"pc.bad": "Scrie codul poștal complet, ex. LU4 8PZ.",
+"pc.bad": "Scrie codul poștal complet, ex. LU4 8QA.",
 "c.min": "Livrarea are o comandă minimă de {x}.",
 "c.details": "Datele tale",
 "c.name": "Nume",

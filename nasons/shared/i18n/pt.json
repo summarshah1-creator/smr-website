@@ -146,7 +146,7 @@
 "pc.ok": "Entregamos em {pc}.",
 "pc.soon": "{pc} em breve. Até lá, levantar é grátis.",
 "pc.no": "Lamentamos, por agora só entregamos em Luton (LU1–LU5).",
-"pc.bad": "Escreva o código postal completo, ex. LU4 8PZ.",
+"pc.bad": "Escreva o código postal completo, ex. LU4 8QA.",
 "c.min": "A entrega tem uma encomenda mínima de {x}.",
 "c.details": "Os seus dados",
 "c.name": "Nome",

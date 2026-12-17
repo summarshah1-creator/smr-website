@@ -146,7 +146,7 @@
 "pc.ok": "{pc} bölgesine teslimat yapıyoruz.",
 "pc.soon": "{pc} yakında. O zamana kadar gel al ücretsiz.",
 "pc.no": "Üzgünüz, şimdilik sadece Luton'a (LU1–LU5) teslimat var.",
-"pc.bad": "Lütfen tam posta kodunu yaz, ör. LU4 8PZ.",
+"pc.bad": "Lütfen tam posta kodunu yaz, ör. LU4 8QA.",
 "c.min": "Teslimat için en az {x} sipariş gerekir.",
 "c.details": "Bilgilerin",
 "c.name": "Ad",

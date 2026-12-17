@@ -843,7 +843,7 @@
     sheet('<div class="inv"><div class="ih"><div><div class="h" style="font-size:30px">Invoice</div><div class="m mut">' + v.no + '</div></div><img src="' + IMG + 'logo_c.png" alt="Nasons Farm Fresh"></div>' +
       '<div class="meta"><div><div class="m">Date</div><b>' + fmtDate(v.d) + '</b></div><div><div class="m">Due</div><b>' + fmtDate(v.due) + '</b></div><div><div class="m">Status</div><b>' + (v.paid ? 'Paid' : 'On account') + '</b></div></div>' +
       '<table class="tbl"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>' + L.map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="r">' + l[1] + '</td><td class="r">' + money(l[1] * l[2]) + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<div class="stot"><span class="m">Total inc VAT</span><span class="h">' + money(v.amt) + '</span></div><p class="note">Demo invoice · Nasons Farm Fresh Ltd, 97–105 Wingate Road, Luton LU4 8PZ</p></div>' +
+      '<div class="stot"><span class="m">Total inc VAT</span><span class="h">' + money(v.amt) + '</span></div><p class="note">Demo invoice · Nasons Farm Fresh Ltd, 97–105 Wingate Road, Luton LU4 8QA</p></div>' +
       '<div class="row noprint" style="gap:10px;margin-top:14px"><button class="btn ghost" style="flex:1" data-act="printSheet">' + ico('print') + 'Print / PDF</button>' + (v.paid ? '' : '<button class="btn" style="flex:1" data-act="pay">Pay now</button>') + '</div>', true);
   }
   function statementSheet() {

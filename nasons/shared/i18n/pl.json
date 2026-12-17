@@ -146,7 +146,7 @@
 "pc.ok": "Dowozimy do {pc}.",
 "pc.soon": "{pc} już wkrótce. Do tego czasu odbiór jest za darmo.",
 "pc.no": "Przepraszamy, na razie dowozimy tylko w Luton (LU1–LU5).",
-"pc.bad": "Wpisz pełny kod pocztowy, np. LU4 8PZ.",
+"pc.bad": "Wpisz pełny kod pocztowy, np. LU4 8QA.",
 "c.min": "Minimalne zamówienie z dostawą to {x}.",
 "c.details": "Twoje dane",
 "c.name": "Imię",

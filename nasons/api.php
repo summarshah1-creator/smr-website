@@ -52,7 +52,7 @@ if ($a === 'chat') {
     $pf = __DIR__ . '/persona-' . $mode . '.md';
     $persona = is_file($pf) ? (string) file_get_contents($pf) : '';
     $system = "You are the live chat assistant for Nasons Farm Fresh, a halal butcher and halal meat wholesaler in Luton since 1985 "
-        . "(97–105 Wingate Road, LU4 8PZ; phone 01582 455922; WhatsApp 07481 770435). This is the "
+        . "(97–105 Wingate Road, LU4 8QA; phone 01582 455922; WhatsApp 07481 770435). This is the "
         . ($mode === 'trade' ? 'trade portal for takeaways, restaurants and caterers' : 'customer app for families ordering for collection or delivery')
         . ". Prices in this preview are demo prices.\n"
         . "Rules: only help with Nasons products, orders, cuts, recipes, delivery, collection, payment and the account. Politely decline anything else. "

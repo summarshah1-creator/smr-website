@@ -7,7 +7,7 @@
 window.NF = window.NF || {};
 
 NF.SHOP = {
-  name: 'Nasons Farm Fresh', addr: '97–105 Wingate Rd, Luton LU4 8PZ',
+  name: 'Nasons Farm Fresh', addr: '97–105 Wingate Rd, Luton LU4 8QA',
   open: [9, 19],               // counter hours used for collection slots (9am–7pm)
   deliveryFee: 3.49,           // DEMO PRICE
   freeDeliveryOver: 35,        // DEMO PRICE

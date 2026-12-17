@@ -146,7 +146,7 @@
 "pc.ok": "On livre à {pc}.",
 "pc.soon": "{pc} bientôt. En attendant, le retrait est gratuit.",
 "pc.no": "Désolé, pour l'instant on livre seulement à Luton (LU1–LU5).",
-"pc.bad": "Entrez un code postal complet, ex. LU4 8PZ.",
+"pc.bad": "Entrez un code postal complet, ex. LU4 8QA.",
 "c.min": "Minimum de commande en livraison : {x}.",
 "c.details": "Vos coordonnées",
 "c.name": "Prénom",
