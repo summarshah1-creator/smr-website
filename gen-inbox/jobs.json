@@ -358,5 +358,113 @@
   "prompt": "Professional, appetising food photograph of a peri peri chicken quarter with spicy peri rice and fries on a takeaway-style plate. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
   "aspect": "4:3",
   "size": "1K"
+ },
+ {
+  "name": "d2-beef-nihari",
+  "prompt": "Professional, appetising food photograph of beef nihari, slow-cooked beef shin on the bone in a rich glossy dark red-brown gravy with a layer of spiced oil on top, in a deep bowl, topped with ginger juliennes, sliced green chillies, fresh coriander and a lemon wedge, with naan on the side. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-chicken-yakhni-soup",
+  "prompt": "Professional, appetising food photograph of chicken yakhni soup, a clear golden chicken broth with a few pieces of chicken on the bone, whole spices like cinnamon stick and black cardamom, a little coriander on top, in a ceramic bowl. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-chicken-drumstick-masala",
+  "prompt": "Professional, appetising food photograph of chicken drumstick masala, several chicken drumsticks in a thick red-orange masala gravy in a karahi, garnished with fresh coriander and green chillies. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-masala-fries",
+  "prompt": "Professional, appetising food photograph of masala fries, a pile of crispy thin chips tossed in red chilli masala spice with chopped coriander and a squeeze of lemon, in a paper-lined takeaway tray, with a small pot of garlic mayo dip. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-mixed-grill",
+  "prompt": "Professional, appetising food photograph of a halal mixed grill platter: chicken tikka pieces, seekh kebabs, chicken wings and a grilled chicken leg on a large metal platter, with grilled onions, peppers and tomatoes, lemon wedges and naan. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-chicken-soup",
+  "prompt": "Professional, appetising food photograph of a comforting homemade chicken soup with shredded chicken, carrots, celery and herbs in a light broth, in a deep bowl with crusty bread on the side. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-steak-and-chips",
+  "prompt": "Professional, appetising food photograph of a grilled beef ribeye steak sliced to show a pink centre, with a pile of thick-cut chips and a small green side salad on a plate. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-burger-and-wedges",
+  "prompt": "Professional, appetising food photograph of a homemade beef burger in a toasted bun with cheese, lettuce and tomato, served on a board with golden seasoned potato wedges. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-popcorn-chicken",
+  "prompt": "Professional, appetising food photograph of golden crispy popcorn chicken, bite-size pieces piled in a bowl with a small pot of dip on the side. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-bbq-wings",
+  "prompt": "Professional, appetising food photograph of sticky barbecue chicken wings glazed in a dark smoky BBQ sauce, sprinkled with sesame seeds and spring onion, piled on a plate. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-bbq-chicken-drumsticks",
+  "prompt": "Professional, appetising food photograph of barbecued chicken drumsticks with charred grill marks and a sticky BBQ glaze on a wooden board, with a small bowl of extra sauce. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-chicken-katsu-curry",
+  "prompt": "Professional, appetising food photograph of Japanese chicken katsu curry: a golden panko-breaded chicken fillet sliced into strips, with a smooth brown katsu curry sauce poured over, beside a mound of white rice, in a shallow bowl. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-iftar-platter",
+  "prompt": "Professional, appetising food photograph of a generous iftar platter laid out for a family: dates, samosas, pakoras, chicken tikka, seekh kebabs, fruit chaat and a jug of pink rose milk drink on a large table. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-eid-biryani-feast",
+  "prompt": "Professional, appetising food photograph of an Eid feast table with a large platter of chicken biryani in the centre, surrounded by raita, salad, chicken karahi and naan, festive and plentiful. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-bbq-party",
+  "prompt": "Professional, appetising food photograph of a halal barbecue party: chicken tikka skewers, seekh kebabs, chicken wings and corn on the cob cooking on a charcoal grill with smoke rising, outdoors in a garden. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-chicken-tikka-skewers-bbq",
+  "prompt": "Professional, appetising food photograph of chicken tikka skewers with peppers and onions, charred from the barbecue, lined up on a platter with mint chutney and lemon wedges. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-chicken-karahi",
+  "prompt": "Professional, appetising food photograph of chicken karahi, bone-in chicken pieces in a thick tomato and green chilli masala in a black iron karahi, topped with ginger juliennes, green chillies and fresh coriander, with naan beside it. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
+ },
+ {
+  "name": "d2-chicken-biryani",
+  "prompt": "Professional, appetising food photograph of chicken biryani, long-grain basmati rice in white and saffron yellow layers with tender spiced chicken pieces, fried onions and fresh coriander and mint, in a large serving dish with raita on the side. Real home-cooked look, authentic presentation, garnished as it would really be served. Shot from about 40 degrees above, the dish centred and filling most of the frame, on a warm neutral tabletop with soft natural daylight and shallow depth of field. Halal: no pork, no alcohol. No text, no logos, no labels, no people's faces, no hands.",
+  "aspect": "4:3",
+  "size": "1K"
  }
 ]
