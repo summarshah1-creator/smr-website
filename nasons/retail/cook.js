@@ -548,7 +548,8 @@
 
   function nasonsCard(pl, skip, redraw) {
     const r = pl.r; const box = el('section', { class: 'card ck-box', 'aria-labelledby': 'ckN' });
-    box.append(el('div', { class: 'ck-bh' }, el('img', { class: 'ck-logo', src: '../shared/img/nasons-wordmark.svg', alt: '', width: 64, height: 19 }), el('h2', { class: 'h h3', id: 'ckN' }, CT('ck.fromN'))),
+    const fx = String(CT('ck.fromX') || 'From {n}').split('{n}');
+    box.append(el('div', { class: 'ck-bh' }, el('h2', { class: 'h h3 ck-fromx', id: 'ckN' }, fx[0] ? el('span', null, fx[0].trim()) : null, el('img', { class: 'ck-logo', src: '../shared/img/nasons-wordmark.svg', alt: 'Nasons', width: 120, height: 36 }), fx[1] ? el('span', null, fx[1].trim()) : null)),
       el('p', { class: 'ck-sub' }, CT('ck.fromNs')));
     pl.items.forEach((x, i) => {
       if (!x.ok) { box.append(el('div', { class: 'ck-row off' }, el('span', { class: 'ck-th' }), el('div', { class: 'ck-rb' }, el('b', null, x.p ? A().N(x.p) : x.id), el('small', null, CT('ck.notNow'))))); return; }

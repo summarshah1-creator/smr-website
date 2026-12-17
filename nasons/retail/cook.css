@@ -167,3 +167,7 @@ html[lang=ur] .ck-title .ck-h1,html[lang=pot] .ck-title .ck-h1{line-height:1.6}
 
 @media (prefers-reduced-motion:reduce){.ck-card,.ck-hero{animation:none}.ck-ph img{transition:none}.ck-ai-ic.spin{animation:none}}
 .ck-hero:has(.ck-ph.ill) .ck-cr,.ck-chat .ck-ph.ill+.ck-cr{display:none}
+/* "From NASONS" heading: word + gradient wordmark, sits on one line in every language */
+.ck-fromx{display:flex;align-items:center;gap:.4em;flex-wrap:wrap;line-height:1.3}
+.ck-fromx .ck-logo{height:1.05em;width:auto;display:inline-block;transform:translateY(.04em)}
+[dir=rtl] .ck-fromx{flex-direction:row}
