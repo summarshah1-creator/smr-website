@@ -205,7 +205,7 @@ NF.PRODUCTS = [
 
 /* Bundles: price is the bundle price (DEMO), parts show the saving. */
 NF.BUNDLES = [
-  { id: 'feast', kind: 'party', desc: 'Chops, seekh kebabs and a marinade: a feast for guests with no fuss.', pitch: 'Guests at 7? This is dinner sorted in one tap.', en: 'Family feast', ur: 'فیملی دعوت', items: [['lamb-chops', 1, 1], ['seekh', 1], ['aj-ml', 1]], save: 2.00 },
+  { id: 'feast', kind: 'party', desc: 'Chicken tikka, seekh kebabs and a marinade: a feast for guests with no fuss.', pitch: 'Guests at 7? This is dinner sorted in one tap.', en: 'Family feast', ur: 'فیملی دعوت', items: [['tikka', 1, 1], ['seekh', 1], ['aj-ml', 1]], save: 2.00 },
   { id: 'wings', kind: 'basics', desc: 'Peri peri wings with a bag of chips. Tea sorted in 25 minutes.', pitch: 'The quickest family tea we sell.', en: 'Wings & chips', ur: 'ونگز اور چپس', items: [['peri-wings', 1], ['fries', 1]], save: 1.50 },
   { id: 'family', kind: 'basics', desc: 'Two whole chickens, mince, naan and a drink for a Friday family meal.', pitch: 'Feeds the whole family after Jummah, for less.', en: 'Friday family pack', ur: 'جمعہ فیملی پیک', items: [['whole-chicken', 2], ['beef-mince', 1, 1], ['naan', 2], ['cola', 1]], save: 3.00 },
   { id: 'biryani', kind: 'recipe', recipe: 'biryani', desc: 'Everything for a chicken biryani for 4: chicken, rice and masala.', pitch: 'Follow our recipe and it comes out right first time.', en: 'Biryani kit', ur: 'بریانی کٹ', items: [['whole-chicken', 1], ['rice-5', 1], ['biryani-masala', 1]], save: 1.00 }
@@ -217,8 +217,8 @@ NF.IFTAR = [
     items: [['seekh', 1], ['peri-wings', 1], ['tikka', 1, 1], ['dates', 1], ['naan', 2], ['cola', 1]] },
   { id: 'iftar10', kind: 'party', desc: 'A bigger iftar spread for 10, from kebabs to dates.', pitch: 'Hosting the family? One order covers the whole table.', en: 'Iftar for 10', ur: '10 لوگوں کی افطاری', people: 10, price: 47.99,
     items: [['seekh', 2], ['peri-wings', 1], ['tikka', 1, 2], ['dates', 2], ['naan', 3], ['cola', 2]] },
-  { id: 'eid12', kind: 'party', recipe: 'biryani', desc: 'Leg, chops, chickens, rice and masala for an Eid feast for 12.', pitch: 'Pre-order now and collect it cut and ready before Eid.', en: 'Eid feast for 12', ur: '12 لوگوں کی عید دعوت', people: 12, price: 84.99,
-    items: [['lamb-leg', 1, 2.2], ['lamb-chops', 1, 1.5], ['whole-chicken', 2], ['rice-5', 1], ['biryani-masala', 2], ['naan', 3]] }
+  { id: 'eid12', kind: 'party', recipe: 'biryani', desc: 'Whole chickens, tikka, seekh kebabs, rice and masala for an Eid feast for 12.', pitch: 'Pre-order now and collect it cut and ready before Eid.', en: 'Eid feast for 12', ur: '12 لوگوں کی عید دعوت', people: 12, price: 84.99,
+    items: [['whole-chicken', 4], ['tikka', 1, 2], ['seekh', 2], ['rice-5', 1], ['biryani-masala', 2], ['naan', 3]] }
 ];
 
 /* Recipes for "What are you cooking?". qty per `serves` people.
@@ -299,7 +299,7 @@ NF.FEED = [
   { id: 'f4', kind: 'news', date: '2026-12-10', en: 'The new butcher counter is open', ur: 'نیا قصائی کاؤنٹر کھل گیا',
     body: 'Families can now buy from the same Wingate Road plant that supplies Luton’s takeaways. Order ahead, collect at the counter, no queue.', bodyUr: 'اب فیملیز بھی وہیں سے خرید سکتی ہیں جہاں سے لوٹن کے ٹیک اوے لیتے ہیں۔ پہلے آرڈر کریں، بغیر لائن کے لیں۔', img: 'counter', wide: true, link: 'shop' },
   { id: 'f5', kind: 'offer', date: '2026-12-08', en: 'Family feast bundle: save £2', ur: 'فیملی دعوت بنڈل: £2 بچت',
-    body: 'Lamb chops 1kg, 12 seekh kebabs and mango & lime sauce together.', bodyUr: 'چانپ 1kg، 12 سیخ کباب اور مینگو ساس ایک ساتھ۔', img: 'seekh', link: 'p/lamb-chops' },
+    body: 'Chicken tikka 1kg, 12 seekh kebabs and mango & lime sauce together.', bodyUr: 'چکن تکہ 1kg، 12 سیخ کباب اور مینگو ساس ایک ساتھ۔', img: 'seekh', link: 'offers#bundles' },
   { id: 'f6', kind: 'recipe', date: '2026-12-05', en: 'Weekend nihari, the slow way', ur: 'ویک اینڈ نہاری، آرام سے',
     body: 'Bone-in shin, four hours, and a gravy worth waking up for.', bodyUr: 'نلی والا گوشت، چار گھنٹے، اور لاجواب شوربہ۔', ill: 'shin', link: 'cook/nihari' }
 ];
@@ -341,3 +341,17 @@ NF.OFFERS = [
   { id: 'ramadan', example: true, photo: 'offer-ramadan', ramadan: true, link: 'offers#ramadan',
     t: 'Ramadan special: iftar packs from £29.99', s: 'Pre-order and collect before iftar.', terms: 'During Ramadan only. Iftar packs for 6 or 10. Example offer.' }
 ];
+
+/* Products switched OFF for now (owner, 17 Dec 2026: no fresh lamb yet; frozen lamb seekh kebabs stay on).
+   They stay listed here so they can come back: take an id out of NF.OFF and it's on sale again everywhere.
+   Off products are removed from the shop, search, bundles, offers, the old recipe list and the chat/AI catalogue. */
+NF.OFF = ['lamb-chops', 'lamb-leg', 'lamb-boti', 'mutton', 'lamb-mince', 'paya'];
+(function () {
+  var off = {}; NF.OFF.forEach(function (id) { off[id] = 1; });
+  NF.isOff = function (id) { return !!off[id]; };
+  NF.PRODUCTS_OFF = NF.PRODUCTS.filter(function (p) { return off[p.id]; });
+  NF.PRODUCTS = NF.PRODUCTS.filter(function (p) { return !off[p.id]; });
+  var ok = function (x) { return !(x.items || []).some(function (it) { return off[Array.isArray(it) ? it[0] : (it && it.id) || it]; }); };
+  ['BUNDLES', 'IFTAR', 'RECIPES', 'OFFERS'].forEach(function (k) { if (Array.isArray(NF[k])) NF[k] = NF[k].filter(ok); });
+  NF.FRESH_LAMB_OFF = NF.OFF.length > 0;
+})();

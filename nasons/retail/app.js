@@ -47,7 +47,7 @@
   const KEY = 'nf_r';
   const DEF = () => ({ lang: 'en', dial: '', mode: 'collect', basket: [], orders: [], stamps: 2, user: null, a11y: { fs: 1, hc: false, dys: false, simple: false, rm: false }, ram: false, subst: 'similar', marFlav: '', reward: '', chat: [], pc: '', prefs: {}, notify: [], remind: { basket: true, stock: true, offers: false }, rescueSeen: 0, chatAt: 0,
     orders: [{ n: 4171, demo: true, at: Date.now() - 6 * 864e5, mode: 'collect', day: 'Last Thu', slot: '17:00', name: 'Aisha', code: 'NF-7Q2K', pay: 'apple', stamp: true, total: 26.45,
-      lines: [{ id: 'whole-chicken', qty: 2, o: { size: '1.3', cut: 'curry', skin: 'off', piece: 'small', split: 1 } }, { id: 'lamb-boti', qty: 1, o: { w: 1, trim: 'trim', piece: 'medium', split: 1 } }, { id: 'naan', qty: 2, o: {} }] }] });
+      lines: [{ id: 'whole-chicken', qty: 2, o: { size: '1.3', cut: 'curry', skin: 'off', piece: 'small', split: 1 } }, { id: 'breast', qty: 1, o: { w: 1 } }, { id: 'naan', qty: 2, o: {} }] }] });
   let S;
   try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF(); }
   // never change the basket silently: anything we can't sell any more is listed in S.gone and shown in the basket

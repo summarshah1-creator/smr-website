@@ -275,7 +275,12 @@
       return { t: tl(lg, 'dish', { n }), dish: { id: rc.r.id, n } };
     }
     if (has(/\b(price|prices|how much|kitna|kitne|koto|dam|cost|rate)\b/) && !R.list.length) {
-      return { t: tl(lg, 'found'), cards: ['whole-chicken', 'breast', 'lamb-chops', 'lamb-boti', 'beef-mince'] };
+      return { t: tl(lg, 'found'), cards: ['whole-chicken', 'breast', 'thigh', 'seekh', 'beef-mince'].filter((id) => P(id)) };
+    }
+    /* fresh lamb is switched off for now (NF.OFF): say so and offer what we do have */
+    if (NF.FRESH_LAMB_OFF && /\b(lamb|lam|mutton|muton|gosht|gosh|bakra|bakre|chops?|chaa?np|chanp|boti|raan|ran|paya|paye|nalli|goat)\b|بکر|مٹن|گوشت|چانپ|بوٹی|پائے|ران/i.test(text) && !/seekh|sheekh|seek\b|kebab|kabab|سیخ/i.test(text)) {
+      const urq = lg === 'ur' || lg === 'pot' || lg === 'pa-PK';
+      return { t: urq ? 'ابھی تازہ بکرے کا گوشت دستیاب نہیں ہے۔ ہمارے **فروزن لیمب سیخ کباب** موجود ہیں، یا **چکن سالن کٹ** سے مزیدار سالن بنتا ہے۔' : 'We don’t have **fresh lamb** right now, sorry. We do have **frozen lamb seekh kebabs** (great in a seekh kebab curry), or **chicken curry cut** makes a lovely curry.', cards: ['seekh', 'whole-chicken', 'thigh'].filter((id) => P(id)), ask: [['Seekh kebab curry', 'seekh kebab curry'], ['Chicken curry', 'chicken curry for 4']] };
     }
     if (R.list.length) {
       const top = R.list.slice(0, 5).map((x) => x.p);
@@ -287,7 +292,7 @@
       const when = /\b(kal|tomorrow|tmrw|tmr|tomoro)\b/.test(f) || /কাল|کل/.test(text) ? '\n' + tl(lg, 'slots', { m: st().mode === 'delivery' ? 'delivery' : 'collection', s: 'Tomorrow 10:00' }).split('. ')[0] + '.' : '';
       return { t: (R.meant ? tl(lg, 'meant', { x: R.meant }) + '\n' : '') + head + when, cards: [o ? { id: p.id, o } : p.id, ...top.slice(1, 4).map((x) => x.id)] };
     }
-    return { t: tl(lg, 'nothing'), ask: [['🍗 Chicken', 'chicken'], ['🐑 Lamb', 'lamb'], ['🍛 Biryani for 6', 'biryani for 6'], ['🙋 Talk to a person', 'Talk to a person']] };
+    return { t: tl(lg, 'nothing'), ask: [['🍗 Chicken', 'chicken'], ['🍢 Seekh kebabs', 'seekh kebabs'], ['🍛 Biryani for 6', 'biryani for 6'], ['🙋 Talk to a person', 'Talk to a person']] };
   }
 
   /* ---------- live AI (server) ---------- */
@@ -336,7 +341,7 @@
     if (!reply) {
       await wait(1500);
       const lg = S_lang();
-      reply = [{ t: tl(lg, 'photo') + '\n• 2kg chicken curry cut\n• 1kg lamb boti\n• 12 seekh kebab\n• 5kg sella rice\n• onions', list: [{ id: 'whole-chicken', qty: 2, o: { cut: 'curry' } }, { id: 'lamb-boti', qty: 1, o: { w: 1 } }, { id: 'seekh', qty: 1 }, { id: 'rice-5', qty: 1 }, { id: 'onions', qty: 1 }] },
+      reply = [{ t: tl(lg, 'photo') + '\n• 2kg chicken curry cut\n• 1kg chicken breast\n• 12 seekh kebab\n• 5kg sella rice\n• onions', list: [{ id: 'whole-chicken', qty: 2, o: { cut: 'curry' } }, { id: 'breast', qty: 1, o: { w: 1 } }, { id: 'seekh', qty: 1 }, { id: 'rice-5', qty: 1 }, { id: 'onions', qty: 1 }] },
         { t: tl(lg, 'unclear', { x: 'tikka 1', a: 'Chicken tikka boti 1kg', b: 'Tandoori leg quarters 1kg' }), ask: [['Tikka boti', 'chicken tikka 1kg'], ['Tandoori legs', 'tandoori leg 1kg']] }];
     }
     ty.remove(); busy = false;
