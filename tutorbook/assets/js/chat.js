@@ -295,7 +295,7 @@
           <span class="tbc-who"><b>${name}</b><span class="tbc-st">${esc(T(CFG.status || 'Usually replies straight away'))}</span></span>
           <button type="button" class="tbc-ib tbc-lang" data-langs aria-label="${esc(T('Chat language'))}: ${esc(lr[1])}" aria-haspopup="menu" aria-expanded="false"><img src="assets/img/flags/${lr[3]}.svg" alt="" width="22" height="16"><span>${esc(CL === 'zh-CN' ? 'ZH' : CL.toUpperCase())}</span></button>
           <button type="button" class="tbc-ib" data-menu aria-label="${esc(T('Chat options'))}" aria-haspopup="menu" aria-expanded="false">${SVG.dots}</button>
-          <button type="button" class="tbc-ib tbc-x" data-min aria-label="Minimise chat">${icon('close')}</button>
+          <button type="button" class="tbc-ib tbc-x" data-min aria-label="Minimise chat">${icon('down')}</button>
         </header>
         <div class="tbc-menu tbc-langs" role="menu" aria-label="${esc(T('Chat language'))}" hidden>${LG.langs.map((l) => `<button type="button" role="menuitemradio" aria-checked="${l[0] === CL}" data-setlang="${esc(l[0])}" lang="${esc(l[0])}"><img src="assets/img/flags/${l[3]}.svg" alt="" width="22" height="16"><b>${esc(l[1])}</b>${l[0] === 'en' ? '' : `<span>${esc(l[2])}</span>`}</button>`).join('')}</div>
         <div class="tbc-menu tbc-opts" role="menu" hidden>

@@ -287,7 +287,7 @@ html.a11y-motion .tbc-panel.opening .tbc-flap { animation: none; }
 .tbc-panel > .tbc-menu { margin-left: 0; }
 /* the wire: one coil every 18px, punched hole in the paper, silver loop round the edge */
 .tbc-panel::before { content: ''; position: absolute; z-index: 7; left: 0; top: 6px; bottom: 6px; width: 30px; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f3f8'/%3E%3Cstop offset='.45' stop-color='%23a9a6b4'/%3E%3Cstop offset='1' stop-color='%235f5b6c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M15.6 12.6C10.6 15 5 14.4 3.5 10.6' fill='none' stroke='%234a4656' stroke-width='1.9' stroke-linecap='round'/%3E%3Cellipse cx='22.6' cy='9.4' rx='2.7' ry='3.1' fill='%231d1328' fill-opacity='.62'/%3E%3Cpath d='M20.3 10.9a2.7 3.1 0 0 0 4.6 0' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='.8'/%3E%3Cpath d='M22.2 9.2C18.6 2.2 5.6 1.8 3.4 10' fill='none' stroke='url(%23w)' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M8 4.4C11 3.3 15.4 3.4 18.2 4.8' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 30px 18px repeat-y;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f3f8'/%3E%3Cstop offset='.45' stop-color='%23a9a6b4'/%3E%3Cstop offset='1' stop-color='%235f5b6c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M15.6 12.4C10.6 14.8 5 14.2 3.5 10.6' fill='none' stroke='%234a4656' stroke-width='1.8' stroke-linecap='round'/%3E%3Crect x='15.4' y='10' width='1.2' height='4' fill='%23000' fill-opacity='.12'/%3E%3Cellipse cx='20.2' cy='9.6' rx='1.5' ry='1.8' fill='%231d1328' fill-opacity='.38'/%3E%3Cpath d='M19.6 9.4C17 2.6 5.6 1.8 3.4 10' fill='none' stroke='url(%23w)' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M8 4.4C10.6 3.4 14 3.4 16.2 4.6' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='.8' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 30px 18px repeat-y;
   filter: drop-shadow(1px 1px 0 rgba(31, 10, 54, .18)); }
 .tbc-cover { border-radius: 0 22px 0 0; padding-left: 22px;
   background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 5px), radial-gradient(130% 160% at 0 0, #7B16C9, var(--purple) 55%, #5A029B); }
@@ -299,7 +299,7 @@ html.a11y-motion .tbc-panel.opening .tbc-flap { animation: none; }
     repeating-linear-gradient(to bottom, transparent 0 calc(var(--rl) + var(--lift)), var(--rule) calc(var(--rl) + var(--lift)) calc(var(--rl) + var(--lift) + 1px), transparent calc(var(--rl) + var(--lift) + 1px) var(--R)),
     var(--pap);
   background-attachment: local; }
-.tbc-mav { left: calc((14px + var(--ml) - 4px) / 2 - 11px); top: calc(var(--rl) + var(--lift) - var(--R) / 2 - 11px); width: 22px; height: 22px; }
+.tbc-mav { left: calc((6px + var(--ml) - 4px) / 2 - 11px); top: calc(var(--rl) + var(--lift) - var(--R) / 2 - 11px); width: 22px; height: 22px; }
 .tbc-mav .tbc-agent { width: 22px; height: 22px; }
 
 /* small touches */
@@ -314,3 +314,13 @@ html.a11y-motion .tbc-panel.opening .tbc-flap { animation: none; }
   .tbc-panel { border-radius: 4px 20px 0 0; filter: drop-shadow(0 -8px 24px rgba(31, 10, 54, .25)); box-shadow: none; }
   .tbc-cover { border-radius: 0 20px 0 0; padding-left: 20px; }
 }
+
+/* open = the button turns into the chat (Shah, 17 Dec): panel sits at the bottom where the button was and grows out of it; the button hides while it's open */
+@media (min-width: 700px) {
+  .tbc-panel { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); height: min(680px, calc(100vh - 40px)); height: min(680px, calc(100dvh - 40px)); transform-origin: calc(100% - 31px) calc(100% - 31px); transform: scale(.12); }
+  .tbc-panel.in { transform: none; } }
+.fab-chat { transition: transform .4s var(--e-back), box-shadow .3s, opacity .25s; }
+.fab-chat.on { opacity: 0; transform: scale(.5) rotate(-20deg); pointer-events: none; }
+.tbc-x .ic { width: 26px; height: 26px; }
+@media (min-width: 700px) { .tbc-panel { max-height: calc(100vh - 32px); } }
+.tbc-x svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
