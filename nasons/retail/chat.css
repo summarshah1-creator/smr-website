@@ -39,7 +39,7 @@ html.nast .eyebrow{font-family:Nast,Mono,sans-serif;letter-spacing:0;text-transf
 .dish ul{list-style:none;margin-top:8px;display:grid;gap:4px}
 .dish li{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .ocard{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;animation:rise .4s var(--ease) both}
-.ocard .prog i{background:var(--p2)}.ocard .prog i::after{background:var(--g)}
+.ocard .prog i{background:var(--p2)}.ocard .prog i::after{background:var(--g-grad)}
 .ocard .grid3{grid-template-columns:repeat(3,1fr)}
 .ocard .grid3 .chip{padding:0 6px;font-size:.78rem;min-height:40px}
 .ocard .tkt{display:grid;gap:8px;margin-top:8px}
@@ -132,11 +132,11 @@ body.kbdon .fab{opacity:0;pointer-events:none;transform:translateY(160%)}
 .tl .tlist li i{width:18px;height:18px;border-radius:9px;border:2px solid var(--line);background:#fff;flex:none;margin-top:2px;position:relative;z-index:1}
 .tl .tlist li:not(:last-child)::before{content:"";position:absolute;left:8px;top:20px;bottom:0;width:2px;background:var(--line)}
 [dir=rtl] .tl .tlist li:not(:last-child)::before{left:auto;right:8px}
-.tl .tlist li.done i{background:var(--g);border-color:var(--g)}
-.tl .tlist li.done::before{background:var(--g)!important}
+.tl .tlist li.done i{background:var(--g-grad);border-color:var(--g)}
+.tl .tlist li.done::before{background:var(--g-grad)!important}
 .tl .tlist li.now i{border-color:var(--red);box-shadow:0 0 0 4px rgba(210,58,30,.15);animation:pulse 1.4s infinite}
 .tl .tlist small{display:block;font-size:.8rem}
-.track{display:flex;align-items:center;gap:12px;background:var(--g);color:var(--paper);border-radius:16px;padding:12px 14px;margin-top:8px}
+.track{display:flex;align-items:center;gap:12px;background:var(--g-grad);color:var(--paper);border-radius:16px;padding:12px 14px;margin-top:8px}
 .track small{display:block;font-size:.78rem;opacity:.85}
 .track .prog{margin:0;width:70px;flex:none}
 .tdot{display:block;width:10px;height:10px;border-radius:5px;background:var(--pink);flex:none}.tdot.pulsing{animation:pulse 1.2s infinite}

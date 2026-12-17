@@ -38,7 +38,7 @@
   function key(g, its) { return ((CFG.global || []).indexOf(g.__sel) > -1 || g.__bar ? '' : location.hash.split('?')[0]) + '|' + g.className.replace(/\bnfg\w*\b/g, '').trim() + '|' + its.map(function (x) { return (x.textContent || '').trim().slice(0, 18); }).join('/'); }
   function readStyle(g, el) {
     var cs = getComputedStyle(el);
-    var bw = parseFloat(cs.borderTopWidth) || 0, bd = cs.borderTopColor, bg = cs.backgroundColor;
+    var bw = parseFloat(cs.borderTopWidth) || 0, bd = cs.borderTopColor, bg = (cs.backgroundImage && cs.backgroundImage !== 'none') ? cs.backgroundImage : cs.backgroundColor;
     var s = g.style;
     if (g.__bar) { s.setProperty('--mgbg', CFG.barColor || cs.color); s.setProperty('--mgr', '0 0 3px 3px'); s.setProperty('--mgbw', '0px'); s.setProperty('--mgsh', 'none'); return; }
     s.setProperty('--mgbg', bg); s.setProperty('--mgbw', bw + 'px'); s.setProperty('--mgbd', bd); s.setProperty('--mgsh', cs.boxShadow === 'none' ? 'none' : cs.boxShadow); s.setProperty('--mgr', cs.borderRadius);

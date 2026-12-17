@@ -7,7 +7,14 @@
 @font-face{font-family:Arc;src:url(fonts/archivo-latin-700-normal.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Arc;src:url(fonts/archivo-latin-800-normal.woff2);font-weight:800;font-display:swap}
 :root{--paper:#F2EDE3;--p2:#E8E1D3;--ink:#141414;--mut:#6B665C;--red:#D23A1E;--g:#0B3F1C;--g2:#14592A;--pink:#F4B9A9;--line:#D9D1C1;--white:#fff;
+--g-grad:linear-gradient(135deg,#0B3F1C 0%,#1d6b34 55%,#2E9447 100%);--g-grad-h:linear-gradient(90deg,#0B3F1C,#2E9447);--g-txt:linear-gradient(90deg,#0B3F1C,#2E9447);
 --r-sm:10px;--r:14px;--r-lg:16px;--ease:cubic-bezier(.2,.8,.2,1)}
 .h{font-family:BS,sans-serif;font-weight:900;text-transform:uppercase;line-height:.9}
 .m{font-family:Mono,monospace;font-weight:500;text-transform:uppercase;letter-spacing:.12em}
 body{font-family:Arc,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+
+/* green gradient everywhere (Dec 17): solid green fills become the wordmark gradient; green text via background-clip with room so nothing clips */
+.gtxt{background:var(--g-txt);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-block:.08em;padding-inline-end:.06em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+html.dark,body.dark{--g-txt:linear-gradient(90deg,#7BD38E,#D8F3DE)}
+@media (prefers-color-scheme:dark){html.autodark{--g-txt:linear-gradient(90deg,#7BD38E,#D8F3DE)}}
+.gtxt-auto{}

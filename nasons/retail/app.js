@@ -317,33 +317,45 @@
   }
   let lastFocus;
   let sheetGen = 0;
+  // Sheets and pop-ups sit on their own history entry, so the phone's back gesture closes them (not the page).
+  let sheetHist = false, backPending = false, afterBack = null;
   function sheet(title, body, opts) {
     sheetGen++;
     const sh = $('#sheet'), sc = $('#scrim');
-    lastFocus = document.activeElement;
+    const wasOpen = !sh.hidden && sh.classList.contains('on');
+    if (!wasOpen) lastFocus = document.activeElement;
+    const pop = !!(opts && opts.pop);
     sh.textContent = '';
-    sh.append(h('div', { class: 'grab' }), h('div', { class: 'sh' }, h('b', { class: 'h h3', id: 'shT' }, title), h('button', { class: 'tbtn', type: 'button', 'aria-label': T('gen.close'), onclick: closeSheet }, svg(IC.x))), h('div', { class: 'sb' }, body));
+    sh.classList.toggle('pop', pop); sc.classList.toggle('light', pop);
+    sh.append(h('div', { class: 'grab' }), h('div', { class: 'sh' }, h('b', { class: 'h h3', id: 'shT' }, title), h('button', { class: 'tbtn shx', type: 'button', 'aria-label': T('gen.close'), onclick: () => closeSheet() }, svg(IC.x))), h('div', { class: 'sb' }, body));
     sh.setAttribute('aria-labelledby', 'shT');
+    if (wasOpen && !S.a11y.rm) { sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap'); }
     sh.hidden = false; sc.hidden = false;
     requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
-    setTimeout(() => { const f = sh.querySelector('input,button.lrow.on,button:not(.tbtn)') || sh.querySelector('button'); f && f.focus({ preventScroll: true }); }, 60);
+    setTimeout(() => { const f = sh.querySelector('input:not([type=range]),button.lrow.on,button:not(.tbtn)') || sh.querySelector('button'); f && f.focus({ preventScroll: true }); }, 60);
     sh._onclose = opts && opts.onclose;
-    // swipe down to close on phones
-    let y0 = null; const g = sh.querySelector('.grab');
-    sh.ontouchstart = (e) => { if (e.target.closest('.sb') && sh.querySelector('.sb').scrollTop > 0) return; y0 = e.touches[0].clientY; };
-    sh.ontouchmove = (e) => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0 && innerWidth < 960) sh.style.transform = `translateY(${dy}px)`; };
-    sh.ontouchend = (e) => { if (y0 == null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; sh.style.transform = ''; if (dy > 110) closeSheet(); };
+    if (!sheetHist && !backPending) { try { history.pushState({ nfSheet: 1 }, ''); sheetHist = true; } catch (e) {} }
+    // swipe down to close (phones and pop-ups)
+    let y0 = null;
+    sh.ontouchstart = (e) => { if (e.target.closest('.sb') && sh.querySelector('.sb').scrollTop > 0) return; if (e.target.closest('input[type=range]')) return; y0 = e.touches[0].clientY; };
+    sh.ontouchmove = (e) => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { sh.style.transition = 'none'; sh.style.translate = '0 ' + dy + 'px'; } };
+    sh.ontouchend = (e) => { if (y0 == null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; sh.style.transition = ''; sh.style.translate = ''; if (dy > 90) closeSheet(); };
     return sh;
   }
-  function closeSheet() {
+  function closeSheet(fromHistory) {
     const sh = $('#sheet'), sc = $('#scrim');
     if (sh.hidden) return;
     sh.classList.remove('on'); sc.classList.remove('on');
-    const g = sheetGen; setTimeout(() => { if (g !== sheetGen) return; sh.hidden = true; sc.hidden = true; sh.textContent = ''; }, 380);
-    if (sh._onclose) sh._onclose();
+    const g = sheetGen; setTimeout(() => { if (g !== sheetGen) return; sh.hidden = true; sc.hidden = true; sh.textContent = ''; sh.classList.remove('pop', 'swap'); sc.classList.remove('light'); }, 380);
+    if (sh._onclose) { const f = sh._onclose; sh._onclose = null; f(); }
+    if (sheetHist) { sheetHist = false; if (fromHistory !== true && history.state && history.state.nfSheet) { backPending = true; history.back(); setTimeout(() => { backPending = false; if (afterBack) { const a = afterBack; afterBack = null; location.hash = a; } }, 600); } }
     lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
   }
-  $('#scrim').addEventListener('click', closeSheet);
+  addEventListener('popstate', () => {
+    if (backPending) { backPending = false; if (afterBack) { const a = afterBack; afterBack = null; location.hash = a; } else if (!$('#sheet').hidden && $('#sheet').classList.contains('on') && !sheetHist) { try { history.pushState({ nfSheet: 1 }, ''); sheetHist = true; } catch (e) {} } return; }
+    if (sheetHist) { sheetHist = false; closeSheet(true); }
+  });
+  $('#scrim').addEventListener('click', () => closeSheet());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#sheet').hidden) closeSheet(); else if (window.NFChat && NFChat.isOpen()) NFChat.close(); } });
 
   /* ---------- show more ---------- */
@@ -424,7 +436,7 @@
     const parts = path.split('/').filter(Boolean);
     return { root: parts[0] || 'home', arg: parts[1] ? decodeURIComponent(parts[1]) : '', q: new URLSearchParams(qs || '') };
   }
-  function go(h2) { location.hash = h2; }
+  function go(h2) { if (backPending) { afterBack = h2; return; } location.hash = h2; }
   function rerender() { render(true); }
   function setAct(nodes) {
     const a = $('#actIn'); a.textContent = '';
@@ -456,7 +468,7 @@
     markNav(R.root); mini(); slotLabel();
     if (!same) { document.title = (page.dataset.title ? page.dataset.title + ' · ' : '') + 'Nasons Farm Fresh'; $('#live').textContent = page.dataset.title || ''; }
   }
-  addEventListener('hashchange', () => render(false));
+  addEventListener('hashchange', () => { if (sheetHist) { sheetHist = false; closeSheet(true); } render(false); });
   addEventListener('scroll', () => $('#top').classList.toggle('sc', scrollY > 4), { passive: true });
 
   /* ---------- views ---------- */
@@ -912,7 +924,7 @@
     const n0 = +(R.q.get('n') || peopleIn(q) || (rec && rec.serves) || 4);
     const inp = h('input', { class: 'inp', value: q, placeholder: T('home.cookPh'), 'aria-label': T('home.cookT'), enterkeyhint: 'go' });
     pg.append(h('div', { class: 'phead' }, h('div', { class: 'eyebrow' }, T('k.eyebrow')), h('h1', { class: 'h hero', style: 'margin-top:6px' }, T('k.t1'), ' ', h('span', { class: 'red' }, T('k.t2'))), h('p', { class: 'lede' }, T('k.lede'))),
-      h('div', { class: 'narrow' }, h('form', { class: 'cookbox', style: 'margin-top:8px', onsubmit: (e) => { e.preventDefault(); go('#/cook?q=' + encodeURIComponent(inp.value)); } }, h('div', { style: 'display:flex;gap:8px' }, inp, h('button', { type: 'submit', 'aria-label': T('home.go'), style: 'width:52px;flex:none;border-radius:12px;background:var(--g);color:var(--paper);display:flex;align-items:center;justify-content:center' }, svg(IC.arrow))))));
+      h('div', { class: 'narrow' }, h('form', { class: 'cookbox', style: 'margin-top:8px', onsubmit: (e) => { e.preventDefault(); go('#/cook?q=' + encodeURIComponent(inp.value)); } }, h('div', { style: 'display:flex;gap:8px' }, inp, h('button', { type: 'submit', 'aria-label': T('home.go'), style: 'width:52px;flex:none;border-radius:12px;background:var(--g-grad);color:var(--paper);display:flex;align-items:center;justify-content:center' }, svg(IC.arrow))))));
     if (q && !rec) pg.append(h('div', { class: 'card pad sec narrow' }, h('b', null, T('k.no')), h('p', { class: 'lede' }, T('k.noL')), h('button', { type: 'button', class: 'btn sm sec2', style: 'margin-top:10px', onclick: () => NFChat.open(q) }, T('chat.fab'))));
     if (!rec) { pg.append(h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, T('k.pick'))), recipeCards())); return; }
     pg.dataset.title = N(rec);
@@ -988,7 +1000,7 @@
         h('div', { class: 'card pad sec' },
           row(T('r.title'), T('home.stampsL', { n: S.stamps, left: Math.max(0, 10 - S.stamps) }), () => go('#/rewards')),
           row(T('os.title'), '', () => go('#/orders')),
-          row(T('a11y.access'), LG(S.lang).n + ' · ' + LG(S.lang).e, () => go('#/access'), flagEl(LG(S.lang))),
+          row(T('a11y.access'), LG(S.lang).n + ' · ' + LG(S.lang).e, () => accessPop(), flagEl(LG(S.lang))),
           row(T('acc.help'), T('chat.sub'), () => NFChat.open()),
           row(T('acc.halal'), '', () => sheet(T('p.halalT'), h('div', null, h('p', null, T('p.halal')), h('p', { class: 'lede' }, T('p.halalQ'))))),
           row(E('x.savedCuts', 'Your saved cuts'), E('x.savedCutsS', '{n} remembered · used as your defaults', { n: Object.keys(S.prefs).length }), () => prefsSheet()),
@@ -1034,7 +1046,7 @@
       });
     };
     q.addEventListener('input', draw); draw();
-    sheet(T('ax.lang'), h('div', null, q, list));
+    sheet(T('ax.lang'), h('div', null, q, list), { pop: true });
   }
   let langTok = 0;
   async function pickLang(l, fromDial) {
@@ -1048,11 +1060,11 @@
     S.lang = l.c; save(); closeSheet(); applyLang(); buildNav(); slotLabel(); rerender();
     // Arabic: language is already applied; the dialect is an optional refinement afterwards
     if (l.dial && !fromDial && !S.dial) setTimeout(() => { if (tok !== langTok || S.lang !== l.c) return;
-      sheet(T('ax.dialect'), h('div', null, l.dial.map(([k, n2, e, f]) => h('button', { type: 'button', class: 'lrow', lang: 'ar', onclick: () => { S.dial = k; save(); closeSheet(); } }, h('img', { class: 'flag', src: 'flags/' + f + '.svg', alt: '' }), h('div', null, h('div', { class: 'nat', dir: 'rtl' }, n2), h('div', { class: 'en' }, e)))))); }, 420);
+      sheet(T('ax.dialect'), h('div', null, l.dial.map(([k, n2, e, f]) => h('button', { type: 'button', class: 'lrow', lang: 'ar', onclick: () => { S.dial = k; save(); closeSheet(); } }, h('img', { class: 'flag', src: 'flags/' + f + '.svg', alt: '' }), h('div', null, h('div', { class: 'nat', dir: 'rtl' }, n2), h('div', { class: 'en' }, e))))), { pop: true }); }, 420);
     return S.lang;
   }
-  VIEWS.access = (pg) => {
-    pg.dataset.title = T('ax.title');
+  // Language & access is a pop-up over the page you're on (not a page of its own).
+  function accessPop() {
     const a = S.a11y;
     const tg = (k, label, sub) => h('div', { class: 'setrow' }, h('div', { class: 'grow' }, h('b', null, label), sub ? h('small', null, sub) : null),
       h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(!!a[k]), 'aria-label': label, onclick: (e) => { a[k] = !a[k]; e.currentTarget.setAttribute('aria-checked', String(a[k])); save(); applyA11y(); } }));
@@ -1069,15 +1081,16 @@
       u.lang = v ? v.lang : 'en-GB'; u.rate = .95; u.onend = () => { speaking = false; rd.lastChild.textContent = T('ax.play'); };
       speechSynthesis.speak(u); speaking = true; rd.lastChild.textContent = T('ax.stop');
     } }, svg(IC.speaker), h('span', null, T('ax.play')));
-    pg.append(h('div', { class: 'phead' }, h('div', { class: 'eyebrow' }, T('ax.eyebrow')), h('h1', { class: 'h h1' }, T('ax.title')), h('p', { class: 'lede' }, T('ax.lede'))),
-      h('div', { class: 'narrow' },
-        h('div', { class: 'card pad' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink);margin-bottom:10px' }, T('ax.lang')),
-          h('button', { type: 'button', class: 'curlang', onclick: langSheet }, flagEl(L), h('div', { class: 'grow' }, h('b', { dir: L.rtl ? 'rtl' : 'ltr', style: 'display:block' }, L.n), h('small', { class: 'mut' }, L.e)), h('span', { class: 'lnk' }, T('ax.change'))),
-          h('div', { class: 'chips', style: 'margin-top:12px' }, LANGS.filter((l) => l.g === 1).slice(0, 8).map((l) => h('button', { type: 'button', class: 'chip' + (l.c === S.lang ? ' on' : ''), onclick: () => pickLang(l) }, flagEl(l), h('span', { dir: l.rtl ? 'rtl' : 'ltr' }, l.n))))),
-        h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink)' }, T('ax.size')), h('div', { class: 'rangewrap' }, h('span', { style: 'font-size:.85rem;font-weight:700' }, 'A'), rng, h('span', { style: 'font-size:1.4rem;font-weight:700' }, 'A'))),
-        h('div', { class: 'card pad sec' }, tg('hc', T('ax.contrast')), tg('dys', T('ax.dys'), T('ax.dysS')), tg('simple', T('ax.simple'), T('ax.simpleS')), tg('rm', T('ax.motion'))),
-        h('div', { class: 'card pad sec row', style: 'justify-content:space-between;gap:12px' }, h('b', null, T('ax.read')), rd)));
-  };
+    sheet(T('ax.title'), h('div', { class: 'axpop' },
+      h('div', { class: 'axsec' }, h('span', { class: 'eyebrow' }, T('ax.lang')),
+        h('button', { type: 'button', class: 'curlang', onclick: langSheet }, flagEl(L), h('div', { class: 'grow' }, h('b', { dir: L.rtl ? 'rtl' : 'ltr', style: 'display:block' }, L.n), h('small', { class: 'mut' }, L.e)), h('span', { class: 'lnk' }, T('ax.change'))),
+        h('div', { class: 'chips wrap', style: 'margin-top:10px' }, LANGS.filter((l) => l.g === 1).slice(0, 8).map((l) => h('button', { type: 'button', class: 'chip lchip2' + (l.c === S.lang ? ' on' : ''), lang: l.c, 'aria-pressed': String(l.c === S.lang), onclick: () => pickLang(l) }, flagEl(l), h('span', { dir: l.rtl ? 'rtl' : 'ltr' }, l.n))))),
+      h('div', { class: 'axsec' }, h('span', { class: 'eyebrow' }, T('ax.size')), h('div', { class: 'rangewrap' }, h('span', { style: 'font-size:.85rem;font-weight:700' }, 'A'), rng, h('span', { style: 'font-size:1.4rem;font-weight:700' }, 'A'))),
+      h('div', { class: 'axsec' }, tg('hc', T('ax.contrast')), tg('dys', T('ax.dys'), T('ax.dysS')), tg('simple', T('ax.simple'), T('ax.simpleS')), tg('rm', T('ax.motion'))),
+      h('div', { class: 'axsec row', style: 'justify-content:space-between;gap:12px;flex-wrap:wrap' }, h('b', null, T('ax.read')), rd)), { pop: true });
+  }
+  // old links to #/access open the pop-up over the home page
+  VIEWS.access = (pg) => { VIEWS.home(pg); history.replaceState(null, '', '#/'); setTimeout(accessPop, 60); };
 
   /* ---------- extra features (research list) ---------- */
   function nextSlot() {
@@ -1443,11 +1456,12 @@
     if (S.lang !== 'en' && !(await loadLang(S.lang))) S.lang = 'en';
     applyLang(); applyA11y(); buildNav(); slotLabel(); fabWatch();
     $('#slotBtn').onclick = slotSheet; $('#slotBtnM').onclick = slotSheet;
-    $('#langBtn').onclick = () => go('#/access');
+    $('#langBtn').onclick = () => accessPop();
     $('#fab').onclick = () => NFChat.open();
+    window.NFTopLabel = () => E('x.toTop', 'Back to top');
     render(false);
     if (!location.hash) history.replaceState(null, '', '#/');
   }
-  window.NFApp = { E, SUB, receipt: (o) => receipt(o), problem: (o) => problem(o), nextSlot: () => whenText(), slotLabel: () => slotLabel(), T, N, money, P, pimg, addLine, fly, unitPrice, defOpts, describe, priceLabel, findProducts, findRecipe, scaleRecipe, peopleIn, fold, dist, h, svg, IC, S: () => S, save, go, toast, sheet, closeSheet, LANGS, LG, pickLang, totals, count, badge, rerender, setAct };
+  window.NFApp = { accessPop: () => accessPop(), E, SUB, receipt: (o) => receipt(o), problem: (o) => problem(o), nextSlot: () => whenText(), slotLabel: () => slotLabel(), T, N, money, P, pimg, addLine, fly, unitPrice, defOpts, describe, priceLabel, findProducts, findRecipe, scaleRecipe, peopleIn, fold, dist, h, svg, IC, S: () => S, save, go, toast, sheet, closeSheet, LANGS, LG, pickLang, totals, count, badge, rerender, setAct };
   document.addEventListener('DOMContentLoaded', boot);
 })();
