@@ -219,9 +219,9 @@ NFT.allergens = {
 NFT.oos = { pizzacheese: 'Back Monday (example)' };
 /* Bundles built from what sells together. */
 NFT.bundles = [
-  { id: 'starter', n: 'Takeaway starter kit', s: 'For a new or relaunching shop', items: { breast: 2, wings: 2, fries: 4, perihot: 2, box: 1, dippots: 1 } },
-  { id: 'friday', n: 'Friday peak pack', s: 'Top-up for the busiest night', items: { wings: 2, eightway: 1, fries: 3, cans: 1 } },
-  { id: 'smashnight', n: 'Burger night', s: 'Cheese burgers, buns, slices, boxes', items: { cheeseburgers: 2, buns: 2, cheese: 1, fc0: 1 } }
+  { id: 'starter', kind: 'Starter kit', n: 'Takeaway starter kit', s: 'For a new or relaunching shop', items: { breast: 2, wings: 2, fries: 4, perihot: 2, box: 1, dippots: 1 } },
+  { id: 'friday', kind: 'Peak top-up', n: 'Friday peak pack', s: 'Top-up for the busiest night', items: { wings: 2, eightway: 1, fries: 3, cans: 1 } },
+  { id: 'smashnight', kind: 'Menu bundle', n: 'Burger night', s: 'Cheese burgers, buns, slices, boxes', items: { cheeseburgers: 2, buns: 2, cheese: 1, fc0: 1 } }
 ];
 /* Order history for the draft-order prediction (last 6 Fridays, cases). */
 NFT.history = [

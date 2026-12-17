@@ -431,7 +431,17 @@
     if (nodes) { a.append(...[].concat(nodes)); document.body.classList.add('act'); $('#act').setAttribute('aria-hidden', 'false'); }
     else { document.body.classList.remove('act'); $('#act').setAttribute('aria-hidden', 'true'); }
   }
+  let navGen = 0;
   function render(same) {
+    const old = $('#view > .page');
+    if (!same && old && !(S.a11y.rm || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      const g = ++navGen; old.classList.add('leave');
+      setTimeout(() => { if (g === navGen) draw(false); }, 110);
+      return;
+    }
+    navGen++; draw(same);
+  }
+  function draw(same) {
     const R = parse();
     const V = VIEWS[R.root] || VIEWS.home;
     setAct(null);
@@ -734,7 +744,7 @@
     pg.dataset.title = T('c.title');
     if (!S.basket.length) return go('#/basket');
     let drawSide = null, updPay = null;
-    const C = { day: (S.slot && S.slot.day) || 0, slot: (S.slot && S.slot.mode === S.mode && S.slot.slot) || '', pay: 'apple', name: (S.user && S.user.name) || '', phone: '', addr: '', pc: S.pc || '' };
+    const C = { day: (S.slot && S.slot.day) || 0, slot: (S.slot && S.slot.mode === S.mode && S.slot.slot) || '', pay: 'apple', name: (S.user && S.user.name) || '', phone: (S.user && S.user.phone) || '', addr: '', pc: S.pc || '' };
     const sl = h('div'); const err = h('div', { class: 'err', role: 'alert' });
     const t0 = () => totals();
     const drawSlots = () => {
@@ -763,13 +773,20 @@
       if (C.pc) check();
     };
     const fld = (k, label, a) => { const i = h('input', Object.assign({ class: 'inp', value: C[k], oninput: (e) => { C[k] = e.target.value; } }, a || {})); return h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, label), i); };
-    const details = h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3' }, T('c.details')),
-      !S.user ? h('div', { class: 'grid2', style: 'margin-top:10px' },
+    const addrF = fld('addr', T('c.addr'), { placeholder: T('c.addrPh'), autocomplete: 'street-address' }); addrF.hidden = S.mode !== 'delivery';
+    const MAILI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+    const signBox = !S.user ? h('div', { class: 'signw' },
+      h('p', { class: 'fine', style: 'margin:6px 0 0' }, E('si.fast', 'Sign in for a faster checkout, or carry on as a guest.')),
+      h('div', { class: 'grid2', style: 'margin-top:8px' },
         h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => quickSign('google') }, h('img', { src: 'img/google_g.svg', alt: '', width: 18, height: 18 }), 'Google'),
-        h('button', { type: 'button', class: 'btn black sm', style: 'width:100%', onclick: () => quickSign('apple') }, h('span', { html: '<svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C3.4 4.6 1.9 5.6 1 7.1c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.3zM10.8 3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>', style: 'display:contents' }), 'Apple')) : null,
+        h('button', { type: 'button', class: 'btn black sm', style: 'width:100%', onclick: () => quickSign('apple') }, h('span', { html: '<svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C3.4 4.6 1.9 5.6 1 7.1c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.3zM10.8 3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>', style: 'display:contents' }), 'Apple'),
+        h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => signIn('in') }, h('span', { html: MAILI, style: 'display:contents' }), E('si.emailS', 'Email')),
+        h('button', { type: 'button', class: 'btn sec2 sm guestb', style: 'width:100%', onclick: () => { NFMotion.toggle(signBox, false); setTimeout(() => { const n = details.querySelector('input'); n && n.focus({ preventScroll: true }); }, 300); } }, E('si.guestS', 'Guest')))) : null;
+    const details = h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3' }, T('c.details')),
+      signBox,
       fld('name', T('c.name'), { autocomplete: 'given-name' }), fld('phone', T('c.phone'), { type: 'tel', inputmode: 'tel', autocomplete: 'tel' }),
       h('small', { class: 'mut' }, T('c.phoneHint')),
-      S.mode === 'delivery' ? fld('addr', T('c.addr'), { placeholder: T('c.addrPh'), autocomplete: 'street-address' }) : null);
+      addrF);
     const it = (n) => money(t0().total / n);
     const PAY = [
       ['apple', 'pay.apple', 'pay.appleS', h('span', { class: 'lg', style: 'background:#000;color:#fff' }, ' Pay')],
@@ -799,7 +816,7 @@
     pg.append(backBar(E('x.backBasket', 'Back to basket'), '#/basket'));
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('c.title'))),
       h('div', { class: 'two' }, h('div', null,
-        h('div', { class: 'card pad' }, seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { S.mode = v; save(); rerender(); }, 'sq'), where, sl),
+        h('div', { class: 'card pad' }, seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { if (S.mode === v) return; S.mode = v; save(); NFMotion.swap(where, drawWhere); NFMotion.swap(sl, drawSlots); NFMotion.toggle(addrF, v === 'delivery'); drawSide(); slotLabel(); mini(); }, 'sq'), where, sl),
         details,
         h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3', style: 'margin-bottom:12px' }, T('c.payT')), pays, h('p', { class: 'fine' }, T('pay.note')))),
         side));
@@ -990,16 +1007,11 @@
       h('button', { type: 'button', class: 'btn', onclick: () => { const l = S.lang; S = DEF(); S.lang = l; save(); closeSheet(); applyA11y(); badge(); toast(T('acc.resetDone')); rerender(); if (window.NFChat) NFChat.reset(); } }, T('gen.done')))));
     return true;
   }
-  function signIn() {
-    const nameIn = h('input', { class: 'inp', autocomplete: 'given-name' });
-    const em = h('input', { class: 'inp', autocomplete: 'email', inputmode: 'email' });
-    sheet(T('si.title'), h('div', null, h('p', { class: 'lede', style: 'margin:0 0 14px' }, T('si.lede')),
-      h('button', { type: 'button', class: 'btn sec2', onclick: () => { closeSheet(); quickSign('google'); } }, h('img', { src: 'img/google_g.svg', alt: '', width: 20, height: 20 }), T('si.google')),
-      h('button', { type: 'button', class: 'btn black', style: 'margin-top:8px', onclick: () => { closeSheet(); quickSign('apple'); } }, h('span', { html: '<svg width="17" height="20" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C3.4 4.6 1.9 5.6 1 7.1c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.3zM10.8 3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>', style: 'display:contents' }), T('si.apple')),
-      h('div', { class: 'hr', style: 'margin:18px 0' }),
-      h('label', { class: 'field' }, h('span', null, T('si.nameL')), nameIn), h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, T('si.emailL')), em),
-      h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => { if (!nameIn.value.trim()) return nameIn.focus(); S.user = { name: nameIn.value.trim(), via: 'email' }; save(); closeSheet(); toast(T('si.done')); rerender(); } }, T('si.go')),
-      h('p', { class: 'fine', style: 'text-align:center' }, T('si.demo'))));
+  function signIn(start) {
+    if (!window.NasonsAuth) return;
+    NasonsAuth.open({ mode: 'retail', start: typeof start === 'string' ? start : null, img: 'img/google_g.svg',
+      labels: { title: T('si.title'), lede: T('si.lede'), google: T('si.google'), apple: T('si.apple'), email: E('si.emailBtn', 'Continue with email'), guest: E('si.guest', 'Continue as guest') },
+      onDone: (u) => { S.user = { name: u.name, via: u.via, email: u.email || '', phone: u.phone || '' }; save(); toast(T('si.done')); rerender(); } });
   }
 
   /* ---------- language & access ---------- */
@@ -1326,10 +1338,12 @@
     const goal = del ? NF.SHOP.freeDeliveryOver : NF.SHOP.freeMarinadeOver;
     const hit = t.sub >= goal;
     const label = hit ? '🎉 ' + (del ? E('x.freeDelOn', 'Free delivery unlocked') : E('x.freeMarOn', 'Free 500g marinade unlocked')) : (del ? T('b.toDel', { x: money(goal - t.sub) }) : T('b.toMar', { x: money(goal - t.sub) }));
+    const ob = m.querySelector('.bar i'), oldW = ob ? ob.style.width : null, oldT = (m.querySelector('.mt b') || {}).textContent;
     m.textContent = '';
-    m.append(h('span', { class: 'mt' }, h('b', { class: 'num' }, money(t.total)), h('small', null, count() === 1 ? E('x.oneItem', '1 item') : T('b.items', { n: count() }))),
+    m.append(h('span', { class: 'mt' }, h('b', { class: 'num' + (oldT && oldT !== money(t.total) ? ' tick' : '') }, money(t.total)), h('small', null, count() === 1 ? E('x.oneItem', '1 item') : T('b.items', { n: count() }))),
       h('span', { class: 'mp grow' }, h('small', null, label), h('span', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, t.sub / goal * 100) + '%' }))),
       h('span', { class: 'mg' }, T('nav.basket'), svg(IC.arrow)));
+    if (oldW != null) { const nb = m.querySelector('.bar i'); if (nb && nb.style.width !== oldW) { const w = nb.style.width; nb.style.width = oldW; void nb.offsetWidth; nb.style.width = w; } }
     m.classList.toggle('hit', hit);
     if (hit && miniWas === false) { m.classList.remove('cele'); void m.offsetWidth; m.classList.add('cele'); pop(m); buzz(); }
     miniWas = hit;
@@ -1411,7 +1425,7 @@
     document.addEventListener('focusin', (e) => { if (e.target.matches('input,textarea,select') && !e.target.closest('#chat')) document.body.classList.add('kbdon'); });
     document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches('input,textarea,select')) document.body.classList.remove('kbdon'); }, 60));
     let y = scrollY;
-    addEventListener('scroll', () => { const f = $('#fab'); if (!f) return; f.classList.toggle('small', scrollY > 160 && scrollY > y); if (scrollY < y - 8) f.classList.remove('small'); y = scrollY; }, { passive: true });
+    addEventListener('scroll', () => { const f = $('#fab'); if (!f) return; if (!f.classList.contains('small')) { const l = f.querySelector('span'); if (l && l.scrollWidth) f.style.setProperty('--lw', (l.scrollWidth + 2) + 'px'); } f.classList.toggle('small', scrollY > 160 && scrollY > y); if (scrollY < y - 8) f.classList.remove('small'); y = scrollY; }, { passive: true });
   }
 
   /* data names get i18n keys */

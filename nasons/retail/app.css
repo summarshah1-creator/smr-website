@@ -471,3 +471,31 @@ html[lang=ur] .ramadan .cd{font-family:BS}
 .backbar a svg{width:18px;height:18px;flex:none}
 .backbar .bb-home{padding:8px 16px;color:#fff;background:linear-gradient(90deg,#0B3F1C,#2E9447)}
 [dir=rtl] .backbar a svg{transform:scaleX(-1)}
+/* ===== motion pass (Dec 16): smooth everything ===== */
+[hidden]{display:none!important}
+.enter{animation:pin .28s var(--ease) both}
+@keyframes pin{from{opacity:0;transform:translateX(12px)}}
+@keyframes pinb{from{opacity:0;transform:translateX(-12px)}}
+.page.leave{opacity:0;transform:translateY(-4px);transition:opacity .11s ease,transform .11s ease;pointer-events:none}
+/* segmented controls: the sliding box is drawn by shared/motion (remembers its place across re-renders) */
+.seg .pill{display:none}
+.seg button.on{background:var(--g)}
+.seg.sq button.on{border-radius:10px}
+/* chips, slot grid, cut buttons, payment options, language rows: colours ease too */
+.chip,.sg,.cutb,.payo,.lrow,.lchip,.dnav a{transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .12s ease}
+.signw{overflow:hidden}
+.signw .grid2{gap:8px}
+/* sheet + scrim already slide/fade; close slides too */
+.sheet{will-change:transform}
+/* toast: also slides out */
+.toast{transition:transform .32s var(--ease),opacity .25s ease}
+/* add → stepper swap */
+.ctl .cstep.morph{animation:ctlIn .26s var(--ease) both;transform-origin:right center}
+@keyframes ctlIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+/* numbers that change */
+.num.tick{animation:tick .3s var(--ease)}
+@keyframes tick{0%{opacity:.35;transform:translateY(4px)}100%{opacity:1;transform:none}}
+/* show more */
+.lede.more{transition:max-height .35s var(--ease)}
+@media (prefers-reduced-motion:reduce){.enter,.ctl .plus,.ctl .cstep.morph,.num.tick{animation:none}.page.leave{transition:none}}
+body.rm .enter,body.rm .ctl .plus,body.rm .ctl .cstep.morph,body.rm .num.tick{animation:none}

@@ -205,19 +205,19 @@ NF.PRODUCTS = [
 
 /* Bundles: price is the bundle price (DEMO), parts show the saving. */
 NF.BUNDLES = [
-  { id: 'feast', en: 'Family feast', ur: 'فیملی دعوت', items: [['lamb-chops', 1, 1], ['seekh', 1], ['aj-ml', 1]], save: 2.00 },
-  { id: 'wings', en: 'Wings & chips', ur: 'ونگز اور چپس', items: [['peri-wings', 1], ['fries', 1]], save: 1.50 },
-  { id: 'family', en: 'Friday family pack', ur: 'جمعہ فیملی پیک', items: [['whole-chicken', 2], ['beef-mince', 1, 1], ['naan', 2], ['cola', 1]], save: 3.00 },
-  { id: 'biryani', en: 'Biryani kit', ur: 'بریانی کٹ', items: [['whole-chicken', 1], ['rice-5', 1], ['biryani-masala', 1]], save: 1.00 }
+  { id: 'feast', kind: 'Party pack', desc: 'Chops, seekh kebabs and a marinade: a grill-free feast for guests.', en: 'Family feast', ur: 'فیملی دعوت', items: [['lamb-chops', 1, 1], ['seekh', 1], ['aj-ml', 1]], save: 2.00 },
+  { id: 'wings', kind: 'Basics', desc: 'Peri peri wings with a bag of chips. Tea sorted in 25 minutes.', en: 'Wings & chips', ur: 'ونگز اور چپس', items: [['peri-wings', 1], ['fries', 1]], save: 1.50 },
+  { id: 'family', kind: 'Family pack', desc: 'Two whole chickens, mince, naan and a drink for a Friday family meal.', en: 'Friday family pack', ur: 'جمعہ فیملی پیک', items: [['whole-chicken', 2], ['beef-mince', 1, 1], ['naan', 2], ['cola', 1]], save: 3.00 },
+  { id: 'biryani', kind: 'Recipe bundle', recipe: 'biryani', desc: 'Everything for a chicken biryani for 4: chicken, rice and masala.', en: 'Biryani kit', ur: 'بریانی کٹ', items: [['whole-chicken', 1], ['rice-5', 1], ['biryani-masala', 1]], save: 1.00 }
 ];
 
 /* Iftar and Eid bundles (Ramadan & Eid mode). price = DEMO bundle price. */
 NF.IFTAR = [
-  { id: 'iftar6', en: 'Iftar for 6', ur: '6 لوگوں کی افطاری', people: 6, price: 29.99,
+  { id: 'iftar6', kind: 'Iftar pack', desc: 'Kebabs, wings, tikka, dates, naan and a drink to open the fast.', en: 'Iftar for 6', ur: '6 لوگوں کی افطاری', people: 6, price: 29.99,
     items: [['seekh', 1], ['peri-wings', 1], ['tikka', 1, 1], ['dates', 1], ['naan', 2], ['cola', 1]] },
-  { id: 'iftar10', en: 'Iftar for 10', ur: '10 لوگوں کی افطاری', people: 10, price: 47.99,
+  { id: 'iftar10', kind: 'Iftar pack', desc: 'A bigger iftar spread for 10, from kebabs to dates.', en: 'Iftar for 10', ur: '10 لوگوں کی افطاری', people: 10, price: 47.99,
     items: [['seekh', 2], ['peri-wings', 1], ['tikka', 1, 2], ['dates', 2], ['naan', 3], ['cola', 2]] },
-  { id: 'eid12', en: 'Eid feast for 12', ur: '12 لوگوں کی عید دعوت', people: 12, price: 84.99,
+  { id: 'eid12', kind: 'Party pack', recipe: 'biryani', desc: 'Leg, chops, chickens, rice and masala for an Eid feast for 12.', en: 'Eid feast for 12', ur: '12 لوگوں کی عید دعوت', people: 12, price: 84.99,
     items: [['lamb-leg', 1, 2.2], ['lamb-chops', 1, 1.5], ['whole-chicken', 2], ['rice-5', 1], ['biryani-masala', 2], ['naan', 3]] }
 ];
 

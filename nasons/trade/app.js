@@ -154,7 +154,13 @@
 
   var route = 'home';
   function go(r) { if (location.hash.slice(1) === r) render(); else location.hash = r; }
-  window.addEventListener('hashchange', render);
+  var navGen = 0;
+  window.addEventListener('hashchange', function () {
+    var old = $('#main > .page');
+    if (old && !RM && !document.documentElement.classList.contains('rm')) { var g = ++navGen; old.classList.add('leave'); setTimeout(function () { if (g === navGen) render(); }, 110); }
+    else render();
+  });
+  var lastRoute = null;
   function render() {
     var r = (location.hash.slice(1) || 'home').split('/')[0];
     if (!PAGES[r]) r = 'home';
@@ -162,7 +168,8 @@
     if (MODE() === 'hq' && ['order', 'deliveries', 'invoices', 'prices', 'profit', 'guides', 'check'].indexOf(r) > -1) r = 'home';
     if (r === 'locker') r = 'home';   // out-of-hours locker removed for now
     route = r; drawNav(r);
-    var m = $('#main'); m.innerHTML = '<div class="page">' + PAGES[r]() + '</div>';
+    navGen++; var same = r === lastRoute; lastRoute = r;
+    var m = $('#main'); m.innerHTML = '<div class="page' + (same ? ' same' : '') + '">' + PAGES[r]() + '</div>';
     if (AFTER[r]) AFTER[r]();
     window.scrollTo(0, 0); m.focus({ preventScroll: true });
     bar(); tick();
@@ -442,7 +449,7 @@
       '<div class="aside"><div class="card"><div class="lab m">Your account</div><div class="h" style="font-size:26px;margin-top:6px">30 days on account</div>' +
         more('Approved for ' + esc(A.name) + '. Pay each invoice within ' + A.terms + ' days of its date by card, bank transfer or direct debit. 30-day accounts are offered subject to eligibility and trade references, and the limit is reviewed every six months.', 'acc') +
         '<button class="btn ghost full" style="margin-top:12px" data-act="pay">Pay an invoice</button></div>' +
-        '<div class="card"><div class="lab m">New site or new business?</div><p style="font-size:14px;margin-top:6px">Apply for 30 days on account. Takes 3 minutes; we’ll check references and come back within 2 working days.</p><button class="btn full" style="margin-top:12px" data-act="apply">Apply for an account</button></div>' +
+        '<div class="card"><div class="lab m">New site or new business?</div><p style="font-size:14px;margin-top:6px">Apply for 30 days on account. Takes 3 minutes; we’ll check references and come back within 2 working days.</p><button class="btn full" style="margin-top:12px" data-act="apply">Apply for an account</button><button class="btn ghost full" style="margin-top:8px" data-act="signin">Already trade? Sign in</button></div>' +
       '</div></div>';
   };
 
@@ -720,6 +727,8 @@
       case 'printSheet': document.body.classList.add('printing-sheet'); window.print(); setTimeout(function () { document.body.classList.remove('printing-sheet'); }, 500); break;
       case 'pay': paySheet(); break;
       case 'apply': applySheet(); break;
+      case 'signin': closeSheet(); setTimeout(function () { authOpen(null); }, RM ? 0 : 200); break;
+      case 'signup': closeSheet(); setTimeout(function () { authOpen('up', true); }, RM ? 0 : 200); break;
       case 'ssoFill': var f1 = $('#ap1'); if (f1) { f1.value = 'Flame Yard Peri Peri Ltd'; toast('Signed in (demo): name and email filled in'); } break;
       case 'applySend': closeSheet(); toast('Application sent. We’ll check references and reply within 2 working days.', { ms: 5200 }); break;
       case 'kcNext': if (KC.step < KQ.length) { KC.step++; render(); } else { S.check = { at: Date.now(), d: KC.d }; save(); render(); toast('Kitchen Check booked'); } break;
@@ -762,7 +771,7 @@
   }
   function switcher() {
     var m = MODE(), L = [['single', 'FY', 'var(--red)', 'Flame Yard Peri Peri', 'Single business · account NF-2219'], ['hq', 'HQ', 'var(--g)', 'Pepe’s Piri Piri · franchise HQ', 'Franchise admin · ' + G.sites.length + ' sites'], ['site', 'PD', 'var(--g2)', 'Pepe’s Luton – Dunstable Road', 'Franchise site · manager (Hamza)'], ['staff', 'DK', '#C27A0E', 'Pepe’s Luton – Dunstable Road', 'Kitchen staff (Danyal): can build a basket only']];
-    sheet('<div class="h st">Switch account</div><p class="sl">Demo: see the portal as each type of trade customer.</p><div class="opts">' + L.map(function (x) { return '<button class="prof' + (x[0] === m ? ' on' : '') + '" data-mode="' + x[0] + '" aria-pressed="' + (x[0] === m) + '"><span class="av" style="background:' + x[2] + '">' + x[1] + '</span><span class="ot"><b>' + x[3] + '</b><span class="mut" style="font-size:12.5px;display:block">' + x[4] + '</span></span></button>'; }).join('') + '</div>');
+    sheet('<div class="h st">Switch account</div><p class="sl">Demo: see the portal as each type of trade customer.</p><div class="opts">' + L.map(function (x) { return '<button class="prof' + (x[0] === m ? ' on' : '') + '" data-mode="' + x[0] + '" aria-pressed="' + (x[0] === m) + '"><span class="av" style="background:' + x[2] + '">' + x[1] + '</span><span class="ot"><b>' + x[3] + '</b><span class="mut" style="font-size:12.5px;display:block">' + x[4] + '</span></span></button>'; }).join('') + '</div><button class="btn ghost full" style="margin-top:14px" data-act="signin">Sign in to a different trade account</button>');
   }
   function setMode(m) {
     S.carts[MODE()] = S.cart; S.waiting = S.waiting || {};
@@ -795,9 +804,15 @@
     sheet('<div class="h st">Pay an invoice</div><div class="field"><label for="payi">Invoice</label><select class="inp" id="payi">' + open.map(function (v) { return '<option>' + v.no + ' · ' + money(v.amt) + ' · due ' + fmtDate(v.due) + '</option>'; }).join('') + '<option>All open invoices · ' + money(A.open) + '</option></select></div>' +
       '<div class="opts">' + opt('card', 'Card, Apple Pay or Google Pay', 'Secure checkout by Stripe', true) + opt('dd', 'Direct debit', 'Set it once, paid on the due date', false) + '</div><button class="btn full" style="margin-top:16px" data-act="close">Continue (demo)</button>');
   }
+  function authOpen(start, fromApply) {
+    if (!window.NasonsAuth) return;
+    NasonsAuth.open({ mode: 'trade', start: start, img: IMG + 'google_g.svg',
+      onApply: function () { applySheet(); },
+      onDone: function (u) { if (fromApply) { applySheet(); setTimeout(function () { var f = $('#ap1'); if (f && !f.value) f.value = u.name + (u.via === 'email' ? '' : ' Ltd'); }, 30); toast('Signed in (demo) as ' + u.name + '. Finish your application below.'); } else toast('Signed in (demo) as ' + u.name); } });
+  }
   function applySheet() {
     sheet('<div class="h st">Apply for 30 days on account</div><p class="sl">Subject to eligibility and trade references.</p>' +
-      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1" data-act="ssoFill"><img src="' + IMG + 'google_g.svg" alt="" width="18" height="18">Google</button><button class="btn ghost" style="flex:1" data-act="ssoFill"><svg width="16" height="18" viewBox="0 0 16 19" aria-hidden="true"><path fill="currentColor" d="M13.3 10c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.9-3.1-.8C3.7 4.7 2.2 5.6 1.4 7c-1.7 2.9-.4 7.2 1.2 9.6.8 1.1 1.7 2.4 2.9 2.4 1.2-.1 1.6-.8 3-.8s1.8.8 3 .7c1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.4-.9-2.3-3.9zM11 3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>Apple</button></div><p class="note">Sign up with Google or Apple to fill in your name and email.</p>' +
+      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1" data-act="ssoFill"><img src="' + IMG + 'google_g.svg" alt="" width="18" height="18">Google</button><button class="btn ghost" style="flex:1" data-act="ssoFill"><svg width="16" height="18" viewBox="0 0 16 19" aria-hidden="true"><path fill="currentColor" d="M13.3 10c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.9-3.1-.8C3.7 4.7 2.2 5.6 1.4 7c-1.7 2.9-.4 7.2 1.2 9.6.8 1.1 1.7 2.4 2.9 2.4 1.2-.1 1.6-.8 3-.8s1.8.8 3 .7c1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.4-.9-2.3-3.9zM11 3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>Apple</button></div><button class="btn ghost full" style="margin-top:8px" data-act="signup">Use email and password</button><p class="note">Sign up with Google, Apple or email to fill in your name and email. Already trade? <button class="lnk" data-act="signin">Sign in</button></p>' +
       '<div class="field"><label for="ap1">Business name</label><input class="inp" id="ap1" autocomplete="organization"></div>' +
       '<div class="field"><label for="ap2">Business type</label><select class="inp" id="ap2"><option>Limited company</option><option>Sole trader</option><option>Partnership</option><option>Charity or community kitchen</option></select></div>' +
       '<div class="field"><label for="ap3">Trading for</label><select class="inp" id="ap3"><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></div>' +
@@ -1495,7 +1510,7 @@
   }
 
   var lastY = 0;
-  function fabMini(sc) { $('#aiFab').classList.toggle('mini', sc || (route !== 'home' && matchMedia('(max-width:860px)').matches)); }
+  function fabMini(sc) { var fb = $('#aiFab'); if (!fb.classList.contains('mini')) { var lb = fb.querySelector('span:not(.dot)'); if (lb && lb.scrollWidth) fb.style.setProperty('--lw', (lb.scrollWidth + 2) + 'px'); } fb.classList.toggle('mini', sc || (route !== 'home' && matchMedia('(max-width:860px)').matches)); }
   window.addEventListener('hashchange', function () { fabMini(false); });
   window.addEventListener('scroll', function () { var y = window.scrollY; fabMini(y > 160 && y > lastY - 4); lastY = y; }, { passive: true });
   applyA11y();

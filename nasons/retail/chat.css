@@ -115,8 +115,14 @@ body.hasmini .toast{bottom:calc(var(--tab) + 78px + var(--safe-b))}
 body.hasmini .page{padding-bottom:calc(var(--tab) + 120px + var(--safe-b))}
 @media (min-width:960px){.mini{left:50%;right:auto;width:560px;transform:translateX(-50%);bottom:20px}body.hasmini .fab{bottom:24px}body.hasmini .toast{bottom:90px}}
 .conf{position:fixed;width:7px;height:7px;border-radius:2px;z-index:96;pointer-events:none}
-.fab.small{padding:0 14px}.fab.small span:not(.ic){display:none}
-.fab{transition:transform .3s var(--ease),opacity .2s,padding .2s}
+/* Ask Nasons: pill ↔ circle morph (no snapping) */
+.fab{overflow:hidden;transition:transform .3s var(--ease),opacity .2s,padding .26s cubic-bezier(.2,.8,.2,1),gap .26s cubic-bezier(.2,.8,.2,1)}
+.fab>span{display:inline-block;white-space:nowrap;overflow:hidden;max-width:var(--lw,180px);opacity:1;transition:max-width .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease .06s}
+.fab.small{padding:0 15px;gap:0}
+.fab.small>span{max-width:0;opacity:0;transition:max-width .26s cubic-bezier(.2,.8,.2,1),opacity .12s ease}
+.fab svg{flex:none}
+@media (prefers-reduced-motion:reduce){.fab,.fab>span{transition:none!important}}
+body.rm .fab,body.rm .fab>span{transition:none!important}
 body.kbdon .fab{opacity:0;pointer-events:none;transform:translateY(160%)}
 .subrow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.78rem;color:var(--mut)}
 .subrow .subsel{min-height:38px;padding:6px 10px;font-size:.82rem;border-radius:10px;flex:1;min-width:0}
@@ -144,3 +150,22 @@ img.imgfade:not(.ld){opacity:1;color:transparent;min-width:70px;min-height:56px;
 .pc .ctl:has(.cstep){width:100%}
 .pc .cstep{width:100%;justify-content:space-between}
 html{overflow-x:clip}
+
+/* ===== language-safe pills (Dec 16): pills size to their text, tall scripts get room, never squashed in a scrolling row ===== */
+.chatlang,.qr2,.chips{align-items:center}
+.chatlang>*,.qr2>*,.chips>*{flex:none}
+.chatlang{padding:10px 12px;scroll-padding-inline:12px}
+.qr2{padding:8px 14px 10px}
+.lchip{min-height:38px;height:auto;padding:4px 12px;line-height:1.45;max-width:none}
+.lchip span{display:inline-block;line-height:inherit;unicode-bidi:isolate}
+.lchip[lang=ur] span,.lchip[lang=pot] span,.lchip[lang=pa-PK] span{font-family:Nast,Arc,sans-serif;font-weight:400;font-size:.86rem;line-height:1.95;padding-block:1px}
+.lchip[lang=ar] span,.lchip[lang=ps] span,.lchip[lang=fa] span,.lchip[lang=sd] span{font-family:Arc,Nast,sans-serif;line-height:1.7}
+.lchip[lang=bn] span,.lchip[lang=syl] span,.lchip[lang=ta] span,.lchip[lang=gu] span,.lchip[lang=pa-IN] span,.lchip[lang=hi] span,.lchip[lang=te] span{font-family:Scr,sans-serif;line-height:1.75}
+.chip{height:auto}
+html[lang=ur] .chip,html[lang=pot] .chip,html[lang=pa-PK] .chip{font-family:Nast,Arc,sans-serif;line-height:1.95;padding-block:3px;min-height:44px}
+html[lang=ur] .qr2 .chip,html[lang=pot] .qr2 .chip,html[lang=pa-PK] .qr2 .chip{font-weight:400;font-size:.9rem}
+html[lang=ar] .chip,html[lang=ps] .chip,html[lang=fa] .chip,html[lang=sd] .chip{line-height:1.7;padding-block:3px}
+html[lang=bn] .chip,html[lang=syl] .chip,html[lang=ta] .chip,html[lang=gu] .chip,html[lang=pa-IN] .chip,html[lang=hi] .chip,html[lang=te] .chip{line-height:1.7;padding-block:3px}
+/* replies can be in any script whatever the app language: give every reply chip room for Nastaliq/Bengali */
+.qr2 .chip,.qr2.inl .chip{line-height:2.15;padding-block:3px;height:auto}
+html[lang=ur] .qr2 .chip,html[lang=pot] .qr2 .chip,html[lang=pa-PK] .qr2 .chip{line-height:2.3;padding-block:4px}

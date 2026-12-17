@@ -516,10 +516,17 @@ select.inp{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=
 .fav svg{width:19px;height:19px}
 .fav.on{color:var(--g)}
 .fav.on svg{fill:var(--g)}
-.ai-fab{transition:transform .3s var(--ease),opacity .3s,padding .3s,width .3s}
-.ai-fab.mini{width:50px;padding:0;justify-content:center}
-.ai-fab.mini span:not(.dot){display:none}
-.ai-fab.mini .dot{position:absolute;top:8px;right:8px}
+/* Ask Nasons: pill ↔ circle morph (label width + opacity collapse, padding settles so the circle is exactly round) */
+.ai-fab{overflow:hidden;transition:transform .3s var(--ease),opacity .3s,padding .26s cubic-bezier(.2,.8,.2,1),gap .26s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.ai-fab>span:not(.dot){display:inline-block;white-space:nowrap;overflow:hidden;max-width:var(--lw,160px);opacity:1;transition:max-width .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease .06s}
+.ai-fab.mini{padding:0 15px;gap:0}
+.ai-fab.mini>span:not(.dot){max-width:0;opacity:0;transition:max-width .26s cubic-bezier(.2,.8,.2,1),opacity .12s ease}
+.ai-fab .dot{animation:fabDot1 .3s ease both}
+.ai-fab.mini .dot{position:absolute;top:8px;right:8px;animation:fabDot2 .3s ease .12s both}
+@keyframes fabDot1{from{opacity:0}}@keyframes fabDot2{from{opacity:0;transform:scale(.4)}}
+@media (max-width:860px){.ai-fab.mini{padding:0 13px}}
+@media (prefers-reduced-motion:reduce){.ai-fab,.ai-fab>span,.ai-fab .dot{transition:none!important;animation:none!important}}
+html.rm .ai-fab,html.rm .ai-fab>span,html.rm .ai-fab .dot{transition:none!important;animation:none!important}
 .ai-fab::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat}
 .ai-fab .dot{order:2}
 @media (max-width:860px){main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}}
@@ -693,3 +700,33 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
 
 /* Wordmark (owner 16 Dec): just NASONS in a green gradient */
 .brand .wm{display:block;height:34px!important;width:auto!important}.brand.sm .wm{height:26px!important}
+
+/* ===== motion pass (Dec 16) ===== */
+.page{animation:pgIn .28s var(--ease) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page.same,.page.same .stag>*,.page.same .prow{animation:none}
+.page.leave{animation:none;opacity:0;transform:translateY(-4px);transition:opacity .11s ease,transform .11s ease;pointer-events:none}
+.chip,.seg button,.opt,.cutc,.bay,.prof,.kgprod,.nv,.tab,.ck{transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .12s ease}
+.scrim{transition:opacity .28s ease}
+.toast{transition:transform .32s var(--ease),opacity .25s ease}
+.num.tick,.tick{animation:tick .3s var(--ease)}
+@keyframes tick{0%{opacity:.35;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page,.page.leave{animation:none;transition:none}}
+html.rm .page.leave{transition:none}
+
+/* script fonts for chat (shared with retail) + language-safe pills/dropdown (Dec 16) */
+@font-face{font-family:Nast;src:url(../retail/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Nast;src:url(../retail/fonts/noto-nastaliq-urdu-arabic-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Scr;src:url(../retail/fonts/noto-sans-bengali-bengali-500-normal.woff2) format('woff2');unicode-range:U+0980-09FE}
+@font-face{font-family:Scr;src:url(../retail/fonts/noto-sans-devanagari-devanagari-500-normal.woff2) format('woff2');unicode-range:U+0900-097F}
+@font-face{font-family:Scr;src:url(../retail/fonts/noto-sans-gujarati-gujarati-500-normal.woff2) format('woff2');unicode-range:U+0A80-0AFF}
+@font-face{font-family:Scr;src:url(../retail/fonts/noto-sans-gurmukhi-gurmukhi-500-normal.woff2) format('woff2');unicode-range:U+0A00-0A7F}
+@font-face{font-family:Scr;src:url(../retail/fonts/noto-sans-tamil-tamil-500-normal.woff2) format('woff2');unicode-range:U+0B80-0BFF}
+@font-face{font-family:Scr;src:url(../retail/fonts/noto-sans-telugu-telugu-500-normal.woff2) format('woff2');unicode-range:U+0C00-0C7F}
+
+.msg[dir=rtl],.msg[lang^=ur],.msg[lang=pot],.msg[lang=pa-PK]{font-family:Nast,system-ui,sans-serif;line-height:2}
+.ai .chip,.msg .acts .chip{height:auto;min-height:36px;padding-block:4px;line-height:1.6;flex:none;max-width:100%;white-space:normal;text-align:center}
+.ai .chip:lang(ur),.ai .chip:lang(pa-PK),.ai .chip:lang(pot){font-family:Nast,sans-serif;line-height:1.95}
+.ailang{height:auto;min-height:34px;line-height:1.7;padding:2px 6px;font-family:system-ui,Scr,Nast,sans-serif;max-width:132px;text-overflow:ellipsis}
+@media (max-width:860px){.ailang{max-width:118px}}
+.ai,.ailang{font-family:Arc,Scr,Nast,system-ui,sans-serif}
