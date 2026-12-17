@@ -195,7 +195,7 @@
       <div class="ftr-tools"><button id="ftrA11y" type="button" class="m-only">${icon('access')}<span>Accessibility</span></button><button id="themeBtn" type="button">${icon('moon')}<span>Dark mode</span></button><button id="listenBtn" type="button">${icon('speaker')}<span>Listen to this page</span></button>
         <button id="ftrLang" type="button" class="notranslate" translate="no" aria-label="Change language">${flag('gb', 'tr-cur')}<span class="ftr-lang-name">English</span>${icon('down')}</button></div>
       <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(B.name)}. All rights reserved. <a href="#/privacy" style="color:#fff">Privacy</a> · <a href="#/safeguarding" style="color:#fff">Safeguarding</a></span>
-        <a class="credit" href="${B.credit.url}" target="_blank" rel="noopener">${icon('sparkle')}${esc(B.credit.label)}</a></div>
+        <a class="credit" href="${B.credit.url}" target="_blank" rel="noopener" aria-label="Designed and built by SMR Digital (opens smrstudios.co.uk in a new tab)"><span>Designed &amp; built by</span><img class="credit-logo" src="assets/img/smr-digital.svg" alt="SMR Digital" width="122" height="24"></a></div>
     </div></footer>
     <div class="a11y-pop notranslate" id="a11yPop" role="dialog" aria-modal="false" aria-labelledby="a11yH" hidden>
       <div class="a11y-head"><h3 id="a11yH">Accessibility</h3><button class="icon-btn" id="a11yClose" type="button" aria-label="Close accessibility options">${icon('close')}</button></div>

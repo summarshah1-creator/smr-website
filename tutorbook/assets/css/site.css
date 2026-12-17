@@ -873,3 +873,6 @@ html.menu-lock { overflow: hidden; overscroll-behavior: none; }
 .g-badge.g-hero .gs.on, .g-badge.g-hero .gs.half { color: #FFC83D; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
 .g-badge.g-hero b { font-size: 1.08em; }
 @media (max-width: 420px) { .g-badge.g-hero .gs .ic { width: 18px; height: 18px; } }
+/* Footer credit (Shah, 17 Dec): "Designed & built by" + the white SMR Digital wordmark, links to smrstudios.co.uk. */
+.credit { gap: 10px; font-weight: 500; }
+.credit .credit-logo { height: 24px; width: auto; display: block; }

@@ -146,6 +146,6 @@ window.BRAND = {
   ],
   "credit": {
     "label": "Designed & built by SMR Digital",
-    "url": "https://www.instagram.com/smrdigitaluk"
+    "url": "https://smrstudios.co.uk"
   }
 };
