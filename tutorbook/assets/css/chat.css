@@ -334,3 +334,10 @@ html.a11y-motion .tbc-panel.opening .tbc-flap { animation: none; }
 .tbc-brand .tbc-st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tbc-flap-in .tbc-wm { height: 30px; width: auto; color: #fff; }
 .tbc-flap-av { background: none; }
+
+/* phone: opening the chat keeps the page where it was (site.css pins body top to 0 for Google Translate) */
+html.locked body { top: var(--tblock, 0px) !important; }
+/* cover: small SupportBook beside the icon, sitting low next to it */
+.tbc-brand { display: flex; align-items: flex-end; gap: 7px; }
+.tbc-cover .tbc-wm { height: 13px; margin-bottom: 3px; }
+@media (max-width: 699px) { .tbc-panel { left: 16px; right: 10px; } }

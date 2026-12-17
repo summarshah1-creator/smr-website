@@ -384,7 +384,7 @@
     ST.open = true; ST.unread = 0; badge();
     W.classList.add('is-open'); p.hidden = false;
     const l = document.getElementById('tbcLaunch'); if (l) { l.setAttribute('aria-expanded', 'true'); l.classList.add('on'); }
-    if (phone()) { lockScroll(true); sheet(); }
+    if (phone()) { document.documentElement.style.setProperty('--tblock', -window.scrollY + 'px'); lockScroll(true); sheet(); }
     if (!L.childElementCount) draw(); else scrollEnd(true);
     requestAnimationFrame(() => { p.classList.remove('closing'); p.classList.add('opening'); requestAnimationFrame(() => p.classList.add('in')); });
     setTimeout(() => { p.classList.remove('opening'); if (!phone()) $('textarea', p).focus(); else $('[data-min]', p).focus({ preventScroll: true }); }, reduce() ? 10 : 720);
