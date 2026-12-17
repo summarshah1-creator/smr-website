@@ -204,7 +204,7 @@
       <div class="a11y-foot"><button type="button" class="btn btn-ghost btn-sm" id="a11yListen">${icon('speaker')}<span>Listen to this page</span></button><button type="button" class="btn btn-ghost btn-sm" id="a11yReset">${icon('refresh')}Reset</button></div>
     </div>
     <div class="read-guide" aria-hidden="true"></div>
-    <div class="fab-wrap"><button class="fab fab-top" id="toTop" aria-label="Back to top">${icon('down', '')}</button><button class="fab fab-a11y" id="a11yBtn" type="button" aria-label="Accessibility options" aria-expanded="false" aria-controls="a11yPop">${icon('access')}</button></div>`;
+    <div class="fab-wrap"><button class="fab fab-top" id="toTop" aria-label="Back to top">${icon('down', '')}<span class="fab-top-t">Back to top</span></button><button class="fab fab-a11y" id="a11yBtn" type="button" aria-label="Accessibility options" aria-expanded="false" aria-controls="a11yPop">${icon('access')}</button></div>`;
   }
   function shell() {
     document.getElementById('top').innerHTML = header();

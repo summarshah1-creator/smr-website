@@ -876,3 +876,15 @@ html.menu-lock { overflow: hidden; overscroll-behavior: none; }
 /* Footer credit (Shah, 17 Dec): "Designed & built by" + the white SMR Digital wordmark, links to smrstudios.co.uk. */
 .credit { gap: 10px; font-weight: 500; }
 .credit .credit-logo { height: 24px; width: auto; display: block; }
+/* Phones (Shah, 17 Dec): a small "Back to top" pill sits just above the chat button, fading in once you've scrolled. */
+.fab-top-t { display: none; }
+@media (max-width: 760px) {
+  .fab-wrap .fab-top { display: inline-flex; align-items: center; gap: 6px; width: auto; height: 38px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--surface); color: var(--purple); border: 1.5px solid color-mix(in srgb, var(--purple) 30%, transparent); box-shadow: 0 8px 22px -8px rgba(31, 10, 54, .45); font: 700 13.5px/1 var(--f-b); margin-right: 2px; }
+  .fab-wrap .fab-top .ic { width: 17px; height: 17px; }
+  .fab-wrap .fab-top:hover { transform: none; }
+  .fab-wrap .fab-top:active { transform: scale(.94); }
+  .fab-top-t { display: inline; }
+  .ftr { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.locked .fab-wrap .fab-top, html.menu-lock .fab-wrap .fab-top, body.typing .fab-wrap .fab-top { opacity: 0; pointer-events: none; }
+}
+:root[data-theme=dark] .fab-wrap .fab-top { color: #fff; }
