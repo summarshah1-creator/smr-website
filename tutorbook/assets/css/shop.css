@@ -80,7 +80,7 @@
 /* ---------- Product page ---------- */
 .sp-prod { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
 @media (max-width: 860px) { .sp-prod { grid-template-columns: minmax(0, 1fr); } }
-.sp-gal { position: sticky; top: 96px; }
+.sp-gal { position: sticky; top: calc(var(--stTop, 0px) + 24px); }
 @media (max-width: 860px) { .sp-gal { position: static; max-width: 560px; width: 100%; margin: 0 auto; } }
 .sp-main { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); overflow: hidden; background: var(--paper-2); }
 .sp-main .sp-rib { top: 16px; left: 16px; font-size: 13.5px; }
@@ -435,7 +435,7 @@ body[data-area=site] #view :is(.sp-svclist, .sb-lines, .sp-next, .sp-sum, .sp-cr
 .st-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
 
 /* sidebar */
-.st-side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+.st-side { position: sticky; top: calc(var(--stTop, 0px) + 20px); max-height: calc(100vh - var(--stTop, 0px) - 36px); overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
 .st-side h2, .st-dbody h2 { font: 700 13px/1.2 var(--f-b); letter-spacing: .02em; color: var(--muted); margin: 0 0 8px; }
 .st-cats ul { list-style: none; margin: 0 0 22px; padding: 0; }
 .st-cats a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; margin: 0 -10px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 500; font-size: 15px; transition: background .2s, color .2s; }
@@ -526,7 +526,7 @@ body[data-area=site] #view :is(.sp-svclist, .sb-lines, .sp-next, .sp-sum, .sp-cr
   .st-sort select { width: 100%; }
   .st-grid, .st-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .st-perks { display: none; }
-  .st-mcats { display: block; position: sticky; top: 64px; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .st-mcats { display: block; position: sticky; top: var(--stTop, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 8px 18px -16px rgba(31, 10, 54, .35); }
   .st-mcats-in { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
   .st-mcats-in::-webkit-scrollbar { display: none; }
   .st-mcats a { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; }

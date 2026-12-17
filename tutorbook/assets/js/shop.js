@@ -71,6 +71,9 @@
   document.addEventListener('load', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('sp-pic')) fitImg(t); }, true);
   document.addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('sp-pic')) { t.classList.add('ok', 'broken'); t.removeAttribute('src'); } }, true);
   // Pictures can finish loading before the page is attached, where the document listener above can't hear them: listen on each one too.
+  // Sticky shop bars sit right under the header while it shows, and at the very top once it has scrolled away (no see-through gap).
+  { let tk = 0; const setTop = () => { tk = 0; const h = document.getElementById('hdr'); const b = h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0; document.documentElement.style.setProperty('--stTop', b + 'px'); };
+    addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(setTop); }, { passive: true }); addEventListener('resize', setTop); addEventListener('tb:route', () => setTimeout(setTop, 60)); setTimeout(setTop, 300); }
   const fitAll = (root) => $$('img.sp-pic', root).forEach((i) => { if (i.complete && i.naturalWidth) fitImg(i); else if (!i.dataset.w) { i.dataset.w = 1; i.addEventListener('load', () => fitImg(i), { once: true }); } });
 
   /* ---------------- Basket store ---------------- */

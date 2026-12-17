@@ -961,14 +961,15 @@
     const rot = $('#rot'); if (rot) { let i = 0; const sp = $$('span', rot); const iv = setInterval(() => { if (!rot.isConnected) return clearInterval(iv); sp[i].classList.remove('on'); sp[i].classList.add('off'); const prev = sp[i]; setTimeout(() => prev.classList.remove('off'), 700); i = (i + 1) % sp.length; sp[i].classList.add('on'); }, 2600); }
     const v = $('#heroVid'), vb = $('#heroVidBtn');
     if (v && vb) {
-      let paused = false; try { paused = localStorage.getItem('tb.heroVid') === 'off'; } catch (err) {}
-      const setBtn = () => { vb.innerHTML = icon(v.paused ? 'play' : 'pause'); vb.setAttribute('aria-label', v.paused ? 'Play background video' : 'Pause background video'); };
-      v.addEventListener('playing', () => v.parentElement.classList.add('on'));
+      // No pause button: the video just plays. A play button only appears if the phone or browser stops it from playing (Low Power Mode, data saver, reduced motion).
+      try { localStorage.removeItem('tb.heroVid'); } catch (err) {}
+      vb.hidden = true; vb.innerHTML = icon('play'); vb.setAttribute('aria-label', 'Play background video');
+      const blocked = () => { if (v.paused && !v.ended) vb.hidden = false; };
+      v.addEventListener('playing', () => { v.parentElement.classList.add('on'); vb.hidden = true; });
       v.addEventListener('loadeddata', () => v.parentElement.classList.add('on'));
       v.addEventListener('error', () => vb.hidden = true, true);
-      if (!TB.RM.matches && !paused) v.play().catch(() => {});
-      v.addEventListener('play', setBtn); v.addEventListener('pause', setBtn); setBtn();
-      vb.addEventListener('click', () => { if (v.paused) { v.play().catch(() => {}); try { localStorage.removeItem('tb.heroVid'); } catch (err) {} } else { v.pause(); try { localStorage.setItem('tb.heroVid', 'off'); } catch (err) {} } });
+      if (TB.RM.matches) blocked(); else { const pr = v.play(); if (pr && pr.catch) pr.catch(blocked); setTimeout(blocked, 2500); }
+      vb.addEventListener('click', () => { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); });
     }
   });
 

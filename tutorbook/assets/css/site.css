@@ -833,3 +833,7 @@ body.menu-open .prog { opacity: 0; }
 .nav > a.nav-shop::after { background: var(--sun); height: 3px; }
 .nav > a.nav-shop:hover { color: #B57F06; }
 :root[data-theme=dark] .nav > a.nav-shop { color: var(--sun); }
+
+/* 17 Dec polish: hero play button only when the video is blocked; keep the footer credit clear of the chat button on phones */
+.hero-vid-btn[hidden] { display: none !important; }
+@media (max-width: 760px) { .ftr { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
