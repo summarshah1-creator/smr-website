@@ -453,6 +453,10 @@
   const VIEWS = {};
   const back = (to) => h('button', { type: 'button', class: 'tbtn back', 'aria-label': T('gen.back'), onclick: () => (history.length > 1 ? history.back() : go(to || '#/')) }, svg(IC.back));
 
+  const backBar = (label, to) => h('nav', { class: 'backbar', 'aria-label': T('gen.back') },
+    h('a', { class: 'bb-back', href: to }, svg(IC.back), h('span', null, label)),
+    h('a', { class: 'bb-home', href: '#/' }, h('span', null, E('x.home', 'Home'))));
+
   function modeSeg() {
     return seg([['collect', T('mode.collect')], ['delivery', T('mode.delivery')]], S.mode, (v) => { S.mode = v; save(); const l = $('#ledeMode'); if (l) l.textContent = T(v === 'collect' ? 'home.ledeC' : 'home.ledeD'); const n = $('#modeNote'); if (n) n.textContent = T(v === 'collect' ? 'home.collectNote' : 'home.deliverNote'); });
   }
@@ -704,6 +708,7 @@
       saveStrip(t),
       addOrd ? h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => addToOrder(addOrd) }, E('x2.addToBtn', 'Add to order #{n}', { n: addOrd.n }) + ' · ' + money(t.sub - t.bs)) : h('a', { class: 'btn', href: '#/checkout', style: 'margin-top:12px' }, T('b.checkout') + ' · ' + money(t.total)),
       h('p', { class: 'fine', style: 'text-align:center' }, h('b', null, T('pay.klarna')), ' · Klarna · Clearpay')));
+    pg.append(backBar(E('x.keepShop', 'Back to shopping'), '#/shop'));
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('b.title')), h('p', { class: 'lede' }, count() === 1 ? E('x.oneItem', '1 item') : T('b.items', { n: count() }))),
       addOrd ? addBanner(addOrd) : h('div', { style: 'display:flex;justify-content:center;margin:6px 0 14px' }, slotPill()),
       goneNote() || '',
@@ -791,6 +796,7 @@
         h('p', { class: 'fine' }, T('pay.demo'))));
       updPay && updPay();
     };
+    pg.append(backBar(E('x.backBasket', 'Back to basket'), '#/basket'));
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('c.title'))),
       h('div', { class: 'two' }, h('div', null,
         h('div', { class: 'card pad' }, seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { S.mode = v; save(); rerender(); }, 'sq'), where, sl),
