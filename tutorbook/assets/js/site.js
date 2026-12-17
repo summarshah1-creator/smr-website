@@ -187,7 +187,7 @@
       </div>
       <div class="ftr-cols">${cols.map(([h, ls]) => `<div><h4>${h}</h4>${ls.map(([u, t]) => `<a href="${u}">${t}</a>`).join('')}</div>`).join('')}
         <div><h4>Contact</h4><a href="tel:${B.contact.phoneIntl}">${B.contact.phone}</a><a href="#/contact" data-msg>Send us a message</a><p>${esc(B.contact.address)}</p><a href="#/contact">Opening hours</a></div></div>
-      <div class="ftr-tools"><button id="themeBtn" type="button">${icon('moon')}<span>Dark mode</span></button><button id="listenBtn" type="button">${icon('speaker')}<span>Listen to this page</span></button>
+      <div class="ftr-tools"><button id="ftrA11y" type="button" class="m-only">${icon('access')}<span>Accessibility</span></button><button id="themeBtn" type="button">${icon('moon')}<span>Dark mode</span></button><button id="listenBtn" type="button">${icon('speaker')}<span>Listen to this page</span></button>
         <button id="ftrLang" type="button" class="notranslate" aria-label="Change language">${flag('gb', 'tr-cur')}<span class="ftr-lang-name">English</span>${icon('down')}</button></div>
       <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(B.name)}. All rights reserved. <a href="#/privacy" style="color:#fff">Privacy</a> · <a href="#/safeguarding" style="color:#fff">Safeguarding</a></span>
         <a class="credit" href="${B.credit.url}" target="_blank" rel="noopener">${icon('sparkle')}${esc(B.credit.label)}</a></div>
@@ -207,7 +207,8 @@
     $('#toTop .ic').style.transform = 'rotate(180deg)';
     // dropdown keyboard / touch support
     $$('.nav-dd > button').forEach((b) => b.addEventListener('click', () => { const dd = b.parentElement; const o = !dd.classList.contains('open'); $$('.nav-dd').forEach((x) => { x.classList.remove('open'); $('button', x).setAttribute('aria-expanded', 'false'); }); dd.classList.toggle('open', o); b.setAttribute('aria-expanded', o); }));
-    document.addEventListener('click', (e) => { if (!e.target.closest('.nav-dd')) $$('.nav-dd').forEach((x) => x.classList.remove('open')); if (e.target.closest('.dd a')) $$('.nav-dd').forEach((x) => { x.classList.remove('open'); x.querySelector('button').blur(); }); });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.nav-dd')) $$('.nav-dd').forEach((x) => x.classList.remove('open')); if (e.target.closest('.dd a')) { const dd = e.target.closest('.nav-dd'); $$('.nav-dd').forEach((x) => { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); }); if (document.activeElement) document.activeElement.blur(); if (dd) { dd.classList.add('shut'); dd.addEventListener('pointerleave', () => dd.classList.remove('shut'), { once: true }); } } });
+    $$('.nav-dd').forEach((d) => d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { d.classList.remove('open'); d.classList.add('shut'); const b = $('button', d); b.setAttribute('aria-expanded', 'false'); b.focus(); const un = (ev) => { if (!d.contains(ev.relatedTarget)) { d.classList.remove('shut'); d.removeEventListener('focusout', un); } }; d.addEventListener('focusout', un); d.addEventListener('pointerleave', () => d.classList.remove('shut'), { once: true }); } }));
     const dr = $('#drawer'), bu = $('#burger');
     const open = () => { dr.classList.add('open'); document.body.classList.add('menu-open'); bu.setAttribute('aria-expanded', 'true'); bu.setAttribute('aria-label', 'Close menu'); bu.innerHTML = icon('close'); TB.lockScroll(true); };
     const close = () => { if (!dr.classList.contains('open')) return; dr.classList.remove('open'); dr.classList.add('closing'); document.body.classList.remove('menu-open'); bu.setAttribute('aria-expanded', 'false'); bu.setAttribute('aria-label', 'Open menu'); bu.innerHTML = icon('menu'); TB.lockScroll(false); setTimeout(() => { dr.classList.remove('closing'); $$('.drawer-sec.on', dr).forEach((x) => { x.classList.remove('on'); $('.ds-h', x).setAttribute('aria-expanded', 'false'); }); }, 700); };
@@ -239,6 +240,11 @@
     if (curLang()) setLang(curLang(), true);
     // accessibility
     a11yWire();
+    // On phones the accessibility options live in the footer and menu, so only the chat button floats.
+    const fa = $('#ftrA11y'); if (fa) fa.addEventListener('click', (e) => { e.stopPropagation(); $('#a11yBtn').click(); });
+    // Floating buttons step aside while someone is typing on a phone, so they never cover a field.
+    document.addEventListener('focusin', (e) => { if (e.target.matches('input:not([type=checkbox]):not([type=radio]), select, textarea') && !e.target.closest('.tbc-panel, #tbcPanel, .a11y-pop')) document.body.classList.add('typing'); });
+    document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches('input, select, textarea')) document.body.classList.remove('typing'); }, 80));
     $('#newsForm').addEventListener('submit', async (e) => { e.preventDefault(); const em = $('#newsEmail'); if (!em.checkValidity()) { em.reportValidity(); return; } await DB.call('enquiry', { kind: 'newsletter', email: em.value, name: em.value }); em.value = ''; toast('Thanks. You are on the list for term updates.'); });
   }
   function markNav(path) {
@@ -247,9 +253,9 @@
   }
 
   /* ---------------- Shared blocks ---------------- */
-  const pageHead = (title, lead, { crumbs = [], tone = 'purple', ctas = '' } = {}) => `<section class="sec sec-${tone} ruled" style="padding-block:clamp(40px,5.5vw,72px) clamp(36px,4.5vw,60px);margin-top:calc(-1*env(safe-area-inset-top,0px))"><div class="wrap center" style="max-width:900px">
+  const pageHead = (title, lead, { crumbs = [], tone = 'purple', ctas = '', compact = false } = {}) => `<section class="sec sec-${tone} ruled page-head${compact ? ' page-head-sm' : ''}"><div class="wrap center" style="max-width:900px">
     ${crumbs.length ? `<nav class="small" aria-label="Breadcrumb" style="margin-bottom:16px;opacity:.85"><a class="link" style="color:inherit" href="#/">Home</a>${crumbs.map(([h, t]) => ` <span aria-hidden="true">/</span> ${h ? `<a class="link" style="color:inherit" href="${h}">${t}</a>` : `<span>${t}</span>`}`).join('')}</nav>` : ''}
-    <h1 class="split" style="font-size:clamp(36px,5.4vw,64px)">${title}</h1>${lead ? `<p class="lead" data-reveal>${lead}</p>` : ''}${ctas ? `<div class="hero-ctas" data-reveal>${ctas}</div>` : ''}</div></section>`;
+    <h1 class="split">${title}</h1>${lead ? `<p class="lead" data-reveal>${lead}</p>` : ''}${ctas ? `<div class="hero-ctas" data-reveal>${ctas}</div>` : ''}</div></section>`;
   const keepExploring = (items) => `<section class="sec sec-tight sec-paper2"><div class="wrap center"><h2 style="font-size:clamp(26px,3vw,36px)">Keep exploring</h2><div class="chips" style="margin-top:18px" data-stagger>${items.map(([h, t]) => `<a class="chip" href="${h}" data-reveal>${t}${icon('arrow')}</a>`).join('')}</div></div></section>`;
   const ctaBand = (title = 'Book a free trial lesson', body = 'We start with a free assessment so we can see exactly where your child is. No obligation, and you get the results either way.') => `<section class="sec sec-sun"><div class="wrap center narrow"><h2 class="split">${title}</h2><p class="lead">${body}</p><div class="hero-ctas"><a class="btn" href="#/book">Book a free trial lesson${icon('arrow')}</a><button class="btn btn-ghost" data-callback>${icon('phone')}Request a callback</button></div><p class="small" style="margin:0">Or call ${tel} · <button type="button" class="link link-btn" data-msg>send us a message</button></p></div></section>`;
 
@@ -338,12 +344,12 @@
     <section class="sec"><div class="wrap split2"><div class="photo wide" data-reveal="clip">${pic('online-hand-up', 'A student taking part in an online lesson')}</div>
       <div data-reveal><h2>How an online lesson runs</h2><ul class="plain" style="display:grid;gap:14px">${[['Five minutes before', 'A reminder arrives with a Join button. The camera and microphone check runs first so nothing goes wrong at the start.'], ['First ten minutes', 'A quick recap quiz on last week, so the tutor sees what stuck.'], ['The main part', 'New work on the shared whiteboard. Your child writes and draws on it too, and can raise a hand or press "I\'m stuck" at any time.'], ['The last ten minutes', 'A timed exam-style question, marked live, and the homework set in the app.'], ['After the lesson', 'You get a short note with the topic, how it went, quiz scores and the recording if you allowed it.']].map(([t, d]) => `<li><h4 style="margin-bottom:2px">${t}</h4><p class="muted" style="margin:0">${d}</p></li>`).join('')}</ul></div></div></section>
     <section class="sec sec-plum"><div class="wrap"><div class="sec-head"><h2 class="split">Everything happens in one window</h2><p class="lead">Built for tutoring, not for office meetings.</p></div>${classroomMock()}
-      <div class="grid g3" style="margin-top:36px" data-stagger>${[['video', 'HD video, steady on a phone', 'The tutor stays sharp. Video adapts when the connection drops, so the lesson carries on.'], ['pen', 'A shared whiteboard', 'Graph paper, shapes, a protractor, equations and as many pages as needed. Saved after the lesson.'], ['file', 'Worksheets you can write on', 'The tutor opens a past paper and both of you annotate it together.'], ['quiz', 'Live quizzes and polls', 'Instant answers, a class leaderboard and points that show up in the parent app.'], ['users', 'Groups of up to 20', 'Breakout rooms, mute all, hands up and spotlight keep a group lesson organised.'], ['record', 'Recordings and captions', 'Watch back before a test. Live captions help with hearing or concentration.']].map(([ic, t, d]) => `<div class="card" data-reveal><div style="color:var(--sun)">${icon(ic)}</div><h3 style="margin-top:10px">${t}</h3><p style="margin:0;color:rgba(255,255,255,.78)">${d}</p></div>`).join('')}</div></div></section>
+      <div class="grid g3" style="margin-top:36px" data-stagger>${[['video', 'HD video, steady on a phone', 'The tutor stays sharp. Video adapts when the connection drops, so the lesson carries on.'], ['pen', 'A shared whiteboard', 'Graph paper, shapes, a protractor, equations and as many pages as needed. Saved after the lesson.'], ['file', 'Worksheets you can write on', 'The tutor opens a past paper and both of you annotate it together.'], ['quiz', 'Live quizzes and polls', 'Instant answers, a class leaderboard and points that show up in the parent app.'], ['users', 'Organised group lessons', 'Breakout rooms, mute all, hands up and spotlight keep a group lesson organised.'], ['record', 'Recordings and captions', 'Watch back before a test. Live captions help with hearing or concentration.']].map(([ic, t, d]) => `<div class="card" data-reveal><div style="color:var(--sun)">${icon(ic)}</div><h3 style="margin-top:10px">${t}</h3><p style="margin:0;color:rgba(255,255,255,.78)">${d}</p></div>`).join('')}</div></div></section>
     <section class="sec"><div class="wrap narrow center"><div class="photo wide" data-reveal="clip" style="margin-bottom:28px">${pic('online-laptop-view', 'A laptop open on an online lesson with a past paper on screen')}</div><h2>What you need</h2><p class="lead">A recent Chrome, Safari, Edge or Firefox browser, a camera and headphones. A quiet spot helps. We test the set-up with you in the free trial.</p><a class="btn btn-ghost" href="#/faq~online-setup">Online set-up questions</a></div></section>
     ${ctaBand('Try an online lesson free')}${keepExploring([['#/in-centre', 'In-centre tuition'], ['#/prices', 'Prices'], ['#/level-check', 'Free level check']])}`, { title: 'Online tuition' });
 
   route('/in-centre', () => {
-    const groups = DB.where('groups', (g) => !g.oneToOne);
+    const groups = DB.where('groups', (g) => !g.oneToOne && g.mode !== 'online');
     const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     return `${pageHead('In-centre tuition in small groups', 'Small groups and 1-to-1 sessions with the same tutor every week, a register you can see and a progress note after every lesson.', { crumbs: [[null, 'In-centre tuition']], ctas: `<a class="btn btn-sun" href="#/book">Book a free assessment${icon('arrow')}</a>` })}
     <section class="sec"><div class="wrap split2"><div data-reveal><h2>What a session looks like</h2><p class="lead">Groups are small, so every student gets time with the tutor. Work is set at their level from the assessment, not the average of the group.</p><ul class="plain" style="display:grid;gap:10px;margin-top:16px">${['Signed in on arrival, and you get a message when they are in', 'Starter questions on the board while everyone settles', 'Teaching, then practice at their own level', 'Exam-style questions in the last part of the session', 'Collected only by an adult on your approved list'].map((t) => `<li class="row c">${icon('check')}<span>${t}</span></li>`).join('')}</ul></div>
@@ -389,7 +395,7 @@
 
   route('/tutors', ({ query }) => {
     const host = document.createElement('div');
-    host.innerHTML = `${pageHead('Find the right tutor', 'Filter by subject, level and how you would like lessons to run. Every tutor holds an enhanced DBS check.', { crumbs: [[null, 'Find a tutor']] })}
+    host.innerHTML = `${pageHead('Find the right tutor', 'Filter by subject, level and how you would like lessons to run. Every tutor holds an enhanced DBS check.', { crumbs: [[null, 'Find a tutor']], compact: true })}
     <section class="sec"><div class="wrap"><form id="tf" class="row c" style="gap:10px;margin-bottom:30px">
       ${field({ name: 'subject', label: 'Subject', type: 'select', opts: [['', 'Any subject'], ...SUBJECTS, 'Mentoring'], value: query.subject || '' })}${field({ name: 'level', label: 'Level', type: 'select', opts: [['', 'Any level'], ...LEVELS.map((l) => l[0])] })}${field({ name: 'mode', label: 'Lessons', type: 'select', opts: [['', 'Online or in centre'], ['online', 'Online'], ['centre', 'In centre']] })}</form>
       <div id="tl" class="grid g3"></div></div></section>${ctaBand()}`;
@@ -408,20 +414,28 @@
     const progs = DB.all('programmes');
     host.innerHTML = `${pageHead('Prices', 'Pay monthly for the lessons in that month. No registration fee, and the first assessment lesson is free.', { crumbs: [[null, 'Prices']] })}
     <section class="sec"><div class="wrap narrow">
-      <div class="scroll-x"><table class="price-table"><thead><tr><th>Course</th><th>Level</th><th>Format</th><th>Per hour</th></tr></thead><tbody>${progs.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.level}</td><td>${p.format === 'one' ? '1-to-1' : 'Group, up to ' + p.capacity}${p.mode === 'online' ? ', online' : ', centre'}</td><td><b>${money(p.rate)}</b></td></tr>`).join('')}</tbody></table></div></div></section>
+      <div class="scroll-x"><table class="price-table"><thead><tr><th>Course</th><th>Level</th><th>Format</th><th>Per hour</th></tr></thead><tbody>${progs.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.level}</td><td>${p.format === 'one' ? '1-to-1' : p.mode === 'online' ? 'Group' : 'Small group'}${p.mode === 'online' ? ', online' : ', in centre'}</td><td><b>${money(p.rate)}</b></td></tr>`).join('')}</tbody></table></div></div></section>
     <section class="sec sec-lilac" id="calculator"><div class="wrap narrow"><div class="sec-head"><h2 class="split">Work out a monthly cost</h2><p class="lead">Add each child and course. Brothers and sisters get ${B.money.siblingDiscount}% off from the second child.</p></div>
       <div id="calc"></div><div class="center" style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="addKid">${icon('plus')}Add another child</button></div>
       <div class="out" id="calcOut" aria-live="polite"></div></div></section>
     ${ctaBand()}${keepExploring([['#/faq', 'Parent FAQs'], ['#/refer', 'Refer a friend'], ['#/book', 'Book a free trial']])}`;
-    let kids = [{ prog: progs[4] && progs[4].id, hrs: 1.5 }];
+    let kids = [{ courses: [{ prog: progs[4] && progs[4].id, hrs: 1.5 }] }];
+    const hrsOpts = [[1, '1 hour'], [1.5, '1.5 hours'], [2, '2 hours'], [3, '3 hours'], [4, '4 hours']];
     const draw = () => {
-      $('#calc', host).innerHTML = kids.map((k, i) => `<div class="card" style="margin-bottom:12px;animation:pop .5s var(--e-back) both"><div class="form" style="text-align:center"><h4 class="full" style="margin:0">Child ${i + 1}${i ? ` <button type="button" class="link" data-rm="${i}" style="border:0;background:none;cursor:pointer;font-size:14px">remove</button>` : ''}</h4>${field({ name: 'prog' + i, label: 'Course', type: 'select', opts: progs.map((p) => [p.id, p.name + ' (' + money(p.rate) + '/h)']), value: k.prog, attrs: `data-k="${i}" data-f="prog"` })}${field({ name: 'hrs' + i, label: 'Hours a week', type: 'select', opts: [[1, '1 hour'], [1.5, '1.5 hours'], [2, '2 hours'], [3, '3 hours'], [4, '4 hours']], value: k.hrs, attrs: `data-k="${i}" data-f="hrs"` })}</div></div>`).join('');
+      $('#calc', host).innerHTML = kids.map((k, i) => `<div class="card calc-kid"><div class="calc-kid-h"><h3>Child ${i + 1}</h3>${i ? `<button type="button" class="link-btn" data-rm="${i}">Remove<span class="sr"> child ${i + 1}</span></button>` : ''}</div>${k.courses.map((c, j) => `<div class="calc-row">${field({ name: `prog${i}_${j}`, label: j ? 'Another course' : 'Course', type: 'select', opts: progs.map((p) => [p.id, p.name + ' (' + money(p.rate) + '/h)']), value: c.prog, attrs: `data-k="${i}" data-c="${j}" data-f="prog"` })}${field({ name: `hrs${i}_${j}`, label: 'Hours a week', type: 'select', opts: hrsOpts, value: c.hrs, attrs: `data-k="${i}" data-c="${j}" data-f="hrs"` })}${j ? `<button type="button" class="icon-btn calc-x" data-rmc="${i}_${j}" aria-label="Remove this course">${icon('close')}</button>` : '<span class="calc-x" aria-hidden="true"></span>'}</div>`).join('')}<button type="button" class="btn btn-ghost btn-sm" data-addc="${i}">${icon('plus')}Add another course for child ${i + 1}</button></div>`).join('');
       let total = 0; const lines = [];
-      kids.forEach((k, i) => { const p = DB.get('programmes', k.prog); const m = Math.round(p.rate * k.hrs * 4.33); const d = i ? Math.round(m * B.money.siblingDiscount / 100) : 0; total += m - d; lines.push(`Child ${i + 1}: ${money(m, { whole: true })}${d ? ` less ${money(d)} sibling discount` : ''}`); });
-      $('#calcOut', host).innerHTML = `<p class="muted" style="margin:0 0 6px">${lines.join('<br>')}</p><div style="font-family:var(--f-d);font-size:44px;font-weight:700;line-height:1.1">${money(total)}<span class="small muted" style="font-family:var(--f-b)"> a month on average</span></div><p class="small muted" style="margin:8px 0 0">Based on 4.33 weeks a month. Your invoice counts the actual lessons in each month.</p>`;
+      kids.forEach((k, i) => { const m = k.courses.reduce((t, c) => { const p = DB.get('programmes', c.prog); return t + (p ? Math.round(p.rate * c.hrs * 4.33) : 0); }, 0); const d = i ? Math.round(m * B.money.siblingDiscount / 100) : 0; total += m - d; lines.push(`Child ${i + 1}: ${money(m, { whole: true })}${d ? ` less ${money(d)} sibling discount` : ''}`); });
+      const first = kids[0].courses.map((c) => DB.get('programmes', c.prog)).filter(Boolean);
+      const bookHref = `#/book?course=${encodeURIComponent(first.map((p) => p.id).join(','))}`;
+      $('#calcOut', host).innerHTML = `<p class="muted" style="margin:0 0 6px">${lines.join('<br>')}</p><div style="font-family:var(--f-d);font-size:44px;font-weight:700;line-height:1.1">${money(total)}<span class="small muted" style="font-family:var(--f-b)"> a month on average</span></div><p class="small muted" style="margin:8px 0 14px">Based on 4.33 weeks a month. Your invoice counts the actual lessons in each month.</p><a class="btn" href="${bookHref}">Book a free trial for ${kids.length > 1 ? 'child 1' : 'these courses'}${icon('arrow')}</a>`;
     };
-    host.addEventListener('change', (e) => { const k = e.target.dataset.k; if (k == null) return; kids[k][e.target.dataset.f] = e.target.dataset.f === 'hrs' ? Number(e.target.value) : e.target.value; draw(); });
-    host.addEventListener('click', (e) => { if (e.target.id === 'addKid' || e.target.closest('#addKid')) { kids.push({ prog: progs[0].id, hrs: 1 }); draw(); } const rm = e.target.closest('[data-rm]'); if (rm) { kids.splice(+rm.dataset.rm, 1); draw(); } });
+    host.addEventListener('change', (e) => { const k = e.target.dataset.k, c = e.target.dataset.c; if (k == null || c == null) return; kids[k].courses[c][e.target.dataset.f] = e.target.dataset.f === 'hrs' ? Number(e.target.value) : e.target.value; draw(); });
+    host.addEventListener('click', (e) => {
+      if (e.target.closest('#addKid')) { kids.push({ courses: [{ prog: progs[0].id, hrs: 1 }] }); draw(); const cs = $$('.calc-kid', host); cs[cs.length - 1].scrollIntoView({ block: 'nearest', behavior: TB.RM.matches ? 'auto' : 'smooth' }); return; }
+      const ac = e.target.closest('[data-addc]'); if (ac) { const k = kids[+ac.dataset.addc]; const used = k.courses.map((c) => c.prog); k.courses.push({ prog: (progs.find((p) => !used.includes(p.id)) || progs[0]).id, hrs: 1 }); draw(); return; }
+      const rc = e.target.closest('[data-rmc]'); if (rc) { const [i, j] = rc.dataset.rmc.split('_').map(Number); kids[i].courses.splice(j, 1); draw(); return; }
+      const rm = e.target.closest('[data-rm]'); if (rm) { kids.splice(+rm.dataset.rm, 1); draw(); }
+    });
     setTimeout(draw);
     return host;
   }, { title: 'Prices' });
@@ -429,10 +443,23 @@
   /* ---------------- Book a free trial (4 steps) ---------------- */
   route('/book', ({ query }) => {
     const host = document.createElement('div');
-    const st = { step: 0, data: { subject: query.subject || '', level: query.level || '', group: query.group || '', tutor: query.tutor || '', mode: 'either' } };
-    host.innerHTML = `${pageHead('Book a free trial lesson', 'Four quick steps. We will call to confirm and send you the details.', { crumbs: [[null, 'Book a free trial']] })}
-      <section class="sec"><div class="wrap narrow"><div class="row c" id="bkSteps" style="margin-bottom:26px"></div><div id="bk"></div></div></section>${keepExploring([['#/level-check', 'Free level check'], ['#/prices', 'Prices'], ['#/faq', 'Parent FAQs']])}`;
-    const labels = ['Your child', 'Subject', 'Time', 'Your details'];
+    // Anything another page sends (subject page, level check, tutor finder, timetable, price calculator) is carried in here.
+    const qSubs = String(query.subject || '').split(',').map((x) => x.trim()).filter((x) => [...SUBJECTS, 'Mentoring'].includes(x));
+    const qYear = YEARS.includes(query.year) ? query.year : '';
+    const tutor = query.tutor ? DB.get('staff', query.tutor) : null;
+    const grp = query.group ? DB.get('groups', query.group) : null;
+    const courses = String(query.course || '').split(',').map((id) => DB.get('programmes', id)).filter(Boolean);
+    const grpProg = grp && DB.get('programmes', grp.programmeId);
+    if (grpProg && SUBJECTS.includes(grpProg.subject) && !qSubs.includes(grpProg.subject)) qSubs.push(grpProg.subject);
+    courses.forEach((c) => { if (SUBJECTS.includes(c.subject) && !qSubs.includes(c.subject)) qSubs.push(c.subject); if (c.subject === 'Mentoring' && !qSubs.includes('Mentoring')) qSubs.push('Mentoring'); });
+    const qFormat = query.format || (grp ? 'group' : courses.length && courses.every((c) => c.format === 'one') ? 'one' : courses.length && courses.every((c) => c.format !== 'one') ? 'group' : '');
+    const qMode = ['online', 'centre'].includes(query.mode) ? query.mode : grp ? (grp.mode === 'online' ? 'online' : 'centre') : 'either';
+    const lc = query.score ? { score: query.score, of: query.of, band: query.band, subject: query.lcsubject || qSubs[0] || '' } : null;
+    const st = { step: 0, data: { subjects: qSubs, year: qYear, format: qFormat, mode: qMode, group: query.group || '', tutor: query.tutor || '' } };
+    const tutorName = tutor ? String(tutor.name).replace(/^Sample /, '') : '';
+    host.innerHTML = `${pageHead('Book a free trial lesson', 'Four quick steps. We call to confirm and send you the details.', { crumbs: [[null, 'Book a free trial']], compact: true })}
+      <section class="sec bk-sec"><div class="wrap narrow"><ol class="bk-steps" id="bkSteps" aria-label="Booking steps"></ol><div id="bk" aria-live="polite"></div></div></section>`;
+    const labels = ['Your child', 'Lessons', 'Time', 'Your details'];
     const slots = () => {
       const out = []; const now = new Date();
       for (let d = 1; d <= 12 && out.length < 24; d++) {
@@ -444,24 +471,61 @@
       }
       return out;
     };
-    const draw = () => {
-      $('#bkSteps', host).innerHTML = labels.map((l, i) => `<span class="tag ${i === st.step ? '' : i < st.step ? 'ok' : 'grey'}">${i < st.step ? icon('check') : i + 1 + '.'} ${l}</span>`).join('');
-      const d = st.data; let h = '';
-      if (st.step === 0) h = `<form class="form" data-step>${field({ name: 'child', label: "Child's first name", req: true, value: d.child || '' })}${field({ name: 'year', label: 'Year group', type: 'select', opts: YEARS, value: d.year || 'Year 10', req: true })}${field({ name: 'school', label: 'School', value: d.school || '' })}${field({ name: 'needs', label: 'Anything we should know?', ph: 'For example SEN, confidence, a target grade', value: d.needs || '' })}<div class="actions center"><button class="btn">Next${icon('arrow')}</button></div></form>`;
-      if (st.step === 1) h = `<form class="form" data-step><div class="full field"><label>Subject</label><div class="radio-cards">${[...SUBJECTS, 'More than one', 'Mentoring'].map((s) => `<label><input type="radio" name="subject" value="${s}" ${d.subject === s ? 'checked' : ''} required><span>${s}</span></label>`).join('')}</div></div><div class="full field"><label>How would you like lessons?</label><div class="radio-cards">${[['online', 'Online', 'From home'], ['centre', 'In centre', 'Small groups'], ['either', 'Either', 'Advise me']].map(([v, l, s]) => `<label><input type="radio" name="mode" value="${v}" ${d.mode === v ? 'checked' : ''}><span>${l}</span><small>${s}</small></label>`).join('')}</div></div><div class="actions row c"><button type="button" class="btn btn-ghost" data-back>${icon('back')}Back</button><button class="btn">Next${icon('arrow')}</button></div></form>`;
-      if (st.step === 2) { const ss = slots(); const byDay = {}; ss.forEach((s) => (byDay[isoDay(s)] = byDay[isoDay(s)] || []).push(s)); h = `<form class="form" data-step><div class="full">${Object.entries(byDay).slice(0, 6).map(([k, arr]) => `<div style="margin-bottom:16px"><h4 style="margin-bottom:8px">${fmtDate(arr[0], { weekday: 'long', day: 'numeric', month: 'long' })}</h4><div class="chips">${arr.map((s) => `<label class="chip ${d.slot === s.toISOString() ? 'on' : ''}"><input class="sr" type="radio" name="slot" value="${s.toISOString()}" ${d.slot === s.toISOString() ? 'checked' : ''} required>${fmtTime(s)}</label>`).join('')}</div></div>`).join('')}<p class="small muted">Times follow our opening hours. We confirm the exact time when we call.</p></div><div class="actions row c"><button type="button" class="btn btn-ghost" data-back>${icon('back')}Back</button><button class="btn">Next${icon('arrow')}</button></div></form>`; }
-      if (st.step === 3) h = `<form class="form" data-step>${field({ name: 'name', label: 'Your name', req: true, value: d.name || '' })}${field({ name: 'phone', label: 'Mobile', type: 'tel', req: true, value: d.phone || '' })}${field({ name: 'email', label: 'Email', type: 'email', req: true, value: d.email || '', full: true })}${field({ name: 'heard', label: 'How did you hear about us?', type: 'select', opts: ['Google', 'Instagram', 'TikTok', 'A friend', 'School', 'Other'] })}${field({ name: 'ref', label: 'Referral code', ph: 'If a friend gave you one' })}<div class="full">${field({ name: 'consent', label: 'I am the parent or guardian and I agree to TutorBook contacting me about this booking. See the <a class="link" href="#/privacy">privacy notice</a>.', type: 'checkbox', req: true })}</div><div class="actions row c"><button type="button" class="btn btn-ghost" data-back>${icon('back')}Back</button><button class="btn btn-sun">Request my free trial${icon('check')}</button></div></form>`;
-      if (st.step === 4) { const s = new Date(d.slot); const txt = `Free trial for ${d.child} (${d.year}, ${d.subject}) on ${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })} at ${fmtTime(s)}. ${d.name}, ${d.phone}.`; h = `<div class="out" style="padding:34px 22px"><div style="display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;margin-bottom:14px">${icon('check')}</div><h2>Request saved</h2><p class="lead">We have your request for ${esc(d.child)} on ${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })} at ${fmtTime(s)}. We will call ${esc(d.phone)} to confirm.</p><p class="muted">Pop it in your calendar now. If anything changes, send us a message and we will sort it.</p><div class="hero-ctas"><button type="button" class="btn" data-ics-trial>${icon('calendar')}Add to my calendar</button><button type="button" class="btn btn-ghost" data-msg="Free trial" data-msg-text="${esc('About my free trial request: ' + txt + ' ')}">${icon('chat')}Send us a message</button></div><button class="btn btn-ghost btn-sm" data-copy="${esc(txt)}">${icon('copy')}Copy the details</button></div>`; }
-      const el = $('#bk', host); el.innerHTML = h; el.firstElementChild && el.firstElementChild.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
-      const f = $('form', el); f && setTimeout(() => { const x = $('input:not(.sr),select', f); x && x.focus({ preventScroll: true }); }, 80);
+    const FORMATS = [['one', '1-to-1', 'Just your child and the tutor'], ['group', 'Small group', 'A few students at the same level'], ['', 'Not sure yet', 'We will advise after the trial']];
+    const MODES = [['online', 'Online', 'From home'], ['centre', 'In centre', 'At the centre in Luton'], ['either', 'Either', 'Advise me']];
+    const lbl = (arr, v) => (arr.find((x) => x[0] === v) || [, ''])[1];
+    const subList = (d) => (d.subjects || []).join(', ');
+    const summary = (d) => {
+      const s = d.slot ? new Date(d.slot) : null;
+      const rows = [
+        ['Child', `${esc(d.child || '')}${d.year ? ', ' + esc(d.year) : ''}${d.school ? ', ' + esc(d.school) : ''}`, 0],
+        ['Subjects', esc(subList(d)), 1],
+        ['Lessons', `${esc(lbl(FORMATS, d.format) || 'Not sure yet')}, ${esc(lbl(MODES, d.mode).toLowerCase())}`, 1],
+        tutorName ? ['Tutor', esc(tutorName), 1] : null,
+        grp ? ['Group', `${esc(grp.name)}`, 1] : null,
+        courses.length ? ['From the price calculator', courses.map((c) => esc(c.name)).join(', '), 1] : null,
+        lc ? ['Level check', `${esc(lc.subject)} ${esc(lc.score)}/${esc(lc.of)}${lc.band ? ', ' + esc(lc.band) : ''}`, null] : null,
+        s ? ['Trial time', `${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })} at ${fmtTime(s)}`, 2] : null,
+        d.needs ? ['Notes', esc(d.needs), 0] : null,
+      ].filter(Boolean);
+      return `<div class="bk-sum full"><h3>Check your request</h3><dl>${rows.map(([k, v, stp]) => `<div><dt>${k}</dt><dd>${v}${stp != null ? ` <button type="button" class="link-btn bk-edit" data-goto="${stp}">Change<span class="sr"> ${k.toLowerCase()}</span></button>` : ''}</dd></div>`).join('')}</dl></div>`;
     };
+    const draw = () => {
+      $('#bkSteps', host).innerHTML = labels.map((l, i) => `<li class="${i === st.step ? 'now' : i < st.step ? 'done' : ''}"${i === st.step ? ' aria-current="step"' : ''}><span>${i < st.step ? icon('check') : i + 1}</span>${l}</li>`).join('');
+      const d = st.data; let h = '';
+      const carried = [tutorName ? `with ${esc(tutorName)}` : '', grp ? `in ${esc(grp.name)}` : '', courses.length ? `for ${courses.map((c) => esc(c.name)).join(', ')}` : ''].filter(Boolean);
+      if (st.step === 0) h = `<form class="form" data-step>${carried.length || lc ? `<p class="bk-carry full">${icon('check')}<span>${carried.length ? 'Booking a trial ' + carried.join(' ') + '.' : ''}${lc ? ` Your level check result (${esc(lc.subject)} ${esc(lc.score)}/${esc(lc.of)}) is attached.` : ''}</span></p>` : ''}${field({ name: 'child', label: "Child's first name", req: true, value: d.child || '' })}${field({ name: 'year', label: 'Year group', type: 'select', opts: [['', 'Choose a year group'], ...YEARS], value: d.year || '', req: true })}${field({ name: 'school', label: 'School', value: d.school || '' })}${field({ name: 'needs', label: 'Anything we should know?', ph: 'For example SEN, confidence, a target grade', value: d.needs || '' })}<div class="actions center"><button class="btn">Next${icon('arrow')}</button></div></form>`;
+      if (st.step === 1) h = `<form class="form" data-step><fieldset class="full field"><legend>Subjects <span class="opt">(pick one or more)</span></legend><div class="radio-cards">${[...SUBJECTS, 'Mentoring'].map((s) => `<label><input type="checkbox" name="subjects" value="${s}" ${(d.subjects || []).includes(s) ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div></fieldset><fieldset class="full field"><legend>1-to-1 or a small group?</legend><div class="radio-cards">${FORMATS.map(([v, l, s]) => `<label><input type="radio" name="format" value="${v}" ${(d.format || '') === v ? 'checked' : ''}><span>${l}</span><small>${s}</small></label>`).join('')}</div></fieldset><fieldset class="full field"><legend>Where?</legend><div class="radio-cards">${MODES.map(([v, l, s]) => `<label><input type="radio" name="mode" value="${v}" ${d.mode === v ? 'checked' : ''}><span>${l}</span><small>${s}</small></label>`).join('')}</div></fieldset><div class="actions row c"><button type="button" class="btn btn-ghost" data-back>${icon('back')}Back</button><button class="btn">Next${icon('arrow')}</button></div></form>`;
+      if (st.step === 2) { const ss = slots(); const byDay = {}; ss.forEach((s) => (byDay[isoDay(s)] = byDay[isoDay(s)] || []).push(s)); h = `<form class="form" data-step><fieldset class="full"><legend class="sr">Choose a time for the trial</legend>${Object.entries(byDay).slice(0, 6).map(([k, arr]) => `<div style="margin-bottom:16px"><h4 style="margin-bottom:8px">${fmtDate(arr[0], { weekday: 'long', day: 'numeric', month: 'long' })}</h4><div class="chips">${arr.map((s) => `<label class="chip ${d.slot === s.toISOString() ? 'on' : ''}"><input class="sr" type="radio" name="slot" value="${s.toISOString()}" ${d.slot === s.toISOString() ? 'checked' : ''} required>${fmtTime(s)}</label>`).join('')}</div></div>`).join('')}<p class="small muted">Times follow our opening hours. We confirm the exact time when we call.</p></fieldset><div class="actions row c"><button type="button" class="btn btn-ghost" data-back>${icon('back')}Back</button><button class="btn">Next${icon('arrow')}</button></div></form>`; }
+      if (st.step === 3) h = `<form class="form" data-step>${summary(d)}${field({ name: 'name', label: 'Your name', req: true, value: d.name || '' })}${field({ name: 'phone', label: 'Mobile', type: 'tel', req: true, value: d.phone || '', attrs: 'autocomplete="tel" inputmode="tel"' })}${field({ name: 'email', label: 'Email', type: 'email', req: true, value: d.email || '', full: true, attrs: 'autocomplete="email"' })}${field({ name: 'heard', label: 'How did you hear about us?', type: 'select', opts: [['', 'Choose one'], 'Google', 'Instagram', 'TikTok', 'A friend or family', 'School', 'Walked past the centre', 'Other'], value: d.heard || '' })}${field({ name: 'ref', label: 'Referral code', ph: 'If a friend gave you one', value: d.ref || '' })}<div class="full">${field({ name: 'consent', label: 'I am the parent or guardian and I agree to TutorBook contacting me about this booking. See the <a class="link" href="#/privacy">privacy notice</a>.', type: 'checkbox', req: true })}</div><div class="actions row c"><button type="button" class="btn btn-ghost" data-back>${icon('back')}Back</button><button class="btn btn-sun" data-submit>Request my free trial${icon('check')}</button></div></form>`;
+      if (st.step === 4) { const s = new Date(d.slot); const txt = `Free trial for ${d.child} (${d.year}, ${subList(d)}) on ${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })} at ${fmtTime(s)}. ${d.name}, ${d.phone}.`; h = `<div class="out" style="padding:34px 22px"><div style="display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;margin-bottom:14px">${icon('check')}</div><h2>Request sent</h2><p class="lead">We have your request for ${esc(d.child)} on ${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })} at ${fmtTime(s)}. We will call ${esc(d.phone)} to confirm.</p><p class="muted">Pop it in your calendar now. If anything changes, send us a message and we will sort it.</p><div class="hero-ctas"><button type="button" class="btn" data-ics-trial>${icon('calendar')}Add to my calendar</button><button type="button" class="btn btn-ghost" data-msg="Free trial" data-msg-text="${esc('About my free trial request: ' + txt + ' ')}">${icon('chat')}Send us a message</button></div><button class="btn btn-ghost btn-sm" data-copy="${esc(txt)}">${icon('copy')}Copy the details</button></div>`; }
+      const el = $('#bk', host); el.innerHTML = h; if (!TB.RM.matches && el.firstElementChild) el.firstElementChild.animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' });
+      const f = $('form', el); f && setTimeout(() => { const x = $('input:not(.sr):not([type=checkbox]):not([type=radio]),select', f) || $('input', f); x && x.focus({ preventScroll: true }); }, 60);
+    };
+    const toTop = () => { const t = $('#bkSteps', host); if (t && t.getBoundingClientRect().top < 80) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 110, behavior: TB.RM.matches ? 'auto' : 'smooth' }); };
     host.addEventListener('change', (e) => { if (e.target.name === 'slot') { $$('.chip', host).forEach((c) => c.classList.toggle('on', $('input', c) && $('input', c).checked)); } });
-    host.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) { st.step--; draw(); } if (e.target.closest('[data-ics-trial]')) { const d = st.data, s = new Date(d.slot); TB.addToCalendar({ title: 'TutorBook free trial: ' + d.child, start: s, end: new Date(s.getTime() + 3600000), details: 'Free assessment lesson. TutorBook will call to confirm the time.', location: d.mode === 'online' ? 'Online classroom' : B.contact.address }, 'tutorbook-free-trial'); } });
+    host.addEventListener('click', (e) => {
+      if (e.target.closest('[data-back]')) { const f = $('#bk form', host); if (f) Object.assign(st.data, keep(formData(f))); st.step--; draw(); toTop(); }
+      const g = e.target.closest('[data-goto]'); if (g) { const f = $('#bk form', host); if (f) Object.assign(st.data, keep(formData(f))); st.step = +g.dataset.goto; draw(); toTop(); }
+      if (e.target.closest('[data-ics-trial]')) { const d = st.data, s = new Date(d.slot); TB.addToCalendar({ title: 'TutorBook free trial: ' + d.child, start: s, end: new Date(s.getTime() + 3600000), details: 'Free assessment lesson. TutorBook will call to confirm the time.', location: d.mode === 'online' ? 'Online classroom' : B.contact.address }, 'tutorbook-free-trial'); }
+    });
+    // keep what was typed when someone goes back a step, but never the consent tick
+    const keep = (o) => { const x = { ...o }; delete x.consent; if ('subjects' in x) x.subjects = [].concat(x.subjects || []).filter(Boolean); return x; };
+    let sending = false;
     host.addEventListener('submit', async (e) => {
       e.preventDefault(); const f = e.target; if (!f.checkValidity()) { f.reportValidity(); return; }
-      Object.assign(st.data, formData(f));
-      if (st.step === 3) { const d = st.data; await DB.call('enquiry', { kind: 'trial', name: d.name, email: d.email, phone: d.phone, child: d.child, year: d.year, subject: d.subject, mode: d.mode, slot: d.slot, school: d.school, needs: d.needs, heard: d.heard, ref: d.ref, group: d.group, tutor: d.tutor }); }
-      st.step++; draw(); scrollTo({ top: $('#bkSteps', host).getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+      const fd = keep(formData(f));
+      if (st.step === 1 && !fd.subjects.length) { toast('Pick at least one subject.', 'err'); $('input[name=subjects]', f).focus(); return; }
+      Object.assign(st.data, fd);
+      if (st.step === 3) {
+        if (sending) return; sending = true;
+        const btn = $('[data-submit]', f); btn.disabled = true; btn.classList.add('busy'); btn.firstChild.textContent = 'Sending…';
+        const d = st.data;
+        try {
+          await DB.call('enquiry', { kind: 'trial', name: d.name, email: d.email, phone: d.phone, child: d.child, year: d.year, subject: subList(d), format: lbl(FORMATS, d.format) || 'Not sure', mode: d.mode, slot: d.slot, school: d.school, needs: d.needs, heard: d.heard, ref: d.ref, group: grp ? grp.name : '', tutor: tutorName, course: courses.map((c) => c.name).join(', '), levelCheck: lc ? `${lc.subject} ${lc.score}/${lc.of} ${lc.band || ''}`.trim() : '' });
+        } catch (er) { sending = false; btn.disabled = false; btn.classList.remove('busy'); btn.firstChild.textContent = 'Request my free trial'; toast((er && er.message) || 'That did not send. Check your connection and try again, or call us.', 'err'); return; }
+      }
+      st.step++; draw(); toTop();
     });
     setTimeout(draw);
     return host;
@@ -469,57 +533,131 @@
 
   /* ---------------- Level check quizzes ---------------- */
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  function mathsQ(level) {
-    const qs = [];
-    for (let i = 0; i < 8; i++) {
-      let q, a;
-      if (level === 'KS2') { const t = i % 4; if (t === 0) { const x = rnd(120, 480), y = rnd(110, 470); q = `${x} + ${y}`; a = x + y; } else if (t === 1) { const x = rnd(3, 12), y = rnd(3, 12); q = `${x} × ${y}`; a = x * y; } else if (t === 2) { const d = rnd(3, 9), n = d * rnd(4, 12); q = `${n} ÷ ${d}`; a = n / d; } else { const f = [2, 4, 5, 10][rnd(0, 3)], n = f * rnd(2, 9); q = `1/${f} of ${n}`; a = n / f; } }
-      else if (level === 'KS3') { const t = i % 4; if (t === 0) { const x = rnd(2, 9), c = rnd(1, 20); q = `Solve: x + ${c} = ${x + c}`; a = x; } else if (t === 1) { const p = [10, 20, 25, 50][rnd(0, 3)], n = rnd(2, 12) * 20; q = `${p}% of ${n}`; a = n * p / 100; } else if (t === 2) { const x = rnd(-6, -1), y = rnd(2, 9); q = `${x} × ${y}`; a = x * y; } else { const s = rnd(3, 12); q = `Area of a square with side ${s} cm (cm²)`; a = s * s; } }
-      else if (level === 'GCSE') { const t = i % 4; if (t === 0) { const x = rnd(2, 9), m = rnd(2, 6), c = rnd(1, 12); q = `Solve: ${m}x + ${c} = ${m * x + c}`; a = x; } else if (t === 1) { const x = rnd(2, 6); q = `Work out ${x}³`; a = x ** 3; } else if (t === 2) { const a1 = rnd(3, 12); q = `√${a1 * a1}`; a = a1; } else { const r = rnd(2, 5), n = rnd(2, 4); q = `Expand and simplify, then give the constant term: (x + ${r})(x + ${n})`; a = r * n; } }
-      else { const t = i % 4; if (t === 0) { const n = rnd(2, 6), k = rnd(2, 5); q = `d/dx of ${k}x^${n}, the coefficient`; a = k * n; } else if (t === 1) { const b = [2, 3, 10][rnd(0, 2)], e = rnd(2, 4); q = `log base ${b} of ${b ** e}`; a = e; } else if (t === 2) { const a1 = rnd(2, 6), d = rnd(2, 5); q = `Arithmetic series: first term ${a1}, difference ${d}. The 10th term?`; a = a1 + 9 * d; } else { const k = rnd(2, 6); q = `∫ ${2 * k}x dx from 0 to 1`; a = k; } }
-      const opts = [a, a + rnd(1, 3), a - rnd(1, 3), a + rnd(4, 9)].map((n) => Math.round(n * 100) / 100);
-      const uniq = [...new Set(opts)]; while (uniq.length < 4) uniq.push(a + uniq.length * 7);
-      qs.push({ q, opts: shuffle(uniq), a: String(a) });
-    }
-    return qs;
-  }
+  const pick = (arr) => arr[rnd(0, arr.length - 1)];
   const shuffle = (arr) => arr.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+  const r2 = (n) => Math.round(n * 100) / 100;
+  /* A maths question: the right answer plus wrong answers that come from real mistakes, topped up with near misses. */
+  function mq(topic, q, a, wrong = []) {
+    const isNum = typeof a === 'number';
+    const pool = [...new Set(wrong.map((w) => (isNum ? r2(w) : String(w))).filter((w) => String(w) !== String(isNum ? r2(a) : a)))];
+    if (isNum) { const near = [a + 1, a - 1, a + 2, a * 2, a + 10, a - 2].map(r2).filter((w) => w !== r2(a) && (a < 0 || w >= 0)); for (const w of near) { if (pool.length >= 3) break; if (!pool.includes(w)) pool.push(w); } }
+    const opts = shuffle([isNum ? r2(a) : String(a), ...pool.slice(0, 3)]).map(String);
+    return { q, opts, a: String(isNum ? r2(a) : a), topic };
+  }
+  const MATHS = {
+    KS2: [
+      () => { const x = rnd(140, 480), y = rnd(150, 470); return mq('Addition and subtraction', `${x} + ${y}`, x + y, [x + y - 100, x + y + 10]); },
+      () => { const x = rnd(402, 905), y = rnd(118, 386); return mq('Addition and subtraction', `${x} − ${y}`, x - y, [x - y + 10, x - y - 10, x - y + 100]); },
+      () => { const x = rnd(13, 48), y = rnd(3, 9); return mq('Times tables and multiplication', `${x} × ${y}`, x * y, [x * y - y, x * y + 10]); },
+      () => { const d = rnd(3, 9), n = d * rnd(21, 98); return mq('Division', `${n} ÷ ${d}`, n / d, [n / d + 1, n / d - 10]); },
+      () => { const den = pick([4, 5, 8, 10]), num = rnd(2, den - 1), n = den * rnd(3, 9); return mq('Fractions', `${num}/${den} of ${n}`, n / den * num, [n / den, n * num, n / num]); },
+      () => { const v = r2(rnd(12, 98) / 10), k = pick([10, 100]); return mq('Place value and decimals', `${v} × ${k}`, v * k, [v * k / 10, v * k * 10, v + k]); },
+      () => { const h = pick([1.5, 2.5, 3.5]); return mq('Measures and time', `How many minutes are in ${h} hours?`, h * 60, [h * 100, h * 60 - 30, h * 60 + 30]); },
+      () => { const l = rnd(5, 14), w = rnd(2, 9); return mq('Shape and perimeter', `A rectangle is ${l} cm long and ${w} cm wide. What is its perimeter in cm?`, 2 * (l + w), [l * w, l + w, 2 * l + w]); },
+      () => { const n = rnd(1050, 9949); return mq('Rounding', `Round ${n.toLocaleString('en-GB')} to the nearest hundred.`, Math.round(n / 100) * 100, [Math.floor(n / 100) * 100 === Math.round(n / 100) * 100 ? Math.ceil(n / 100) * 100 : Math.floor(n / 100) * 100, Math.round(n / 10) * 10, Math.round(n / 1000) * 1000]); },
+      () => { const p = pick([25, 35, 45, 65]), k = rnd(3, 8); return mq('Word problems', `Pencils cost ${p}p each. How much do ${k} pencils cost, in pence?`, p * k, [p + k, p * k - p, p * (k + 1)]); },
+    ],
+    KS3: [
+      () => { const x = -rnd(3, 12), y = rnd(4, 15); return mq('Negative numbers', `${x} + ${y}`, x + y, [-(x + y), x - y, y - x + 2]); },
+      () => { const a = rnd(2, 9), b = rnd(2, 6), c = rnd(3, 9); return mq('Order of operations', `${a} + ${b} × ${c}`, a + b * c, [(a + b) * c, a * b + c]); },
+      () => { const p = pick([15, 35, 45, 12.5]), n = pick([40, 80, 120, 160]); return mq('Percentages', `${p}% of ${n}`, n * p / 100, [n * p / 10, n - n * p / 100, p]); },
+      () => { const den = pick([3, 4, 6]), num = den - 1, n = den * rnd(4, 12); return mq('Fractions', `${num}/${den} of ${n}`, n / den * num, [n / den, n - num, n * num]); },
+      () => { const x = rnd(3, 11), m = rnd(2, 6), c = rnd(2, 14); return mq('Solving equations', `Solve 3x − ${c} = ${3 * x - c}. What is x?`, x, [(3 * x - c + c) / 3 + c, (3 * x - c - c) / 3, 3 * x]); },
+      () => { const a = rnd(2, 7), b = -rnd(1, 5); return mq('Substitution', `If a = ${a} and b = ${b}, work out 3a − 2b.`, 3 * a - 2 * b, [3 * a + 2 * b, 3 * a - 2, a - b]); },
+      () => { const k = rnd(4, 12), p = 2, q = 3; return mq('Ratio', `Share £${5 * k} in the ratio 2 : 3. How much is the larger share, in £?`, q * k, [p * k, 5 * k / 2, 5 * k / 3]); },
+      () => { const b = 2 * rnd(3, 9), h = rnd(3, 10); return mq('Area', `A triangle has base ${b} cm and height ${h} cm. What is its area in cm²?`, b * h / 2, [b * h, b + h, 2 * (b + h)]); },
+      () => { const a = rnd(35, 80), b = rnd(30, 70); return mq('Angles', `Two angles in a triangle are ${a}° and ${b}°. What is the third angle, in degrees?`, 180 - a - b, [360 - a - b, 90 - (a + b) / 4 | 0, a + b]); },
+      () => { const xs = Array.from({ length: 5 }, () => rnd(2, 14)); const s = xs.reduce((t, v) => t + v, 0); const extra = 5 - (s % 5 || 5); xs[4] += extra; const s2 = s + extra; return mq('Averages', `Find the mean of ${xs.join(', ')}.`, s2 / 5, [s2, [...xs].sort((p, q) => p - q)[2], Math.max(...xs) - Math.min(...xs)]); },
+    ],
+    GCSE: [
+      () => { const x = rnd(2, 9), a = rnd(4, 7), b = rnd(1, 3), c = rnd(1, 9); const d = a * x + c - b * x; return mq('Linear equations', `Solve ${a}x + ${c} = ${b}x + ${d}. What is x?`, x, [(d - c) / (a + b), (d + c) / (a - b), d - c]); },
+      () => { const p = rnd(2, 5), q = p + rnd(1, 4); return mq('Quadratics', `Solve x² − ${p + q}x + ${p * q} = 0. Give the larger solution.`, q, [p, -q, p * q]); },
+      () => { const a = rnd(3, 9), b = rnd(2, 8); return mq('Indices', `2^${a} × 2^${b} = 2^n. What is n?`, a + b, [a * b, a + b + 1, Math.abs(a - b)]); },
+      () => { const m = pick([3.2, 4.5, 6.1, 7.8]), e = rnd(3, 5); return mq('Standard form', `Write ${m} × 10^${e} as an ordinary number.`, Math.round(m * 10 ** e), [Math.round(m * 10 ** (e - 1)), Math.round(m * 10 ** (e + 1)), m * e]); },
+      () => { const n = pick([40, 60, 80, 120]), p = pick([15, 25, 35]); return mq('Percentage change', `A coat costs £${n}. The price goes up by ${p}%. What is the new price, in £?`, n * (1 + p / 100), [n * p / 100, n + p, n * (1 - p / 100)]); },
+      () => { const n = pick([48, 60, 72, 96]); return mq('Reverse percentages', `After a 20% discount a bike costs £${n}. What was the original price, in £?`, n / 0.8, [n * 1.2, n + 20, n * 0.8]); },
+      () => { const [a, b, c] = pick([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]); return mq('Pythagoras', `A right-angled triangle has shorter sides ${a} cm and ${b} cm. How long is the hypotenuse, in cm?`, c, [a + b, Math.round(Math.sqrt(b * b - a * a) * 10) / 10, (a * b) / 2]); },
+      () => { const x = rnd(4, 11), y = rnd(1, x - 1); return mq('Simultaneous equations', `x + y = ${x + y} and x − y = ${x - y}. What is x?`, x, [y, x + y, (x + y) * (x - y) / 2]); },
+      () => { const r = rnd(2, 5), bl = rnd(3, 7); return mq('Probability', `A bag has ${r} red and ${bl} blue counters. One is taken at random. What is the probability it is red?`, `${r}/${r + bl}`, [`${r}/${bl}`, `${bl}/${r + bl}`, `1/${r}`]); },
+      () => { const x1 = rnd(0, 3), y1 = rnd(-2, 5), m = rnd(2, 5), dx = rnd(1, 3); return mq('Straight-line graphs', `What is the gradient of the line through (${x1}, ${y1}) and (${x1 + dx}, ${y1 + m * dx})?`, m, [m * dx, 1 / m, -m]); },
+    ],
+    'A-level': [
+      () => { const n = rnd(3, 6), k = rnd(2, 5); return mq('Differentiation', `y = ${k}x^${n}. Find dy/dx when x = 1.`, k * n, [k, n, k * (n - 1)]); },
+      () => { const b = pick([2, 3, 5]), e = rnd(3, 5); return mq('Logarithms', `Solve ${b}^x = ${b ** e}.`, e, [b ** e / b, e + 1, b * e]); },
+      () => { const k = rnd(2, 6); return mq('Integration', `Work out the integral of ${2 * k}x from x = 0 to x = 1.`, k, [2 * k, k / 2, 4 * k]); },
+      () => { const a = rnd(2, 9), d = rnd(2, 6), n = pick([10, 15, 20]); return mq('Sequences and series', `An arithmetic sequence has first term ${a} and common difference ${d}. Find the ${n}th term.`, a + (n - 1) * d, [a + n * d, a * n, n * d]); },
+      () => { const a = pick([6, 8, 12, 20]); return mq('Sequences and series', `A geometric series has first term ${a} and common ratio 1/2. Find the sum to infinity.`, 2 * a, [a / 2, a, 3 * a / 2]); },
+      () => { const a = pick([2, 3]), n = 4; return mq('Binomial expansion', `Find the coefficient of x² in the expansion of (1 + ${a}x)^${n}.`, 6 * a * a, [6 * a, 4 * a * a, a * a]); },
+      () => { const [ang, v, w] = pick([[30, '1/2', ['√3/2', '1/√2', '√3']], [60, '√3/2', ['1/2', '1/√2', '√3']], [45, '1/√2', ['1/2', '√3/2', '1']]]); return mq('Trigonometry', `Give the exact value of sin ${ang}°.`, v, w); },
+      () => { const h = rnd(2, 7), c = rnd(1, 20); return mq('Stationary points', `Find the x-coordinate of the stationary point of y = x² − ${2 * h}x + ${c}.`, h, [2 * h, -h, c]); },
+      () => { const [a, b, m] = pick([[3, 4, 5], [5, 12, 13], [8, 6, 10]]); return mq('Vectors', `Find the magnitude of the vector ${a}i + ${b}j.`, m, [a + b, a * b, m * m]); },
+      () => { const u = rnd(2, 6), a = rnd(2, 4), t = rnd(3, 6); return mq('Mechanics', `A particle starts at ${u} m/s and accelerates at ${a} m/s² for ${t} seconds. What is its final speed, in m/s?`, u + a * t, [a * t, u * a * t, u + a + t]); },
+    ],
+  };
+  const mathsQ = (level) => shuffle((MATHS[level] || MATHS.GCSE).map((f) => f()));
+  /* English and Science banks: [question, options, index of the right answer, topic] */
   const BANK = {
     English: { KS2: [['Which word is a verb?', ['quickly', 'jumped', 'happy', 'table'], 1], ['Choose the correct spelling', ['becuase', 'because', 'becase', 'becouse'], 1], ['Which sentence uses a comma correctly?', ['After lunch, we played.', 'After, lunch we played.', 'After lunch we, played.', 'After lunch we played,'], 0], ['What is the plural of "child"?', ['childs', 'childes', 'children', 'childrens'], 2], ['Which is a synonym for "big"?', ['tiny', 'large', 'quick', 'soft'], 1], ['"The dog barked." The subject is', ['The', 'dog', 'barked', 'none'], 1], ['Which word is an adjective?', ['run', 'blue', 'slowly', 'under'], 1], ['Pick the correct word: "They ___ late."', ['was', 'were', 'is', 'be'], 1]], KS3: [['"The sea was a hungry beast" is a', ['simile', 'metaphor', 'alliteration', 'rhyme'], 1], ['Which is a complex sentence?', ['I ran.', 'I ran and I fell.', 'Although I ran, I was late.', 'Run!'], 2], ['A word that means the opposite is an', ['synonym', 'antonym', 'homophone', 'acronym'], 1], ['"Their / there / they\'re": "___ going home."', ['Their', 'There', "They're", 'Thier'], 2], ['The narrator in "I opened the door" is', ['first person', 'second person', 'third person', 'omniscient'], 0], ['Which technique repeats the first sound?', ['alliteration', 'onomatopoeia', 'hyperbole', 'irony'], 0], ['A persuasive text mainly aims to', ['entertain', 'inform', 'convince', 'describe'], 2], ['Choose the correctly punctuated speech', ['"Stop," she said.', '"Stop" she said.', 'Stop, she said."', '"Stop she said."'], 0]], GCSE: [['Pathetic fallacy is', ['weather reflecting mood', 'a sad character', 'a type of rhyme', 'a plot twist'], 0], ['In Macbeth, "Out, damned spot!" is said by', ['Macbeth', 'Banquo', 'Lady Macbeth', 'Duncan'], 2], ['Language Paper 1 Question 5 asks you to', ['analyse structure', 'write creatively', 'compare texts', 'summarise'], 1], ['An oxymoron is', ['two contrasting words together', 'an exaggeration', 'a comparison with "like"', 'a rhetorical question'], 0], ['Juxtaposition means', ['placing contrasting ideas side by side', 'repeating a word', 'an extended metaphor', 'a long sentence'], 0], ['In An Inspector Calls, the Inspector mainly represents', ['capitalism', 'social responsibility', 'the upper class', 'the police force'], 1], ['A volta in a poem is', ['a turn or shift', 'the rhyme scheme', 'the title', 'a stanza break'], 0], ['Which best describes "semantic field"?', ['a group of words on one theme', 'a list of synonyms', 'a paragraph', 'a quotation'], 0]] },
     Science: { KS2: [['Which is a solid at room temperature?', ['water', 'oxygen', 'iron', 'steam'], 2], ['Plants make food by', ['respiration', 'photosynthesis', 'digestion', 'evaporation'], 1], ['Which is a magnetic material?', ['wood', 'plastic', 'iron', 'glass'], 2], ['The force that pulls objects to Earth', ['friction', 'gravity', 'magnetism', 'air resistance'], 1], ['Which organ pumps blood?', ['lungs', 'heart', 'brain', 'liver'], 1], ['A complete circuit needs', ['a gap', 'a power source', 'a switch only', 'water'], 1], ['Evaporation turns liquid into', ['solid', 'gas', 'ice', 'rock'], 1], ['The Sun is a', ['planet', 'star', 'moon', 'comet'], 1]], KS3: [['The smallest unit of life', ['atom', 'cell', 'organ', 'tissue'], 1], ['pH 7 is', ['acidic', 'neutral', 'alkaline', 'toxic'], 1], ['Energy is measured in', ['newtons', 'joules', 'watts', 'volts'], 1], ['Which gas do we breathe out more of?', ['oxygen', 'nitrogen', 'carbon dioxide', 'helium'], 2], ['Speed = distance ÷', ['mass', 'time', 'force', 'area'], 1], ['H₂O is', ['hydrogen', 'water', 'salt', 'oxygen'], 1], ['Where does photosynthesis happen?', ['mitochondria', 'chloroplasts', 'nucleus', 'cell wall'], 1], ['A word for "won\'t conduct electricity"', ['conductor', 'insulator', 'magnet', 'resistor'], 1]], GCSE: [['Moles = mass ÷', ['volume', 'Mr', 'density', 'Avogadro'], 1], ['Ohm\'s law: V =', ['I × R', 'I ÷ R', 'P × t', 'm × a'], 0], ['Enzymes are made of', ['lipids', 'proteins', 'carbohydrates', 'DNA'], 1], ['Ionic bonding happens between', ['two non-metals', 'a metal and a non-metal', 'two metals', 'noble gases'], 1], ['Kinetic energy =', ['½mv²', 'mgh', 'Fd', 'VI'], 0], ['Mitosis produces', ['2 identical cells', '4 different cells', 'gametes', 'one cell'], 0], ['Group 1 metals get more reactive', ['up the group', 'down the group', 'they do not change', 'across the period'], 1], ['Unit of power', ['joule', 'watt', 'newton', 'ohm'], 1]] },
   };
+  // topic for each question above, in the same order
+  const BANK_TOPICS = {"English": {"KS2": ["Grammar", "Spelling", "Punctuation", "Spelling", "Vocabulary", "Grammar", "Grammar", "Grammar"], "KS3": ["Language techniques", "Sentence structure", "Vocabulary", "Spelling and homophones", "Narrative voice", "Language techniques", "Reading for purpose", "Punctuation"], "GCSE": ["Language techniques", "Set texts", "Exam technique", "Language techniques", "Structure", "Set texts", "Poetry", "Language analysis"]}, "Science": {"KS2": ["Materials", "Living things", "Forces and magnets", "Forces and magnets", "Living things", "Electricity", "States of matter", "Earth and space"], "KS3": ["Biology", "Chemistry", "Physics", "Biology", "Physics", "Chemistry", "Biology", "Physics"], "GCSE": ["Chemistry", "Physics", "Biology", "Chemistry", "Physics", "Biology", "Chemistry", "Physics"]}};
+  Object.entries(BANK_TOPICS).forEach(([sub, lv]) => Object.entries(lv).forEach(([l, ts]) => BANK[sub][l].forEach((q, k) => (q[3] = ts[k]))));
+  BANK.English['A-level'] = [["In criticism, a Marxist reading looks mainly at", ["class and power", "the author's life", "rhyme and metre", "religious imagery"], 0, "Critical approaches"], ["Free indirect discourse is", ["narration that slips into a character's thoughts without speech marks", "a speech made straight to the audience", "a poem with no rhyme scheme", "dialogue written in dialect"], 0, "Narrative technique"], ["An Aristotelian tragic hero has", ["a fatal flaw (hamartia)", "no flaws at all", "a happy ending", "no social standing"], 0, "Genre"], ["Which of these is a modal verb?", ["might", "quickly", "beautiful", "although"], 0, "Language analysis"], ["A regular line of iambic pentameter has how many syllables?", ["8", "10", "12", "14"], 1, "Poetry"], ["In a comparative essay, the strongest paragraphs usually", ["compare both texts throughout", "cover one text, then the other", "retell the plot", "list techniques without effects"], 0, "Essay technique"], ["Context in an A-level essay works best when it is", ["linked to how it shapes meaning", "a separate history paragraph", "left out", "just the author's dates"], 0, "Context"], ["An unreliable narrator is one who", ["the reader cannot fully trust", "narrates in the third person", "never speaks", "is always the author"], 0, "Narrative technique"]];
+  BANK.Science['A-level'] = [["The rate-determining step of a reaction is", ["the slowest step", "the fastest step", "always the first step", "always the last step"], 0, "Chemistry: kinetics"], ["Which bonds hold the two strands of DNA together?", ["hydrogen bonds", "ionic bonds", "peptide bonds", "glycosidic bonds"], 0, "Biology: DNA"], ["The SI unit of momentum is", ["kg m/s", "N/m", "J/s", "kg m/s²"], 0, "Physics: mechanics"], ["A buffer solution", ["resists changes in pH", "always has a pH of 7", "is a strong acid", "does not conduct"], 0, "Chemistry: acids and bases"], ["Most ATP in a cell is made in the", ["mitochondria", "ribosomes", "Golgi apparatus", "nucleus"], 0, "Biology: respiration"], ["Doubling the amplitude of a wave multiplies its intensity by", ["4", "2", "8", "1, it does not change"], 0, "Physics: waves"], ["E/Z isomers are an example of", ["stereoisomerism", "structural isomerism", "chain isomerism", "positional isomerism"], 0, "Chemistry: organic"], ["The half-life of a radioactive isotope is", ["the time for half the nuclei to decay", "half the time for all of them to decay", "the time for the activity to reach zero", "the time between two decays"], 0, "Physics: nuclear"]];
   route('/level-check', ({ query }) => {
     const host = document.createElement('div');
-    host.innerHTML = `${pageHead('Free level check', 'A short quiz for your child\'s year group. It takes about ten minutes and you see the result straight away.', { crumbs: [[null, 'Free level check']] })}<section class="sec"><div class="wrap narrow" id="lc"></div></section>${keepExploring([['#/book', 'Book a free trial'], ['#/brain-teaser', 'Brain teaser'], ['#/revision-planner', 'Revision planner']])}`;
-    const st = { subject: query.subject || '', year: '', qs: [], i: 0, score: 0, picked: null };
+    host.innerHTML = `${pageHead('Free level check', 'A short quiz for your child\'s year group. It takes about five minutes and you see the result straight away, topic by topic.', { crumbs: [[null, 'Free level check']], compact: true })}<section class="sec"><div class="wrap narrow" id="lc" aria-live="polite"></div></section>${keepExploring([['#/book', 'Book a free trial'], ['#/brain-teaser', 'Brain teaser'], ['#/revision-planner', 'Revision planner']])}`;
+    const st = { subject: SUBJECTS.includes(query.subject) ? query.subject : '', year: YEARS.includes(query.year) ? query.year : '', qs: [], i: 0, score: 0, answers: [] };
     const el = () => $('#lc', host);
+    const anim = (n) => { if (n && !TB.RM.matches) n.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' }); };
     const start = () => {
-      el().innerHTML = `<form class="form" id="lcStart" style="text-align:center"><div class="full field"><label>Subject</label><div class="radio-cards">${SUBJECTS.map((s) => `<label><input type="radio" name="subject" value="${s}" ${st.subject === s ? 'checked' : ''} required><span>${s}</span></label>`).join('')}</div></div>${field({ name: 'year', label: 'Year group', type: 'select', opts: YEARS, value: 'Year 9', full: true })}<div class="actions center"><button class="btn">Start the level check${icon('arrow')}</button></div></form>`;
+      el().innerHTML = `<form class="form" id="lcStart" style="text-align:center"><fieldset class="full field"><legend>Subject</legend><div class="radio-cards">${SUBJECTS.map((s) => `<label><input type="radio" name="subject" value="${s}" ${st.subject === s ? 'checked' : ''} required><span>${s}</span></label>`).join('')}</div></fieldset>${field({ name: 'year', label: 'Year group', type: 'select', opts: [['', 'Choose a year group'], ...YEARS], value: st.year, req: true, full: true })}<div class="actions center"><button class="btn">Start the level check${icon('arrow')}</button></div></form>`;
+      anim(el().firstElementChild);
     };
     const ask = () => {
       const q = st.qs[st.i];
-      el().innerHTML = `<div class="center"><div class="row c small muted" style="margin-bottom:10px">${st.subject} · ${levelOf(st.year)} · Question ${st.i + 1} of ${st.qs.length}</div><div class="progress-bar" style="max-width:420px;margin:0 auto 26px"><i style="width:${(st.i / st.qs.length) * 100}%"></i></div><h2 style="font-size:clamp(24px,3.4vw,36px)">${esc(q.q)}</h2><div class="quiz-opts" style="margin-top:22px">${q.opts.map((o, k) => `<button class="quiz-opt" data-o="${k}">${esc(o)}</button>`).join('')}</div></div>`;
-      el().firstElementChild.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+      el().innerHTML = `<div class="center"><div class="row c small muted" style="margin-bottom:10px">${st.subject} · ${esc(st.year)} · Question ${st.i + 1} of ${st.qs.length}</div><div class="progress-bar" style="max-width:420px;margin:0 auto 22px" role="progressbar" aria-valuemin="0" aria-valuemax="${st.qs.length}" aria-valuenow="${st.i}" aria-label="Questions answered"><i style="width:${(st.i / st.qs.length) * 100}%"></i></div><p class="tag grey" style="margin:0 0 10px">${esc(q.topic || '')}</p><h2 style="font-size:clamp(22px,3.2vw,34px)">${esc(q.q)}</h2><div class="quiz-opts" style="margin-top:22px">${q.opts.map((o, k) => `<button type="button" class="quiz-opt" data-o="${k}">${esc(o)}</button>`).join('')}</div></div>`;
+      anim(el().firstElementChild);
+      const first = $('.quiz-opt', el()); first && first.focus({ preventScroll: true });
     };
     const result = () => {
-      const pct = Math.round(st.score / st.qs.length * 100);
-      const band = pct >= 85 ? ['Working above the level', 'Ready for stretch work and harder exam questions.'] : pct >= 60 ? ['Secure with some gaps', 'A few topics need tightening up. Targeted lessons will close them quickly.'] : ['Needs some support', 'Some foundations need rebuilding. That is exactly what the free assessment is for.'];
-      el().innerHTML = `<div class="out" style="padding:34px 22px"><p class="muted" style="margin:0">${st.subject}, ${esc(st.year)}</p><div style="font-family:var(--f-d);font-size:72px;font-weight:700;line-height:1">${st.score}/${st.qs.length}</div><h2 style="margin-top:8px">${band[0]}</h2><p class="lead">${band[1]}</p><p class="small muted">This is a quick check, not a full assessment. The free trial lesson gives you a proper written summary.</p>
-        <div class="hero-ctas"><a class="btn" href="#/book?subject=${st.subject}&level=${levelOf(st.year)}">Book the free assessment${icon('arrow')}</a><button class="btn btn-ghost" id="lcAgain">${icon('refresh')}Try again</button></div>
-        <form id="lcSave" class="row c" style="max-width:520px;margin:12px auto 0"><label class="sr" for="lcEm">Email</label><input id="lcEm" type="email" required placeholder="Email me this result and a study tip sheet" style="flex:1;min-width:220px"><button class="btn btn-sm">Save result</button></form></div>`;
-      st.result = { score: st.score, of: st.qs.length, band: band[0] };
+      const n = st.qs.length, pct = Math.round(st.score / n * 100);
+      // A short quiz can only point the way, so the wording stays modest.
+      const band = pct >= 90 ? ['Strong on these questions', 'Your child handled this check well. The free assessment will test harder, longer questions to see how far they can stretch.'] : pct >= 70 ? ['Mostly secure, a few gaps', 'Most of this is in place. The topics below are the ones to tighten up.'] : pct >= 40 ? ['Some gaps to close', 'There are a few topics to rebuild. That is exactly what the free assessment and a plan are for.'] : ['Needs some support', 'Some foundations need work. A tutor can find where it starts to go wrong and build up from there.'];
+      const by = {}; st.answers.forEach(({ topic, right }) => { const t = topic || 'General'; by[t] = by[t] || [0, 0]; by[t][1]++; if (right) by[t][0]++; });
+      const strong = Object.entries(by).filter(([, [r, of]]) => r === of).map(([t]) => t), work = Object.entries(by).filter(([, [r, of]]) => r < of).map(([t]) => t);
+      const lv = levelOf(st.year);
+      el().innerHTML = `<div class="out lc-out" style="padding:30px 22px"><p class="muted" style="margin:0">${st.subject}, ${esc(st.year)}</p><div style="font-family:var(--f-d);font-size:68px;font-weight:700;line-height:1">${st.score}/${n}</div><h2 style="margin-top:8px">${band[0]}</h2><p class="lead">${band[1]}</p>
+        <div class="lc-topics">${work.length ? `<div><h3>Worth working on</h3><ul>${work.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}${strong.length ? `<div><h3>Went well</h3><ul>${strong.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}</div>
+        <p class="small muted">${n} questions can only give a rough picture. The free trial lesson includes a proper assessment and a written summary.</p>
+        <div class="hero-ctas"><a class="btn" href="#/book?subject=${encodeURIComponent(st.subject)}&year=${encodeURIComponent(st.year)}&level=${encodeURIComponent(lv)}&score=${st.score}&of=${n}&band=${encodeURIComponent(band[0])}&lcsubject=${encodeURIComponent(st.subject)}">Book the free assessment${icon('arrow')}</a><button type="button" class="btn btn-ghost" id="lcAgain">${icon('refresh')}Try again</button></div>
+        <form id="lcSave" class="row c" style="max-width:520px;margin:12px auto 0" novalidate><label class="sr" for="lcEm">Email</label><input id="lcEm" type="email" required placeholder="Email me this result and a study tip sheet" autocomplete="email" style="flex:1;min-width:220px"><button class="btn btn-sm">Save result</button></form></div>`;
+      st.result = { score: st.score, of: n, band: band[0], workOn: work.join(', ') };
+      anim(el().firstElementChild);
     };
     host.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (e.target.id === 'lcStart') { const f = formData(e.target); if (!f.subject) { toast('Pick a subject first.', 'err'); return; } st.subject = f.subject; st.year = f.year; const lv = levelOf(f.year); st.qs = f.subject === 'Maths' ? mathsQ(lv) : shuffle((BANK[f.subject][lv] || BANK[f.subject].GCSE).map(([q, o, a]) => ({ q, opts: o, a: o[a] }))).slice(0, 8); st.i = 0; st.score = 0; ask(); }
-      if (e.target.id === 'lcSave') { const em = $('#lcEm', host).value; await DB.call('enquiry', { kind: 'levelcheck', email: em, name: em, subject: st.subject, year: st.year, ...st.result }); e.target.outerHTML = '<p class="tag ok" style="margin-top:12px">Saved. We will be in touch with the tip sheet.</p>'; }
+      if (e.target.id === 'lcStart') {
+        const f = formData(e.target); if (!f.subject) { toast('Pick a subject first.', 'err'); return; } if (!f.year) { e.target.reportValidity(); return; }
+        st.subject = f.subject; st.year = f.year; const lv = levelOf(f.year);
+        st.qs = f.subject === 'Maths' ? mathsQ(lv) : shuffle(BANK[f.subject][lv] || BANK[f.subject].GCSE).map(([q, o, a, topic]) => ({ q, opts: shuffle(o.slice()), a: o[a], topic }));
+        st.i = 0; st.score = 0; st.answers = []; ask();
+      }
+      if (e.target.id === 'lcSave') {
+        const inp = $('#lcEm', host); if (!inp.checkValidity()) { inp.reportValidity(); return; }
+        const b = $('button', e.target); b.disabled = true;
+        try { await DB.call('enquiry', { kind: 'levelcheck', email: inp.value, name: inp.value, subject: st.subject, year: st.year, ...st.result }); e.target.outerHTML = '<p class="tag ok" style="margin-top:12px">Saved. We will email the tip sheet.</p>'; } catch (er) { b.disabled = false; toast((er && er.message) || 'That did not save. Try again.', 'err'); }
+      }
     });
     host.addEventListener('click', (e) => {
       const b = e.target.closest('.quiz-opt'); if (b && !st.locked) {
         st.locked = true; const q = st.qs[st.i]; const val = q.opts[b.dataset.o]; const right = String(val) === String(q.a);
         if (right) st.score++;
-        b.classList.add(right ? 'right' : 'wrong'); if (!right) $$('.quiz-opt', host).find((x) => String(q.opts[x.dataset.o]) === String(q.a)).classList.add('right');
-        setTimeout(() => { st.locked = false; st.i++; st.i < st.qs.length ? ask() : result(); }, 900);
+        st.answers.push({ topic: q.topic, right });
+        $$('.quiz-opt', host).forEach((x) => (x.disabled = true));
+        b.classList.add(right ? 'right' : 'wrong'); if (!right) { const c = $$('.quiz-opt', host).find((x) => String(q.opts[x.dataset.o]) === String(q.a)); c && c.classList.add('right'); }
+        setTimeout(() => { st.locked = false; st.i++; st.i < st.qs.length ? ask() : result(); }, right ? 650 : 1300);
       }
       if (e.target.closest('#lcAgain')) start();
     });
@@ -550,7 +688,7 @@
   route('/revision-planner', () => {
     const host = document.createElement('div');
     const s = DB.settings();
-    host.innerHTML = `${pageHead('Revision timetable builder', 'Pick the subjects, the exam date and how much time there is each day. You get a weekly plan you can download.', { crumbs: [[null, 'Revision planner']] })}
+    host.innerHTML = `${pageHead('Revision timetable builder', 'Pick the subjects, the exam date and how much time there is each day. You get a weekly plan you can download.', { crumbs: [[null, 'Revision planner']], compact: true })}
     <section class="sec"><div class="wrap narrow"><form class="form" id="rp" style="text-align:center">
       <div class="full field"><label>Subjects</label><div class="chips" id="rpSubs">${['Maths', 'English Language', 'English Literature', 'Biology', 'Chemistry', 'Physics', 'Combined Science', 'History', 'Geography', 'Religious Studies', 'French', 'Spanish', 'Computer Science', 'Business'].map((x, i) => `<button type="button" class="chip ${i < 3 ? 'on' : ''}" aria-pressed="${i < 3}">${x}</button>`).join('')}</div></div>
       ${field({ name: 'exam', label: 'First exam date', type: 'date', value: (s.exams || [])[1] ? s.exams[1].date : '', req: true })}${field({ name: 'name', label: "Student's name", value: '' })}
@@ -561,21 +699,38 @@
     host.addEventListener('submit', (e) => {
       e.preventDefault(); const f = formData(e.target); const subs = $$('#rpSubs .chip.on', host).map((c) => c.textContent);
       if (!subs.length) { toast('Pick at least one subject.', 'err'); return; }
-      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; let k = 0;
-      const plan = days.map((d) => { if (d === f.off) return { d, s: [] }; const mins = ['Sat', 'Sun'].includes(d) ? +f.we : +f.wk; const n = Math.max(1, Math.floor(mins / (+f.block + 5))); return { d, s: Array.from({ length: n }, () => subs[k++ % subs.length]) }; });
-      const weeks = Math.max(0, Math.ceil((new Date(f.exam) - new Date()) / (7 * 864e5)));
-      st.plan = { plan, subs, f, weeks };
-      $('#rpOut', host).innerHTML = `<div class="out" style="text-align:center"><h3>${f.name ? esc(f.name) + "'s plan" : 'Your weekly plan'}</h3><p class="muted">${weeks} week${weeks === 1 ? '' : 's'} until ${fmtDate(f.exam, { day: 'numeric', month: 'long', year: 'numeric' })}. ${f.block} minute sessions with 5 minute breaks.</p><div class="scroll-x"><table class="price-table" style="min-width:560px;background:var(--surface);border-radius:14px"><thead><tr>${plan.map((p) => `<th>${p.d}</th>`).join('')}</tr></thead><tbody><tr>${plan.map((p) => `<td style="vertical-align:top">${p.s.length ? p.s.map((x) => `<div class="tag" style="display:block;margin:3px 0;white-space:normal">${esc(x)}</div>`).join('') : '<span class="muted small">Rest</span>'}</td>`).join('')}</tr></tbody></table></div><div class="hero-ctas"><button class="btn" id="rpPdf">${icon('download')}Download PDF</button><button class="btn btn-ghost" data-copy="${esc(plan.map((p) => p.d + ': ' + (p.s.join(', ') || 'Rest')).join('\n'))}">${icon('copy')}Copy as text</button></div></div>`;
+      const exam = new Date(f.exam + 'T09:00:00');
+      if (!f.exam || isNaN(exam) || exam <= new Date()) { toast('Choose an exam date in the future.', 'err'); $('[name=exam]', e.target).focus(); return; }
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], long = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+      let k = 0;
+      // Fill the time they said they have: sessions plus 5 minute breaks between them (not after the last one).
+      const plan = days.map((d) => {
+        if (d === f.off) return { d, s: [], block: 0 };
+        const mins = ['Sat', 'Sun'].includes(d) ? +f.we : +f.wk, block = Math.min(+f.block, mins);
+        const n = Math.max(1, Math.round((mins + 5) / (block + 5)));
+        return { d, s: Array.from({ length: n }, () => subs[k++ % subs.length]), block };
+      });
+      const weeks = Math.max(1, Math.ceil((exam - new Date()) / (7 * 864e5)));
+      const perSub = {}; plan.forEach((p) => p.s.forEach((x) => (perSub[x] = (perSub[x] || 0) + p.block)));
+      const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : m + ' min');
+      const examTxt = fmtDate(exam, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      st.plan = { plan, subs, f, weeks, examTxt, perSub, long, hm };
+      $('#rpOut', host).innerHTML = `<div class="out rp-out"><h3>${f.name ? esc(f.name) + "'s plan" : 'Your weekly plan'}</h3><p class="muted">${weeks} week${weeks === 1 ? '' : 's'} until ${examTxt}. Repeat this week until then, and swap subjects round as topics feel secure.</p>
+        <div class="rp-week">${plan.map((p) => `<div class="rp-day${p.s.length ? '' : ' rest'}"><h4>${long[p.d]}</h4>${p.s.length ? `<ol>${p.s.map((x) => `<li><b>${esc(x)}</b><span>${p.block} min</span></li>`).join('')}</ol>` : '<p>Rest day</p>'}</div>`).join('')}</div>
+        <p class="small muted rp-tot">Each week: ${Object.entries(perSub).map(([x, m]) => `${esc(x)} ${hm(m)}`).join(' · ')}</p>
+        <div class="hero-ctas"><button type="button" class="btn" id="rpPdf">${icon('download')}Download PDF</button><button type="button" class="btn btn-ghost" data-copy="${esc(plan.map((p) => long[p.d] + ': ' + (p.s.map((x) => `${x} (${p.block} min)`).join(', ') || 'Rest')).join('\n'))}">${icon('copy')}Copy as text</button></div></div>`;
+      const o = $('#rpOut .out', host); o && o.scrollIntoView({ block: 'start', behavior: TB.RM.matches ? 'auto' : 'smooth' });
     });
     const st = {};
     host.addEventListener('click', async (e) => {
       if (!e.target.closest('#rpPdf')) return;
       try {
         await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-        const { jsPDF } = window.jspdf; const doc = new jsPDF({ orientation: 'landscape' });
-        doc.setFillColor(106, 3, 180); doc.rect(0, 0, 297, 26, 'F'); doc.setTextColor(255); doc.setFontSize(18); doc.text('TutorBook revision timetable' + (st.plan.f.name ? ' for ' + st.plan.f.name : ''), 12, 16);
-        doc.setTextColor(30); doc.setFontSize(11); doc.text(`${st.plan.weeks} weeks to the first exam (${st.plan.f.exam}). ${st.plan.f.block} minute sessions, 5 minute breaks.`, 12, 36);
-        st.plan.plan.forEach((p, i) => { const x = 12 + i * 39.5; doc.setFillColor(241, 231, 251); doc.rect(x, 44, 37, 10, 'F'); doc.setFontSize(12); doc.text(p.d, x + 3, 51); doc.setFontSize(10); (p.s.length ? p.s : ['Rest']).forEach((s, j) => doc.text(doc.splitTextToSize(s, 34), x + 3, 62 + j * 10)); });
+        const P = st.plan; const { jsPDF } = window.jspdf; const doc = new jsPDF({ orientation: 'landscape' });
+        doc.setFillColor(106, 3, 180); doc.rect(0, 0, 297, 26, 'F'); doc.setTextColor(255); doc.setFontSize(18); doc.text('TutorBook revision timetable' + (P.f.name ? ' for ' + P.f.name : ''), 12, 16);
+        doc.setTextColor(30); doc.setFontSize(11); doc.text(`${P.weeks} week${P.weeks === 1 ? '' : 's'} until the first exam on ${P.examTxt}. Five minute breaks between sessions.`, 12, 36);
+        P.plan.forEach((p, i) => { const x = 12 + i * 39.5; doc.setFillColor(241, 231, 251); doc.rect(x, 44, 37, 10, 'F'); doc.setFontSize(12); doc.text(P.long[p.d], x + 3, 51); doc.setFontSize(10); let y = 62; (p.s.length ? p.s.map((s) => `${s} (${p.block} min)`) : ['Rest day']).forEach((s) => { const lines = doc.splitTextToSize(s, 34); doc.text(lines, x + 3, y); y += lines.length * 5 + 4; }); });
+        doc.setFontSize(10); doc.text('Each week: ' + Object.entries(P.perSub).map(([x, m]) => `${x} ${P.hm(m)}`).join(', '), 12, 186, { maxWidth: 270 });
         doc.setFontSize(9); doc.text('tutorbooklearning.com · ' + B.contact.phone, 12, 200); doc.save('revision-timetable.pdf'); toast('PDF downloaded');
       } catch (er) { toast('The PDF could not be made here. It works on the live site.', 'err'); }
     });
@@ -648,7 +803,7 @@
     ['What do I need for online lessons?', 'A laptop, tablet or phone with a recent Chrome, Safari, Edge or Firefox browser, a camera and headphones. Lessons run in our own classroom, so you do not need Teams or Zoom. We test it with you in the free trial.', 'online-setup'],
     ['Are online lessons recorded?', 'Only if you agree. Recordings are kept for the student and parent to watch back, are stored securely and are deleted after the period set in our privacy notice.', 'recording'],
     ['How do I pay?', 'One monthly invoice for the lessons in that month, paid by card or Direct Debit in the parent app. Brothers and sisters get a sibling discount.', 'pay'],
-    ['How big are the groups?', 'In-centre groups are small, usually under ten. Online classes can be bigger, up to 20, with breakout rooms so everyone still works closely with the tutor.', 'groups'],
+    ['How big are the groups?', 'In-centre groups are small, usually under ten. Online groups use breakout rooms, so everyone still works closely with the tutor. If your child needs more attention, 1-to-1 lessons are always an option.', 'groups'],
     ['How will I know if it is working?', 'After every lesson you get a short note: the topic, scores, quiz results and homework. Termly reports and parent calls show the bigger picture.', 'progress'],
     ['Which exam boards do you teach?', `We teach to your child's exam board, including ${B.examBoards.join(', ')}.`, 'boards'],
   ];

@@ -107,7 +107,7 @@
   /* ---------- The intro ---------- */
   const RMq = matchMedia('(prefers-reduced-motion: reduce)');
   const RM = { get matches() { return RMq.matches || document.documentElement.classList.contains('a11y-still'); } };
-  function play(host, { onDone, loop = false, keep = false } = {}) {
+  function play(host, { onDone, loop = false, keep = false, speed = 1 } = {}) {
     host.innerHTML = `<div class="lg-stage">${stacked({ fg: '#fff', ids: true })}</div>`;
     const svg = host.querySelector('svg');
     const q = (s) => svg.querySelector(s), qa = (s) => [...svg.querySelectorAll(s)];
@@ -115,6 +115,7 @@
     const anims = [];
     const A = (el, kf, o) => {
       if (!el) return;
+      o = { ...o, duration: (o.duration || 0) * speed, delay: (o.delay || 0) * speed };
       const a = el.animate(kf, { fill: 'both', ...o }); anims.push(a);
       const k = [...el.classList].find((c) => c.startsWith('lg-'));
       const twin = k && svg.querySelector('.lk-' + k.slice(3));
@@ -164,7 +165,7 @@
     A(stage, [{ transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 3200, easing: E.out });
 
     let finished = false;
-    const total = 3300;
+    const total = 3300 * speed;
     const t = setTimeout(() => finish(), total);
     function finish() {
       if (finished) return; finished = true; clearTimeout(t);
@@ -175,7 +176,7 @@
       anims,
       skip() { anims.forEach((a) => { try { a.finish(); } catch (e) {} }); finish(); },
       stop() { stopSpin(); },
-      replay() { finished = true; clearTimeout(t); return play(host, { onDone, loop, keep }); },
+      replay() { finished = true; clearTimeout(t); return play(host, { onDone, loop, keep, speed }); },
     };
   }
 
@@ -184,22 +185,29 @@
     return new Promise((resolve) => {
       let seen = false;
       try { seen = sessionStorage.getItem('tb.intro') === '1'; } catch (e) {}
-      if ((seen && !force) || RM.matches) { resolve(); return; }
+      // Only on the home page: someone arriving on a deep link (a search result, a shared booking link) goes straight to the content.
+      const home = /^#?\/?$/.test(location.hash);
+      if ((seen && !force) || RM.matches || (!home && !force)) { resolve(); return; }
       try { sessionStorage.setItem('tb.intro', '1'); } catch (e) {}
       const el = document.createElement('div');
       el.className = 'intro';
       el.innerHTML = `<div class="intro-host"></div><button class="intro-skip" type="button">Skip intro</button><p class="intro-line">English, Maths and Science<br>KS2 to A-level</p>`;
       document.body.appendChild(el);
       document.documentElement.classList.add('intro-on');
-      const ctl = play(el.querySelector('.intro-host'), { onDone: leave });
+      const ctl = play(el.querySelector('.intro-host'), { onDone: leave, speed: 0.72 });
       el.querySelector('.intro-skip').addEventListener('click', () => ctl.skip());
+      // Any tap, key, wheel or swipe skips straight to the site.
+      const skipAny = () => ctl.skip();
+      const evs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+      evs.forEach((ev) => addEventListener(ev, skipAny, { passive: true, once: true }));
       let gone = false;
       function leave() {
         if (gone) return; gone = true;
+        ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((ev) => removeEventListener(ev, skipAny));
         el.classList.add('intro-leave');
         document.documentElement.classList.remove('intro-on');
         document.documentElement.classList.add('intro-done');
-        setTimeout(() => { el.remove(); resolve(); }, 900);
+        setTimeout(() => { el.remove(); resolve(); }, 700);
       }
     });
   }

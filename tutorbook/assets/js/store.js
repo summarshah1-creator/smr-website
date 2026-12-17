@@ -97,7 +97,7 @@
       if (mode === 'demo') {
         const raw = safeGet(KEY);
         try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
-        if (!data || !data.users) { data = Seed.build(); persist(); }
+        if (!data || !data.users) { data = Seed.build(); data.shopV = 2; persist(); }
         else if (migrate(data)) persist();
         try { session = JSON.parse(tabGet() || safeGet(SKEY) || 'null'); } catch (e) { session = null; }
         if (bc) bc.onmessage = (e) => { if (e.data && e.data.t === 'db') { try { data = JSON.parse(safeGet(KEY)); } catch (er) {} emit('*'); } };
@@ -121,7 +121,7 @@
     demoLogin(userId) { const u = DB.get('users', userId); return setSession(u); },
     async logout() { if (mode === 'live') await call('logout', {}); session = null; safeSet(SKEY, 'null'); tabSet('null'); emit('session'); },
     me() { return session ? DB.get('users', session.userId) : null; },
-    reset() { data = Seed.build(); persist(); emit('*'); },
+    reset() { data = Seed.build(); data.shopV = 2; persist(); emit('*'); },
     exportAll() { return JSON.stringify(data, null, 1); },
   };
   /* Each tab keeps its own sign-in, so a tutor and a student can be tested side by side in two tabs. New tabs start as the last person who signed in. */
@@ -245,6 +245,16 @@
       changed = true;
     }
     if (!d.applications) { d.applications = []; changed = true; }
+    if ((d.shopV || 0) < 2) {
+      // Browsers that saved demo data before the shop existed (or with the old "coming soon" items) get the current catalogue.
+      const keep = data, fresh = Seed.build(); data = keep; // build() points `data` at the new set while it runs
+      ['products', 'services'].forEach((c) => {
+        const have = d[c] = d[c] || [];
+        (fresh[c] || []).forEach((row) => { const i = have.findIndex((x) => x.id === row.id); if (i < 0) have.push(row); else if (c === 'products' && (have[i].stock === 0 || /coming soon/i.test(have[i].badge || ''))) have[i] = row; });
+      });
+      if (!(d.vouchers || []).length) d.vouchers = fresh.vouchers || [];
+      d.shopV = 2; changed = true;
+    }
     return changed;
   }
   const FORM_KEEP = 4000;
@@ -798,12 +808,11 @@
       const img = (n) => 'assets/img/shop/' + n + '.webp';
       let sort = 0;
       const prod = (o) => add('products', Object.assign({ kind: 'physical', fulfil: 'stock', stock: 25, active: true, example: true, sort: sort++, bullets: [] }, o));
-      const soon = { badge: 'Coming soon', stock: 0 };
       prod({ id: 'guide-higher', cat: 'guides', tag: 'GCSE · Maths Higher', name: 'TutorBook Revision Guide: GCSE Maths Higher', price: 999, img: img('tutorbook-guide-higher'), featured: true, badge: 'Our own', stock: 40, desc: 'Our own guide, written by our tutors from the questions students get stuck on in lessons. Worked examples, then exam-style questions with full answers.', bullets: ['Every Higher topic, grade 4 to 9', 'Worked examples on every page', 'Exam-style questions with answers'] });
-      prod({ id: 'guide-foundation', cat: 'guides', tag: 'GCSE · Maths Foundation', name: 'TutorBook Revision Guide: GCSE Maths Foundation', price: 999, img: img('tutorbook-guide-foundation'), ...soon, desc: 'The Foundation version of our Maths guide. We are still writing it.' });
-      prod({ id: 'guide-english', cat: 'guides', tag: 'GCSE · English', name: 'TutorBook Revision Guide: GCSE English', price: 999, img: img('tutorbook-guide-english'), ...soon, desc: 'Language and Literature, with model paragraphs and planning frames. We are still writing it.' });
-      prod({ id: 'guide-science', cat: 'guides', tag: 'GCSE · Combined Science', name: 'TutorBook Revision Guide: GCSE Combined Science', price: 999, img: img('tutorbook-guide-science'), ...soon, desc: 'Biology, Chemistry and Physics, with the required practicals. We are still writing it.' });
-      prod({ id: 'guide-ks2', cat: 'guides', tag: 'KS2 · SATs', name: 'TutorBook Revision Guide: KS2 SATs', price: 799, img: img('tutorbook-guide-ks2'), ...soon, desc: 'Reading, maths and grammar for Year 6. We are still writing it.' });
+      prod({ id: 'guide-foundation', cat: 'guides', tag: 'GCSE · Maths Foundation', name: 'TutorBook Revision Guide: GCSE Maths Foundation', price: 999, img: img('tutorbook-guide-foundation'), stock: 30, badge: 'Our own', desc: 'The Foundation version of our Maths guide, written by our tutors. Worked examples on every topic up to grade 5, then exam-style questions with full answers.' });
+      prod({ id: 'guide-english', cat: 'guides', tag: 'GCSE · English', name: 'TutorBook Revision Guide: GCSE English', price: 999, img: img('tutorbook-guide-english'), stock: 30, badge: 'Our own', desc: 'Language and Literature in one book, with model paragraphs, planning frames and the key quotations for the set texts we teach most.' });
+      prod({ id: 'guide-science', cat: 'guides', tag: 'GCSE · Combined Science', name: 'TutorBook Revision Guide: GCSE Combined Science', price: 999, img: img('tutorbook-guide-science'), stock: 30, badge: 'Our own', desc: 'Biology, Chemistry and Physics in one book, with every required practical explained and exam-style questions with answers.' });
+      prod({ id: 'guide-ks2', cat: 'guides', tag: 'KS2 · SATs', name: 'TutorBook Revision Guide: KS2 SATs', price: 799, img: img('tutorbook-guide-ks2'), stock: 30, badge: 'Our own', desc: 'Reading, maths and grammar for Year 6, with short practice sets after every topic and a full mock SATs paper at the back.' });
       prod({ id: 'cgp-maths-higher', cat: 'books', tag: 'GCSE · Edexcel', name: 'CGP GCSE Maths Revision Guide: Higher (Edexcel)', price: 799, img: img('cgp-maths-higher'), stock: 12, desc: 'The CGP guide our GCSE students use most. Clear, short and full of examples.' });
       prod({ id: 'cgp-english', cat: 'books', tag: 'GCSE · AQA', name: 'CGP GCSE English Language Revision Guide (AQA)', price: 799, img: img('cgp-english'), stock: 10, desc: 'Paper 1 and Paper 2 skills, question by question.' });
       prod({ id: 'cgp-science', cat: 'books', tag: 'GCSE · Higher', name: 'CGP GCSE Combined Science Revision Guide: Higher', price: 799, img: img('cgp-science'), stock: 10, desc: 'Biology, Chemistry and Physics in one book.' });
@@ -822,7 +831,7 @@
       prod({ id: 'exam-bundle', cat: 'bundles', tag: 'Bundle', name: 'GCSE exam season bundle', price: 2750, compareAt: 2997, img: img('bundle'), desc: 'TutorBook exam kit, Casio fx-83GT CW+ and a set of flashcards.', bullets: ['TutorBook exam kit', 'Casio fx-83GT CW+', 'Flashcards, 200 cards'] });
       prod({ id: 'mock-marking', cat: 'online', tag: 'Marked by a tutor', name: 'Mock exam marking, one paper', price: 2500, img: 'assets/img/photos/student-feedback-note.webp', kind: 'service', fulfil: 'tutor', stock: null, desc: 'Upload the script after paying, a tutor marks it within 5 working days. You get a mark, what went well and what to work on next.', options: [{ key: 'subject', label: 'Subject', type: 'seg', req: true, values: [['Maths', 'Maths'], ['English', 'English'], ['Science', 'Science']] }, { key: 'level', label: 'Level', type: 'seg', req: true, values: [['GCSE', 'GCSE'], ['A-level', 'A-level']] }] });
       prod({ id: 'essay-marking', cat: 'online', tag: 'Marked by a tutor', name: 'Essay marking with feedback', price: 1800, img: 'assets/img/photos/student-focus.webp', kind: 'service', fulfil: 'tutor', stock: null, desc: 'Send one essay up to 1,500 words. A tutor marks it and writes clear next steps within 5 working days.', options: [{ key: 'subject', label: 'Subject', type: 'seg', req: true, values: [['English', 'English'], ['Science', 'Science']] }] });
-      prod({ id: 'course-gcse-maths', cat: 'online', tag: 'Recorded course', name: 'Recorded revision course: GCSE Maths, 12 videos', price: 3900, img: 'assets/img/photos/online-laptop-view.webp', kind: 'digital', fulfil: 'email', ...soon, desc: 'Twelve short videos on the topics that come up most. We are still recording it.' });
+      prod({ id: 'course-gcse-maths', cat: 'online', tag: 'Recorded course', name: 'Recorded revision course: GCSE Maths, 12 videos', price: 3900, img: 'assets/img/photos/online-laptop-view.webp', kind: 'digital', fulfil: 'email', stock: null, desc: 'Twelve short videos on the topics that come up most, each with a worksheet and answers. Watch them as often as you like for a year.' });
       [['GCSE Maths Higher past paper pack', 'Maths', 'GCSE', 1200, 'Twelve full papers with mark schemes and a topic tracker.'],
         ['A-level Chemistry flashcards (digital)', 'Science', 'A-level', 700, '300 cards covering physical, inorganic and organic chemistry.'],
         ['KS2 SATs arithmetic practice book', 'Maths', 'KS2', 600, 'Ten timed arithmetic papers with answers.']].forEach(([name, subject, level, price, desc], i) => prod({ id: 'download-' + (i + 1), cat: 'downloads', tag: level + ' · ' + subject + ' · Download', name, subject, level, price, desc, img: 'assets/img/photos/student-screen.webp', kind: 'digital', fulfil: 'email', digital: true, stock: null }));

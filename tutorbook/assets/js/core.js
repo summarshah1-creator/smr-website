@@ -330,7 +330,7 @@
   }
   function countUp(el) {
     const to = Number(el.dataset.count), suf = el.dataset.suffix || '', dur = 1400, t0 = performance.now();
-    const step = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); el.textContent = Math.round(to * e).toLocaleString('en-GB') + suf; if (p < 1) requestAnimationFrame(step); };
+    const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 4); el.textContent = Math.round(to * e).toLocaleString('en-GB') + suf; if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   function initTabs(t) {

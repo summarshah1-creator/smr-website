@@ -1,6 +1,6 @@
 /* TutorBook service worker: makes the staff and parent apps installable and quick to open.
    Pages and the API are always fetched fresh; scripts, styles and images are cached and refreshed in the background. */
-const CACHE = 'tb-v1';
+const CACHE = 'tb-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
