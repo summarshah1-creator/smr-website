@@ -81,3 +81,15 @@ These are placeholders, marked in `brand.js` or labelled in the app:
 | `api/` | PHP API, webhooks and hourly jobs (SQLite) |
 | `uploads/` | Files shared in lessons and chats. PHP cannot run here. |
 | `manifest.webmanifest`, `sw.js` | Lets staff and parents install the app on a phone |
+
+## Live chat
+
+A Messenger-style chat panel on every public page (round book button, bottom right). It talks like a person on the front desk, answers parents' questions, suggests one next step at a time (free trial, level check, assessment, consultation, shop) and sorts every chat into a lead folder.
+
+- Files: `assets/js/chat.js`, `assets/css/chat.css`, `assets/chat/knowledge.json` (the starting voice, facts, FAQs and offers), `api/chat.php`.
+- AI: Claude Haiku 5.5 through the Anthropic API. Paste the key in Admin > Live chat > AI key and costs (owner only), or set `TB_AI_KEY` in `api/config.php`. The key never reaches the browser. There is a monthly spending limit (default $20). With no key, or over the limit, built-in replies take over, so the chat always works.
+- Train it: Admin > Live chat > Train the assistant. Edit the voice, the facts, set answers to set questions, the next steps it may suggest, and the model. "Try it" opens the chat. "Back to the starting version" restores knowledge.json.
+- Leads: Admin > Live chat > Chats and leads. Folders are Ready to book, Interested, Just looking, Not serious, Families and Tutor jobs, each with a score out of 100. When a ready or interested parent leaves a phone number or email, an enquiry is made in Admin > Enquiries and the team gets an email. Staff can take over a chat, and the AI stays quiet for 30 minutes after a staff reply.
+- Parents can save the chat with their email to carry on later (a link is emailed to them). Marketing consent is a separate box that is never ticked for them, and it is stored with the wording and the time.
+- Everything the chat shows is in the parent's language. Prices are quoted "from", and nothing in knowledge.json says otherwise. Facts that are still to be confirmed (address, hours, exact prices, exam dates) are marked inside knowledge.json, never shown to visitors. Check them before going live.
+- Demo copy at smrgraphics.co.uk/tutorbook: it uses SMR's AI key through `api/ai-bridge.php`, which only exists in that copy.

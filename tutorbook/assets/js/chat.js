@@ -227,7 +227,7 @@
     if (sig.level) return res((f.subject ? `So ${[f.year, f.subject].filter(Boolean).join(', ')}. ` : '') + 'The free level check is the best place to start. It shows what\'s secure and what needs work, so you know exactly where they are.', ['Start the level check', 'Free trial lesson'], offerOn('levelcheck'), { why: 'Unsure where the child is' });
     const fq = faqMatch(t); if (fq) return res(fq.a + (known('year') ? '' : '\n\nWhat year is your child in?'), known('year') ? ['Free trial lesson', 'Prices'] : ['Year 6', 'GCSE', 'A-level']);
     if (sig.online && !sig.centre) return res('Yes, we teach live online in our own classroom, so no Teams or Zoom. Your child just needs a browser, a camera and headphones. We test it with you in the free trial.' + (known('year') ? '' : '\n\nWhat year are they in?'));
-    if (sig.centre || sig.hours) return res('We\'re just confirming the centre address and times on the website. The quickest way is to call ' + B.contact.phone + ', or leave your number and the team will ring you.', ['Leave my number', 'Online lessons']);
+    if (sig.centre || sig.hours) { const adr = B.contact.address || ''; return res((sig.centre && adr ? 'The centre is at ' + adr + '.\n\n' : '') + (sig.hours ? 'For the times that would suit you, the quickest way is to call ' + B.contact.phone + ', or leave your number and the team will ring you.' : 'Would in-centre or online suit you better?'), sig.hours ? ['Leave my number', 'Online lessons'] : ['At the centre', 'Online']); }
     if (f.phone || f.email) return res(`Lovely, thanks${f.name ? ' ' + f.name : ''}. I've passed this to the team and they'll be in touch to sort a time.` + (f.name ? '' : '\n\nWho should they ask for?'), [], '', { folder: f.year || f.subject || sig.book ? 'hot' : 'warm' });
     if (sig.book || sig.trial) {
       if (!known('year')) return res('Brilliant. What year is your child in?', ['Year 6', 'Year 9', 'Year 11', 'A-level']);
@@ -572,7 +572,8 @@
     if (tok) {
       q.delete('chat'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
       try { const r = await S.resume(tok); ST.chat = Object.assign({ msgs: [] }, r.chat); ST.since = last(); draw(); open(); } catch (e) { toast(e.message, 'err'); }
-    } else if (location.hash === '#chat') { history.replaceState(null, '', location.pathname + location.search + '#/'); open(); }
+    } else if (location.hash === '#chat') { location.replace(location.pathname + location.search + '#/'); open(); }
+    window.addEventListener('hashchange', () => { if (location.hash === '#chat') { history.back(); open(); } });
     nudge(); schedule();
   }
   window.TBChat = { open: () => open(), close: () => collapse(), say: (t) => { open(); setTimeout(() => say(t), 500); }, brain: (t) => brain(null, t), get live() { return live; }, get ai() { return aiOn; } };
