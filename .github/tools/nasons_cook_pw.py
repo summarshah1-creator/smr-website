@@ -4,7 +4,7 @@ Run: python3 .github/tools/nasons_cook_pw.py [shots_dir]   (serves ./nasons with
 import asyncio, os, socket, subprocess, sys, functools, http.server, threading
 from playwright.async_api import async_playwright
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../nasons')
+ROOT = os.environ.get("NF_ROOT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../nasons")
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else '/tmp/cookshots'
 os.makedirs(SHOTS, exist_ok=True)
 FAIL, PASS, ERRS = [], [], []

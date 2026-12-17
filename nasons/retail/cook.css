@@ -47,10 +47,9 @@ html[dir=rtl] .ck-go .ck-ic{transform:scaleX(-1)}
 .ck-ph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s,transform .6s}
 .ck-ph.ld img{opacity:1}
 .ck-card:hover .ck-ph.ld img{transform:scale(1.03)}
-.ck-ph.ill img.cut{object-fit:contain;padding:14px;opacity:1}
-.ck-ph.ill svg{width:70%;height:80%}
+.ck-art,.ck-art svg{display:block;width:100%;height:100%}
 .ck-ill{font-size:2.4rem}
-.ck-ph.sm{aspect-ratio:1;width:54px;border-radius:10px;flex:none}
+.ck-ph.sm{aspect-ratio:4/3;width:64px;border-radius:10px;flex:none}
 .ck-cr{display:inline-block;font-size:.68rem;color:var(--mut);margin-top:4px;text-decoration:underline;text-underline-offset:2px}
 
 /* AI offer */
@@ -71,8 +70,8 @@ html[dir=rtl] .ck-go .ck-ic{transform:scaleX(-1)}
 .ck-bb svg{width:18px;height:18px}
 html[dir=rtl] .ck-bb svg{transform:scaleX(-1)}
 .ck-hero{position:relative;border-radius:var(--r-lg);overflow:hidden;animation:ckIn .5s both}
-.ck-hero .ck-ph{aspect-ratio:16/10}
-@media (min-width:960px){.ck-hero .ck-ph{aspect-ratio:21/8}}
+.ck-hero{max-width:880px;margin-inline:auto}
+.ck-hero .ck-ph{aspect-ratio:16/9}
 .ck-hero .ck-cr{position:absolute;inset-inline-end:8px;bottom:8px;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:2px 8px;text-decoration:none;margin:0}
 .ck-title{padding:14px 2px 4px;display:grid;gap:6px;min-width:0}
 .ck-title .ck-h1{font-size:clamp(1.9rem,8vw,3rem);line-height:1.05}
@@ -115,14 +114,31 @@ html[lang=ur] .ck-title .ck-h1,html[lang=pot] .ck-title .ck-h1{line-height:1.6}
 .ck-cup li span{min-width:0;overflow-wrap:anywhere}
 .ck-cup li b{flex:none;text-align:end;font-weight:700;color:var(--ink)}
 .ck-steps{margin-top:10px;padding-inline-start:0;list-style:none;counter-reset:s;display:grid;gap:12px}
-.ck-steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;line-height:1.5;font-size:.95rem}
-.ck-steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--g-grad);color:var(--paper);font-weight:800;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.ck-steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;line-height:1.55;font-size:1rem;padding-top:12px;border-top:1px solid var(--line)}
+.ck-steps li:first-child{border-top:0;padding-top:0}
+.ck-sk{position:relative;width:40px;height:40px;border-radius:12px;background:#eef5ef;color:var(--g);display:flex;align-items:center;justify-content:center;padding:9px}
+.ck-sk svg{width:100%;height:100%}
+.ck-sk::after{content:counter(s);position:absolute;top:-6px;inset-inline-start:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--g-grad);color:var(--paper);font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.ck-sk.k-oven,.ck-sk.k-airfryer,.ck-sk.k-micro{background:#fff3e6;color:#b25a00}
+.ck-sk.k-fry,.ck-sk.k-grill{background:#fdecea;color:#b3261e}
+.ck-sk.k-timer{background:#eef1fb;color:#3949ab}
+.ck-st p{margin:0}
+.ck-st b,.ck-tips b{color:var(--ink);font-weight:800}
+.ck-ways{margin-top:8px;background:#f7f5ef;border-radius:12px;padding:8px 12px;font-size:.9rem;display:grid;gap:4px}
+.ck-wl{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--g)}
+.ck-times{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.95rem}
+.ck-times>span{display:inline-flex;align-items:center;gap:6px}
+.ck-times .ck-ic{color:var(--g)}
+.ck-kit .h3{margin-top:12px}
+.ck-kitl{list-style:none;padding:0;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.ck-kitl li{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;font-weight:600;background:#fff}
+.ck-kitl .ck-ic{color:var(--g);width:17px;height:17px}
 .ck-tips ul,.ck-alts ul{margin-top:8px;padding-inline-start:18px;display:grid;gap:6px;font-size:.92rem;line-height:1.45}
 .ck-addall{white-space:normal;line-height:1.2;text-align:center}
 
 /* chat cards (retail) */
 .ck-chat{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:340px;margin-top:6px}
-.ck-chat .ck-ph{aspect-ratio:16/9}
+.ck-chat .ck-ph{aspect-ratio:4/3}
 .ck-chat .ck-cr{margin:2px 10px 0}
 .ck-crow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ck-crow .ck-cn{min-width:0}

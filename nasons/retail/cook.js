@@ -304,11 +304,79 @@
     return v;
   }
 
-  const core = { fold, words, dl, sim, canon, servesIn, search, scale, modeOf, qtyText, cupboard, bestCombo, nasonsLine, plan, leftRecipe, costPP, parseQty, get, fmtMass };
+
+  /* ---------- readable method: bold times / temperatures / heat / equipment, step icon, other ways ---------- */
+  const DUR = '\\d+(?:\\.\\d+)?(?:\\s*[–-]\\s*\\d+)?\\s*(?:minutes?|mins?|hours?|hrs?|seconds?|secs?)';
+  const BOLD = new RegExp('(' + [
+    DUR + '(?:\\s+(?:each|a|per) side|\\s+per 500g(?: plus \\d+ minutes)?)?',
+    '\\d+°C(?:\\s*/\\s*\\d+°C fan)?', 'gas mark \\d+',
+    '(?:on |over )?(?:a )?(?:very |medium[- ])?(?:high|medium|low|lowest|gentle) heat', 'on (?:high|medium|low)\\b',
+    'lid on', 'cover(?:ed)?(?: tightly)?(?: with (?:a lid|foil))?', 'top shelf', 'middle shelf', 'bottom shelf',
+    'air[- ]fry(?:er)?', 'frying pan', 'griddle pan', 'non-stick pan', 'saucepan', 'large pot', 'pot', 'wok', 'karahi', 'pan', 'oven(?: tray| dish)?', 'baking (?:tray|dish|sheet)', 'roasting tin', 'tray',
+    'microwave', 'grill', 'BBQ', 'barbecue', 'skewers?', 'foil', 'blender', 'food processor', 'deep[- ]fry', 'thermometer'
+  ].join('|') + ')(?![a-z])', 'gi');
+  function oven(t) { return /\b(bake|roast|oven)/i.test(t) && !/air[- ]?fr/i.test(t); }
+  /* oven steps get the fan temperature and a shelf: "Bake at 200°C" → "Bake at 200°C / 180°C fan … · middle shelf" */
+  function tidyStep(t) {
+    let x = String(t);
+    if (oven(x)) {
+      x = x.replace(/(\d{3})°C(?!\s*\/)/g, (m, c) => c + '°C / ' + (+c - 20) + '°C fan');
+      if (!/shelf/i.test(x) && /\b(bake|roast)/i.test(x)) x = x.replace(/\.?\s*$/, ', middle shelf.');
+    }
+    return x;
+  }
+  function stepParts(t) {
+    const x = tidyStep(t), out = []; let last = 0, m; BOLD.lastIndex = 0;
+    while ((m = BOLD.exec(x))) { if (m.index > last) out.push({ t: x.slice(last, m.index) }); out.push({ t: m[0], b: 1 }); last = m.index + m[0].length; }
+    if (last < x.length) out.push({ t: x.slice(last) });
+    return out;
+  }
+  function stepKind(t) {
+    if (/air[- ]?fr/i.test(t)) return 'airfryer';
+    if (/microwave/i.test(t)) return 'micro';
+    if (/deep[- ]?fr/i.test(t)) return 'fry';
+    if (oven(t)) return 'oven';
+    if (/\b(grill|griddle|bbq|barbecue|chargrill|skewer)/i.test(t)) return 'grill';
+    if (/\b(fry|fried|frying|pan|brown|sear|saut|wok|karahi|stir-fry|tadka|tarka|toast)/i.test(t) || /\bcook the (mince|chicken|onions?|keema|beef|meat)/i.test(t)) return 'pan';
+    if (/\b(boil|parboil|simmer|stew|soup|stock|pot|steam|dum|pressure)/i.test(t)) return 'pot';
+    if (/\b(marinate|marinade|rest|soak|chill|cool|leave|overnight|fridge)/i.test(t)) return 'timer';
+    return 'prep';
+  }
+  const WAYS = [
+    [/warm (the |your )?(naans?|breads?|wraps?|tortillas?|pittas?|flatbreads?|rotis?|parathas?|buns?)/i, 'Microwave **30 s** wrapped in a damp towel, or a dry **frying pan** for **1 min each side**.'],
+    [/air[- ]?fry(?:er)? at (\d{3})°C for (\d+)(?:\s*[–-]\s*(\d+))? min/i, (m) => 'No air fryer? **Oven ' + (+m[1] + 20) + '°C / ' + m[1] + '°C fan** for about **' + Math.round((+(m[3] || m[2])) * 1.25) + ' min**, middle shelf, turn halfway.'],
+    [/\b(bake|roast)\w* (?:\S+ ){0,6}?at (\d{3})°C for (\d+)(?:\s*[–-]\s*(\d+))? min/i, (m, t) => /\b(wings?|drumsticks?|thighs?|chips|wedges|nuggets|potato\w*|tikka|kebabs?|fries|fillets?|strips|pieces)\b/i.test(t) && +(m[4] || m[3]) <= 45 ? 'Air fryer: **' + (+m[2] - 20) + '°C** for about **' + Math.round(+(m[4] || m[3]) * 0.8) + ' min**, shake or turn halfway.' : null],
+    [/deep[- ]?fry/i, (m, t) => /\b(samosas?|pakoras?|nuggets|chicken|strips|popcorn|wings|spring rolls?|fries|chips)\b/i.test(t) ? 'Lighter: spray with oil and **air fry at 190°C** for **12–15 min**, turning halfway.' : null],
+    [/\b(grill|bbq|barbecue|chargrill)/i, (m, t) => /air[- ]?fr/i.test(t) ? null : 'No grill? A **griddle pan** on **high heat**, a few minutes each side, works well.'],
+    [/\bsteam\w* (?:\S+ ){0,5}?(lowest heat|\(dum\)|dum)/i, 'Or seal the pot with foil and put it in the **oven at 160°C / 140°C fan** for **20 min**.'],
+    [/\b(boil|cook) the rice\b(?!.*(70%|parboil|drain|bite))/i, 'A **rice cooker** works too: same rice, water to the line for that amount.']
+  ];
+  function stepWays(t) {
+    const out = [];
+    for (const [re, v] of WAYS) { const m = t.match(re); if (!m) continue; const s = typeof v === 'function' ? v(m, t) : v; if (s) out.push(s); }
+    return out;
+  }
+  const mdParts = (s) => String(s).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((x) => /^\*\*.*\*\*$/.test(x) ? { t: x.slice(2, -2), b: 1 } : { t: x });
+  const KIT = [['airfryer', /air[- ]?fr/i, 'Air fryer'], ['oven', /\b(oven|bake|roast)/i, 'Oven'], ['tray', /\b(tray|baking dish|roasting tin|ovenproof dish)\b/i, 'Oven tray or dish'],
+    ['pan', /\b(frying pan|non-stick pan|pan[- ]fr\w*|(?<!air[- ])fry|pan|sear|brown)\b/i, 'Frying pan'], ['karahi', /\b(wok|karahi)\b/i, 'Wok or karahi'], ['pot', /\b(pot|saucepan|boil|parboil|simmer|stew|soup)\b/i, 'Large pot with a lid'],
+    ['fry', /deep[- ]?fr/i, 'Deep pan or fryer + thermometer'], ['grill', /\b(grill|griddle|bbq|barbecue|skewer)/i, 'Grill, BBQ or griddle pan'], ['micro', /microwave/i, 'Microwave'],
+    ['bowl', /\b(marinate|marinade|mix|whisk|toss|bowls?|coat|spoon)\b/i, 'Mixing bowl'], ['blender', /\b(blend|blender|food processor|whizz)\b/i, 'Blender'], ['foil', /\bfoil\b/i, 'Foil'], ['skewers', /\bskewers?\b/i, 'Skewers']];
+  function kitOf(steps) { const all = (steps || []).join(' '); return KIT.filter(([, re]) => re.test(all)).map(([k, , n]) => ({ k, n })); }
+  /* hands-on time ≈ total minus the waiting (marinating, simmering, baking, resting) */
+  function handsOn(r) {
+    let wait = 0;
+    (r.s || []).forEach((t) => { if (!/\b(marinat|simmer|bake|roast|rest|soak|steam|dum|chill|cool|overnight|slow|oven|air fry)/i.test(t)) return;
+      [...t.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?\s*(minutes?|mins?|hours?|hrs?)/gi)].forEach((m) => { const v = +(m[2] || m[1]); wait += /^h/i.test(m[3]) ? v * 60 : v; }); });
+    const h = Math.max(10, r.mins - Math.min(wait, r.mins * 0.8));
+    return Math.min(r.mins, Math.round(h / 5) * 5);
+  }
+  const core = { fold, words, dl, sim, canon, servesIn, search, scale, modeOf, qtyText, cupboard, bestCombo, nasonsLine, plan, leftRecipe, costPP, parseQty, get, fmtMass, stepParts, stepKind, stepWays, kitOf, handsOn, tidyStep, mdParts };
   root.NFCook = { core };
 
   /* ===================== shared helpers ===================== */
-  const imgURL = (pid, w) => 'https://images.unsplash.com/photo-' + pid + '?w=' + (w || 800) + '&q=75&auto=format&fit=crop&ar=4:3';
+  const imgURL = (pid, w, ar) => 'https://images.unsplash.com/photo-' + pid + '?w=' + (w || 800) + '&q=75&auto=format&fit=crop&crop=entropy&ar=' + (ar || '4:3');
+  /* where the dish sits when it isn't centred: C.POS[recipe id] = CSS object-position, e.g. '50% 70%' */
+  const posOf = (r) => (C.POS && C.POS[r.id]) || '';
   const credit = (pid) => 'https://unsplash.com/photos/' + pid;
   const photoOf = (r) => (C.PHOTO && C.PHOTO[r.id]) ? C.PHOTO[r.id][0] : null;
   function el(tag, a, ...kids) {
@@ -335,21 +403,46 @@
     leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    pan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="10" cy="13" rx="7" ry="4"/><path d="M17 13h5"/></svg>',
+    pot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-1.5 1-2.5M14 6c0-1 1-1.5 1-2.5"/></svg>',
+    oven: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18"/><rect x="7" y="11" width="10" height="7" rx="1"/><path d="M7 5.5h.01M10 5.5h.01"/></svg>',
+    airfryer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l1 18H5z"/><path d="M8 13h8v5H8z"/><circle cx="12" cy="7.5" r="1.6"/></svg>',
+    micro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><path d="M18.5 9v.01M18.5 12v.01"/></svg>',
+    grill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h16a8 8 0 0 1-16 0z"/><path d="M8 18l-2 4M16 18l2 4M8 6c0-1 1-1.5 1-3M12 6c0-1 1-1.5 1-3M16 6c0-1 1-1.5 1-3"/></svg>',
+    fry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M7 13c1.5-1 3.5 1 5 0s3.5 1 5 0"/></svg>',
+    timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+    prep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21L15 9l3 3L6 21z"/><path d="M15 9l4-4a2 2 0 0 1 2 2l-3 5"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'
   };
   const ic = (k) => el('span', { class: 'ck-ic', html: ICO[k], 'aria-hidden': 'true' });
   function mins(m) { return m >= 60 ? CT('ck.hrs', { n: (Math.round(m / 30) / 2) }) : CT('ck.mins', { n: m }); }
 
   /* photo with lazy-load, fade-in and an illustrated fallback */
-  function photo(r, w, cls) {
+  /* drawn dish for recipes without a photo that is clearly that dish (NF.COOK.ART), or when a photo can't load */
+  function artGuess(r) {
+    const t = (r.en + ' ' + r.tags).toLowerCase();
+    if (/biryani|pilau|pulao|rice|mandi|kabsa/.test(t)) return ['rice', {}];
+    if (/wrap|roll/.test(t)) return ['wrap', {}];
+    if (/kebab|skewer|tikka|tawook/.test(t)) return ['kebab', {}];
+    if (/pizza|lahmacun|flatbread/.test(t)) return ['flatbread', { cheese: /pizza/.test(t) }];
+    if (/salad|bowl/.test(t)) return ['bowl', {}];
+    if (/burger|sandwich/.test(t)) return ['sandwich', {}];
+    if (/curry|karahi|masala|korma|handi|nihari|haleem|gosht|keema|stew/.test(t)) return ['curry', {}];
+    return ['platter', {}];
+  }
+  function drawn(box, r) {
+    box.classList.add('ill'); box.textContent = '';
+    const a = (C.ART && C.ART[r.id]) || artGuess(r);
+    if (root.NFDish) box.append(el('span', { class: 'ck-art', html: root.NFDish.svg(a[0], Object.assign({ seed: r.id }, a[1])) }));
+    else box.append(el('span', { class: 'ck-ill', text: '🍽' }));
+  }
+  function photo(r, w, cls, ar) {
     const pid = photoOf(r);
     const box = el('div', { class: 'ck-ph ' + (cls || '') });
-    const fall = () => { box.classList.add('ill'); box.textContent = ''; const p = P(r.n[0][0]); const f = root.NFI && root.NFI.ILL && p ? (root.NFI.ILL[p.ill] || (p.img ? null : root.NFI.ILL.cubes)) : null;
-      if (p && p.img && !p.noPhoto) box.append(el('img', { src: 'img/' + p.img + '.webp', alt: '', class: 'cut' })); else if (f) box.append(el('span', { html: f(p.illCol, p.illTxt), style: 'display:contents' })); else box.append(el('span', { class: 'ck-ill', text: '🍽' })); };
-    if (!pid) { fall(); return box; }
-    const im = el('img', { src: imgURL(pid, w), alt: r.en, loading: 'lazy', decoding: 'async' });
+    if (!pid) { drawn(box, r); return box; }
+    const im = el('img', { src: imgURL(pid, w, ar), alt: r.en, loading: 'lazy', decoding: 'async', style: posOf(r) ? 'object-position:' + posOf(r) : null });
     im.addEventListener('load', () => box.classList.add('ld'));
-    im.addEventListener('error', fall);
+    im.addEventListener('error', () => drawn(box, r));
     box.append(im);
     return box;
   }
@@ -480,13 +573,31 @@
       el('p', { class: 'ck-sub' }, CT('ck.cupS')),
       el('ul', { class: 'ck-cup' }, pl.cup.map((c) => el('li', null, el('span', { dir: 'auto' }, c.name), el('b', { class: 'num' }, c.mode === 'f' ? c.txt + ' · ' + CT('ck.fixed') : c.txt)))));
   }
-  function stepsCard(steps, tips, alts, note) {
+  const partsEl = (parts) => parts.map((p) => p.b ? el('b', null, p.t) : p.t);
+  /* "You'll need" + total / hands-on time, above the method */
+  function kitCard(r, steps) {
+    const kit = kitOf(steps);
+    return el('section', { class: 'card ck-box ck-kit' },
+      el('div', { class: 'ck-times' },
+        r.mins ? el('span', null, ic('clock'), el('b', null, CT('ck.total', { x: mins(r.mins) }))) : null,
+        r.s && r.mins ? el('span', null, ic('timer'), CT('ck.hands', { x: mins(handsOn(r)) })) : null),
+      kit.length ? [el('h2', { class: 'h h3' }, CT('ck.kit')), el('ul', { class: 'ck-kitl', lang: 'en', dir: 'ltr' }, kit.map((k) => el('li', null, el('span', { class: 'ck-ic', html: ICO[k.k] || ICO.prep, 'aria-hidden': 'true' }), k.n)))] : null);
+  }
+  function stepsCard(steps, tips, alts, note, r) {
     const s = el('section', { class: 'card ck-box' }, el('h2', { class: 'h h3' }, CT('ck.steps')),
       lang() !== 'en' ? el('p', { class: 'ck-sub' }, CT('ck.enOnly')) : null,
-      el('ol', { class: 'ck-steps', lang: 'en', dir: 'ltr' }, steps.map((t) => el('li', null, t))));
-    const out = [s];
-    if (note) out.unshift(el('div', { class: 'ck-note warn' }, ic('info'), el('span', { dir: 'auto' }, note)));
-    if (tips && tips.length) out.push(el('section', { class: 'card ck-box ck-tips' }, el('h2', { class: 'h h3' }, CT('ck.tips')), el('ul', { lang: 'en', dir: 'ltr' }, tips.map((t) => el('li', null, t)))));
+      el('ol', { class: 'ck-steps', lang: 'en', dir: 'ltr' }, steps.map((t) => {
+        const ways = stepWays(t), k = stepKind(t);
+        return el('li', null,
+          el('span', { class: 'ck-sk k-' + k, html: ICO[k] || ICO.prep, 'aria-hidden': 'true' }),
+          el('div', { class: 'ck-st' }, el('p', null, partsEl(stepParts(t))),
+            ways.length ? el('div', { class: 'ck-ways' }, el('b', { class: 'ck-wl', lang: lang(), dir: 'auto' }, CT('ck.ways')), ways.map((w) => el('p', null, partsEl(mdParts(w))))) : null));
+      })));
+    const out = [];
+    if (note) out.push(el('div', { class: 'ck-note warn' }, ic('info'), el('span', { dir: 'auto' }, note)));
+    if (r) out.push(kitCard(r, steps));
+    out.push(s);
+    if (tips && tips.length) out.push(el('section', { class: 'card ck-box ck-tips' }, el('h2', { class: 'h h3' }, CT('ck.tips')), el('ul', { lang: 'en', dir: 'ltr' }, tips.map((t) => el('li', null, partsEl(stepParts(t)))))));
     if (alts && alts.length) out.push(el('section', { class: 'card ck-box ck-alts' }, el('h2', { class: 'h h3' }, CT('ck.alts')), el('ul', { lang: 'en', dir: 'ltr' }, alts.map((t) => el('li', null, typeof t === 'string' ? t : [el('b', null, t.title), t.why ? ' · ' + t.why : ''])))));
     return out;
   }
@@ -503,7 +614,7 @@
     pg.dataset.title = nameOf(r);
     pg.classList.add('ck-page');
     const skip = new Set(r.n.map((it, i) => (it[2] && it[2].have ? i : -1)).filter((i) => i >= 0));
-    const hero = el('div', { class: 'ck-hero' }, photo(r, 1000, 'big'), creditEl(r));
+    const hero = el('div', { class: 'ck-hero' }, photo(r, 1200, 'big', '16:9'), creditEl(r));
     pg.append(el('nav', { class: 'ck-back', 'aria-label': CT('ck.back') }, el('a', { class: 'ck-bb', href: '#/cook' }, el('span', { html: ICO.back, 'aria-hidden': 'true', style: 'display:contents' }), el('span', null, CT('ck.back')))),
       hero,
       el('div', { class: 'ck-title' },
@@ -524,7 +635,7 @@
       const tot = pl.items.reduce((a, x, i) => a + (x.ok && !skip.has(i) ? x.total : 0), 0);
       const cols = el('div', { class: 'ck-cols' + (anim && !rm() ? ' flash' : '') },
         el('div', null, nasonsCard(pl, skip, () => draw(false)), cupCard(pl)),
-        el('div', null, stepsCard(r.s, r.t, r.a)));
+        el('div', null, stepsCard(r.s, r.t, r.a, null, r)));
       body.append(cols);
       A().setAct([el('button', { type: 'button', class: 'btn grow ck-addall', disabled: tot ? null : true, onclick: (e) => addAll(pl, skip, n, e.currentTarget) }, CT('ck.addAll', { x: money(tot) }))]);
     };
@@ -578,7 +689,7 @@
         body.textContent = '';
         const tot = pl.items.reduce((a, x, i) => a + (x.ok && !skip.has(i) ? x.total : 0), 0);
         body.append(el('div', { class: 'ck-cols' }, el('div', null, pl.items.length ? nasonsCard(pl, skip, draw) : null, pl.cup.length ? cupCard(pl) : null),
-          el('div', null, stepsCard(rec.steps || [], rec.tips, rec.alternatives, rec.note))));
+          el('div', null, stepsCard(rec.steps || [], rec.tips, rec.alternatives, rec.note, { mins: parseInt(rec.time, 10) || 0, s: null }))));
         A().setAct(pl.items.length ? [el('button', { type: 'button', class: 'btn grow', disabled: tot ? null : true, onclick: (e) => addAll(pl, skip, n, e.currentTarget) }, CT('ck.addAll', { x: money(tot) }))] : null);
       };
       draw();

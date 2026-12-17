@@ -2,7 +2,7 @@
 const vm = require('vm'), fs = require('fs'), path = require('path'), assert = require('assert');
 const D = path.join(__dirname, '../../nasons/retail/');
 const ctx = { console, URLSearchParams }; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data.js', 'recipes.js', 'cook.js']) vm.runInContext(fs.readFileSync(D + f, 'utf8'), ctx, { filename: f });
+for (const f of ['data.js', 'recipes.js', 'cook-i18n.js', 'dish-art.js', 'cook.js']) vm.runInContext(fs.readFileSync(D + f, 'utf8'), ctx, { filename: f });
 const K = ctx.NFCook.core, C = ctx.NF.COOK;
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n       ' + e.message); } };
@@ -15,7 +15,7 @@ t('at least 60 recipes (have ' + C.R.length + ')', () => assert(C.R.length >= 60
 t('every Nasons item exists, no lamb except seekh kebabs', () => { const ids = new Set(ctx.NF.PRODUCTS.map((p) => p.id)); C.R.forEach((r) => r.n.forEach(([id]) => { assert(ids.has(id), r.id + ' ' + id); const p = ctx.NF.PRODUCTS.find((x) => x.id === id); assert(p.cat !== 'lamb' || id === 'seekh', r.id + ' uses lamb ' + id); })); });
 t('cupboard never lists something Nasons sells as a product line', () => C.R.forEach((r) => r.c.forEach(([nm]) => assert(!/^(naan|basmati|nasons)/i.test(nm), r.id + ': ' + nm))));
 t('no pork or alcohol words', () => C.R.forEach((r) => assert(!/\b(pork|bacon|ham|lard|wine|beer|rum|brandy|sherry|mirin|sake|gelatine)\b/i.test(JSON.stringify(r).replace(/no mirin|without mirin or sake|alcohol-free|mirin or sake/gi, '')), r.id)));
-t('every recipe has a photo, Urdu name, steps and pitch', () => C.R.forEach((r) => { assert(C.PHOTO[r.id], r.id + ' photo'); assert(/[\u0600-\u06FF]/.test(r.ur), r.id + ' ur'); assert(r.s.length >= 2 && r.p, r.id); }));
+t('every recipe has a photo, Urdu name, steps and pitch', () => C.R.forEach((r) => { assert(C.PHOTO[r.id] || C.ART[r.id], r.id + ' photo or drawing'); assert(!(C.PHOTO[r.id] && C.ART[r.id]), r.id + ' both'); assert(/[\u0600-\u06FF]/.test(r.ur), r.id + ' ur'); assert(r.s.length >= 2 && r.p, r.id); }));
 
 console.log('Scaling (biryani, base 4)');
 const bir = R('chicken-biryani');
@@ -56,6 +56,18 @@ t('"lamb curry" → no-lamb notice + seekh kebab curry / chicken curry', () => {
 t('"mutton karahi" → chicken karahi with the notice', () => { const r = K.search('mutton karahi'); assert(r.lamb); assert.strictEqual(r.items[0].r.id, 'chicken-karahi'); });
 t('"doner" → homemade chicken doner', () => assert.strictEqual(top('doner kebab'), 'chicken-doner'));
 t('nonsense finds nothing sure', () => { const r = K.search('xqzv blorp'); assert(!r.sure); });
+
+console.log('Method');
+const bold = (t) => K.stepParts(t).filter((p) => p.b).map((p) => p.t);
+t('times, temperatures and equipment are bold', () => { const b = bold('Air fry at 190°C for 22–25 minutes, turning halfway.'); assert(b.includes('190°C') && b.includes('22–25 minutes') && b.includes('Air fry'), b.join('|')); });
+t('oven steps get the fan temperature and a shelf', () => { const x = K.tidyStep('Bake at 200°C for 25 minutes.'); assert(/200°C \/ 180°C fan/.test(x) && /middle shelf/.test(x), x); });
+t('heat level is bold', () => assert(bold('Fry the onions over medium heat until golden.').some((b) => /medium heat/.test(b))));
+t('step icons: air fryer / oven / pan / pot / timer', () => { assert.strictEqual(K.stepKind('Air fry at 190°C'), 'airfryer'); assert.strictEqual(K.stepKind('Bake at 200°C for 20 minutes'), 'oven'); assert.strictEqual(K.stepKind('Fry the onions'), 'pan'); assert.strictEqual(K.stepKind('Simmer for 20 minutes'), 'pot'); assert.strictEqual(K.stepKind('Marinate overnight'), 'timer'); });
+t('other ways: naan in the microwave or a pan', () => assert(/Microwave.*frying pan/.test(K.stepWays('Warm the naans and serve.')[0])));
+t('other ways: air fryer ↔ oven', () => { assert(/Oven 210°C/.test(K.stepWays('Air fry at 190°C for 20 minutes')[0])); assert(/Air fryer: \*\*180°C\*\*/.test(K.stepWays('Bake the wings at 200°C for 30 minutes')[0])); });
+t('no rice cooker for part-boiled biryani rice', () => assert(!K.stepWays('Meanwhile boil the rice in salted water until 70% done. Drain.').length));
+t('every recipe: kit list + hands-on ≤ total', () => C.R.forEach((r) => { assert(K.kitOf(r.s).length, r.id + ' kit'); const h = K.handsOn(r); assert(h > 0 && h <= r.mins, r.id + ' ' + h); }));
+t('drawn dishes render as 4:3 SVG', () => Object.entries(C.ART).forEach(([id, [k, o]]) => { const s = ctx.NFDish.svg(k, o); assert(/viewBox="0 0 400 300"/.test(s) && s.length > 800, id); }));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

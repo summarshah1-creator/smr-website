@@ -1046,7 +1046,7 @@
   function cookLoad(cb) {
     if (window.NFCook && window.NFCook.trade) return cb();
     if (!document.querySelector('link[href*="retail/cook.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../retail/cook.css'; document.head.appendChild(l); }
-    var fs = ['../retail/data.js', '../retail/recipes.js', '../retail/cook-i18n.js', '../retail/cook.js'], i = 0;
+    var fs = ['../retail/data.js', '../retail/recipes.js', '../retail/cook-i18n.js', '../retail/dish-art.js', '../retail/cook.js'], i = 0;
     (function nx() { if (i >= fs.length) return cb(); var sc = document.createElement('script'); sc.src = fs[i++]; sc.onload = nx; sc.onerror = function () { cb(); }; document.head.appendChild(sc); })();
   }
   function cookAsk(text) {
