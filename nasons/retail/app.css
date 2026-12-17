@@ -616,3 +616,9 @@ img.inv{filter:invert(1)}
 .thumb img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
 .thumb svg{width:100%;height:100%}
 .msg .pcard .thumb{width:46px;height:46px;padding:4px}.bli .thumb{width:44px;height:44px;padding:4px}
+/* every language fits (Dec 17): segmented buttons wrap instead of running off the screen, long FAB labels get room */
+html:not([lang=en]) .seg button{white-space:normal;line-height:1.25;padding-block:6px;min-width:0;text-align:center;overflow-wrap:anywhere}
+html.nast .seg button,html[lang=ur] .seg button,html[lang=pot] .seg button,html[lang=pa-PK] .seg button{line-height:1.7}
+.fab>span{max-width:min(var(--lw,180px),58vw)}
+html:not([lang=en]) .fab:not(.small)>span{white-space:normal;line-height:1.2;max-width:min(var(--lw,180px),46vw);text-align:start;font-size:.86rem}
+html:not([lang=en]) .special .h{overflow-wrap:anywhere}

@@ -100,7 +100,7 @@
       photo: 'লিস্ট পড়েছি ✍️ এগুলো মিলেছে:', unclear: 'একটা লাইন পরিষ্কার না: **“{x}”**। **{a}** নাকি **{b}**?', thanks: 'স্বাগতম! 😊 আর কিছু?' }
   };
   L.bng = L.bn;
-  const tl = (lg, k, v) => { let s = lg === 'en' ? A.E('chat.r.' + k, L.en[k]) : ((L[lg] || L.en)[k] || L.en[k]); if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+  const tl = (lg, k, v) => { let s = (lg === 'en' || !L[lg]) ? A.E('chat.r.' + k, L.en[k]) : ((L[lg] || L.en)[k] || L.en[k]); if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 
   /* ---------- panel ---------- */
   const W = document.getElementById('chat');

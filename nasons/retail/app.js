@@ -1324,7 +1324,7 @@
       sheet(T('ax.soonT', { l: l.n + ' · ' + l.e }), h('div', null, h('p', null, T('ax.soonL')), h('button', { type: 'button', class: 'btn', style: 'margin-top:14px', onclick: () => { closeSheet(); NFChat.open(); } }, T('chat.fab')), h('p', { class: 'fine' }, T('chat.sub'))));
       return;
     }
-    S.lang = l.c; save(); closeSheet(); applyLang(); buildNav(); slotLabel(); rerender();
+    S.lang = l.c; save(); try { localStorage.setItem('nf-lang', l.c); } catch (e) {} closeSheet(); applyLang(); buildNav(); slotLabel(); rerender();
     // Arabic: language is already applied; the dialect is an optional refinement afterwards
     if (l.dial && !fromDial && !S.dial) setTimeout(() => { if (tok !== langTok || S.lang !== l.c) return;
       sheet(T('ax.dialect'), h('div', null, l.dial.map(([k, n2, e, f]) => h('button', { type: 'button', class: 'lrow', lang: 'ar', onclick: () => { S.dial = k; save(); closeSheet(); } }, h('img', { class: 'flag', src: 'flags/' + f + '.svg', alt: '' }), h('div', null, h('div', { class: 'nat', dir: 'rtl' }, n2), h('div', { class: 'en' }, e))))), { pop: true }); }, 420);

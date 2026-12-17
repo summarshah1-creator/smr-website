@@ -790,3 +790,14 @@ html:not([lang=en]) .kgsteps .kgn::before{content:""}
 /* RTL + non-Latin polish: no letter-spaced mono on Arabic/Indic script, English product names keep their own order */
 html:not([lang=en]):not([lang=pl]):not([lang=ro]):not([lang=tr]):not([lang=it]):not([lang=lt]):not([lang=pt]):not([lang=fr]):not([lang=es]):not([lang=sq]):not([lang=ku]):not([lang=so]) .m{font-family:Arc,Scr,Nast,system-ui,sans-serif;letter-spacing:0;text-transform:none;font-size:max(12px,1em)}
 [dir=rtl] .pn,[dir=rtl] .pinfo,[dir=rtl] .kgprod span,[dir=rtl] .tbl-i .nm b,[dir=rtl] .bundle b,[dir=rtl] .deal .dt,[dir=rtl] .inp,[dir=rtl] input{unicode-bidi:plaintext}
+/* every language fits: grid/flex children may shrink, chips and buttons wrap */
+.kpis>*,.cols>*,.cols>.main>*,.aside>*,.card,.quick>*{min-width:0}
+html:not([lang=en]) .chip{white-space:normal;height:auto;min-height:36px;line-height:1.3;text-align:center}
+html:not([lang=en]) .btn,html:not([lang=en]) .tbsee{overflow-wrap:anywhere}
+html:not([lang=en]) .ai-fab:not(.mini)>span:last-child{max-width:46vw;white-space:normal;line-height:1.2;font-size:13px}
+.special>div{min-width:0}.special .h{overflow-wrap:anywhere}
+html:not([lang=en]) .h{overflow-wrap:anywhere}
+.welcome .row>.lab{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.lab{overflow-wrap:anywhere}
+@media (max-width:1020px){.cols{align-items:stretch}.cols>*{width:auto;max-width:100%}}
+html:not([lang=en]) main li,html:not([lang=en]) main li>*{min-width:0;overflow-wrap:anywhere}
