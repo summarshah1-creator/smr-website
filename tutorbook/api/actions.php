@@ -3,20 +3,24 @@
 declare(strict_types=1);
 if (!defined('TB_API')) exit;
 
-const COLLS = ['users', 'families', 'students', 'staff', 'branches', 'programmes', 'groups', 'lessons', 'homework', 'progress', 'reports', 'invoices', 'products', 'orders', 'vouchers', 'enquiries', 'threads', 'messages', 'quizzes', 'decks', 'presets', 'tasks', 'shifts', 'clock', 'leave', 'sickness', 'docs', 'concerns', 'meetings', 'notifications', 'recordings', 'reviews', 'announcements', 'plans', 'resources', 'log', 'settings', 'inbox', 'social', 'reminders', 'applications'];
+const COLLS = ['users', 'families', 'students', 'staff', 'branches', 'programmes', 'groups', 'lessons', 'homework', 'progress', 'reports', 'invoices', 'products', 'orders', 'vouchers', 'enquiries', 'threads', 'messages', 'quizzes', 'decks', 'presets', 'tasks', 'shifts', 'clock', 'leave', 'sickness', 'docs', 'concerns', 'meetings', 'notifications', 'recordings', 'reviews', 'announcements', 'plans', 'resources', 'log', 'settings', 'inbox', 'social', 'reminders', 'applications', 'services', 'bookings'];
 const TEACHING = ['lessons', 'homework', 'progress', 'reports', 'threads', 'messages', 'quizzes', 'decks', 'presets', 'tasks', 'meetings', 'notifications', 'recordings', 'plans', 'concerns', 'students', 'groups', 'clock', 'leave', 'sickness', 'docs', 'users'];
+/* Which privileges open a whole collection to a staff member (read and write). Mirrors the admin screens in app.js. */
+const COLL_PERM = ['enquiries' => ['forms'], 'applications' => ['forms'], 'families' => ['families', 'gdpr', 'billing'], 'students' => ['families'], 'invoices' => ['billing'], 'orders' => ['shop', 'billing'], 'products' => ['shop'], 'vouchers' => ['shop', 'billing'], 'services' => ['bookings', 'shop'], 'bookings' => ['bookings'], 'social' => ['social'], 'reviews' => ['reviews'], 'inbox' => ['enquiries'], 'reports' => ['reports'], 'reminders' => ['reports'], 'concerns' => ['safeguarding'], 'staff' => ['staff'], 'shifts' => ['staff'], 'clock' => ['staff'], 'leave' => ['staff'], 'sickness' => ['staff'], 'docs' => ['staff'], 'groups' => ['classes'], 'lessons' => ['classes'], 'programmes' => ['classes'], 'branches' => ['settings', 'classes'], 'resources' => ['content'], 'announcements' => ['content'], 'settings' => ['settings', 'shop', 'bookings', 'content', 'reports', 'gdpr'], 'log' => ['settings']];
+function coll_ok(?array $u, string $c): bool { if (is_owner($u)) return true; foreach (COLL_PERM[$c] ?? [] as $p) if (has_perm($u, $p)) return true; return false; }
 
 function strip_user(array $u): array { unset($u['passHash'], $u['pinHash'], $u['resetHash'], $u['resetUntil']); return $u; }
 function family_ids(array $u): array { return $u['familyId'] ? [$u['familyId']] : []; }
 function kid_ids(array $u): array { if (!empty($u['studentId'])) return [$u['studentId']]; $f = $u['familyId'] ?? ''; return array_map(fn($s) => $s['id'], where('students', fn($s) => ($s['familyId'] ?? '') === $f)); }
-function public_settings(): array { $s = settings(); return array_intersect_key($s, array_flip(['id', 'terms', 'holidayCourses', 'exams', 'bankHolidays', 'notice', 'noticeLink', 'safeguarding', 'policyUrl', 'modules', 'googleRating'])); }
+function public_settings(): array { $s = settings(); return array_intersect_key($s, array_flip(['id', 'terms', 'holidayCourses', 'exams', 'bankHolidays', 'notice', 'noticeLink', 'safeguarding', 'policyUrl', 'modules', 'googleRating']))
+    + ['booking' => shop_booking_settings(), 'shop' => ['delivery' => shop_settings()['delivery'], 'publishableKey' => keys('stripe')['publishable'] ?? '']]; }
 function public_staff(): array { return array_map(fn($s) => array_intersect_key($s, array_flip(['id', 'name', 'role', 'subjects', 'levels', 'colour', 'bio', 'photo', 'sample'])), rows('staff')); }
 
 /* What each person is allowed to see */
 function scoped_data(?array $u): array {
-    $pub = ['programmes' => rows('programmes'), 'products' => array_map(function ($p) { unset($p['file']); return $p; }, where('products', fn($p) => ($p['active'] ?? true) !== false)), 'announcements' => rows('announcements'), 'resources' => array_map(function ($r) { unset($r['url']); return $r; }, rows('resources')), 'reviews' => rows('reviews'), 'branches' => rows('branches'), 'staff' => public_staff(), 'settings' => [public_settings()], 'quizzes' => rows('quizzes'), 'decks' => rows('decks')];
+    $pub = ['programmes' => rows('programmes'), 'products' => array_map(function ($p) { unset($p['file']); return $p; }, where('products', fn($p) => ($p['active'] ?? true) !== false)), 'announcements' => rows('announcements'), 'resources' => array_map(function ($r) { unset($r['url']); return $r; }, rows('resources')), 'reviews' => rows('reviews'), 'branches' => rows('branches'), 'staff' => public_staff(), 'settings' => [public_settings()], 'quizzes' => rows('quizzes'), 'decks' => rows('decks'), 'services' => where('services', fn($x) => ($x['active'] ?? true) !== false)];
     if (!$u) return $pub;
-    if (is_manager($u)) { $out = []; foreach (COLLS as $c) $out[$c] = rows($c); $out['users'] = array_map('strip_user', $out['users']); return $out; }
+    if (is_owner($u)) { $out = []; foreach (COLLS as $c) $out[$c] = rows($c); $out['users'] = array_map('strip_user', $out['users']); return $out; }
     if (is_staff($u)) {
         $out = $pub; foreach (TEACHING as $c) $out[$c] = rows($c);
         $out['users'] = array_map('strip_user', rows('users'));
@@ -26,6 +30,13 @@ function scoped_data(?array $u): array {
         $out['concerns'] = where('concerns', fn($c) => ($c['by'] ?? '') === $mine);
         foreach (['clock', 'leave', 'sickness', 'docs'] as $c) $out[$c] = where($c, fn($r) => ($r['staffId'] ?? '') === $mine);
         $out['shifts'] = rows('shifts'); $out['notifications'] = where('notifications', fn($n) => $n['userId'] === $u['id']);
+        /* Shop jobs: every booking (staff run consultations) and orders with a tutor-marking line or a line given to them. */
+        $out['bookings'] = rows('bookings');
+        $out['orders'] = array_map(function ($o) { unset($o['stripeSession'], $o['feeEst'], $o['method']); return $o; }, where('orders', fn($o) => count(array_filter($o['lines'] ?? [], fn($l) => ($l['queue'] ?? '') === 'tutor' || ($l['assignee'] ?? '') === $mine)) > 0));
+        /* Everything their privileges open up, in full. Notifications stay their own. */
+        foreach (COLLS as $c) if ($c !== 'users' && $c !== 'notifications' && coll_ok($u, $c)) $out[$c] = rows($c);
+        if (has_any_perm($u)) $out['settings'] = rows('settings');
+        if (has_perm($u, 'forms')) $out['applications'] = array_map(function ($a) { if (isset($a['cv'])) unset($a['cv']['file']); return $a; }, rows('applications'));
         return $out;
     }
     $kids = kid_ids($u); $fid = $u['familyId'] ?? '';
@@ -47,17 +58,27 @@ function scoped_data(?array $u): array {
         'threads' => $threads,
         'messages' => where('messages', fn($m) => in_array($m['threadId'] ?? '', $tids, true)),
         'notifications' => where('notifications', fn($n) => $n['userId'] === $u['id']),
+        'enquiries' => array_map(fn($e) => array_intersect_key($e, array_flip(['id', 'kind', 'topic', 'at', 'status', 'userId'])), where('enquiries', fn($e) => ($e['userId'] ?? '') === $u['id'])),
         'recordings' => where('recordings', fn($r) => in_array($r['lessonId'] ?? '', $lessonIds, true)),
+        'bookings' => $u['role'] === 'parent' ? where('bookings', fn($b) => ($fid && ($b['familyId'] ?? '') === $fid) || ($b['userId'] ?? '') === $u['id']) : [],
+        'orders' => $u['role'] === 'parent' ? array_map(function ($o) { unset($o['stripeSession'], $o['feeEst']); return $o; }, where('orders', fn($o) => ($fid && ($o['familyId'] ?? '') === $fid) || ($o['userId'] ?? '') === $u['id'])) : [],
     ];
 }
 
 /* What each person is allowed to change through the generic put/del */
 function can_write(array $u, string $c, ?array $old, ?array $new): bool {
-    if (is_manager($u)) return $c !== 'users' || !$new || !isset($new['role']) || $u['role'] === 'owner' || ($old && $old['role'] === $new['role']);
+    if (is_owner($u)) return true;
     $staffId = $u['staffId'] ?? ''; $kids = kid_ids($u); $fid = $u['familyId'] ?? '';
     if (is_staff($u)) {
+        if ($c === 'users') {
+            /* Roles and privileges only change through setPerms (owner). Staff may update their own row; the staff privilege
+               allows other staff details; families or GDPR allow removing family logins. */
+            $same = $old && $new && ($new['role'] ?? '') === ($old['role'] ?? '') && json_encode($new['perms'] ?? null) === json_encode($old['perms'] ?? null);
+            if (!$new) return $old && in_array($old['role'] ?? '', ['parent', 'student'], true) && (has_perm($u, 'gdpr') || has_perm($u, 'families'));
+            return $same && ($old['id'] === $u['id'] || has_perm($u, 'staff') || (in_array($old['role'] ?? '', ['parent', 'student'], true) && has_perm($u, 'families')));
+        }
+        if (coll_ok($u, $c)) return true;
         if (in_array($c, ['clock', 'leave', 'sickness', 'docs'], true)) return ($new['staffId'] ?? $old['staffId'] ?? '') === $staffId && (!$old || ($old['status'] ?? '') === ($new['status'] ?? ''));
-        if ($c === 'users') return $old && $old['id'] === $u['id'] && ($new['role'] ?? '') === $u['role'];
         if ($c === 'concerns') return !$old && $new && ($new['by'] ?? '') === $staffId;
         if ($c === 'students') return $old !== null && $new !== null;
         return in_array($c, TEACHING, true);
@@ -147,7 +168,7 @@ $A['resetPassword'] = function ($d) {
     return ['ok' => true];
 };
 $A['changePassword'] = function ($d) { $u = need('any'); if (strlen((string)($d['password'] ?? '')) < 8) fail('Use at least 8 characters.'); $u['passHash'] = password_hash((string)$d['password'], PASSWORD_BCRYPT); put('users', $u); return ['ok' => true]; };
-$A['setPin'] = function ($d) { $u = need('manager'); $t = get('users', (string)($d['userId'] ?? '')); if (!$t || !preg_match('/^\d{4,6}$/', (string)($d['pin'] ?? ''))) fail('PINs are 4 to 6 digits.'); $t['pinHash'] = password_hash((string)$d['pin'], PASSWORD_BCRYPT); put('users', $t); return ['ok' => true]; };
+$A['setPin'] = function ($d) { $u = need_perm('staff'); $t = get('users', (string)($d['userId'] ?? '')); if (!$t || !preg_match('/^\d{4,6}$/', (string)($d['pin'] ?? ''))) fail('PINs are 4 to 6 digits.'); $t['pinHash'] = password_hash((string)$d['pin'], PASSWORD_BCRYPT); put('users', $t); return ['ok' => true]; };
 
 $A['put'] = function ($d) {
     $u = need('any'); $c = (string)($d['c'] ?? ''); $obj = $d['obj'] ?? null;
@@ -168,17 +189,89 @@ $A['del'] = function ($d) {
     return ['ok' => true];
 };
 
+/* Every public and portal form saves here. Known fields are kept, plus any other simple field the form sent, so new
+   forms (and the live chat) land in the admin forms inbox without changing this file. */
+const FORM_RESERVED = ['id', 'status', 'readBy', 'notes', 'assignee', 'history', 'replies', 'stage', 'interviewAt', 'createdAt', 'updatedAt', 'website', 'cv', 'cvFile', 'at', 'sample'];
+function form_clean(array $d, int $max = 40): array {
+    $out = [];
+    foreach ($d as $k => $v) {
+        if (count($out) >= $max || !is_string($k) || !preg_match('/^[a-zA-Z][a-zA-Z0-9]{0,30}$/', $k) || in_array($k, FORM_RESERVED, true)) continue;
+        if (is_string($v)) $out[$k] = mb_substr(trim($v), 0, 4000);
+        elseif (is_int($v) || is_float($v) || is_bool($v)) $out[$k] = $v;
+        elseif (is_array($v) && array_is_list($v)) $out[$k] = array_slice(array_map(fn($x) => mb_substr((string)$x, 0, 80), array_filter($v, 'is_string')), 0, 30);
+    }
+    return $out;
+}
+const FORM_WORDS = ['trial' => 'free trial request', 'callback' => 'callback request', 'partner' => 'school enquiry', 'mentoring' => 'mentoring enquiry', 'contact' => 'contact form', 'message' => 'message', 'newsletter' => 'newsletter sign-up', 'notify' => 'notify me request', 'resource' => 'free resource request', 'levelcheck' => 'level check result', 'referral' => 'referral', 'gdpr-erasure' => 'data deletion request', 'gdpr-access' => 'data copy request', 'portal' => 'parent portal request', 'chat' => 'live chat'];
 $A['enquiry'] = function ($d) {
     rate_limit('enquiry', 12, 3600, 'Thanks, we already have your message. We will be in touch soon.');
     if (!empty($d['website'])) return ['ok' => true];
-    $e = array_map(fn($v) => is_string($v) ? mb_substr(trim($v), 0, 4000) : $v, array_intersect_key($d, array_flip(['kind', 'name', 'email', 'phone', 'year', 'subject', 'level', 'mode', 'when', 'message', 'childName', 'source', 'school', 'score', 'of', 'ref', 'resourceId', 'familyId'])));
+    $e = form_clean(is_array($d) ? $d : []);
+    $e['kind'] = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($e['kind'] ?? 'contact'))) ?: 'contact';
     if (empty($e['email']) && empty($e['phone'])) fail('Please give an email address or phone number so we can reply.');
-    $e['status'] = 'new'; $e['at'] = iso(); $e = put('enquiries', $e);
-    notify_role('admin', 'New ' . ($e['kind'] ?? 'website') . ' enquiry from ' . ($e['name'] ?? $e['email'] ?? 'a visitor'), '#/admin/enquiries');
-    $to = brand()['contact']['email'] ?? ''; if ($to) send_mail($to, 'New enquiry: ' . ($e['name'] ?? ''), print_r($e, true));
+    if (!empty($e['email']) && !filter_var($e['email'], FILTER_VALIDATE_EMAIL)) fail('Please check the email address.');
+    $u = me(); if ($u) { $e['userId'] = $u['id']; if (!empty($u['familyId'])) $e['familyId'] = $u['familyId']; } else unset($e['userId'], $e['familyId']);
+    $e['status'] = 'new'; $e['at'] = iso(); $e['readBy'] = new stdClass(); $e = put('enquiries', $e);
+    $who = $e['name'] ?? $e['email'] ?? 'a visitor';
+    notify_perm('forms', 'New ' . (FORM_WORDS[$e['kind']] ?? $e['kind']) . ' from ' . $who, '#/admin/forms?id=' . $e['id']);
+    $to = brand()['contact']['email'] ?? ''; if ($to && ($e['kind'] ?? '') !== 'newsletter') send_mail($to, 'New ' . (FORM_WORDS[$e['kind']] ?? 'form') . ': ' . $who, "A new form is in the TutorBook forms inbox:\n" . TB_APP_URL . '/#/admin/forms?id=' . $e['id']);
     $out = ['ok' => true, 'id' => $e['id']];
     if (($e['kind'] ?? '') === 'resource' && !empty($e['resourceId'])) { $r = get('resources', (string)$e['resourceId']); if ($r && !empty($r['url'])) $out['url'] = $r['url']; }
     return $out;
+};
+/* Tutor application from #/careers. The CV (PDF or Word, up to 2 MB) is kept in the private folder, not in uploads/. */
+$A['apply'] = function ($d) {
+    rate_limit('apply', 5, 3600, 'Thanks, we already have your application.');
+    if (!empty($d['website'])) return ['ok' => true];
+    $a = form_clean(is_array($d) ? $d : [], 50);
+    foreach (['name', 'email', 'phone'] as $k) if (empty($a[$k])) fail('Please fill in your name, email and phone.');
+    if (!filter_var($a['email'], FILTER_VALIDATE_EMAIL)) fail('Please check the email address.');
+    $cv = null;
+    if (!empty($d['cvFile']['data'])) {
+        if (!preg_match('#^data:([a-z0-9.+/-]+);base64,(.+)$#i', (string)$d['cvFile']['data'], $m)) fail('That CV could not be read.');
+        $ok = ['application/pdf' => 'pdf', 'application/msword' => 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx'];
+        $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) > 2 * 1024 * 1024) fail('Please send a CV up to 2 MB.');
+        $real = finfo_buffer(finfo_open(FILEINFO_MIME_TYPE), $bin);
+        if (!isset($ok[$real]) && !($real === 'application/zip' && str_ends_with(strtolower((string)($d['cvFile']['name'] ?? '')), '.docx'))) fail('Please send your CV as a PDF or Word file.');
+        $ext = $ok[$real] ?? 'docx'; $file = bin2hex(random_bytes(12)) . '.' . $ext;
+        file_put_contents(tb_private('cv') . '/' . $file, $bin);
+        $cv = ['name' => mb_substr(basename((string)($d['cvFile']['name'] ?? 'cv.' . $ext)), 0, 120), 'size' => strlen($bin), 'type' => $real, 'file' => $file];
+    }
+    $a = put('applications', $a + ['kind' => 'application', 'cv' => $cv, 'at' => iso(), 'status' => 'new', 'stage' => 'new', 'readBy' => new stdClass(), 'notes' => []]);
+    notify_perm('forms', 'New tutor application from ' . $a['name'], '#/admin/forms?id=' . $a['id']);
+    send_mail($a['email'], 'We have your application', "Hello " . explode(' ', $a['name'])[0] . ",\n\nThank you for applying to tutor with TutorBook. We read every application and reply within a week.\n\nTutorBook");
+    return ['ok' => true, 'id' => $a['id']];
+};
+$A['formFile'] = function ($d) {
+    need_perm('forms'); $a = get('applications', (string)($d['id'] ?? ''));
+    if (!$a || empty($a['cv']['file'])) fail('No CV on this application.', 404);
+    $path = tb_private('cv') . '/' . basename((string)$a['cv']['file']); if (!is_file($path)) fail('The CV file is missing.', 404);
+    return ['name' => $a['cv']['name'], 'url' => 'data:' . ($a['cv']['type'] ?: 'application/octet-stream') . ';base64,' . base64_encode((string)file_get_contents($path))];
+};
+/* Reply to a form by email from the forms inbox. */
+$A['formReply'] = function ($d) {
+    $u = need_perm('forms'); $c = ($d['coll'] ?? '') === 'applications' ? 'applications' : 'enquiries';
+    $r = get($c, (string)($d['id'] ?? '')); $text = norm($d['text'] ?? ''); $subject = mb_substr(norm($d['subject'] ?? '') ?: 'Your message to TutorBook', 0, 150);
+    if (!$r) fail('Not found.', 404); if (empty($r['email'])) fail('This form has no email address. Call them instead.'); if ($text === '') fail('Write a reply first.');
+    if (!send_mail((string)$r['email'], $subject, $text)) fail('The email could not be sent. Check the email settings in Settings and keys.', 502);
+    $r['replies'] = array_merge($r['replies'] ?? [], [['at' => iso(), 'by' => $u['id'], 'byName' => $u['name'], 'subject' => $subject, 'text' => $text]]);
+    if (($r['status'] ?? 'new') === 'new') $r['status'] = 'in_progress';
+    put($c, $r);
+    return ['ok' => true, 'refresh' => true];
+};
+/* Owner only: a staff member's role and privileges. perms null means "use the role preset". */
+$A['setPerms'] = function ($d) {
+    $u = need('owner'); $t = get('users', (string)($d['userId'] ?? ''));
+    if (!$t || !is_staff($t)) fail('Staff member not found.', 404);
+    $role = (string)($d['role'] ?? '');
+    if ($role !== '') {
+        if (!in_array($role, ['tutor', 'office', 'manager', 'owner'], true)) fail('Unknown role.');
+        if ($t['id'] === $u['id'] && $role !== 'owner') fail('You cannot remove your own owner role.');
+        $t['role'] = $role; if (!empty($t['staffId']) && ($s = get('staff', $t['staffId']))) { $s['role'] = $role; put('staff', $s); }
+    }
+    if (array_key_exists('perms', $d)) { if ($d['perms'] === null) unset($t['perms']); elseif (is_array($d['perms'])) $t['perms'] = array_values(array_intersect($d['perms'], PERM_KEYS)); }
+    put('users', $t); put('log', ['at' => iso(), 'by' => $u['id'], 'what' => 'privileges', 'id' => $t['id']]);
+    return ['ok' => true, 'refresh' => true];
 };
 $A['signup'] = function ($d) {
     rate_limit('signup', 5, 3600);
@@ -197,7 +290,7 @@ $A['signup'] = function ($d) {
 };
 
 $A['generateInvoices'] = function ($d) {
-    need('manager'); $month = (string)($d['month'] ?? ''); if (!preg_match('/^\d{4}-\d{2}$/', $month)) fail('Choose a month.');
+    need_perm('billing'); $month = (string)($d['month'] ?? ''); if (!preg_match('/^\d{4}-\d{2}$/', $month)) fail('Choose a month.');
     $made = 0;
     foreach (rows('families') as $f) {
         if (first_where('invoices', fn($i) => ($i['familyId'] ?? '') === $f['id'] && ($i['month'] ?? '') === $month)) continue;
@@ -224,16 +317,14 @@ $A['ddSetup'] = function ($d) {
     $f = http('POST', 'https://api.gocardless.com/billing_request_flows', ['Authorization: Bearer ' . $k['token'], 'GoCardless-Version: 2015-07-06'], ['billing_request_flows' => ['redirect_uri' => TB_APP_URL . '/#/portal/billing', 'exit_uri' => TB_APP_URL . '/#/portal/billing', 'links' => ['billing_request' => $br]]]);
     return ['url' => $f['json']['billing_request_flows']['authorisation_url'] ?? ''];
 };
+/* Older resources-page basket (redirect checkout). Builds the order the same way as the new shop. */
 $A['checkoutOrder'] = function ($d) {
-    $email = norm($d['email'] ?? ''); if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Check the email address.');
-    $total = 0; $lines = [];
-    foreach (($d['items'] ?? []) as $it) { $p = get('products', (string)($it['id'] ?? '')); $q = max(1, min(20, (int)($it['qty'] ?? 1))); if ($p && ($p['active'] ?? true)) { $total += $p['price'] * $q; $lines[] = ['id' => $p['id'], 'name' => $p['name'], 'qty' => $q, 'price' => $p['price']]; } }
-    if (!$lines) fail('Your basket is empty.');
-    $disc = 0; $v = null;
-    if (!empty($d['voucher'])) { $v = first_where('vouchers', fn($x) => strtoupper($x['code']) === strtoupper((string)$d['voucher']) && empty($x['used'])); if (!$v) fail('That voucher code is not valid.'); $disc = min((int)$v['value'], $total); }
-    $o = put('orders', ['email' => $email, 'lines' => $lines, 'total' => $total - $disc, 'discount' => $disc, 'voucherId' => $v['id'] ?? null, 'status' => 'awaiting payment', 'at' => iso()]);
-    if ($o['total'] === 0) { if ($v) { $v['used'] = true; put('vouchers', $v); } $o['status'] = 'paid'; put('orders', $o); return ['ok' => true, 'order' => $o]; }
-    return ['url' => stripe_checkout($o['total'], 'TutorBook shop order', ['kind' => 'order', 'id' => $o['id']], $email, '#/resources')];
+    rate_limit('checkout', 30, 3600, 'Too many tries. Please call the centre and we will help.');
+    $email = shop_need_email($d['email'] ?? '');
+    $q = shop_quote($d['items'] ?? [], 'collect', $d['voucher'] ?? ''); if ($q['errors']) fail($q['errors'][0]); if (!$q['lines']) fail('Your basket is empty.');
+    $o = shop_make_order(array_map(fn($l) => $l + ['queue' => null, 'assignee' => null, 'status' => 'new'], $q['lines']), $q, $q['delivery'], null, $email, $email, '');
+    if ($o['total'] <= 0) return ['ok' => true, 'order' => shop_trim(shop_mark_paid($o, 'none', 'Website'))];
+    return ['url' => stripe_checkout((int)$o['total'], 'TutorBook shop order ' . $o['number'], ['kind' => 'order', 'id' => $o['id']], $email, '#/resources')];
 };
 $A['buyVoucher'] = function ($d) {
     $value = (int)($d['value'] ?? 0); if ($value < 500 || $value > 50000) fail('Choose a value between £5 and £500.');
@@ -282,11 +373,11 @@ function ayrshare_post(array $p): array {
     if ($r['code'] >= 300) { error_log('Ayrshare: ' . $r['raw']); fail('The post was not accepted: ' . ($r['json']['message'] ?? 'check the caption and image'), 502); }
     return $r['json'];
 }
-$A['socialPost'] = function ($d) { need('manager'); $p = get('social', (string)($d['id'] ?? '')); if (!$p) fail('Post not found.', 404); $res = ayrshare_post($p); $p['status'] = isset($res['scheduleDate']) ? 'scheduled' : 'posted'; $p['postedAt'] = iso(); $p['remote'] = $res['id'] ?? null; put('social', $p); return ['ok' => true, 'refresh' => true]; };
+$A['socialPost'] = function ($d) { need_perm('social'); $p = get('social', (string)($d['id'] ?? '')); if (!$p) fail('Post not found.', 404); $res = ayrshare_post($p); $p['status'] = isset($res['scheduleDate']) ? 'scheduled' : 'posted'; $p['postedAt'] = iso(); $p['remote'] = $res['id'] ?? null; put('social', $p); return ['ok' => true, 'refresh' => true]; };
 
 /* ---------- Inbox replies (Instagram and Facebook via Meta, WhatsApp Cloud API, email) ---------- */
 $A['inboxReply'] = function ($d) {
-    need('manager'); $m = get('inbox', (string)($d['id'] ?? '')); $text = norm($d['text'] ?? ''); if (!$m || !$text) fail('Write a reply first.');
+    need_perm('enquiries'); $m = get('inbox', (string)($d['id'] ?? '')); $text = norm($d['text'] ?? ''); if (!$m || !$text) fail('Write a reply first.');
     if (in_array($m['platform'], ['instagram', 'facebook'], true)) {
         $k = keys('meta'); if (empty($k['token'])) fail('Connect Meta in Settings to reply from here.', 503);
         if ($m['kind'] === 'comment') $r = http('POST', 'https://graph.facebook.com/v20.0/' . rawurlencode($m['remoteId']) . '/' . ($m['platform'] === 'instagram' ? 'replies' : 'comments'), [], ['message' => $text, 'access_token' => $k['token']], true);
@@ -330,8 +421,8 @@ function sync_reviews(): int {
     if ($added) notify_role('admin', "$added new review" . ($added > 1 ? 's' : ''), '#/admin/reviews');
     return $added;
 }
-$A['syncReviews'] = function ($d) { need('manager'); $n = sync_reviews(); return ['added' => $n, 'refresh' => true]; };
-$A['reviewRequest'] = function ($d) { need('manager'); $f = get('families', (string)($d['familyId'] ?? '')); if (!$f) fail('Family not found.', 404); $f['reviewAskedAt'] = iso(); $f['reviewAskedVia'] = norm($d['via'] ?? ''); put('families', $f); return ['ok' => true, 'refresh' => true]; };
+$A['syncReviews'] = function ($d) { need_perm('reviews'); $n = sync_reviews(); return ['added' => $n, 'refresh' => true]; };
+$A['reviewRequest'] = function ($d) { need_perm('reviews'); $f = get('families', (string)($d['familyId'] ?? '')); if (!$f) fail('Family not found.', 404); $f['reviewAskedAt'] = iso(); $f['reviewAskedVia'] = norm($d['via'] ?? ''); put('families', $f); return ['ok' => true, 'refresh' => true]; };
 
 /* ---------- Keys: kept in the private database, never sent back to the browser ---------- */
 $A['saveKeys'] = function ($d) {
@@ -341,3 +432,5 @@ $A['saveKeys'] = function ($d) {
     kv_set('keys', $all);
     return ['ok' => true];
 };
+
+require __DIR__ . '/shop.php';

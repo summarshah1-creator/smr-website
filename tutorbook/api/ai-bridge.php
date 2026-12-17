@@ -22,7 +22,7 @@ function tb_bridge_smr_private(): string {
 /* TutorBook's own data folder: inside SMR's private folder (never a public folder: SiteGround serves static files directly). */
 function tb_bridge_data_dir(): string {
     $p = tb_bridge_smr_private();
-    return $p !== '' ? $p . '/tutorbook' : dirname(tb_bridge_smr_root()) . '/tutorbook-private';
+    return $p !== '' ? $p . '/tutorbook-v2' : dirname(tb_bridge_smr_root()) . '/tutorbook-private-v2';
 }
 function tb_bridge_db(): ?PDO {
     static $pdo = false; if ($pdo !== false) return $pdo;

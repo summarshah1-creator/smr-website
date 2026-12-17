@@ -27,7 +27,7 @@
         },
         {
           "name": "Book a trial",
-          "detail": "Four steps, WhatsApp confirmation and Google Calendar link"
+          "detail": "Four steps, saved to the forms inbox, add to calendar as a download (.ics)"
         },
         {
           "name": "Level check",
@@ -59,7 +59,7 @@
         },
         {
           "name": "FAQ, contact, call back, careers and tutor applications",
-          "detail": ""
+          "detail": "Every form saves into the admin forms inbox: contact, message us, call back, schools, mentoring, referral, data requests, exam date alerts and a full tutor application with CV upload (PDF or Word, up to 2 MB). No WhatsApp, email or calendar links leave the site."
         },
         {
           "name": "Privacy notice and safeguarding page",
@@ -75,7 +75,7 @@
         },
         {
           "name": "Accessibility options",
-          "detail": "Button above WhatsApp: text size, high contrast, easier font, stop motion, underline links, more spacing, reading guide, big cursor, dark mode, listen to this page and reset. Choices are remembered on that device."
+          "detail": "Button above the message us button: text size, high contrast, easier font, stop motion, underline links"
         }
       ]
     },
@@ -113,6 +113,10 @@
         {
           "name": "Recordings",
           "detail": "Recorded online lessons, only with consent"
+        },
+        {
+          "name": "Contact the office",
+          "detail": "Requests go to the forms inbox, with a list of recent requests and their status"
         }
       ]
     },
@@ -231,6 +235,10 @@
         {
           "name": "Manager tools",
           "detail": "Rota, timesheets and payroll export, leave approvals and allowances, sickness and return to work, staff files with DBS and training expiry"
+        },
+        {
+          "name": "Install the app",
+          "detail": "Install button where the browser allows it, and steps for iPhone, Android and laptops"
         }
       ]
     },
@@ -242,8 +250,8 @@
           "detail": "Students, lessons, income, overdue, attendance, enquiries, places filled, branches, video cost"
         },
         {
-          "name": "Enquiries",
-          "detail": "Status pipeline, WhatsApp and email replies, turn into a family"
+          "name": "Forms inbox",
+          "detail": "One inbox for every website and portal form and tutor application: unread per person, badges, filters, assign, status, team notes, reply by email, CSV export, application stages and interview dates"
         },
         {
           "name": "Unified inbox",
@@ -296,6 +304,10 @@
         {
           "name": "Settings and keys",
           "detail": "Daily, Stripe, GoCardless, Ayrshare, Meta, WhatsApp, Google, Trustpilot, SMTP, branches, video cost, backup"
+        },
+        {
+          "name": "Staff and permissions",
+          "detail": "Roles (tutor, office assistant, manager, owner) set starting privileges; the owner can switch any privilege on or off per person. Menus, screens and the server all check the same rules."
         }
       ]
     }

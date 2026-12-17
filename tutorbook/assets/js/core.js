@@ -127,6 +127,8 @@
     facebook: '<path d="M13.5 20.5v-7h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4a20 20 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4V10.5H8v3h2.5v7"/>',
     sparkle: '<path d="M12 4c.6 3.8 2.2 5.4 6 6-3.8.6-5.4 2.2-6 6-.6-3.8-2.2-5.4-6-6 3.8-.6 5.4-2.2 6-6Z"/>',
     dot: '<circle cx="12" cy="12" r="3" fill="currentColor"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2"/>',
+    inbox: '<path d="M4 13.5 6.5 5h11l2.5 8.5V19H4Z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>',
   };
   const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.dot}</svg>`;
 
@@ -378,12 +380,29 @@
   });
 
   /* ---------- Misc ---------- */
-  function waLink(text, num = B.contact.whatsapp) { return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text); }
-  function mailLink(subject, body, to = B.contact.email) { return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); }
-  function gcalLink({ title, start, end, details = '', location = '' }) {
+  /* No visitor-facing link leaves the site. waLink and mailLink now open the in-site "Message us" form (TB.messageUs,
+     set up in site.js), and gcalLink gives an .ics file the phone or laptop adds to any calendar. The real WhatsApp and
+     email links are kept for staff tools only, as waOut and mailOut. */
+  const msgHref = (topic, text) => '#msg?topic=' + encodeURIComponent(topic || '') + '&text=' + encodeURIComponent(text || '');
+  function waLink(text) { return msgHref('', text); }
+  function mailLink(subject, body) { return msgHref(subject, body); }
+  function waOut(text, num = B.contact.whatsapp) { return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text); }
+  function mailOut(subject, body, to = B.contact.email) { return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); }
+  function ics({ title, start, end, details = '', location = '', desc, loc }) {
     const f = (d) => d2(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + f(start) + '/' + f(end) + '&details=' + encodeURIComponent(details) + '&location=' + encodeURIComponent(location);
+    const e = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/[,;]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TutorBook//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:' + uid('ev') + '@' + (B.domain || 'tutorbook'), 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(start), 'DTEND:' + f(end || d2(start).getTime() + 3600000), 'SUMMARY:' + e(title), 'DESCRIPTION:' + e(desc || details), 'LOCATION:' + e(loc || location), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   }
+  function gcalLink(ev) { return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(ev)); }
+  function addToCalendar(ev, name) { download((name || String(ev.title || 'event').replace(/[^a-z0-9]+/gi, '-').toLowerCase().replace(/^-|-$/g, '') || 'event') + '.ics', ics(ev), 'text/calendar'); toast('Calendar file saved. Open it to add the date.'); }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#msg"], a[href^="data:text/calendar"]'); if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    const href = a.getAttribute('href');
+    if (href.startsWith('data:')) { download('tutorbook-' + isoDay(new Date()) + '.ics', decodeURIComponent(href.slice(href.indexOf(',') + 1)), 'text/calendar'); toast('Calendar file saved. Open it to add the date.'); return; }
+    const q = new URLSearchParams(href.split('?')[1] || '');
+    if (window.TB && TB.messageUs) TB.messageUs({ topic: q.get('topic') || '', message: q.get('text') || '' });
+  }, true);
   function initials(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join(''); }
   function avatar(name, cls = '') { const hue = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % 4; return `<span class="av av-${hue} ${cls}" aria-hidden="true">${esc(initials(name))}</span>`; }
   function empty(text, ic = 'sparkle', action = '') { return `<div class="empty">${icon(ic)}<p>${esc(text)}</p>${action}</div>`; }
@@ -400,5 +419,5 @@
   }
   function csv(rows) { return rows.map((r) => r.map((c) => { const s = String(c == null ? '' : c); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n'); }
 
-  window.TB = { $, $$, esc, sleep, uid, money, fmtDate, fmtTime, isoDay, ago, pad, icon, ICONS: P, toast, modal, confirmBox, lockScroll, formData, field, route, go, render, hydrate, tabs, accordion, animateOut, waLink, mailLink, gcalLink, initials, avatar, empty, sparkline, download, csv, RM, get current() { return current; } };
+  window.TB = { $, $$, esc, sleep, uid, money, fmtDate, fmtTime, isoDay, ago, pad, icon, ICONS: P, toast, modal, confirmBox, lockScroll, formData, field, route, go, render, hydrate, tabs, accordion, animateOut, waLink, mailLink, gcalLink, waOut, mailOut, ics, addToCalendar, initials, avatar, empty, sparkline, download, csv, RM, get current() { return current; } };
 })();

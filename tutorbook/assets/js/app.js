@@ -4,52 +4,72 @@
   const { $, $$, esc, icon, toast, modal, route, go, field, formData, fmtDate, fmtTime, ago, avatar } = TB;
   const B = window.BRAND;
 
+  /* Navigation. Items with a fourth value need that privilege (see TBPerms in store.js). */
+  const STAFF_BASE = [['/staff', 'home', 'Today'], ['/staff/timetable', 'calendar', 'Timetable'], ['/staff/chat', 'chat', 'Chat'], ['/staff/meetings', 'video', 'Meetings'], ['/staff/tasks', 'check', 'Tasks'], ['/staff/plans', 'edit', 'Lesson plans'], ['/staff/marking', 'pen', 'Marking'], ['/staff/jobs', 'target', 'My jobs'], ['/staff/library', 'layers', 'Quizzes and decks'], ['/staff/me', 'clock', 'My hours and leave']];
+  const STAFF_MGR = [['/staff/rota', 'grid', 'Rota', 'staff'], ['/staff/timesheets', 'list', 'Timesheets', 'staff'], ['/staff/leave', 'sun', 'Leave and sickness', 'staff'], ['/staff/people', 'briefcase', 'Staff files and DBS', 'staff']];
   const NAVS = {
-    parent: [['/portal', 'home', 'Home'], ['/portal/lessons', 'calendar', 'Lessons'], ['/portal/progress', 'chart', 'Progress'], ['/portal/homework', 'book', 'Homework'], ['/portal/messages', 'chat', 'Messages'], ['/portal/billing', 'card', 'Billing'], ['/portal/family', 'users', 'Family and consents'], ['/portal/refer', 'gift', 'Refer a friend']],
+    parent: [['/portal', 'home', 'Home'], ['/portal/lessons', 'calendar', 'Lessons'], ['/portal/progress', 'chart', 'Progress'], ['/portal/homework', 'book', 'Homework'], ['/portal/messages', 'chat', 'Messages'], ['/portal/billing', 'card', 'Billing'], ['/portal/orders', 'bag', 'Orders and bookings'], ['/portal/family', 'users', 'Family and consents'], ['/portal/refer', 'gift', 'Refer a friend'], ['/portal/contact', 'mail', 'Contact the office']],
     student: [['/portal', 'home', 'Home'], ['/portal/lessons', 'calendar', 'Lessons'], ['/portal/homework', 'book', 'Homework'], ['/portal/revise', 'cards', 'Revise'], ['/portal/mocks', 'timer', 'Mock exams'], ['/portal/progress', 'trophy', 'Points and badges'], ['/portal/recordings', 'record', 'Recordings']],
-    tutor: [['/staff', 'home', 'Today'], ['/staff/timetable', 'calendar', 'Timetable'], ['/staff/chat', 'chat', 'Chat'], ['/staff/meetings', 'video', 'Meetings'], ['/staff/tasks', 'check', 'Tasks'], ['/staff/plans', 'edit', 'Lesson plans'], ['/staff/marking', 'pen', 'Marking'], ['/staff/library', 'layers', 'Quizzes and decks'], ['/staff/me', 'clock', 'My hours and leave'], ['/staff/concern', 'shield', 'Log a concern']],
-    manager: [['/staff', 'home', 'Today'], ['/staff/timetable', 'calendar', 'Timetable'], ['/staff/chat', 'chat', 'Chat'], ['/staff/meetings', 'video', 'Meetings'], ['/staff/tasks', 'check', 'Tasks'], ['/staff/plans', 'edit', 'Lesson plans'], ['/staff/marking', 'pen', 'Marking'], ['/staff/library', 'layers', 'Quizzes and decks'], ['/staff/me', 'clock', 'My hours and leave'], ['/staff/rota', 'grid', 'Rota'], ['/staff/timesheets', 'list', 'Timesheets'], ['/staff/leave', 'sun', 'Leave and sickness'], ['/staff/people', 'briefcase', 'Staff files and DBS'], ['/staff/concern', 'shield', 'Safeguarding']],
-    admin: [['/admin', 'chart', 'Overview'], ['/admin/enquiries', 'mail', 'Enquiries'], ['/admin/chat', 'chat', 'Live chat'], ['/admin/inbox', 'chat', 'Unified inbox'], ['/admin/social', 'instagram', 'Social media'], ['/admin/reviews', 'star', 'Reviews'], ['/admin/families', 'users', 'Families and students'], ['/admin/classes', 'school', 'Classes and timetable'], ['/admin/billing', 'pound', 'Billing'], ['/admin/shop', 'bag', 'Shop and vouchers'], ['/admin/reports', 'file', 'Lesson reports'], ['/admin/reminders', 'bell', 'Reminders'], ['/admin/safeguarding', 'shield', 'Safeguarding'], ['/admin/gdpr', 'lock', 'GDPR and consents'], ['/admin/content', 'edit', 'Website content'], ['/admin/settings', 'settings', 'Settings and keys']],
+    tutor: [...STAFF_BASE, ['/staff/concern', 'shield', 'Log a concern']],
+    manager: [...STAFF_BASE, ...STAFF_MGR, ['/staff/concern', 'shield', 'Safeguarding']],
+    admin: [['/admin', 'chart', 'Overview'], ['/admin/forms', 'mail', 'Forms inbox', 'forms'], ['/admin/chat', 'chat', 'Live chat', 'forms'], ['/admin/inbox', 'chat', 'Messages inbox', 'enquiries'], ['/admin/social', 'instagram', 'Social media', 'social'], ['/admin/reviews', 'star', 'Reviews', 'reviews'], ['/admin/families', 'users', 'Families and students', 'families'], ['/admin/classes', 'school', 'Classes and timetable', 'classes'], ['/admin/billing', 'pound', 'Billing', 'billing'], ['/admin/orders', 'bag', 'Orders', 'shop'], ['/admin/bookings', 'calendar', 'Bookings', 'bookings'], ['/admin/products', 'layers', 'Products and services', 'shop'], ['/admin/shop', 'gift', 'Vouchers', 'shop'], ['/admin/reports', 'file', 'Lesson reports', 'reports'], ['/admin/reminders', 'bell', 'Reminders', 'reports'], ['/admin/safeguarding', 'shield', 'Safeguarding', 'safeguarding'], ['/admin/gdpr', 'lock', 'GDPR and consents', 'gdpr'], ['/admin/content', 'edit', 'Website content', 'content'], ['/admin/staff', 'key', 'Staff and permissions', 'staff'], ['/admin/settings', 'settings', 'Settings and keys', 'settings']],
   };
   const TABS = {
     parent: ['/portal', '/portal/lessons', '/portal/progress', '/portal/messages', '/portal/billing'],
     student: ['/portal', '/portal/lessons', '/portal/homework', '/portal/revise', '/portal/progress'],
     tutor: ['/staff', '/staff/timetable', '/staff/chat', '/staff/tasks', '/staff/me'],
     manager: ['/staff', '/staff/timetable', '/staff/chat', '/staff/rota', '/staff/me'],
-    admin: ['/admin', '/admin/enquiries', '/admin/inbox', '/admin/social', '/admin/families'],
+    admin: ['/admin', '/admin/forms', '/admin/inbox', '/admin/orders', '/admin/families', '/admin/bookings', '/admin/social'],
   };
-  const ROLE_LABEL = { parent: 'Parent', student: 'Student', tutor: 'Tutor', manager: 'Manager', owner: 'Owner', admin: 'Admin' };
-  const isStaff = (u) => u && ['tutor', 'manager', 'owner', 'admin'].includes(u.role);
-  const isManager = (u) => u && ['manager', 'owner', 'admin'].includes(u.role);
-  const navKey = (u, area) => area === 'admin' ? 'admin' : area === 'staff' ? (isManager(u) ? 'manager' : 'tutor') : u.role === 'student' ? 'student' : 'parent';
+  /* Which privilege a route needs. Other modules can add theirs with App.routePerm(path, perm). Admin routes not listed
+     here need at least one admin privilege. */
+  const ROUTE_PERM = { '/admin/chat': 'forms', '/admin/forms': 'forms', '/admin/enquiries': 'forms', '/admin/inbox': 'enquiries', '/admin/social': 'social', '/admin/reviews': 'reviews', '/admin/families': 'families', '/admin/classes': 'classes', '/admin/billing': 'billing', '/admin/orders': 'shop', '/admin/bookings': 'bookings', '/admin/products': 'shop', '/admin/shop': 'shop', '/admin/reports': 'reports', '/admin/reminders': 'reports', '/admin/safeguarding': 'safeguarding', '/admin/gdpr': 'gdpr', '/admin/content': 'content', '/admin/settings': 'settings', '/admin/staff': 'staff', '/staff/rota': 'staff', '/staff/timesheets': 'staff', '/staff/leave': 'staff', '/staff/people': 'staff' };
+  const routePerm = (path, perm) => { ROUTE_PERM[path] = perm; };
+  const ROLE_LABEL = { parent: 'Parent', student: 'Student', tutor: 'Tutor', office: 'Office assistant', manager: 'Manager', owner: 'Owner', admin: 'Admin' };
+  const isStaff = (u) => TBPerms.isStaff(u);
+  const isManager = (u) => !!u && ['manager', 'owner', 'admin'].includes(u.role);
+  const can = (u, p) => TBPerms.has(u, p);
+  const canAdmin = (u) => isStaff(u) && TBPerms.any(u);
+  const canPath = (u, path) => { const p = ROUTE_PERM[path]; if (p) return can(u, p); if (path.startsWith('/admin')) return canAdmin(u); return true; };
+  const navKey = (u, area) => area === 'admin' ? 'admin' : area === 'staff' ? (can(u, 'staff') ? 'manager' : 'tutor') : u.role === 'student' ? 'student' : 'parent';
+  const navFor = (u, key) => NAVS[key].filter((n) => !n[3] || can(u, n[3]));
+  const tabsFor = (u, key, nav) => { const ok = TABS[key].filter((h) => nav.some((n) => n[0] === h)); nav.forEach((n) => { if (ok.length < 5 && !ok.includes(n[0])) ok.push(n[0]); }); return ok.slice(0, 5); };
+  /* Unread forms for this person: enquiries of every kind plus tutor applications, not opened by them and not archived. */
+  const formsUnread = (u) => !can(u, 'forms') ? 0 : DB.all('enquiries').concat(DB.all('applications')).filter((r) => r.status !== 'archived' && !(r.readBy || {})[u.id]).length;
+  const curPath = () => location.hash.slice(1).split('?')[0].split('~')[0] || '/';
 
   /* Guard + layout. area: 'portal' | 'staff' | 'admin'. Returns a DOM node. */
   function page(area, { title, actions = '' }, build) {
     const u = DB.me();
-    const allowed = !u ? false : area === 'portal' ? ['parent', 'student'].includes(u.role) : area === 'staff' ? isStaff(u) : isManager(u);
-    if (!allowed) { setTimeout(() => go('/login?next=' + encodeURIComponent(location.hash.slice(1)) + (u ? '&denied=1' : ''), { replace: true })); return document.createElement('div'); }
+    const path = curPath();
+    const inArea = !u ? false : area === 'portal' ? ['parent', 'student'].includes(u.role) : isStaff(u);
+    if (!inArea) { setTimeout(() => go('/login?next=' + encodeURIComponent(location.hash.slice(1)) + (u ? '&denied=1' : ''), { replace: true })); return document.createElement('div'); }
+    let denied = area !== 'portal' && !canPath(u, path);
+    if (area === 'admin' && !canAdmin(u)) { area = 'staff'; denied = true; }
     const key = navKey(u, area);
-    const path = TB.current ? TB.current.path : location.hash.slice(1).split('?')[0];
-    const cur = (p) => (location.hash.slice(1).split('?')[0].split('~')[0] === p ? 'aria-current="page"' : '');
+    const nav = navFor(u, key);
+    const cur = (p) => (curPath() === p ? 'aria-current="page"' : '');
     const nots = DB.where('notifications', (n) => n.userId === u.id && !n.read).length;
     const staff = u.staffId && DB.get('staff', u.staffId);
     const el = document.createElement('div');
     el.className = 'app';
     const switchers = [];
-    if (isStaff(u)) { switchers.push(['/staff', 'school', 'Staff app']); if (isManager(u)) switchers.push(['/admin', 'chart', 'Admin']); }
+    if (isStaff(u)) { switchers.push(['/staff', 'school', 'Staff app']); if (canAdmin(u)) switchers.push(['/admin', 'chart', 'Admin']); }
+    const badge = (h) => (h.endsWith('/messages') || h.endsWith('/chat') ? unreadCount(u) : '') + (h === '/admin/forms' ? countBadge(formsUnread(u)) : '') + (h === '/admin/inbox' ? countBadge(DB.where('inbox', (m) => m.status === 'open').length) : '') + (h === '/admin/orders' ? countBadge(DB.where('orders', (o) => o.payStatus === 'paid' && (o.lines || []).some((l) => l.queue && !['auto', 'bookings'].includes(l.queue) && !['done', 'cancelled'].includes(l.status))).length) : '');
     el.innerHTML = `<aside class="side" id="side" aria-label="Portal menu">
         <a class="brand" href="#/" aria-label="TutorBook website">${TBLogo.inline({ fg: '#fff' })}</a>
         <div class="side-who">${avatar(u.name)}<div><b>${esc(u.name)}</b><span>${ROLE_LABEL[u.role] || u.role}${staff && staff.sample ? ' · sample' : ''}</span></div></div>
         ${switchers.length > 1 ? `<div class="seg" style="background:rgba(255,255,255,.08);margin:0 4px 6px">${switchers.map(([h, , l]) => `<button aria-pressed="${location.hash.startsWith('#' + h)}" data-go="${h}" class="side-sw">${l}</button>`).join('')}</div>` : ''}
-        ${NAVS[key].map(([h, ic, l]) => `<a class="nv" href="#${h}" ${cur(h)}>${icon(ic)}<span>${l}</span>${h.endsWith('/messages') || h.endsWith('/chat') ? unreadCount(u) : ''}${h === '/admin/enquiries' ? countBadge(DB.where('enquiries', (e) => e.status === 'new').length) : ''}${h === '/admin/inbox' ? countBadge(DB.where('inbox', (m) => m.status === 'open').length) : ''}</a>`).join('')}
-        <div class="side-foot"><a class="nv" href="#/" >${icon('globe')}<span>Website</span></a><a class="nv" href="#/logout">${icon('logout')}<span>Log out</span></a></div>
+        ${nav.map(([h, ic, l]) => `<a class="nv" href="#${h}" ${cur(h)}>${icon(ic)}<span>${l}</span>${badge(h)}</a>`).join('')}
+        <div class="side-foot">${isStaff(u) ? `<a class="nv" href="#/staff/install">${icon('download')}<span>Install the app</span></a>` : ''}<a class="nv" href="#/" >${icon('globe')}<span>Website</span></a><a class="nv" href="#/logout">${icon('logout')}<span>Log out</span></a></div>
       </aside><div class="side-scrim" data-close-side></div>
-      <div class="main"><header class="topbar"><button class="icon-btn menu-btn" data-open-side aria-label="Open menu">${icon('menu')}</button><h1>${esc(title)}</h1>${actions}<button class="icon-btn bell" data-notes aria-label="Notifications">${icon('bell')}${nots ? '<span class="dot"></span>' : ''}</button></header>
-        <div class="content">${DB.mode === 'demo' ? `<div class="demo-bar no-print">${icon('sparkle')}<span><b>Demo mode.</b> Sample data saved in this browser only. Names marked sample are not real.</span><button class="btn btn-xs btn-ghost" data-switch>Switch demo user</button></div>` : ''}<div class="body"></div></div></div>
-      <nav class="tabbar" aria-label="Quick links">${TABS[key].map((h) => { const n = NAVS[key].find((x) => x[0] === h); return n ? `<a href="#${h}" ${cur(h)}>${icon(n[1])}<span>${n[2].split(' ')[0]}</span></a>` : ''; }).join('')}</nav>`;
+      <div class="main"><header class="topbar"><button class="icon-btn menu-btn" data-open-side aria-label="Open menu">${icon('menu')}</button><h1>${esc(denied ? 'Ask the owner for access' : title)}</h1>${denied ? '' : actions}<button class="icon-btn bell" data-notes aria-label="Notifications${nots ? ', ' + nots + ' unread' : ''}">${icon('bell')}${nots ? `<span class="dot n">${nots > 99 ? '99+' : nots}</span>` : ''}</button></header>
+        <div class="content"><div class="body"></div></div></div>
+      <nav class="tabbar" aria-label="Quick links">${tabsFor(u, key, nav).map((h) => { const n = nav.find((x) => x[0] === h); return n ? `<a href="#${h}" ${cur(h)}>${icon(n[1])}<span>${n[2].split(' ')[0]}</span>${h === '/admin/forms' && formsUnread(u) ? '<i class="tab-dot" aria-hidden="true"></i>' : ''}</a>` : ''; }).join('')}</nav>`;
     const body = $('.body', el);
     body.style.display = 'contents';
-    Promise.resolve(build(body, u)).catch((e) => { console.error(e); body.innerHTML = `<div class="panel">${esc(e.message)}</div>`; });
+    if (denied) body.innerHTML = deniedPanel(u, path);
+    else Promise.resolve(build(body, u)).catch((e) => { console.error(e); body.innerHTML = `<div class="panel">${esc(e.message)}</div>`; });
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-open-side]')) $('#side', el).classList.add('open');
       if (e.target.closest('[data-close-side]') || e.target.closest('.side a')) $('#side', el).classList.remove('open');
@@ -59,6 +79,17 @@
     });
     return el;
   }
+  function deniedPanel(u, path) {
+    const need = ROUTE_PERM[path]; const k = need && TBPerms.KEYS.find((x) => x[0] === need);
+    const owner = DB.all('users').find((x) => x.role === 'owner');
+    return `<div class="panel denied" style="text-align:center;padding:40px 20px"><span class="badge-ic" style="width:72px;height:72px;margin:0 auto">${icon('lock')}</span><h2 style="margin-top:14px">You do not have access to this yet</h2><p class="muted" style="max-width:34em;margin:0 auto 18px">${k ? `This screen needs the <b>${esc(k[1])}</b> privilege.` : 'This part of the admin needs at least one admin privilege.'} ${owner ? esc(owner.name.replace(' (sample)', '')) + ', the owner,' : 'The owner'} can switch it on in Admin, Staff and permissions.</p><div class="row c">${owner && owner.id !== u.id ? `<button class="btn" data-ask-access="${esc(k ? k[1] : 'Admin')}">${icon('send')}Ask the owner for access</button>` : ''}<a class="btn btn-ghost" href="#${homeFor(u)}">${icon('home')}Back to my home</a></div></div>`;
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ask-access]'); if (!b) return;
+    const u = DB.me(); const owner = DB.all('users').find((x) => x.role === 'owner'); if (!u || !owner) return;
+    await notifyUser(owner.id, `${u.name} asked for access to ${b.dataset.askAccess}`, '#/admin/staff?u=' + u.id);
+    b.disabled = true; b.innerHTML = icon('check') + 'Request sent'; toast('The owner has been asked.');
+  });
   const countBadge = (n) => (n ? `<span class="count">${n}</span>` : '');
   function unreadCount(u) {
     const mine = DB.where('threads', (t) => (t.members || []).includes(u.staffId) || (t.members || []).includes(u.id));
@@ -79,14 +110,14 @@
   function demoSwitcher() {
     const users = DB.all('users');
     const pick = (role) => users.filter((u) => u.role === role);
-    const groups = [['Owner and managers', [...pick('owner'), ...pick('manager')]], ['Tutors', pick('tutor')], ['Parents', pick('parent').slice(0, 4)], ['Students', pick('student')]];
-    const m = modal({ title: 'Switch demo user', body: `<p class="muted">Every demo account uses the password <b>tutorbook</b>. Staff PINs are 1111, 2222 and so on.</p>${groups.map(([h, us]) => `<h4 style="margin:14px 0 4px">${h}</h4><div class="list">${us.map((u) => `<button class="li" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit" data-u="${u.id}">${avatar(u.name, 'sm')}<span class="grow"><span class="t">${esc(u.name)}</span><span class="s">${esc(u.email)}</span></span>${icon('arrow')}</button>`).join('')}</div>`).join('')}<div class="row" style="margin-top:16px"><button class="btn btn-sm btn-ghost" data-reset>${icon('refresh')}Reset demo data</button></div>` });
+    const groups = [['Owner and managers', [...pick('owner'), ...pick('manager')]], ['Office', pick('office')], ['Tutors', pick('tutor')], ['Parents', pick('parent').slice(0, 4)], ['Students', pick('student')]];
+    const m = modal({ title: 'Switch demo user', body: `<p class="muted">Every demo account uses the password <b>tutorbook</b>. Staff PINs: owner 1111, manager 2222, tutors 3333 to 6666, office 7777.</p>${groups.map(([h, us]) => `<h4 style="margin:14px 0 4px">${h}</h4><div class="list">${us.map((u) => `<button class="li" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit" data-u="${u.id}">${avatar(u.name, 'sm')}<span class="grow"><span class="t">${esc(u.name)}</span><span class="s">${esc(u.email)}</span></span>${icon('arrow')}</button>`).join('')}</div>`).join('')}<div class="row" style="margin-top:16px"><button class="btn btn-sm btn-ghost" data-reset>${icon('refresh')}Reset demo data</button></div>` });
     m.el.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-u]'); if (b) { DB.demoLogin(b.dataset.u); m.close(); go(homeFor(DB.me())); }
       if (e.target.closest('[data-reset]')) { if (await TB.confirmBox('Reset all demo data in this browser?')) { DB.reset(); toast('Demo data reset'); TB.render(); } }
     });
   }
-  const homeFor = (u) => (!u ? '/login' : u.role === 'parent' || u.role === 'student' ? '/portal' : u.role === 'tutor' ? '/staff' : '/admin');
+  const homeFor = (u) => (!u ? '/login' : u.role === 'parent' || u.role === 'student' ? '/portal' : u.role === 'tutor' || !canAdmin(u) ? '/staff' : u.role === 'office' ? '/admin/forms' : '/admin');
 
   /* ---------------- Login ---------------- */
   route('/login', ({ query }) => {
@@ -99,7 +130,7 @@
           <h1 style="font-size:36px;margin-bottom:6px">Log in</h1><p class="muted" style="margin-top:0">${query.denied ? 'That page needs a different account. ' : ''}Choose who you are.</p>
           <div class="who-pick" role="group" aria-label="Account type">${[['family', 'users', 'Parent or student'], ['staff', 'school', 'Staff']].map(([k, ic, l]) => `<button type="button" aria-pressed="${who === k}" data-who="${k}">${icon(ic)}${l}</button>`).join('')}</div>
           <div id="lgBody"></div>
-          ${DB.mode === 'demo' ? `<div class="panel" style="margin-top:22px;background:var(--sun-2);border:0"><b>Try the demo</b><p class="small" style="margin:4px 0 10px">Open any portal with sample data. Nothing is sent anywhere.</p><div class="row">${[['parent', 'Parent'], ['student', 'Student'], ['tutor', 'Tutor'], ['owner', 'Owner and admin']].map(([r, l]) => `<button class="btn btn-xs" data-demo="${r}">${l}</button>`).join('')}</div></div>` : ''}
+          ${DB.mode === 'demo' ? `<div class="panel" style="margin-top:22px;background:var(--sun-2);border:0"><b>Try the demo</b><p class="small" style="margin:4px 0 10px">Open any portal with sample data. Nothing is sent anywhere.</p><div class="row">${[['parent', 'Parent'], ['student', 'Student'], ['tutor', 'Tutor'], ['office', 'Office'], ['owner', 'Owner and admin']].map(([r, l]) => `<button class="btn btn-xs" data-demo="${r}">${l}</button>`).join('')}</div></div>` : ''}
         </div></div></div>`;
       const g = $('.globe-bg', el); TBLogo.spinGlobe(g, { fast: false });
       body();
@@ -181,5 +212,23 @@
   }
   const stars = (n) => `<span class="stars-sm" aria-label="${n} stars">${icon('star').repeat(n)}</span>`;
 
-  window.App = { shell() {}, page, isStaff, isManager, homeFor, lessonRow, dateChip, chat, weekStart, monthCal, icsFile, stars, countBadge, markSeen, NAVS };
+  /* Keep the unread badges and the bell count up to date without redrawing the page. */
+  function refreshBadges() {
+    const u = DB.me(); if (!u || !document.querySelector('.app')) return;
+    const set = (a, n) => { if (!a) return; let c = a.querySelector('.count'); if (!n) { if (c) c.remove(); return; } if (!c) { c = document.createElement('span'); c.className = 'count'; a.appendChild(c); } c.textContent = n > 99 ? '99+' : n; };
+    const fu = formsUnread(u);
+    document.querySelectorAll('.side a.nv[href="#/admin/forms"]').forEach((a) => set(a, fu));
+    document.querySelectorAll('.tabbar a[href="#/admin/forms"]').forEach((a) => { const d = a.querySelector('.tab-dot'); if (fu && !d) a.insertAdjacentHTML('beforeend', '<i class="tab-dot" aria-hidden="true"></i>'); if (!fu && d) d.remove(); });
+    const n = DB.where('notifications', (x) => x.userId === u.id && !x.read).length;
+    document.querySelectorAll('.topbar .bell').forEach((b) => { let d = b.querySelector('.dot'); b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' unread' : '')); if (!n) { if (d) d.remove(); return; } if (!d) { d = document.createElement('span'); d.className = 'dot n'; b.appendChild(d); } d.textContent = n > 99 ? '99+' : n; });
+  }
+  DB.on(() => setTimeout(refreshBadges, 0));
+
+  /* Install prompt for Chrome, Edge and Android. iPhone uses Share, Add to Home Screen (explained on #/staff/install). */
+  let installEvt = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; document.dispatchEvent(new CustomEvent('tb:install')); });
+  addEventListener('appinstalled', () => { installEvt = null; });
+  window.TBInstall = { ready: () => !!installEvt, async prompt() { if (!installEvt) return false; installEvt.prompt(); const r = await installEvt.userChoice.catch(() => ({ outcome: 'dismissed' })); installEvt = null; return r.outcome === 'accepted'; } };
+
+  window.App = { shell() {}, page, isStaff, isManager, can, canAdmin, canPath, routePerm, formsUnread, refreshBadges, homeFor, ROLE_LABEL, lessonRow, dateChip, chat, weekStart, monthCal, icsFile, stars, countBadge, markSeen, NAVS };
 })();

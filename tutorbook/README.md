@@ -7,7 +7,8 @@ A remake of tutorbooklearning.com: the public website, the parent and student po
 Open `index.html` through any web server (for example `python3 -m http.server`). With no PHP server behind it, the site runs in **demo mode**:
 
 - Sample data is kept in your browser only. Names marked "sample" are not real people.
-- Sign in from the Log in page with the demo buttons, or with `parent@tutorbook.example` / `student@tutorbook.example` and the password `tutorbook`. Staff PINs are 1111 (owner), 2222 (manager), 3333 to 6666 (tutors).
+- Sign in from the Log in page with the demo buttons, or with `parent@tutorbook.example` / `student@tutorbook.example` and the password `tutorbook`. Staff PINs are 1111 (owner), 2222 (manager), 3333 to 6666 (tutors) and 7777 (office assistant).
+- Every form on the site and in the portal saves into **Admin > Forms inbox**, including tutor applications with a CV. Unread forms show as badges in the menu, on the Overview and on the bell.
 - To test a lesson with two people, open the same lesson in two tabs: one signed in as a tutor and one as a student. Each tab keeps its own sign-in.
 
 ## Go live
@@ -28,7 +29,22 @@ Hosting needs PHP 8.1 or newer with `pdo_sqlite`, `curl`, `fileinfo` and `mbstri
    - **Meta** (Instagram and Facebook inbox) and **WhatsApp Cloud API**: tokens, plus a webhook to `https://yoursite/api/meta-webhook.php` with the verify token from `config.php`.
    - **Google Business Profile** and **Trustpilot** (reviews), and **SMTP** (email).
    Keys are stored in the private database and are never sent to the browser.
-4. Add an hourly scheduled task: `php /path/to/api/cron.php` (or call `https://yoursite/api/cron.php?key=YOUR_CRON_KEY`). It posts scheduled social posts, sends reminders, marks overdue invoices, brings in new reviews and clears old enquiries.
+4. Add an hourly scheduled task: `php /path/to/api/cron.php` (or call `https://yoursite/api/cron.php?key=YOUR_CRON_KEY`). It posts scheduled social posts, sends reminders, marks overdue invoices, brings in new reviews, clears old enquiries and deletes tutor applications (and their CVs) after 12 months. CVs are kept in the private folder, never under the web root.
+
+## Staff privileges
+
+Each staff member has a role that sets their starting privileges. The owner can switch any privilege on or off per person in **Admin > Staff and permissions**. The menu only shows what a person may use, other screens show "Ask the owner for access", and the PHP API checks the same rules (`has_perm` in `api/bootstrap.php`).
+
+| Role | Starts with |
+| --- | --- |
+| Tutor | Staff app only: timetable, chat, tasks, marking, hours and leave |
+| Office assistant | Forms inbox, messages inbox, families, bookings, shop |
+| Manager | Everything except settings and keys |
+| Owner | Everything, always |
+
+Privilege keys: `forms`, `enquiries`, `families`, `classes`, `billing`, `shop`, `bookings`, `social`, `reviews`, `reports`, `safeguarding`, `gdpr`, `content`, `settings`, `staff`.
+
+Staff can install the app on a phone or laptop from **Staff app > Install the app**.
 
 ## What to confirm before launch
 
@@ -47,7 +63,7 @@ Earlier notes:
 
 These are placeholders, marked in `brand.js` or labelled in the app:
 
-- Centre address, opening hours and WhatsApp number.
+- Centre address, opening hours and phone number.
 - Prices (all marked as example prices) and the sibling discount.
 - Exam boards, exam dates and holiday course dates.
 - The impact figures, copied from the current website.

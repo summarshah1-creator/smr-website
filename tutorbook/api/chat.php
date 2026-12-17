@@ -264,7 +264,8 @@ try {
     if ($a === 'copy') { $c = chat_mine(); if (!$c) fail('No chat.', 404); rate_limit('chatcopy', 4, 3600); json_out(['ok' => chat_mail_copy($c, "Here's a copy of your chat with us.")]); }
 
     /* ----- staff ----- */
-    $u = need('manager');
+    // staff need the 'forms' privilege for chats ('settings' for the AI setup); older installs without privileges fall back to managers
+    $u = function_exists('need_perm') ? need_perm(in_array($a, ['cfgGet', 'cfgSave'], true) ? 'settings' : 'forms') : need('manager');
     $staffName = fn() => explode(' ', (string)($u['name'] ?? 'TutorBook'))[0];
     if ($a === 'list') {
         $out = [];

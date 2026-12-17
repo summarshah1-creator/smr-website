@@ -121,14 +121,33 @@ function csrf_check(): void {
 }
 function me(): ?array { $id = $_SESSION['userId'] ?? null; return $id ? get('users', $id) : null; }
 function session_info(): ?array { $u = me(); return $u ? ['userId' => $u['id'], 'role' => $u['role'], 'at' => time() * 1000] : null; }
-function is_staff(?array $u): bool { return $u && in_array($u['role'], ['tutor', 'manager', 'owner', 'admin'], true); }
+function is_staff(?array $u): bool { return $u && in_array($u['role'], ['tutor', 'office', 'manager', 'owner', 'admin'], true); }
 function is_manager(?array $u): bool { return $u && in_array($u['role'], ['manager', 'owner', 'admin'], true); }
+function is_owner(?array $u): bool { return $u && in_array($u['role'], ['owner', 'admin'], true); }
 function need(string $what): array {
     $u = me(); if (!$u) fail('Please sign in.', 401);
     if ($what === 'staff' && !is_staff($u)) fail('Staff only.', 403);
     if ($what === 'manager' && !is_manager($u)) fail('Managers only.', 403);
+    if ($what === 'owner' && !is_owner($u)) fail('Only the owner can do that.', 403);
     return $u;
 }
+
+/* ---------- staff privileges (mirrors TBPerms in assets/js/store.js) ----------
+   users[].perms is a list of privilege keys. With no list the role preset applies. The owner always has everything. */
+const PERM_KEYS = ['forms', 'enquiries', 'families', 'classes', 'billing', 'shop', 'bookings', 'social', 'reviews', 'reports', 'safeguarding', 'gdpr', 'content', 'settings', 'staff'];
+function perm_presets(): array {
+    return ['owner' => PERM_KEYS, 'admin' => PERM_KEYS, 'manager' => array_values(array_diff(PERM_KEYS, ['settings'])), 'office' => ['forms', 'enquiries', 'families', 'bookings', 'shop'], 'tutor' => []];
+}
+function user_perms(?array $u): array {
+    if (!is_staff($u)) return [];
+    if (is_owner($u)) return PERM_KEYS;
+    if (isset($u['perms']) && is_array($u['perms'])) return array_values(array_intersect($u['perms'], PERM_KEYS));
+    return perm_presets()[$u['role']] ?? [];
+}
+function has_perm(?array $u, string $p): bool { return is_owner($u) || in_array($p, user_perms($u), true); }
+function has_any_perm(?array $u): bool { return count(user_perms($u)) > 0; }
+function need_perm(string $p): array { $u = need('staff'); if (!has_perm($u, $p)) fail('Ask the owner for access to this.', 403); return $u; }
+function notify_perm(string $p, string $text, string $link = ''): void { foreach (where('users', fn($u) => has_perm($u, $p)) as $u) notify_user($u['id'], $text, $link); }
 
 /* ---------- rate limits ---------- */
 function client_ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'; }

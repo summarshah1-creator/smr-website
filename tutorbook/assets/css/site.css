@@ -700,3 +700,36 @@ body[data-area=app] .fab-wrap { bottom: calc(84px + env(safe-area-inset-bottom, 
 #tl > .card { flex: 0 1 calc((100% - 2 * clamp(16px, 2vw, 24px)) / 3); }
 @media (max-width: 980px) { #tl > .card { flex-basis: calc((100% - clamp(16px, 2vw, 24px)) / 2); } }
 @media (max-width: 620px) { #tl > .card { flex-basis: 100%; } }
+
+/* ---------- Phone menu (shop thread, 17 Dec): logo stays put and turns white, headings expand ---------- */
+.drawer { background: var(--purple); padding-top: 0; }
+.drawer-space { height: 76px; }
+.hdr { transition: background-color .45s var(--e-out), box-shadow .45s, border-color .45s; }
+.hdr .brand { transition: color .45s var(--e-out); }
+body.menu-open .hdr { z-index: 210; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-color: transparent; }
+body.menu-open .hdr .brand { color: #fff; }
+body.menu-open .hdr .hdr-cta > :not(.burger) { opacity: 0; pointer-events: none; }
+.hdr .hdr-cta > * { transition: opacity .3s var(--e-out); }
+body.menu-open .hdr .burger { color: #fff; }
+body.menu-open .hdr .burger:hover { background: rgba(255, 255, 255, .12); }
+.burger .ic { transition: transform .45s var(--e-back); }
+body.menu-open .burger .ic { animation: pop .4s var(--e-back) both; }
+body.menu-open .prog { opacity: 0; }
+.drawer-tiles a:first-child { background: var(--sun); color: var(--plum); }
+.drawer-sec { padding: 0; text-align: center; }
+.drawer-sec .ds-h { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 8px; background: none; border: 0; color: #fff; font: 700 22px/1.2 var(--f-d); letter-spacing: -.02em; text-decoration: none; cursor: pointer; }
+.drawer-sec .ds-h .ic { width: 20px; height: 20px; opacity: .75; transition: transform .45s var(--e-back); }
+.drawer-sec.on .ds-h .ic { transform: rotate(180deg); }
+.drawer-sec.ds-link .ds-h .ic { width: 18px; height: 18px; }
+.drawer-sec .ds-h:focus-visible { outline: 2px solid var(--sun); outline-offset: -4px; border-radius: 12px; }
+.ds-b { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--e-out); }
+.drawer-sec.on .ds-b { grid-template-rows: 1fr; }
+.ds-in { overflow: hidden; display: grid; gap: 4px; }
+.drawer-sec.on .ds-in { padding-bottom: 14px; }
+.drawer-sec .ds-in a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 12px; border-radius: 14px; font: 600 17px/1.2 var(--f-b); letter-spacing: 0; color: rgba(255, 255, 255, .92); text-decoration: none; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .35s var(--e-out), background-color .2s; }
+.drawer-sec .ds-in a .ic { width: 18px; height: 18px; opacity: .7; }
+.drawer-sec.on .ds-in a { opacity: 1; transform: none; transition-delay: calc(.08s + var(--j, 0) * 40ms); }
+.drawer-sec .ds-in a:hover, .drawer-sec .ds-in a:focus-visible { background: rgba(255, 255, 255, .12); }
+@media (prefers-reduced-motion: reduce) { .ds-b, .drawer-sec .ds-in a, .hdr .brand, .burger .ic { transition: none !important; } }
+/* Hero: purple fade at the foot instead of pink */
+.hero-video::after { background: linear-gradient(0deg, #4A0380 0%, rgba(74, 3, 128, .9) 14%, rgba(106, 3, 180, .7) 38%, rgba(74, 3, 128, .5) 62%, rgba(31, 10, 54, .42) 100%); }

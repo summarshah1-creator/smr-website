@@ -1,6 +1,8 @@
 <?php
-/* Stripe webhook: marks invoices, shop orders and gift vouchers as paid. Add this URL in Stripe > Developers > Webhooks
-   for the event checkout.session.completed, then paste the signing secret into Admin > Settings > Card payments. */
+/* Stripe webhook: marks invoices, shop orders, bookings and gift vouchers as paid. Add this URL in Stripe > Developers > Webhooks
+   for the events checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.async_payment_failed,
+   then paste the signing secret into Admin > Settings > Card payments. Bacs Direct Debit and some other methods clear later:
+   the order shows "Payment processing" until the async event arrives. */
 declare(strict_types=1);
 define('TB_API', true);
 require __DIR__ . '/bootstrap.php';
@@ -14,10 +16,14 @@ $t = (int)($parts['t'][0] ?? 0);
 $ok = $secret && $t && abs(time() - $t) < 300 && in_array(hash_hmac('sha256', $t . '.' . $payload, $secret), $parts['v1'] ?? [], true);
 if (!$ok) { http_response_code(400); exit('bad signature'); }
 $ev = json_decode($payload, true);
-if (($ev['type'] ?? '') === 'checkout.session.completed') {
-    $m = $ev['data']['object']['metadata'] ?? []; $id = (string)($m['id'] ?? '');
+$type = (string)($ev['type'] ?? '');
+$obj = $ev['data']['object'] ?? [];
+$m = $obj['metadata'] ?? []; $id = (string)($m['id'] ?? '');
+if (($m['kind'] ?? '') === 'order' && in_array($type, ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed'], true)) {
+    try { shop_apply_session($obj, $type); } catch (Throwable $e) { error_log('Stripe webhook order ' . $id . ': ' . $e->getMessage()); http_response_code(500); exit('retry'); }
+}
+if ($type === 'checkout.session.completed') {
     if (($m['kind'] ?? '') === 'invoice' && ($i = get('invoices', $id))) { $i['status'] = 'paid'; $i['paidAt'] = iso(); $i['method'] = 'card'; put('invoices', $i); notify_role('admin', 'Invoice ' . $i['number'] . ' paid by card', '#/admin/billing'); }
-    if (($m['kind'] ?? '') === 'order' && ($o = get('orders', $id))) { $o['status'] = 'paid'; put('orders', $o); if (!empty($o['voucherId']) && ($v = get('vouchers', $o['voucherId']))) { $v['used'] = true; put('vouchers', $v); } $links = []; foreach ($o['lines'] as $l) { $p = get('products', $l['id']); if (!empty($p['file'])) $links[] = $p['name'] . ': ' . TB_APP_URL . '/' . $p['file']; } send_mail($o['email'], 'Your TutorBook order', "Thank you for your order.\n\n" . implode("\n", $links)); notify_role('admin', 'Shop order paid: ' . money_fmt((int)$o['total']), '#/admin/shop'); }
     if (($m['kind'] ?? '') === 'voucher' && ($v = get('vouchers', $id))) { $v['used'] = false; unset($v['pending']); put('vouchers', $v); if (!empty($v['email'])) send_mail($v['email'], 'Your TutorBook gift voucher', "Here is your gift voucher code: {$v['code']}\nValue: " . money_fmt((int)$v['value']) . "\nUse it when booking or in the shop."); }
 }
 http_response_code(200); echo 'ok';
