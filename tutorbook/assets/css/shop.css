@@ -43,6 +43,9 @@
 .sp-img { aspect-ratio: 1; background: var(--paper); overflow: hidden; }
 .sp-pic { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--e-out), transform .9s var(--e-out); }
 .sp-pic.ok { opacity: 1; }
+/* Never leave a picture hidden: show it after a moment even if the load signal was missed */
+.sp-pic:not(.ok) { animation: spShow .4s 1.5s forwards; }
+@keyframes spShow { to { opacity: 1; } }
 .sp-pic.fit { object-fit: contain; background: #fff; padding: 9%; }
 .sp-pic.broken { background: var(--lilac); }
 .sp-card:hover .sp-img .sp-pic { transform: scale(1.04); }

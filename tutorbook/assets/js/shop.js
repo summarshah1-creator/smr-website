@@ -70,7 +70,8 @@
   function fitImg(img) { if (!img.naturalWidth) return; const r = img.naturalWidth / img.naturalHeight; img.classList.toggle('fit', r < 0.92 || r > 1.08); img.classList.add('ok'); }
   document.addEventListener('load', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('sp-pic')) fitImg(t); }, true);
   document.addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('sp-pic')) { t.classList.add('ok', 'broken'); t.removeAttribute('src'); } }, true);
-  const fitAll = (root) => $$('img.sp-pic', root).forEach((i) => { if (i.complete) fitImg(i); });
+  // Pictures can finish loading before the page is attached, where the document listener above can't hear them: listen on each one too.
+  const fitAll = (root) => $$('img.sp-pic', root).forEach((i) => { if (i.complete && i.naturalWidth) fitImg(i); else if (!i.dataset.w) { i.dataset.w = 1; i.addEventListener('load', () => fitImg(i), { once: true }); } });
 
   /* ---------------- Basket store ---------------- */
   const KEY = 'tb.basket';

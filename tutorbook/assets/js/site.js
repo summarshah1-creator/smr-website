@@ -21,7 +21,7 @@
   ];
   const LANGS = [['', 'English', 'English', 'gb'], ['ur', 'اردو', 'Urdu', 'pk'], ['bn', 'বাংলা', 'Bengali', 'bd'], ['pa', 'ਪੰਜਾਬੀ', 'Punjabi', 'in'], ['gu', 'ગુજરાતી', 'Gujarati', 'in'], ['hi', 'हिन्दी', 'Hindi', 'in'], ['ar', 'العربية', 'Arabic', 'sa'], ['so', 'Soomaali', 'Somali', 'so'], ['pl', 'Polski', 'Polish', 'pl'], ['ro', 'Română', 'Romanian', 'ro'], ['lt', 'Lietuvių', 'Lithuanian', 'lt'], ['tr', 'Türkçe', 'Turkish', 'tr'], ['fr', 'Français', 'French', 'fr'], ['es', 'Español', 'Spanish', 'es'], ['pt', 'Português', 'Portuguese', 'pt'], ['zh-CN', '中文', 'Chinese', 'cn']];
   const RTL = ['ur', 'ar'];
-  const flag = (f, cls = '') => `<img class="flag ${cls}" src="assets/img/flags/${f}.svg" alt="" width="22" height="16" decoding="async">`;
+  const flag = (f, cls = '') => `<img class="flag notranslate ${cls}" translate="no" src="assets/img/flags/${f}.svg" alt="" width="22" height="16" decoding="async">`;
   const langOf = (l) => LANGS.find((x) => x[0] === l) || LANGS[0];
   const curLang = () => { try { return localStorage.getItem('tb.lang') || ''; } catch (e) { return ''; } };
   function showLang(l) {
@@ -54,7 +54,9 @@
     const was = curLang();
     try { l ? localStorage.setItem('tb.lang', l) : localStorage.removeItem('tb.lang'); } catch (e) {}
     showLang(l);
-    document.documentElement.dir = RTL.includes(l) ? 'rtl' : 'ltr';
+    // Only the page text reads right to left for Urdu and Arabic; the header, menu and footer keep their places so nothing jumps.
+    document.documentElement.dir = 'ltr';
+    const vw = document.getElementById('view'); if (vw) vw.dir = RTL.includes(l) ? 'rtl' : 'ltr';
     document.documentElement.lang = l || 'en-GB';
     if (!l) { gtCookie(''); const r = document.documentElement.classList; if (was && (r.contains('translated-ltr') || r.contains('translated-rtl'))) location.reload(); return; }
     gtCookie(l);
@@ -162,7 +164,7 @@
     <header class="hdr" id="hdr"><div class="wrap hdr-in">
       <a class="brand" href="#/" aria-label="TutorBook home">${TBLogo.inline({ fg: 'currentColor' })}</a>
       <nav class="nav" aria-label="Main">${NAV.map((n, i) => n.href ? `<a href="${n.href}"${n.label === 'Shop' ? ' class="nav-shop"' : ''}>${n.label}</a>` : `<div class="nav-dd" data-i="${i}"><button aria-expanded="false" aria-haspopup="true">${n.label}${icon('down')}</button><div class="dd" role="menu">${n.items.map(([h, ic, t, d], j) => `<a href="${h}" role="menuitem" style="--i:${j}"><span class="dd-ic">${icon(ic)}</span><b>${t}</b><span>${d}</span></a>`).join('')}</div></div>`).join('')}</nav>
-      <div class="hdr-cta"><div class="tr-wrap notranslate"><button class="icon-btn tr-btn" id="trBtn" type="button" aria-label="Translate this site" aria-expanded="false" aria-haspopup="true" aria-controls="trPop">${flag('gb', 'tr-cur')}<span class="tr-code">EN</span></button>
+      <div class="hdr-cta"><div class="tr-wrap notranslate" translate="no"><button class="icon-btn tr-btn" id="trBtn" type="button" aria-label="Translate this site" aria-expanded="false" aria-haspopup="true" aria-controls="trPop">${flag('gb', 'tr-cur')}<span class="tr-code">EN</span></button>
         <div class="tr-pop" id="trPop" role="menu" aria-label="Choose a language"><div class="tr-list">${LANGS.map(([c, n, e, f], i) => `<button type="button" role="menuitemradio" data-lang="${c}" style="--i:${i}">${flag(f)}<b>${n}</b>${n !== e ? `<span>${e}</span>` : ''}</button>`).join('')}</div><small>Translated by Google</small></div></div>
       <a class="btn btn-ghost btn-sm hide-m" href="#/login">${icon('user')}Log in</a>
       <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">${icon('menu')}</button></div>
@@ -188,7 +190,7 @@
       <div class="ftr-cols">${cols.map(([h, ls]) => `<div><h4>${h}</h4>${ls.map(([u, t]) => `<a href="${u}">${t}</a>`).join('')}</div>`).join('')}
         <div><h4>Contact</h4><a href="tel:${B.contact.phoneIntl}">${B.contact.phone}</a><a href="#/contact" data-msg>Send us a message</a><p>${esc(B.contact.address)}</p><a href="#/contact">Opening hours</a></div></div>
       <div class="ftr-tools"><button id="ftrA11y" type="button" class="m-only">${icon('access')}<span>Accessibility</span></button><button id="themeBtn" type="button">${icon('moon')}<span>Dark mode</span></button><button id="listenBtn" type="button">${icon('speaker')}<span>Listen to this page</span></button>
-        <button id="ftrLang" type="button" class="notranslate" aria-label="Change language">${flag('gb', 'tr-cur')}<span class="ftr-lang-name">English</span>${icon('down')}</button></div>
+        <button id="ftrLang" type="button" class="notranslate" translate="no" aria-label="Change language">${flag('gb', 'tr-cur')}<span class="ftr-lang-name">English</span>${icon('down')}</button></div>
       <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${esc(B.name)}. All rights reserved. <a href="#/privacy" style="color:#fff">Privacy</a> · <a href="#/safeguarding" style="color:#fff">Safeguarding</a></span>
         <a class="credit" href="${B.credit.url}" target="_blank" rel="noopener">${icon('sparkle')}${esc(B.credit.label)}</a></div>
     </div></footer>
@@ -238,6 +240,8 @@
     const fl = $('#ftrLang'); if (fl) fl.addEventListener('click', (e) => { e.stopPropagation(); scrollTo({ top: 0, behavior: TB.RM.matches ? 'auto' : 'smooth' }); setTimeout(() => trToggle(true), TB.RM.matches ? 0 : 450); });
     showLang(curLang());
     if (curLang()) setLang(curLang(), true);
+    // Google Translate rewrites the page as it works; put the current flag and code back each time it does.
+    let trT = 0; new MutationObserver(() => { clearTimeout(trT); trT = setTimeout(() => { showLang(curLang()); if (document.documentElement.dir !== 'ltr') document.documentElement.dir = 'ltr'; }, 120); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'dir', 'lang'] });
     // accessibility
     a11yWire();
     // On phones the accessibility options live in the footer and menu, so only the chat button floats.
