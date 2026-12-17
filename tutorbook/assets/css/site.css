@@ -710,14 +710,6 @@ body[data-area=app] .fab-wrap { bottom: calc(84px + env(safe-area-inset-bottom, 
 .drawer-space { height: 76px; }
 .hdr { transition: background-color .45s var(--e-out), box-shadow .45s, border-color .45s; }
 .hdr .brand { transition: color .45s var(--e-out); }
-body.menu-open .hdr { z-index: 210; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-color: transparent; }
-body.menu-open .hdr .brand { color: #fff; }
-body.menu-open .hdr .hdr-cta > :not(.burger) { opacity: 0; pointer-events: none; }
-.hdr .hdr-cta > * { transition: opacity .3s var(--e-out); }
-body.menu-open .hdr .burger { color: #fff; }
-body.menu-open .hdr .burger:hover { background: rgba(255, 255, 255, .12); }
-.burger .ic { transition: transform .45s var(--e-back); }
-body.menu-open .burger .ic { animation: pop .4s var(--e-back) both; }
 body.menu-open .prog { opacity: 0; }
 .drawer-tiles a:first-child { background: var(--sun); color: var(--plum); }
 .drawer-sec { padding: 0; text-align: center; }
@@ -837,3 +829,41 @@ body.menu-open .prog { opacity: 0; }
 /* 17 Dec polish: hero play button only when the video is blocked; keep the footer credit clear of the chat button on phones */
 .hero-vid-btn[hidden] { display: none !important; }
 @media (max-width: 760px) { .ftr { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
+/* ---------- Phone menu v3 (17 Dec, thread "Fix TutorBook phone menu") ----------
+   The purple circle grows out of the menu button. The menu carries its own white logo and yellow X placed exactly over
+   the header's logo and button (JS sets --lx/--ly/--lh and --ox/--oy), so the circle simply wipes them across: nothing in
+   the header moves or fades. Shop shows once, as a tile. Tiles carry a big faded icon running off the corner. */
+.drawer { clip-path: circle(0 at var(--ox, calc(100% - 41px)) var(--oy, 38px)); }
+.drawer.open { clip-path: circle(150% at var(--ox, calc(100% - 41px)) var(--oy, 38px)); }
+.drawer-bar { position: fixed; z-index: 3; top: 0; left: 0; right: 0; height: calc(var(--ly, 19px) * 2 + var(--lh, 38px)); min-height: 64px; background: var(--purple); }
+.drawer-brand { position: absolute; left: var(--lx, 20px); top: var(--ly, 19px); display: block; line-height: 0; color: #fff; }
+.drawer-brand .logo-inline { height: var(--lh, 38px); width: auto; }
+.drawer-x { position: absolute; left: calc(var(--ox, calc(100% - 41px)) - 22px); top: calc(var(--oy, 38px) - 22px); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); cursor: pointer; transition: background .25s, transform .3s var(--e-back); }
+.drawer-x svg { width: 24px; height: 24px; fill: none; stroke: var(--sun); stroke-width: 2.6; stroke-linecap: round; }
+.drawer-x:hover { background: rgba(255, 255, 255, .18); }
+.drawer-x:active { transform: scale(.9); }
+.drawer-x:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+.drawer.open .drawer-x svg { animation: drawerX .55s var(--e-back) .05s both; }
+@keyframes drawerX { from { transform: rotate(-90deg) scale(.5); opacity: 0; } }
+.drawer-space { height: max(76px, calc(var(--ly, 19px) * 2 + var(--lh, 38px))); }
+
+.drawer-tiles { gap: 12px; }
+.drawer-tiles a { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 104px; padding: 14px 16px; border-radius: 20px; background: linear-gradient(150deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05) 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .14); color: #fff; text-align: center; }
+.drawer-tiles a b { position: relative; z-index: 1; font: 700 18px/1.2 var(--f-d); letter-spacing: -.01em; }
+.drawer-tiles .dt-bg { position: absolute; z-index: -1; right: -24px; bottom: -28px; width: 108px; height: 108px; opacity: .22; transform: rotate(-14deg); transition: transform .7s var(--e-back), opacity .4s; }
+.drawer-tiles .dt-bg .ic { width: 100%; height: 100%; stroke-width: 1.5; }
+.drawer-tiles a:first-child { background: linear-gradient(150deg, #F7D27A, var(--sun) 65%); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .5); color: var(--plum); }
+.drawer-tiles a:first-child .dt-bg { opacity: .2; }
+.drawer-tiles a:hover { background: linear-gradient(150deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08) 70%); }
+.drawer-tiles a:first-child:hover { background: linear-gradient(150deg, #F9DA8C, #F4C85E 65%); }
+.drawer-tiles a:hover .dt-bg { transform: rotate(-4deg) scale(1.06); }
+.drawer-tiles a:active { transform: scale(.97); transition-duration: .15s; }
+.drawer .drawer-tiles .dt-bg { transform: translate(18px, 18px) rotate(10deg) scale(.8); opacity: 0; }
+.drawer.open .drawer-tiles .dt-bg { transform: rotate(-14deg); opacity: .22; transition-delay: calc(.3s + var(--i, 0) * 60ms); }
+.drawer.open .drawer-tiles a:first-child .dt-bg { opacity: .2; }
+.drawer.open .drawer-tiles a:hover .dt-bg { transform: rotate(-4deg) scale(1.06); transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .drawer, .drawer-x svg, .drawer-tiles .dt-bg { transition: none !important; animation: none !important; } }
+/* The header sits inside #top, which stopped it sticking. display: contents lets it stick to the page again. */
+#top { display: contents; }
+/* Phone menu open: the page just stops scrolling where it is (no position-fixed lock, so nothing behind the circle jumps). */
+html.menu-lock { overflow: hidden; overscroll-behavior: none; }

@@ -210,7 +210,7 @@
   function lockScroll(on) {
     const h = document.documentElement;
     if (on && !h.classList.contains('locked')) { scrollY0 = window.scrollY; h.classList.add('locked'); document.body.style.top = -scrollY0 + 'px'; }
-    else if (!on && h.classList.contains('locked')) { h.classList.remove('locked'); document.body.style.top = ''; window.scrollTo(0, scrollY0); }
+    else if (!on && h.classList.contains('locked')) { h.classList.remove('locked'); document.body.style.top = ''; window.scrollTo({ top: scrollY0, left: 0, behavior: 'instant' }); }
   }
 
   /* ---------- Forms ---------- */

@@ -170,9 +170,10 @@
       <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">${icon('menu')}</button></div>
     </div></header>
     <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="drawer-bar"><a class="drawer-brand" href="#/" aria-label="TutorBook home">${TBLogo.inline({ fg: '#fff' })}</a><button type="button" class="drawer-x" id="drawerX" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg></button></div>
       <div class="drawer-space" aria-hidden="true"></div>
-      <div class="drawer-tiles">${[['#/book', 'calendar', 'Book a free trial'], ['#/login', 'user', 'Log in'], ['#/shop', 'bag', 'Shop'], ['tel:' + B.contact.phoneIntl, 'phone', 'Call us']].map(([h, ic, t], i) => `<a href="${h}" style="--i:${i}">${icon(ic)}${t}</a>`).join('')}</div>
-      ${NAV.map((n, i) => `<div class="drawer-sec${n.href ? ' ds-link' : ''}" style="--i:${i + 4}">${n.href ? `<a class="ds-h" href="${n.href}">${n.label}${icon('arrow')}</a>` : `<button type="button" class="ds-h" aria-expanded="false" aria-controls="ds${i}" id="dsb${i}">${n.label}${icon('down')}</button><div class="ds-b" id="ds${i}" role="region" aria-labelledby="dsb${i}"><div class="ds-in">${n.items.map(([h, ic, t], j) => `<a href="${h}" style="--j:${j}">${icon(ic)}<span>${t}</span></a>`).join('')}</div></div>`}</div>`).join('')}
+      <div class="drawer-tiles">${[['#/book', 'calendar', 'Book a free trial'], ['#/login', 'user', 'Log in'], ['#/shop', 'bag', 'Shop'], ['tel:' + B.contact.phoneIntl, 'phone', 'Call us']].map(([h, ic, t], i) => `<a href="${h}" style="--i:${i}"><span class="dt-bg" aria-hidden="true">${icon(ic)}</span><b>${t}</b></a>`).join('')}</div>
+      ${NAV.filter((n) => n.label !== 'Shop').map((n, i) => `<div class="drawer-sec${n.href ? ' ds-link' : ''}" style="--i:${i + 4}">${n.href ? `<a class="ds-h" href="${n.href}">${n.label}${icon('arrow')}</a>` : `<button type="button" class="ds-h" aria-expanded="false" aria-controls="ds${i}" id="dsb${i}">${n.label}${icon('down')}</button><div class="ds-b" id="ds${i}" role="region" aria-labelledby="dsb${i}"><div class="ds-in">${n.items.map(([h, ic, t], j) => `<a href="${h}" style="--j:${j}">${icon(ic)}<span>${t}</span></a>`).join('')}</div></div>`}</div>`).join('')}
     </div>`;
   }
   function footer() {
@@ -212,9 +213,19 @@
     document.addEventListener('click', (e) => { if (!e.target.closest('.nav-dd')) $$('.nav-dd').forEach((x) => x.classList.remove('open')); if (e.target.closest('.dd a')) { const dd = e.target.closest('.nav-dd'); $$('.nav-dd').forEach((x) => { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); }); if (document.activeElement) document.activeElement.blur(); if (dd) { dd.classList.add('shut'); dd.addEventListener('pointerleave', () => dd.classList.remove('shut'), { once: true }); } } });
     $$('.nav-dd').forEach((d) => d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { d.classList.remove('open'); d.classList.add('shut'); const b = $('button', d); b.setAttribute('aria-expanded', 'false'); b.focus(); const un = (ev) => { if (!d.contains(ev.relatedTarget)) { d.classList.remove('shut'); d.removeEventListener('focusout', un); } }; d.addEventListener('focusout', un); d.addEventListener('pointerleave', () => d.classList.remove('shut'), { once: true }); } }));
     const dr = $('#drawer'), bu = $('#burger');
-    const open = () => { dr.classList.add('open'); document.body.classList.add('menu-open'); bu.setAttribute('aria-expanded', 'true'); bu.setAttribute('aria-label', 'Close menu'); bu.innerHTML = icon('close'); TB.lockScroll(true); };
-    const close = () => { if (!dr.classList.contains('open')) return; dr.classList.remove('open'); dr.classList.add('closing'); document.body.classList.remove('menu-open'); bu.setAttribute('aria-expanded', 'false'); bu.setAttribute('aria-label', 'Open menu'); bu.innerHTML = icon('menu'); TB.lockScroll(false); setTimeout(() => { dr.classList.remove('closing'); $$('.drawer-sec.on', dr).forEach((x) => { x.classList.remove('on'); $('.ds-h', x).setAttribute('aria-expanded', 'false'); }); }, 700); };
-    bu.addEventListener('click', () => (dr.classList.contains('open') ? close() : open()));
+    // The menu is a purple circle that grows out of the menu button. Its own white logo and yellow X sit exactly over
+    // the header's logo and button, so the circle wipes the purple logo to white and the lines to an X with no jump.
+    const place = () => {
+      const lg = $('.hdr .brand .logo-inline'), br = lg.getBoundingClientRect(), bb = bu.getBoundingClientRect(), s = dr.style;
+      const seen = br.bottom > 0 && br.height > 0;
+      s.setProperty('--lx', (seen ? br.left : 20) + 'px'); s.setProperty('--ly', (seen ? br.top : 19) + 'px'); s.setProperty('--lh', (seen ? br.height : 38) + 'px');
+      const ok = bb.width > 0 && bb.bottom > 0;
+      s.setProperty('--ox', (ok ? bb.left + bb.width / 2 : innerWidth - 41) + 'px'); s.setProperty('--oy', (ok ? bb.top + bb.height / 2 : 38) + 'px');
+    };
+    const open = () => { if (dr.classList.contains('open')) return; place(); clearTimeout(dr._t); dr.classList.remove('closing'); document.documentElement.classList.add('menu-lock'); dr.classList.add('open'); document.body.classList.add('menu-open'); bu.setAttribute('aria-expanded', 'true'); setTimeout(() => dr.classList.contains('open') && $('#drawerX').focus({ preventScroll: true }), 350); };
+    const close = () => { if (!dr.classList.contains('open')) return; dr.classList.remove('open'); dr.classList.add('closing'); document.body.classList.remove('menu-open'); bu.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('menu-lock'); bu.focus({ preventScroll: true }); dr._t = setTimeout(() => { dr.classList.remove('closing'); $$('.drawer-sec.on', dr).forEach((x) => { x.classList.remove('on'); $('.ds-h', x).setAttribute('aria-expanded', 'false'); }); }, 700); };
+    bu.addEventListener('click', open);
+    $('#drawerX').addEventListener('click', close);
     dr.addEventListener('click', (e) => { const h = e.target.closest('button.ds-h'); if (!h) return; const sec = h.parentElement, on = !sec.classList.contains('on'); $$('.drawer-sec.on', dr).forEach((x) => { if (x !== sec) { x.classList.remove('on'); $('.ds-h', x).setAttribute('aria-expanded', 'false'); } }); sec.classList.toggle('on', on); h.setAttribute('aria-expanded', String(on)); });
     dr.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
