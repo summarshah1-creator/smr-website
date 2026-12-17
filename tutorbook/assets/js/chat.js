@@ -494,12 +494,17 @@
     ST.busy = true; const t0 = Date.now();
     let r;
     try { r = await S.send(text); }
-    catch (e) { const el = L.querySelector(`[data-id="${temp.id}"]`); if (el) el.classList.add('err'); toast(e.message || 'Could not send. Check your connection.', 'err'); ST.busy = false; return; }
+    catch (e) {
+      // a busy moment or a blip: try once more, then answer from the built-in replies rather than show an error
+      if (!navigator.onLine) { const el = L.querySelector(`[data-id="${temp.id}"]`); if (el) el.classList.add('err'); toast(T('You seem to be offline. Check your connection and try again.'), 'err'); ST.busy = false; return; }
+      await new Promise((ok) => setTimeout(ok, 1200));
+      try { r = await S.send(text); } catch (e2) { r = { chat: { msgs: [] }, mine: temp.id, local: true, offline: true }; }
+    }
     const el = L.querySelector(`[data-id="${temp.id}"]`); if (el) { el.dataset.id = r.mine; const tk = $('.tbc-tick', el); if (tk) { tk.className = 'tbc-tick got'; tk.innerHTML = SVG.tick2; tk.setAttribute('aria-label', 'Delivered'); } }
     ST.chat = Object.assign(ST.chat || {}, r.chat, { msgs: ((ST.chat && ST.chat.msgs) || []).concat((r.chat.msgs || []).filter((m) => !(ST.chat && ST.chat.msgs || []).some((x) => x.id === m.id))) });
     if (r.human) { ST.busy = false; ST.since = last(); schedule(1500); return; }
     let replies = (r.chat.msgs || []).filter((m) => m.who === 'bot');
-    if (r.local) { const o = local(text, en); const rr = await S.botLocal(o, r.chat.msgs.length ? r.chat.msgs[r.chat.msgs.length - 1].at : '').catch(() => null); replies = rr && rr.chat ? (rr.chat.msgs || []).filter((m) => m.who === 'bot') : [{ id: rid('m'), who: 'bot', text: o.reply, at: nowIso(), chips: o.chips, offer: o.offer }]; if (rr && rr.chat) mergeMsgs(rr.chat.msgs); }
+    if (r.local) { const o = local(text, en); const rr = r.offline ? null : await S.botLocal(o, r.chat.msgs.length ? r.chat.msgs[r.chat.msgs.length - 1].at : '').catch(() => null); replies = rr && rr.chat ? (rr.chat.msgs || []).filter((m) => m.who === 'bot') : [{ id: rid('m'), who: 'bot', text: o.reply, at: nowIso(), chips: o.chips, offer: o.offer }]; if (rr && rr.chat) mergeMsgs(rr.chat.msgs); }
     await play(replies, Date.now() - t0);
     ST.busy = false; ST.since = last(); schedule(4000);
   }

@@ -133,6 +133,7 @@ function chat_system(array $cfg): array {
     return [['type' => 'text', 'text' => $fixed], ['type' => 'text', 'text' => chat_catalogue(), 'cache_control' => ['type' => 'ephemeral']]];
 }
 function chat_ai(array $c, array $cfg): ?array {
+    @set_time_limit(60);
     $key = chat_key(); if ($key === '' || !chat_ai_on($cfg)) return null;
     $model = chat_model($cfg); $msgs = [];
     $list = array_slice($c['msgs'] ?? [], -30); $n = count($list);
@@ -153,7 +154,7 @@ function chat_ai(array $c, array $cfg): ?array {
     $body = ['model' => $model, 'max_tokens' => 2000, 'system' => chat_system($cfg), 'messages' => $msgs,
         'output_config' => ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => chat_schema($cfg)]]];
     $ch = curl_init(defined('TB_AI_URL') ? TB_AI_URL : 'https://api.anthropic.com/v1/messages');
-    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40, CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE),
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 25, CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE),
         CURLOPT_HTTPHEADER => ['x-api-key: ' . $key, 'anthropic-version: 2023-06-01', 'content-type: application/json']]);
     $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     $j = json_decode((string)$raw, true) ?: [];
