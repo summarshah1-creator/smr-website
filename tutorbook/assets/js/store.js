@@ -97,7 +97,7 @@
       if (mode === 'demo') {
         const raw = safeGet(KEY);
         try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
-        if (!data || !data.users) { data = Seed.build(); data.shopV = 2; persist(); }
+        if (!data || !data.users) { data = Seed.build(); data.shopV = 3; persist(); }
         else if (migrate(data)) persist();
         try { session = JSON.parse(tabGet() || safeGet(SKEY) || 'null'); } catch (e) { session = null; }
         if (bc) bc.onmessage = (e) => { if (e.data && e.data.t === 'db') { try { data = JSON.parse(safeGet(KEY)); } catch (er) {} emit('*'); } };
@@ -121,7 +121,7 @@
     demoLogin(userId) { const u = DB.get('users', userId); return setSession(u); },
     async logout() { if (mode === 'live') await call('logout', {}); session = null; safeSet(SKEY, 'null'); tabSet('null'); emit('session'); },
     me() { return session ? DB.get('users', session.userId) : null; },
-    reset() { data = Seed.build(); data.shopV = 2; persist(); emit('*'); },
+    reset() { data = Seed.build(); data.shopV = 3; persist(); emit('*'); },
     exportAll() { return JSON.stringify(data, null, 1); },
   };
   /* Each tab keeps its own sign-in, so a tutor and a student can be tested side by side in two tabs. New tabs start as the last person who signed in. */
@@ -254,6 +254,12 @@
       });
       if (!(d.vouchers || []).length) d.vouchers = fresh.vouchers || [];
       d.shopV = 2; changed = true;
+    }
+    if ((d.shopV || 0) < 3) {
+      // New product pictures (17 Dec): swap our own old pictures for the new ones, keep any the owner uploaded.
+      const keep = data, fresh = Seed.build(); data = keep;
+      (fresh.products || []).forEach((row) => { const h = (d.products || []).find((x) => x.id === row.id); if (h && h.img !== row.img && /^assets\//.test(h.img || '')) h.img = row.img; });
+      d.shopV = 3; changed = true;
     }
     return changed;
   }
@@ -829,12 +835,12 @@
       prod({ id: 'personalised-pencil-case', cat: 'personalised', tag: 'Personalised', name: 'Personalised pencil case', price: 999, img: img('pencil-cases'), fulfil: 'made', leadDays: 5, stock: null, desc: 'A pencil case with their name on it. Made to order.', options: [swatch('colour', 'Colour'), { key: 'name', label: 'Name', type: 'text', max: 14, req: true }] });
       prod({ id: 'year7-pack', cat: 'bundles', tag: 'Bundle', name: 'Year 7 starter pack', price: 2499, img: img('year7-pack'), desc: 'Pencil case, pens, geometry set, exercise books and a planner for the start of secondary school.' });
       prod({ id: 'exam-bundle', cat: 'bundles', tag: 'Bundle', name: 'GCSE exam season bundle', price: 2750, compareAt: 2997, img: img('bundle'), desc: 'TutorBook exam kit, Casio fx-83GT CW+ and a set of flashcards.', bullets: ['TutorBook exam kit', 'Casio fx-83GT CW+', 'Flashcards, 200 cards'] });
-      prod({ id: 'mock-marking', cat: 'online', tag: 'Marked by a tutor', name: 'Mock exam marking, one paper', price: 2500, img: 'assets/img/photos/student-feedback-note.webp', kind: 'service', fulfil: 'tutor', stock: null, desc: 'Upload the script after paying, a tutor marks it within 5 working days. You get a mark, what went well and what to work on next.', options: [{ key: 'subject', label: 'Subject', type: 'seg', req: true, values: [['Maths', 'Maths'], ['English', 'English'], ['Science', 'Science']] }, { key: 'level', label: 'Level', type: 'seg', req: true, values: [['GCSE', 'GCSE'], ['A-level', 'A-level']] }] });
-      prod({ id: 'essay-marking', cat: 'online', tag: 'Marked by a tutor', name: 'Essay marking with feedback', price: 1800, img: 'assets/img/photos/student-focus.webp', kind: 'service', fulfil: 'tutor', stock: null, desc: 'Send one essay up to 1,500 words. A tutor marks it and writes clear next steps within 5 working days.', options: [{ key: 'subject', label: 'Subject', type: 'seg', req: true, values: [['English', 'English'], ['Science', 'Science']] }] });
-      prod({ id: 'course-gcse-maths', cat: 'online', tag: 'Recorded course', name: 'Recorded revision course: GCSE Maths, 12 videos', price: 3900, img: 'assets/img/photos/online-laptop-view.webp', kind: 'digital', fulfil: 'email', stock: null, desc: 'Twelve short videos on the topics that come up most, each with a worksheet and answers. Watch them as often as you like for a year.' });
+      prod({ id: 'mock-marking', cat: 'online', tag: 'Marked by a tutor', name: 'Mock exam marking, one paper', price: 2500, img: 'assets/img/shop/mock-marking.webp', kind: 'service', fulfil: 'tutor', stock: null, desc: 'Upload the script after paying, a tutor marks it within 5 working days. You get a mark, what went well and what to work on next.', options: [{ key: 'subject', label: 'Subject', type: 'seg', req: true, values: [['Maths', 'Maths'], ['English', 'English'], ['Science', 'Science']] }, { key: 'level', label: 'Level', type: 'seg', req: true, values: [['GCSE', 'GCSE'], ['A-level', 'A-level']] }] });
+      prod({ id: 'essay-marking', cat: 'online', tag: 'Marked by a tutor', name: 'Essay marking with feedback', price: 1800, img: 'assets/img/shop/essay-marking.webp', kind: 'service', fulfil: 'tutor', stock: null, desc: 'Send one essay up to 1,500 words. A tutor marks it and writes clear next steps within 5 working days.', options: [{ key: 'subject', label: 'Subject', type: 'seg', req: true, values: [['English', 'English'], ['Science', 'Science']] }] });
+      prod({ id: 'course-gcse-maths', cat: 'online', tag: 'Recorded course', name: 'Recorded revision course: GCSE Maths, 12 videos', price: 3900, img: 'assets/img/shop/course-gcse-maths.webp', kind: 'digital', fulfil: 'email', stock: null, desc: 'Twelve short videos on the topics that come up most, each with a worksheet and answers. Watch them as often as you like for a year.' });
       [['GCSE Maths Higher past paper pack', 'Maths', 'GCSE', 1200, 'Twelve full papers with mark schemes and a topic tracker.'],
         ['A-level Chemistry flashcards (digital)', 'Science', 'A-level', 700, '300 cards covering physical, inorganic and organic chemistry.'],
-        ['KS2 SATs arithmetic practice book', 'Maths', 'KS2', 600, 'Ten timed arithmetic papers with answers.']].forEach(([name, subject, level, price, desc], i) => prod({ id: 'download-' + (i + 1), cat: 'downloads', tag: level + ' · ' + subject + ' · Download', name, subject, level, price, desc, img: 'assets/img/photos/student-screen.webp', kind: 'digital', fulfil: 'email', digital: true, stock: null }));
+        ['KS2 SATs arithmetic practice book', 'Maths', 'KS2', 600, 'Ten timed arithmetic papers with answers.']].forEach(([name, subject, level, price, desc], i) => prod({ id: 'download-' + (i + 1), cat: 'downloads', tag: level + ' · ' + subject + ' · Download', name, subject, level, price, desc, img: 'assets/img/shop/' + ['download-pastpapers', 'download-chem-cards', 'download-ks2-sats'][i] + '.webp', kind: 'digital', fulfil: 'email', digital: true, stock: null }));
       prod({ id: 'gift-voucher', cat: 'vouchers', tag: 'Gift voucher', name: 'TutorBook gift voucher', price: 2500, img: img('gift-voucher'), kind: 'voucher', fulfil: 'email', stock: null, desc: 'Use it for lessons, bookings or anything in the shop. We email the code straight away.', options: [{ key: 'value', label: 'Value', type: 'seg', req: true, values: [['2500', '£25'], ['5000', '£50'], ['10000', '£100'], ['20000', '£200']] }] });
       add('vouchers', { code: 'WELCOME10', value: 1000, used: false, note: 'Sample voucher' });
 

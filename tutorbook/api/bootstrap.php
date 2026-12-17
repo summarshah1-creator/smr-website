@@ -44,7 +44,7 @@ function db(): PDO {
     $pdo->exec('CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, at INTEGER NOT NULL)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS hits_k ON hits (k, at)');
     if (!kv_get('installed')) install();
-    elseif (TB_SEED_DEMO && (int)kv_get('shop_seed', 1) < 2) shop_seed_upgrade();
+    elseif (TB_SEED_DEMO && (int)kv_get('shop_seed', 1) < 3) shop_seed_upgrade();
     return $pdo;
 }
 function kv_get(string $k, $def = null) { $s = db()->prepare('SELECT v FROM kv WHERE k = ?'); $s->execute([$k]); $v = $s->fetchColumn(); return $v === false ? $def : json_decode($v, true); }
@@ -103,7 +103,7 @@ function install(): void {
         put('users', ['role' => 'owner', 'name' => TB_OWNER_NAME, 'email' => TB_OWNER_EMAIL, 'staffId' => $s['id'], 'passHash' => password_hash(TB_OWNER_PASSWORD, PASSWORD_BCRYPT), 'pinHash' => password_hash(TB_OWNER_PIN, PASSWORD_BCRYPT)]);
     }
     kv_set('installed', ['at' => time(), 'demo' => TB_SEED_DEMO]);
-    kv_set('shop_seed', 2);
+    kv_set('shop_seed', 3);
     $pdo->commit();
 }
 
@@ -115,9 +115,10 @@ function shop_seed_upgrade(): void {
             if (empty($row['id'])) continue;
             $have = get($coll, (string)$row['id']);
             if (!$have || ($coll === 'products' && (($have['stock'] ?? null) === 0 || ($have['badge'] ?? '') === 'Coming soon'))) put($coll, $row);
+            elseif ($coll === 'products' && ($have['img'] ?? '') !== ($row['img'] ?? '') && str_starts_with((string)($have['img'] ?? ''), 'assets/')) { $have['img'] = $row['img']; put($coll, $have); }
         }
     }
-    kv_set('shop_seed', 2);
+    kv_set('shop_seed', 3);
 }
 
 /* ---------- session + CSRF ---------- */

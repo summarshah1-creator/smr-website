@@ -330,6 +330,8 @@
       $('#stOn', host).hidden = !cs.length;
       $('#stGrid', host).innerHTML = list.length ? list.map(stCard).join('') : `<div class="st-none">${icon('search')}<p>Nothing matches all of those. Try removing a filter, or ask us and we can order it in.</p><button type="button" class="btn btn-sm btn-ghost" data-clear>Clear filters</button></div>`;
       $('#stGrid', host).classList.toggle('anim', !!animate && !RM.matches);
+      const ic = (!st.c || st.c === 'online') && !st.q && !active() ? services().find((x) => x.id === 'svc-consultation') || services().find((x) => /initial/i.test(x.name)) : null;
+      $('#stConsult', host).innerHTML = ic ? `<a class="st-consult" href="#/consultation?s=${esc(ic.id)}"><span class="st-consult-t"><span class="st-consult-k">Start here</span><b>${esc(ic.name)}</b><small>${esc(ic.short || '')} ${esc(ic.mins)} minutes, at the centre or online.</small></span><span class="st-consult-p"><b>${money(ic.price)}</b><span class="btn btn-sun btn-sm">Book a time${icon('arrow')}</span></span></a>` : '';
       $$('.st-mcats a', host).forEach((a) => (a.dataset.c === st.c ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
       fitAll(host); syncUrl();
     };
@@ -347,6 +349,7 @@
             <label class="st-sort"><span>Sort by</span><select id="stSort">${SORTS.map(([v, l]) => `<option value="${v}" ${st.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
           </div>
           <div class="st-meta"><p id="stCount" aria-live="polite"></p><div class="st-on" id="stOn" hidden></div></div>
+          <div id="stConsult"></div>
           <div class="st-grid" id="stGrid"></div>
         </div></div></section>
       <div class="st-drawer" id="stDrawer" hidden><div class="st-dbg" data-dclose></div><div class="st-dpanel" role="dialog" aria-modal="true" aria-labelledby="stDH" tabindex="-1"><div class="st-dhead"><h2 id="stDH">Filter and categories</h2><button type="button" class="icon-btn" data-dclose aria-label="Close filters">${icon('close')}</button></div><div class="st-dbody" id="stDrawerBody"></div><div class="st-dfoot"><button type="button" class="btn btn-ghost btn-sm" data-clear>Clear all</button><button type="button" class="btn btn-sm" data-dclose id="stShow">Show products</button></div></div></div>
@@ -854,7 +857,7 @@
     const svcs = services();
     const pre = query.s && svcs.find((s) => s.id === query.s);
     const st = { step: pre ? 2 : 1, svc: pre || null, slots: null, day: null, start: null, mode: pre && pre.mode !== 'either' ? pre.mode : '', data: whoFromSession(), hold: null };
-    host.innerHTML = `${head('Book a consultation', 'Sit down with a senior tutor, at the centre or online. We look at where your child is now and what would help most.', { crumbs: [[null, 'Book a consultation']], compact: true })}
+    host.innerHTML = `${head('Book a consultation', 'Start with an initial consultation, at the centre or online. We talk about where your child is now and what would help most.', { crumbs: [[null, 'Book a consultation']], compact: true })}
       <section class="sec sp-sec"><div class="wrap" id="csW"></div></section>
       <section class="sec sec-sun sp-why"><div class="wrap narrow center"><h2 class="split">Why we charge to book</h2><p class="lead" data-reveal>A booking holds a senior tutor's time just for your child, so we ask for a small fee up front. If you join, it comes off your first month. If something comes up, you can move it for free up to ${moveHours()} hours before.</p></div></section>
       ${explore([['#/book', 'Free trial lesson'], ['#/level-check', 'Free level check'], ['#/shop', 'Shop'], ['#/prices', 'Prices']])}`;
@@ -865,16 +868,17 @@
 
     const step1 = () => {
       if (!svcs.length) { W().innerHTML = emptyBlock('Online booking opens soon. Call us and we will book you in by phone.', `<a class="btn" href="tel:${esc(B.contact.phoneIntl || '')}">${icon('phone')}Call ${esc(B.contact.phone || 'us')}</a>`); return; }
-      const big = svcs.find((s) => s.hero) || svcs.find((s) => /diagnostic/i.test(s.name)) || svcs.find((s) => s.featured) || svcs[0];
-      const second = svcs.find((s) => s !== big && s.featured) || svcs.find((s) => s !== big && /initial/i.test(s.name));
+      const big = svcs.find((s) => s.id === 'svc-consultation') || svcs.find((s) => /initial consultation/i.test(s.name)) || svcs.find((s) => s.hero) || svcs.find((s) => s.featured) || svcs[0];
+      const second = svcs.find((s) => s !== big && (s.hero || /diagnostic/i.test(s.name))) || svcs.find((s) => s !== big && s.featured);
+      const isCons = /consultation/i.test(big.name);
       const rest = svcs.filter((s) => s !== big && s !== second);
       W().innerHTML = `<div class="sp-stepwrap center">${stepsBar(1, 4, 'Choose')}<h2 class="sp-h2">What would you like to book?</h2></div>
         <article class="sp-feat" data-reveal>
           <div class="sp-feat-l"><span class="tag sun">Where we suggest you start</span><h3>${esc(big.name)}</h3><div class="sp-feat-p">${money(big.price)}<small>${esc(big.mins)} minutes</small></div><p>${esc(big.short || '')}</p><button class="btn btn-sun" type="button" data-svc="${esc(big.id)}">Choose a time${icon('arrow')}</button><p class="tiny sp-feat-c">${esc(creditLine(big))}</p></div>
           <div class="sp-feat-r">
             <div><span class="sp-n">1</span><h4>What happens</h4><p>${esc(big.desc || `Your child works through short tasks with ${whoText(big)} while you wait or join in.`)}</p></div>
-            <div><span class="sp-n">2</span><h4>Who runs it</h4><p>${esc(whoText(big).replace(/^./, (c) => c.toUpperCase()))}, ${esc(modeText(big.mode))}. You can stay for the end and ask anything.</p></div>
-            <div><span class="sp-n">3</span><h4>What you get afterwards</h4><p>A written plan: where your child is now, the gaps that matter most and what we would do about them. Yours to keep, whether or not you join.</p></div>
+            <div><span class="sp-n">2</span><h4>Who runs it</h4><p>${esc(whoText(big).replace(/^./, (c) => c.toUpperCase()))}, ${esc(modeText(big.mode))}. ${isCons ? 'Bring any questions you have.' : 'You can stay for the end and ask anything.'}</p></div>
+            <div><span class="sp-n">3</span><h4>What you get afterwards</h4><p>${isCons ? 'Clear advice on the right class, tutor or course for your child and what to do first. No pressure to sign up on the day.' : 'A written plan: where your child is now, the gaps that matter most and what we would do about them. Yours to keep, whether or not you join.'}</p></div>
           </div></article>
         ${second ? `<article class="sp-second" data-reveal><div class="sp-mins"><b>${esc(second.mins)}</b><span>min</span></div><div class="sp-second-t"><h3>${esc(second.name)}</h3><p>${esc(second.short || second.desc || '')}</p><p class="tiny muted">${esc(creditLine(second))}</p></div><div class="sp-second-a"><b class="sp-pr">${money(second.price)}</b><button class="btn btn-sm" type="button" data-svc="${esc(second.id)}">Choose${icon('arrow')}</button></div></article>` : ''}
         ${rest.length ? `<h3 class="sp-also">Other sessions</h3><ul class="sp-svclist">${rest.map((s, i) => `<li data-reveal style="--i:${i % 3}"><button type="button" data-svc="${esc(s.id)}"><span class="sp-sl-t"><b>${esc(s.name)}</b><small>${esc(s.short || '')}</small><span class="sp-sl-m">${icon('clock')}${esc(s.mins)} min · ${esc(modeText(s.mode))}</span></span><span class="sp-sl-p">${money(s.price)}<small>Choose</small>${icon('chev')}</span></button></li>`).join('')}</ul>` : ''}

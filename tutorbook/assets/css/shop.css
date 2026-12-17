@@ -549,3 +549,14 @@ html.st-dopen .fab-wrap { display: none; }
 .st-card .st-img .sp-pic, .st-card .st-img .sp-pic.fit { object-fit: cover; padding: 0; background: var(--paper-2); width: 100%; height: 100%; }
 #view .st-card .st-body > * { text-align: left; margin-left: 0; margin-right: 0; max-width: none; width: auto; align-self: stretch; }
 .st-card .st-body .st-add { justify-content: center; }
+
+/* Initial consultation strip at the top of the shop (17 Dec) */
+.st-consult { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 18px; padding: 18px 22px; border-radius: var(--r); background: var(--purple); color: #fff; text-decoration: none; transition: transform .4s var(--e-out), box-shadow .4s var(--e-out); }
+.st-consult:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -16px rgba(106, 3, 180, .6); }
+.st-consult-t { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.st-consult-k { font-size: 12.5px; font-weight: 700; color: var(--sun); }
+.st-consult-t b { font: 700 20px/1.2 var(--f-d); }
+.st-consult-t small { font-size: 14px; color: rgba(255, 255, 255, .82); }
+.st-consult-p { display: flex; align-items: center; gap: 14px; flex: none; }
+.st-consult-p b { font: 700 22px var(--f-d); }
+@media (max-width: 600px) { .st-consult { flex-direction: column; align-items: stretch; padding: 16px; } .st-consult-p { justify-content: space-between; } }

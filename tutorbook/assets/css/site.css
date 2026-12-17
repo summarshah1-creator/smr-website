@@ -814,7 +814,7 @@ body.menu-open .prog { opacity: 0; }
 /* ---------- Founder: a plain photo and the facts as a short list (no floating badges) ---------- */
 .founder-photo { margin: 0 auto; width: min(300px, 68vw); }
 @media (max-width: 760px) { .founder-photo { width: min(240px, 62vw); } }
-.founder-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 18%; border-radius: 22px; display: block; background: var(--purple); }
+.founder-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border-radius: 22px; display: block; background: var(--purple); }
 .founder-photo figcaption { margin-top: 10px; font-size: 14px; color: rgba(255, 255, 255, .7); text-align: center; }
 .founder-facts { list-style: none; margin: 6px auto 20px; padding: 0; display: grid; gap: 0; max-width: 420px; border-top: 1px solid rgba(255, 255, 255, .16); }
 .founder-facts li { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .16); }
