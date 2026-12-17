@@ -474,7 +474,6 @@ body[data-area=site] #view :is(.sp-svclist, .sb-lines, .sp-next, .sp-sum, .sp-cr
 .st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
 .st-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1180px) { .st-grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .st-results .st-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .st-grid.anim .st-card { animation: stIn .35s var(--e-out) both; animation-delay: calc(var(--i, 0) * 25ms); }
 @keyframes stIn { from { opacity: 0; transform: translateY(8px); } }
 .st-card.sp-card { text-align: left; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: none; transform: none; }
@@ -545,3 +544,8 @@ body[data-area=site] #view :is(.sp-svclist, .sb-lines, .sp-next, .sp-sum, .sp-cr
 .st-sort span { white-space: nowrap; }
 .st-meta { justify-content: flex-start; }
 html.st-dopen .fab-wrap { display: none; }
+
+/* Consistent cards (17 Dec): every picture fills the same square, text left, no empty columns */
+.st-card .st-img .sp-pic, .st-card .st-img .sp-pic.fit { object-fit: cover; padding: 0; background: var(--paper-2); width: 100%; height: 100%; }
+#view .st-card .st-body > * { text-align: left; margin-left: 0; margin-right: 0; max-width: none; width: auto; align-self: stretch; }
+.st-card .st-body .st-add { justify-content: center; }
