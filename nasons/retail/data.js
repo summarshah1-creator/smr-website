@@ -205,19 +205,19 @@ NF.PRODUCTS = [
 
 /* Bundles: price is the bundle price (DEMO), parts show the saving. */
 NF.BUNDLES = [
-  { id: 'feast', kind: 'Party pack', desc: 'Chops, seekh kebabs and a marinade: a grill-free feast for guests.', en: 'Family feast', ur: 'فیملی دعوت', items: [['lamb-chops', 1, 1], ['seekh', 1], ['aj-ml', 1]], save: 2.00 },
-  { id: 'wings', kind: 'Basics', desc: 'Peri peri wings with a bag of chips. Tea sorted in 25 minutes.', en: 'Wings & chips', ur: 'ونگز اور چپس', items: [['peri-wings', 1], ['fries', 1]], save: 1.50 },
-  { id: 'family', kind: 'Family pack', desc: 'Two whole chickens, mince, naan and a drink for a Friday family meal.', en: 'Friday family pack', ur: 'جمعہ فیملی پیک', items: [['whole-chicken', 2], ['beef-mince', 1, 1], ['naan', 2], ['cola', 1]], save: 3.00 },
-  { id: 'biryani', kind: 'Recipe bundle', recipe: 'biryani', desc: 'Everything for a chicken biryani for 4: chicken, rice and masala.', en: 'Biryani kit', ur: 'بریانی کٹ', items: [['whole-chicken', 1], ['rice-5', 1], ['biryani-masala', 1]], save: 1.00 }
+  { id: 'feast', kind: 'party', desc: 'Chops, seekh kebabs and a marinade: a feast for guests with no fuss.', pitch: 'Guests at 7? This is dinner sorted in one tap.', en: 'Family feast', ur: 'فیملی دعوت', items: [['lamb-chops', 1, 1], ['seekh', 1], ['aj-ml', 1]], save: 2.00 },
+  { id: 'wings', kind: 'basics', desc: 'Peri peri wings with a bag of chips. Tea sorted in 25 minutes.', pitch: 'The quickest family tea we sell.', en: 'Wings & chips', ur: 'ونگز اور چپس', items: [['peri-wings', 1], ['fries', 1]], save: 1.50 },
+  { id: 'family', kind: 'basics', desc: 'Two whole chickens, mince, naan and a drink for a Friday family meal.', pitch: 'Feeds the whole family after Jummah, for less.', en: 'Friday family pack', ur: 'جمعہ فیملی پیک', items: [['whole-chicken', 2], ['beef-mince', 1, 1], ['naan', 2], ['cola', 1]], save: 3.00 },
+  { id: 'biryani', kind: 'recipe', recipe: 'biryani', desc: 'Everything for a chicken biryani for 4: chicken, rice and masala.', pitch: 'Follow our recipe and it comes out right first time.', en: 'Biryani kit', ur: 'بریانی کٹ', items: [['whole-chicken', 1], ['rice-5', 1], ['biryani-masala', 1]], save: 1.00 }
 ];
 
 /* Iftar and Eid bundles (Ramadan & Eid mode). price = DEMO bundle price. */
 NF.IFTAR = [
-  { id: 'iftar6', kind: 'Iftar pack', desc: 'Kebabs, wings, tikka, dates, naan and a drink to open the fast.', en: 'Iftar for 6', ur: '6 لوگوں کی افطاری', people: 6, price: 29.99,
+  { id: 'iftar6', kind: 'party', desc: 'Kebabs, wings, tikka, dates, naan and a drink to open the fast.', pitch: 'Open the fast together, nothing to prep but the oven.', en: 'Iftar for 6', ur: '6 لوگوں کی افطاری', people: 6, price: 29.99,
     items: [['seekh', 1], ['peri-wings', 1], ['tikka', 1, 1], ['dates', 1], ['naan', 2], ['cola', 1]] },
-  { id: 'iftar10', kind: 'Iftar pack', desc: 'A bigger iftar spread for 10, from kebabs to dates.', en: 'Iftar for 10', ur: '10 لوگوں کی افطاری', people: 10, price: 47.99,
+  { id: 'iftar10', kind: 'party', desc: 'A bigger iftar spread for 10, from kebabs to dates.', pitch: 'Hosting the family? One order covers the whole table.', en: 'Iftar for 10', ur: '10 لوگوں کی افطاری', people: 10, price: 47.99,
     items: [['seekh', 2], ['peri-wings', 1], ['tikka', 1, 2], ['dates', 2], ['naan', 3], ['cola', 2]] },
-  { id: 'eid12', kind: 'Party pack', recipe: 'biryani', desc: 'Leg, chops, chickens, rice and masala for an Eid feast for 12.', en: 'Eid feast for 12', ur: '12 لوگوں کی عید دعوت', people: 12, price: 84.99,
+  { id: 'eid12', kind: 'party', recipe: 'biryani', desc: 'Leg, chops, chickens, rice and masala for an Eid feast for 12.', pitch: 'Pre-order now and collect it cut and ready before Eid.', en: 'Eid feast for 12', ur: '12 لوگوں کی عید دعوت', people: 12, price: 84.99,
     items: [['lamb-leg', 1, 2.2], ['lamb-chops', 1, 1.5], ['whole-chicken', 2], ['rice-5', 1], ['biryani-masala', 2], ['naan', 3]] }
 ];
 
@@ -314,3 +314,30 @@ NF.SEARCH_SYNONYMS = {
   chawal: 'rice', chaawal: 'rice', 'چاول': 'rice', pyaz: 'onions', piaz: 'onions', dahi: 'yoghurt', yogurt: 'yoghurt',
   khajoor: 'dates', khajur: 'dates', chips: 'fries', kabab: 'kebab', kebab: 'kebab', wing: 'wings', thighs: 'thigh'
 };
+
+/* Rewards (DEMO). mode: 'stamps' (drawn stamp card), 'spend' (spend £100, get £10) or 'points' (points + tier). Switch here. */
+NF.REWARDS = {
+  mode: 'stamps',
+  stamps: { need: 10, minOrder: 20, reward: 10 },          // one stamp per order over £20; 10 stamps = £10 off
+  spend: { target: 100, reward: 10 },                       // every £100 spent = £10 off
+  points: { perPound: 1, tiers: [['Bronze', 0], ['Silver', 250], ['Gold', 600]], redeem: [500, 5] },   // 500 points = £5 off
+  expiryDays: 30
+};
+
+/* EXAMPLE offers: clearly labelled as examples until Nasons sets real ones. days: 0 = Sunday … 6 = Saturday. */
+NF.OFFERS = [
+  { id: 'wingwed', example: true, photo: 'offer-wings', days: [3], link: 'p/wings',
+    t: 'Wing Wednesday: 20% off wings', s: 'Fresh and peri peri wings, Wednesdays only.', terms: 'Wednesdays 9am–7pm. 20% off fresh chicken wings and peri peri wings, any amount. Not with other offers. Example offer.' },
+  { id: 'multi3', example: true, photo: 'offer-multibuy', link: 'shop/marinated',
+    t: 'Any 3 marinated packs for £15', s: 'Mix peri peri, tikka and tandoori.', terms: 'Any three 1kg marinated packs. Cheapest price applies at checkout. While stocks last. Example offer.' },
+  { id: 'freedel40', example: true, photo: 'offer-delivery', spend: 40, link: 'shop',
+    t: 'Spend £40, free delivery', s: 'Across LU1–LU5, any day.', terms: 'Orders of £40 or more before delivery, to LU1–LU5. Collection is always free. Example offer.' },
+  { id: 'bundlefri', example: true, photo: 'offer-bundle', link: 'offers#bundles',
+    t: 'Bundle deal: Friday family pack £3 off', s: 'Two chickens, mince, naan and a drink.', terms: 'Price shown is the bundle price. One per order. Example offer.' },
+  { id: 'first10', example: true, photo: 'offer-first', first: true, link: 'shop',
+    t: '10% off your first order', s: 'Welcome to Nasons. Up to £5 off.', terms: 'First app order only, one per household, up to £5 off. Example offer.' },
+  { id: 'jummah', example: true, photo: 'offer-jummah', days: [5], link: 'cook/biryani',
+    t: 'Jummah special: biryani kit £1 off', s: 'Fridays, collect after Jummah.', terms: 'Fridays only. Biryani kit bundle. Example offer.' },
+  { id: 'ramadan', example: true, photo: 'offer-ramadan', ramadan: true, link: 'offers#ramadan',
+    t: 'Ramadan special: iftar packs from £29.99', s: 'Pre-order and collect before iftar.', terms: 'During Ramadan only. Iftar packs for 6 or 10. Example offer.' }
+];

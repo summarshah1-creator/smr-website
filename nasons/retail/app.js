@@ -211,12 +211,13 @@
   function bundleSaving() {
     let s = 0; const hit = [];
     for (const b of NF.BUNDLES) if (b.items.every(([id]) => S.basket.some((l) => l.id === id))) { s += b.save; hit.push(b); }
+    for (const b of NF.IFTAR) if (!hit.length && b.items.every(([id]) => S.basket.some((l) => l.id === id))) { const sv = Math.max(0, bundleFull(b) - b.price); if (sv > s) { s = sv; hit.push(b); } }
     return { s, hit };
   }
   function totals() {
     const sub = subtotal(), bs = bundleSaving().s;
     const del = S.mode === 'delivery' && sub > 0 ? (sub >= NF.SHOP.freeDeliveryOver ? 0 : curFee()) : 0;
-    const rew = S.reward === 'off10' ? Math.min(10, sub) : 0;
+    const rw = myReward(); const rew = rw && sub >= (rw.min || 0) ? Math.min(rw.amt, sub) : 0;
     return { sub, bs, del, rew, total: Math.max(0, sub - bs - rew + del) };
   }
   function badge(bump) {
@@ -417,8 +418,8 @@
     const d = $('#dnav'); d.textContent = '';
     NAV.slice(0, 4).forEach(([r, , k]) => d.append(h('a', { href: '#/' + r, 'data-r': r || 'home' }, T(k))));
     const t = $('#tabs'); t.textContent = '';
-    NAV.forEach(([r, ic, k]) => t.append(h('a', { href: '#/' + r, 'data-r': r || 'home' }, svg(IC[ic]), h('span', null, T(k)), r === 'basket' ? h('span', { class: 'badge cnt', hidden: true }, '0') : null)));
-    badge();
+    NAV.forEach(([r, ic, k]) => t.append(h('a', { href: '#/' + r, 'data-r': r || 'home' }, svg(IC[ic]), h('span', null, T(k)), r === 'basket' ? h('span', { class: 'badge cnt', hidden: true }, '0') : r === 'offers' ? h('span', { class: 'badge g', hidden: true }, '0') : null)));
+    badge(); offersBadge();
   }
   function markNav(root) {
     const r = root || 'home';
@@ -460,7 +461,7 @@
     const page = h('div', { class: 'page' });
     V(page, R);
     const view = $('#view');
-    const d = DEPTH[R.root] || 1;
+    const d = (DEPTH[R.root] || 1) + (R.root === 'checkout' ? (+R.q.get('s') || 1) / 10 : 0);
     if (!same && !(S.a11y.rm || matchMedia('(prefers-reduced-motion: reduce)').matches)) page.classList.add('enter'), d < prevDepth && page.classList.add('back');
     prevDepth = d;
     view.textContent = ''; view.append(page);
@@ -489,23 +490,7 @@
     let t; inp.addEventListener('input', () => { w.classList.toggle('has', !!inp.value); clearTimeout(t); t = setTimeout(() => onq(inp.value, false), 180); });
     return w;
   }
-  function ramBlock() {
-    const cd = h('div', { class: 'cd num' });
-    const tick = () => {
-      if (!cd.isConnected) return;
-      const now = new Date(), m = new Date(now); m.setHours(16, 4, 0, 0); // demo Maghrib time for Luton in December
-      let s = Math.floor((m - now) / 1000);
-      cd.textContent = s > 0 ? [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((x) => String(x).padStart(2, '0')).join(':') : T('ram.iftarNow', { t: '16:04' });
-      setTimeout(tick, 1000);
-    };
-    setTimeout(tick, 0);
-    return h('a', { class: 'ramadan', href: '#/offers' },
-      svg('<svg class="moon" viewBox="0 0 86 110"><g class="lantern"><path d="M43 0v14" stroke="#F4B9A9" stroke-width="2"/><path d="M33 16h20l4 8v36l-4 8H33l-4-8V24z" fill="#D23A1E"/><path d="M36 28h14v30H36z" fill="#F7D48A" class="twinkle"/></g><path d="M70 74a18 18 0 1 1-12-30 14 14 0 1 0 12 30z" fill="#F2EDE3"/><circle cx="14" cy="22" r="1.6" fill="#F2EDE3" class="twinkle"/><circle cx="74" cy="20" r="1.4" fill="#F2EDE3" class="twinkle" style="animation-delay:.8s"/></svg>', 'x'),
-      h('div', { class: 'eyebrow', style: 'color:var(--pink)' }, T('ram.eyebrow')),
-      h('div', { class: 'm', style: 'margin-top:8px;font-size:.7rem' }, T('ram.iftarIn')), cd,
-      h('p', { style: 'font-size:.88rem;opacity:.85;margin-top:6px;max-width:70%' }, T('ram.lede')));
-  }
-
+  function ramBlock() { return ramadanBlock(); }
   VIEWS.home = (pg) => {
     pg.dataset.title = '';
     const sp = P('peri-wings');
@@ -531,7 +516,7 @@
         h('div', { class: 'h h3' }, T('home.cookT')), h('p', { class: 'lede', style: 'font-size:.9rem' }, T('home.cookL')),
         (() => { const i = h('input', { class: 'inp', placeholder: T('home.cookPh'), 'aria-label': T('home.cookT'), enterkeyhint: 'go' }); return h('form', { onsubmit: (e) => { e.preventDefault(); go('#/cook?q=' + encodeURIComponent(i.value || 'biryani 6')); } }, i, h('button', { type: 'submit', 'aria-label': T('home.go') }, svg(IC.arrow))); })(),
         h('button', { type: 'button', class: 'lnk', style: 'gap:6px', onclick: () => NFChat.photo() }, h('span', { html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', style: 'display:contents' }), E('x.photoHome', 'Photo of a list · we fill the basket'))),
-      h('div', { class: 'card pad sec stampmini', role: 'link', tabindex: 0, onclick: () => go('#/rewards'), onkeydown: (e) => e.key === 'Enter' && go('#/rewards') },
+      h('div', { class: 'card pad sec stampmini', role: 'link', tabindex: 0, onclick: () => rewardsPop(), onkeydown: (e) => e.key === 'Enter' && rewardsPop() },
         h('div', { class: 'dots' }, [...Array(10)].map((_, i) => h('i', { class: i < S.stamps ? 'on' : '' }))),
         h('div', null, h('b', null, T('home.stamps')), h('div', { class: 'mut', style: 'font-size:.85rem' }, T('home.stampsL', { n: S.stamps, left: Math.max(0, 10 - S.stamps) })))));
     const fresh = NF.PRODUCTS.filter((p) => ['whole-chicken', 'breast', 'lamb-chops', 'lamb-boti', 'beef-mince', 'seekh', 'tikka', 'wings'].includes(p.id));
@@ -681,10 +666,12 @@
     pg.dataset.title = T('b.title');
     if (!S.basket.length) {
       pg.append(h('div', { class: 'phead narrow', style: 'padding-top:40px' },
-        h('div', { style: 'width:120px;margin:0 auto', html: NFI.ILL.cubes() }),
-        h('h1', { class: 'h h1', style: 'margin-top:10px' }, T('b.empty')), h('p', { class: 'lede' }, T('b.emptyL')),
+        window.NFPhoto ? NFPhoto.img('empty-basket', { w: 700, cls: 'emptyph', credit: true }) : h('div', { style: 'width:120px;margin:0 auto', html: NFI.ILL.cubes() }),
+        h('h1', { class: 'h h1', style: 'margin-top:14px' }, T('b.empty')), h('p', { class: 'lede' }, T('b.emptyL')),
         h('a', { class: 'btn', href: '#/shop', style: 'margin-top:18px' }, T('b.shop')),
-        h('a', { class: 'btn sec2', href: '#/cook', style: 'margin-top:8px' }, T('home.cookT'))));
+        h('a', { class: 'btn sec2', href: '#/cook', style: 'margin-top:8px' }, T('home.cookT')),
+        h('a', { class: 'btn sec2', href: '#/offers', style: 'margin-top:8px' }, E('x4.seeBundles', 'See bundles & deals')),
+        h('a', { class: 'lnk', href: '#/', style: 'margin:10px auto 0;display:flex;justify-content:center' }, E('x.home', 'Home'))));
       return;
     }
     const t = totals();
@@ -717,14 +704,18 @@
       const have = b.items.filter(([id]) => S.basket.some((l) => l.id === id));
       if (have.length && have.length < b.items.length) { const miss = b.items.find(([id]) => !S.basket.some((l) => l.id === id)); const mp = P(miss[0]); perks.append(h('div', { style: 'margin-top:12px;display:flex;gap:10px;align-items:center' }, h('div', { class: 'grow', style: 'font-size:.88rem' }, T('b.bundleHint', { x: N(mp), b: N(b), s: money(b.save) })), h('button', { type: 'button', class: 'plus', 'aria-label': T('p.add') + ': ' + N(mp), onclick: () => { addLine(mp.id, 1); rerender(); } }, svg(IC.plus)))); break; }
     }
+    const rws = myRewards(); const rwOn = myReward();
+    if (rwOn) perks.append(h('div', { class: 'rwline' }, h('span', { class: 'tag g' }, E('x4.yoursTag', 'Yours')), h('span', { class: 'grow' }, rwName(rwOn), t.rew ? '' : ' · ' + E('x4.minLeft', 'Add {x} more to use it', { x: money((rwOn.min || 0) - t.sub) })), h('button', { type: 'button', class: 'lnk', onclick: () => { S.reward = ''; save(); offersBadge(); rerender(); } }, E('x4.remove', 'Remove'))));
+    else if (rws.length) perks.append(h('div', { class: 'rwline' }, h('span', { class: 'tag g' }, E('x4.yoursTag', 'Yours')), h('span', { class: 'grow' }, rwName(rws[0])), h('button', { type: 'button', class: 'btn sm', style: 'width:auto', onclick: () => useReward(rws[0]) }, E('x4.useIt', 'Use it'))));
     const regs = [...new Set([...S.orders.flatMap((o) => o.lines.map((l) => l.id)), ...Object.keys(S.prefs)])].filter((id) => P(id) && !S.basket.some((l) => l.id === id)).map(P);
     const sub = regs.length ? h('div', { class: 'card pad sec forget' }, h('div', { class: 'sech' }, h('h2', { class: 'h h3' }, E('x.forget', 'Did you forget?')), h('small', { class: 'mut' }, E('x.forgetS', 'From your usual'))), upsellRow(regs.slice(0, 6))) : null;
     const others = [...new Set(S.basket.flatMap((l) => P(l.id).goes || []))].map(P).filter((q) => q && !S.basket.some((l) => l.id === q.id)).slice(0, 6);
     const side = h('div', { class: 'side' }, h('div', { class: 'card pad' },
       h('div', { class: 'sumr' }, h('span', null, T('b.subtotal')), h('b', { class: 'num' }, money(t.sub))),
       t.bs ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('b.bundle', { x: '' })), h('b', { class: 'num' }, '−' + money(t.bs))) : null,
-      t.rew ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('r.opt1')), h('b', { class: 'num' }, '−' + money(t.rew))) : null,
+      t.rew ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, rwName(myReward())), h('b', { class: 'num' }, '−' + money(t.rew))) : null,
       h('div', { class: 'sumr' }, h('span', null, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', { class: 'num' }, t.del ? money(t.del) : T('b.free'))),
+      S.preorder && S.preorder.date > Date.now() ? h('div', { class: 'sumr' }, h('span', null, E('x4.eidPre', 'Eid pre-order')), h('b', null, fmtD(S.preorder.date))) : null,
       h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.est')), h('span', { class: 'h num' }, money(t.total))),
       h('p', { class: 'fine' }, T('b.weightNote') + '.'),
       saveStrip(t),
@@ -752,24 +743,36 @@
     if (mode === 'collect') out.forEach((x) => { x.kind = 'free'; x.fee = 0; });
     return out;
   }
-  VIEWS.checkout = (pg) => {
+  // Checkout in three steps (when & where → your details → pay). Each step is its own history entry,
+  // so the phone's back gesture goes back one step; "‹ Back" does the same.
+  let CK = null; const ckFwd = {};
+  VIEWS.checkout = (pg, R) => {
     pg.dataset.title = T('c.title');
     if (!S.basket.length) return go('#/basket');
+    const step = Math.min(3, Math.max(1, +(R.q.get('s') || 1)));
+    if (!CK || step === 1 && !ckFwd[2]) CK = { day: (S.slot && S.slot.day) || 0, slot: (S.slot && S.slot.mode === S.mode && S.slot.slot) || '', pay: (CK && CK.pay) || 'apple', name: (S.user && S.user.name) || (CK && CK.name) || '', phone: (S.user && S.user.phone) || (CK && CK.phone) || '', addr: (CK && CK.addr) || '', pc: S.pc || '' };
+    const C = CK;
     let drawSide = null, updPay = null;
-    const C = { day: (S.slot && S.slot.day) || 0, slot: (S.slot && S.slot.mode === S.mode && S.slot.slot) || '', pay: 'apple', name: (S.user && S.user.name) || '', phone: (S.user && S.user.phone) || '', addr: '', pc: S.pc || '' };
     const sl = h('div'); const err = h('div', { class: 'err', role: 'alert' });
     const t0 = () => totals();
+    const showErr = (m) => { err.textContent = m; toast(m); };
+    const STEPS = [E('x3.stWhen', 'When & where'), E('x3.stDetails', 'Your details'), E('x3.stPay', 'Pay')];
+    const toStep = (n) => { if (n > step) { ckFwd[n] = true; go('#/checkout?s=' + n); } else if (ckFwd[step] && history.length > 1) { ckFwd[step] = false; history.back(); } else location.replace('#/checkout' + (n > 1 ? '?s=' + n : '')); };
+    const stepper = h('ol', { class: 'cksteps', 'aria-label': E('x3.stepOf', 'Step {n} of {m}', { n: step, m: 3 }) }, STEPS.map((t, i) => h('li', { class: i + 1 < step ? 'done' : i + 1 === step ? 'now' : '', 'aria-current': i + 1 === step ? 'step' : null },
+      h('span', { class: 'ckn' }, i + 1 < step ? svg(IC.check) : String(i + 1)), h('span', { class: 'ckt' }, t))));
+    // --- step 1: when & where
     const drawSlots = () => {
       sl.textContent = '';
-      const ss = slots(C.day, S.mode); if (!ss.find((s) => s.k === C.slot && !s.full)) C.slot = (ss.find((s) => !s.full) || {}).k || '';
+      const ss = slots(C.day, S.mode); if (!ss.find((x) => x.k === C.slot && !x.full)) C.slot = (ss.find((x) => !x.full) || {}).k || '';
       if (C.slot) { S.slot = { mode: S.mode, day: C.day, slot: C.slot }; save(); slotLabel(); }
-      sl.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), C.day, (v) => { C.day = +v; drawSlots(); })),
+      sl.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.day')), chipRow(DAYS().map((d) => [d.k, d.label]), C.day, (v) => { C.day = +v; NFMotion.swap ? NFMotion.swap(sl, drawSlots) : drawSlots(); })),
         h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.time')), slotGrid(ss, C.slot, (x, e) => { C.slot = x.k; S.slot = { mode: S.mode, day: C.day, slot: x.k }; save(); slotLabel(); pulse(e.currentTarget); $$('.slotg .sg', sl).forEach((c) => { c.classList.toggle('on', c === e.currentTarget); c.setAttribute('aria-pressed', String(c === e.currentTarget)); }); drawSide && drawSide(); })));
     };
     const where = h('div');
+    let pcOk = () => true;
     const drawWhere = () => {
-      where.textContent = '';
-      if (S.mode === 'collect') { where.append(h('div', { class: 'card pad', style: 'display:flex;gap:12px;align-items:center;margin-top:14px' }, h('img', { src: '../shared/img/map_wingate.png', alt: '', style: 'width:72px;height:72px;border-radius:10px;object-fit:cover' }), h('div', null, h('b', null, 'Nasons Farm Fresh'), h('small', { class: 'mut', style: 'display:block' }, NF.SHOP.addr), h('small', { class: 'mut' }, T('home.collectNote'))))); return; }
+      where.textContent = ''; pcOk = () => true;
+      if (S.mode === 'collect') { where.append(h('div', { class: 'card pad', style: 'display:flex;gap:12px;align-items:center;margin-top:14px' }, h('img', { src: '../shared/img/map_wingate.png', alt: '', style: 'width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none' }), h('div', { class: 'grow' }, h('b', null, 'Nasons Farm Fresh'), h('small', { class: 'mut', style: 'display:block' }, NF.SHOP.addr), h('small', { class: 'mut' }, T('home.collectNote'))))); return; }
       const pcIn = h('input', { class: 'inp', value: C.pc, placeholder: 'LU4 8PZ', autocomplete: 'postal-code', 'aria-label': T('c.postcode'), style: 'text-transform:uppercase' });
       const msg = h('div', { role: 'status' });
       const check = () => {
@@ -780,73 +783,98 @@
         if (NF.SHOP.deliverPrefixes.includes(pre)) { msg.append(h('div', { class: 'ok' }, '✓ ' + T('pc.ok', { pc }))); return true; }
         msg.append(h('div', { class: 'err' }, NF.SHOP.soonPrefixes.includes(pre) ? T('pc.soon', { pc }) : T('pc.no'))); return false;
       };
-      where.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.postcode')), h('div', { class: 'row gap8' }, pcIn, h('button', { type: 'button', class: 'btn sm', onclick: check }, T('c.check'))), msg));
+      pcOk = check;
+      where.append(h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, T('c.postcode')), h('div', { class: 'row gap8' }, pcIn, h('button', { type: 'button', class: 'btn sm', style: 'width:auto', onclick: check }, T('c.check'))), msg));
       if (t0().sub < NF.SHOP.minDelivery) where.append(h('p', { class: 'err' }, T('c.min', { x: money(NF.SHOP.minDelivery) })));
       if (C.pc) check();
     };
+    // --- step 2: details
     const fld = (k, label, a) => { const i = h('input', Object.assign({ class: 'inp', value: C[k], oninput: (e) => { C[k] = e.target.value; } }, a || {})); return h('label', { class: 'field', style: 'margin-top:10px' }, h('span', null, label), i); };
-    const addrF = fld('addr', T('c.addr'), { placeholder: T('c.addrPh'), autocomplete: 'street-address' }); addrF.hidden = S.mode !== 'delivery';
     const MAILI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+    const BR = '../shared/img/brands/';
+    let details = null;
     const signBox = !S.user ? h('div', { class: 'signw' },
       h('p', { class: 'fine', style: 'margin:6px 0 0' }, E('si.fast', 'Sign in for a faster checkout, or carry on as a guest.')),
       h('div', { class: 'grid2', style: 'margin-top:8px' },
-        h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => quickSign('google') }, h('img', { src: 'img/google_g.svg', alt: '', width: 18, height: 18 }), 'Google'),
-        h('button', { type: 'button', class: 'btn black sm', style: 'width:100%', onclick: () => quickSign('apple') }, h('span', { html: '<svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C3.4 4.6 1.9 5.6 1 7.1c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.3zM10.8 3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>', style: 'display:contents' }), 'Apple'),
+        h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => quickSign('google') }, h('img', { src: BR + 'google.svg', alt: '', width: 18, height: 18 }), 'Google'),
+        h('button', { type: 'button', class: 'btn black sm', style: 'width:100%', onclick: () => quickSign('apple') }, h('img', { src: BR + 'apple.svg', alt: '', width: 16, height: 18, class: 'inv' }), 'Apple'),
         h('button', { type: 'button', class: 'btn sec2 sm', style: 'width:100%', onclick: () => signIn('in') }, h('span', { html: MAILI, style: 'display:contents' }), E('si.emailS', 'Email')),
         h('button', { type: 'button', class: 'btn sec2 sm guestb', style: 'width:100%', onclick: () => { NFMotion.toggle(signBox, false); setTimeout(() => { const n = details.querySelector('input'); n && n.focus({ preventScroll: true }); }, 300); } }, E('si.guestS', 'Guest')))) : null;
-    const details = h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3' }, T('c.details')),
-      signBox,
-      fld('name', T('c.name'), { autocomplete: 'given-name' }), fld('phone', T('c.phone'), { type: 'tel', inputmode: 'tel', autocomplete: 'tel' }),
-      h('small', { class: 'mut' }, T('c.phoneHint')),
-      addrF);
+    // --- step 3: pay
     const it = (n) => money(t0().total / n);
     const PAY = [
-      ['apple', 'pay.apple', 'pay.appleS', h('span', { class: 'lg', style: 'background:#000;color:#fff' }, ' Pay')],
-      ['google', 'pay.google', 'pay.googleS', h('span', { class: 'lg', style: 'background:#fff;border:1.5px solid var(--line)' }, h('img', { src: 'img/google_g.svg', alt: '', width: 18 }), h('span', { style: 'margin-inline-start:4px;color:#3c4043' }, 'Pay'))],
-      ['card', 'pay.card', 'pay.cardS', h('span', { class: 'lg', style: 'background:var(--p2)', html: '<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="4" fill="#0B3F1C"/><rect y="5" width="30" height="4" fill="#141414"/><rect x="4" y="14" width="10" height="3" rx="1" fill="#F2EDE3"/></svg>' })],
-      ['paypal', 'pay.paypal', 'pay.paypalS', h('span', { class: 'lg', style: 'background:#FFC439;color:#003087;font-style:italic' }, 'PayPal')],
-      ['klarna', 'pay.klarna', 'pay.klarnaS', h('span', { class: 'lg', style: 'background:#FFA8CD;color:#17120F' }, 'Klarna.'), 3],
-      ['clear', 'pay.clear', 'pay.clearS', h('span', { class: 'lg', style: 'background:#B2FCE4;color:#000' }, 'clearpay'), 4]
+      ['apple', 'pay.apple', 'pay.appleS', h('span', { class: 'lg', style: 'background:#000' }, h('img', { src: BR + 'apple-pay.svg', alt: 'Apple Pay', class: 'inv', style: 'height:20px;width:auto' }))],
+      ['google', 'pay.google', 'pay.googleS', h('span', { class: 'lg', style: 'background:#fff;border:1.5px solid var(--line)' }, h('img', { src: BR + 'google-pay.svg', alt: 'Google Pay', style: 'height:20px;width:auto' }))],
+      ['card', 'pay.card', 'pay.cardS', h('span', { class: 'lg cards', style: 'background:#fff;border:1.5px solid var(--line)' }, h('img', { src: BR + 'visa.svg', alt: 'Visa', style: 'height:12px;width:auto' }), h('img', { src: BR + 'mastercard.svg', alt: 'Mastercard', style: 'height:14px;width:auto' }))],
+      ['paypal', 'pay.paypal', 'pay.paypalS', h('span', { class: 'lg', style: 'background:#FFC439' }, h('img', { src: BR + 'paypal.svg', alt: 'PayPal', style: 'height:18px;width:auto' }))],
+      ['klarna', 'pay.klarna', 'pay.klarnaS', h('span', { class: 'lg', style: 'background:#FFB3C7' }, h('img', { src: BR + 'klarna-mono.svg', alt: 'Klarna', style: 'height:14px;width:auto' })), 3],
+      ['clear', 'pay.clear', 'pay.clearS', h('span', { class: 'lg', style: 'background:#B2FCE4' }, h('img', { src: BR + 'clearpay-mono.svg', alt: 'Clearpay', style: 'height:16px;width:auto' })), 4]
     ];
     const payBtn = h('button', { type: 'button', class: 'btn grow' });
     updPay = () => { const k = { apple: 'pay.btnApple', google: 'pay.btnGoogle', paypal: 'pay.btnPaypal', klarna: 'pay.btnKlarna', clear: 'pay.btnClear', card: 'pay.btn' }[C.pay]; payBtn.textContent = T(k, { x: C.pay === 'klarna' ? it(3) : C.pay === 'clear' ? it(4) : money(t0().total) }); payBtn.classList.toggle('black', C.pay === 'apple'); };
     const pays = h('div', { role: 'radiogroup', 'aria-label': T('c.payT') }, PAY.map(([k, a, b, lg, n]) => h('button', { type: 'button', role: 'radio', class: 'payo' + (C.pay === k ? ' on' : ''), 'aria-checked': String(C.pay === k), onclick: (e) => { C.pay = k; $$('.payo', pays).forEach((x) => { x.classList.toggle('on', x === e.currentTarget); x.setAttribute('aria-checked', String(x === e.currentTarget)); }); updPay(); } },
-      lg, h('div', { class: 'grow' }, n ? h('b', null, h('strong', null, T(a))) : h('b', null, T(a)), h('small', null, n ? T(b, { x: it(n) }) : T(b))), h('span', { class: 'radio' }))));
+      lg, h('div', { class: 'grow' }, h('b', null, T(a)), h('small', null, n ? T(b, { x: it(n) }) : T(b))), h('span', { class: 'radio' }))));
     const side = h('div', { class: 'side' });
     drawSide = () => {
       const t = t0(); side.textContent = '';
+      const rw = myReward();
       side.append(h('div', { class: 'card pad' }, h('b', null, T('o.items')),
         S.basket.map((l) => h('div', { class: 'sumr' }, h('span', { style: 'font-size:.88rem' }, l.qty + ' × ' + N(P(l.id))), h('span', { class: 'num' }, money(lineTotal(l))))),
         h('div', { class: 'hr' }),
         t.bs ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, T('b.bundle', { x: '' })), h('b', { class: 'num' }, '−' + money(t.bs))) : null,
+        t.rew ? h('div', { class: 'sumr ok', style: 'margin:0' }, h('span', null, rw ? rwName(rw) : T('r.opt1')), h('b', { class: 'num' }, '−' + money(t.rew))) : null,
         h('div', { class: 'sumr' }, h('span', null, S.mode === 'delivery' ? T('b.delivery') : T('b.collect')), h('b', { class: 'num' }, t.del ? money(t.del) : T('b.free'))),
+        step > 1 ? h('div', { class: 'sumr' }, h('span', { class: 'mut' }, T('o.when')), h('b', null, whenText())) : null,
         saveStrip(t),
         h('div', { class: 'sumt' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), h('span', { class: 'h num' }, money(t.total))),
         h('p', { class: 'fine' }, T('pay.demo'))));
       updPay && updPay();
     };
-    pg.append(backBar(E('x.backBasket', 'Back to basket'), '#/basket'));
-    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('c.title'))),
-      h('div', { class: 'two' }, h('div', null,
-        h('div', { class: 'card pad' }, seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { if (S.mode === v) return; S.mode = v; save(); NFMotion.swap(where, drawWhere); NFMotion.swap(sl, drawSlots); NFMotion.toggle(addrF, v === 'delivery'); drawSide(); slotLabel(); mini(); }, 'sq'), where, sl),
-        details,
-        h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3', style: 'margin-bottom:12px' }, T('c.payT')), pays, h('p', { class: 'fine' }, T('pay.note')))),
-        side));
+    const backStep = step === 1 ? backBar(E('x.backBasket', 'Back to basket'), '#/basket')
+      : h('nav', { class: 'backbar', 'aria-label': T('gen.back') }, h('button', { type: 'button', class: 'bb-back', onclick: () => toStep(step - 1) }, svg(IC.back), h('span', null, E('x3.back', 'Back'))), h('a', { class: 'bb-home', href: '#/' }, h('span', null, E('x.home', 'Home'))));
+    let main;
+    if (step === 1) {
+      main = h('div', { class: 'card pad' }, h('h2', { class: 'h h3', style: 'margin-bottom:12px' }, STEPS[0]), seg([['collect', T('c.collectFree')], ['delivery', T('c.deliverLU')]], S.mode, (v) => { if (S.mode === v) return; S.mode = v; save(); NFMotion.swap(where, drawWhere); NFMotion.swap(sl, drawSlots); drawSide(); slotLabel(); mini(); }, 'sq'), where, sl);
+    } else if (step === 2) {
+      const addrF = S.mode === 'delivery' ? fld('addr', T('c.addr'), { placeholder: T('c.addrPh'), autocomplete: 'street-address' }) : null;
+      details = h('div', { class: 'card pad' }, h('h2', { class: 'h h3' }, T('c.details')), signBox,
+        fld('name', T('c.name'), { autocomplete: 'given-name' }), fld('phone', T('c.phone'), { type: 'tel', inputmode: 'tel', autocomplete: 'tel' }),
+        h('small', { class: 'mut' }, T('c.phoneHint')), addrF);
+      main = details;
+    } else {
+      main = h('div', null, h('div', { class: 'card pad ckrecap' }, h('div', { class: 'row', style: 'justify-content:space-between;gap:10px' }, h('div', { class: 'grow' }, h('small', { class: 'mut', style: 'display:block' }, S.mode === 'delivery' ? T('mode.delivery') : T('mode.collect')), h('b', null, whenText())), h('button', { type: 'button', class: 'lnk', onclick: () => location.replace('#/checkout') }, T('ax.change'))),
+          h('div', { class: 'row', style: 'justify-content:space-between;gap:10px;margin-top:8px' }, h('div', { class: 'grow' }, h('small', { class: 'mut', style: 'display:block' }, T('c.details')), h('b', null, C.name + ' · ' + C.phone)), h('button', { type: 'button', class: 'lnk', onclick: () => toStep(2) }, T('ax.change')))),
+        h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3', style: 'margin-bottom:12px' }, T('c.payT')), pays, h('p', { class: 'fine' }, T('pay.note'))));
+    }
+    pg.append(backStep, h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('c.title')), stepper),
+      h('div', { class: 'two' }, h('div', null, main), side));
     drawSide();
-    drawWhere(); drawSlots(); updPay();
-    payBtn.onclick = () => {
+    if (step === 1) { drawWhere(); drawSlots(); }
+    updPay();
+    const next = h('button', { type: 'button', class: 'btn grow ckgo' }, E('x3.continue', 'Continue'), svg(IC.arrow));
+    next.onclick = () => {
       err.textContent = '';
+      if (step === 1) {
+        if (S.mode === 'delivery') { if (!C.pc || !pcOk()) return showErr(T('pc.bad')); if (t0().sub < NF.SHOP.minDelivery) return showErr(T('c.min', { x: money(NF.SHOP.minDelivery) })); }
+        if (!C.slot) return showErr(T('c.time'));
+        return toStep(2);
+      }
       if (!C.name.trim()) return showErr(T('c.need', { x: T('c.name').toLowerCase() }));
       if (!/\d{10,}/.test(C.phone.replace(/\D/g, ''))) return showErr(T('c.need', { x: T('c.phone').toLowerCase() }));
-      if (S.mode === 'delivery' && (!C.addr.trim() || !C.pc)) return showErr(T('c.need', { x: T('c.addr').toLowerCase() }));
-      if (!C.slot) return showErr(T('c.time'));
+      if (S.mode === 'delivery' && !C.addr.trim()) return showErr(T('c.need', { x: T('c.addr').toLowerCase() }));
+      toStep(3);
+    };
+    payBtn.onclick = () => {
+      err.textContent = '';
+      if (!C.name.trim() || !/\d{10,}/.test(C.phone.replace(/\D/g, ''))) return toStep(2);
+      if (!C.slot) return location.replace('#/checkout');
       payFlow(C);
     };
-    const showErr = (m) => { err.textContent = m; toast(m); };
-    setAct([h('div', { style: 'display:flex;flex-direction:column;gap:6px;width:100%' }, err, payBtn)]);
+    setAct([h('div', { style: 'display:flex;flex-direction:column;gap:6px;width:100%' }, err, step < 3 ? next : payBtn)]);
   };
+  function welcome() { if (!S.welcomed) { S.welcomed = 1; earn({ k: 'welcome', amt: 5, min: 30, exp: Date.now() + 14 * DAY }); } }
   function quickSign(kind) {
-    S.user = { name: kind === 'apple' ? 'Aisha' : 'Bilal', via: kind }; save();
+    S.user = { name: kind === 'apple' ? 'Aisha' : 'Bilal', via: kind }; welcome(); save();
     toast(T('si.done')); rerender();
   }
   function payFlow(C) {
@@ -857,9 +885,10 @@
       const n = 4180 + S.orders.length + 1;
       const days = DAYS(); const day = days.find((d) => d.k === C.day);
       const o = { dayK: C.day, n, viaChat: Date.now() - (S.chatAt || 0) < 2 * 3600e3, at: Date.now(), mode: S.mode, day: day.label, slot: C.slot, lines: S.basket.map((l) => ({ ...l })), total: t.total, pay: C.pay, name: C.name.trim(), code: 'NF-' + (Math.random().toString(36).slice(2, 6).toUpperCase()), stamp: t.sub >= NF.SHOP.stampOver };
-      S.orders.unshift(o); if (o.stamp) S.stamps = Math.min(10, S.stamps + 1);
-      S.basket = []; S.reward = ''; save(); badge(); closeSheet();
-      go('#/order/' + n);
+      S.orders.unshift(o); if (S.user) { if (o.stamp) S.stamps = Math.min(RW().stamps.need, S.stamps + 1); const was = S.spent || 0; S.spent = was + t.sub; if (RW().mode === 'spend') for (let k = Math.floor(was / RW().spend.target); k < Math.floor(S.spent / RW().spend.target); k++) earn({ k: 'off', amt: RW().spend.reward }); S.points = (S.points || 0) + Math.floor(t.sub * RW().points.perPound); }
+      if (S.reward) { const rr = (S.earned || []).find((x) => x.id === S.reward); if (rr && t.rew) rr.used = Date.now(); }
+      S.basket = []; S.reward = ''; CK = null; Object.keys(ckFwd).forEach((k) => { ckFwd[k] = false; }); save(); badge(); closeSheet(true);
+      location.replace('#/order/' + n);
     }, 1400);
   }
 
@@ -905,7 +934,7 @@
   VIEWS.orders = (pg) => {
     pg.dataset.title = T('os.title');
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('os.title')), h('p', { class: 'lede' }, T('os.lede'))));
-    if (!S.orders.length) { pg.append(h('div', { class: 'card pad narrow', style: 'text-align:center' }, h('b', null, T('os.none')), h('p', { class: 'lede' }, T('os.noneL')), h('a', { class: 'btn', href: '#/shop', style: 'margin-top:14px' }, T('b.shop')))); return; }
+    if (!S.orders.length) { pg.append(h('div', { class: 'card narrow', style: 'text-align:center;overflow:hidden' }, window.NFPhoto ? NFPhoto.img('empty-orders', { w: 700, cls: 'emptyph2', credit: true }) : null, h('div', { class: 'pad' }, h('b', null, T('os.none')), h('p', { class: 'lede' }, T('os.noneL')), h('a', { class: 'btn', href: '#/shop', style: 'margin-top:14px' }, T('b.shop'))))); return; }
     const act = activeOrder();
     if (act) pg.append(h('div', { class: 'narrow', style: 'margin-bottom:14px' }, timeline(act)));
     pg.append(h('div', { class: 'narrow' }, S.orders.map((o) => h('div', { class: 'card pad', style: 'margin-bottom:10px' },
@@ -959,36 +988,273 @@
   VIEWS.offers = (pg) => {
     pg.dataset.title = T('f.title');
     const tog = h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(S.ram), 'aria-label': T('f.ram'), onclick: () => { S.ram = !S.ram; save(); toast(T(S.ram ? 'f.ramOn' : 'f.ramOff')); rerender(); } });
+    const mine = myRewards();
     pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('f.title')), h('p', { class: 'lede' }, T('f.lede'))),
       h('div', { class: 'narrow' },
-        h('div', { class: 'card pad setrow', style: 'border:1px solid var(--line)' }, h('div', { class: 'grow' }, h('b', null, T('f.ram')), h('small', null, T('f.ramS'))), tog),
-        S.ram ? ramBlock() : null,
-        S.ram ? h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, T('ram.bundles')), NF.IFTAR.map((b) => {
-          const full = b.items.reduce((a, [id, q, w]) => { const p = P(id); const o = defOpts(p); if (w && p.unit === 'kg') o.w = w; return a + unitPrice(p, o) * (p.unit === 'kg' ? 1 : q); }, 0);
-          return h('div', { class: 'card pad', style: 'margin-bottom:10px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', null, N(b)), h('span', { class: 'tag red' }, T('ram.save', { x: money(Math.max(0, full - b.price)) }))),
-            h('small', { class: 'mut' }, T('ram.for', { n: b.people }) + ' · ' + b.items.map(([id]) => N(P(id))).join(', ')),
-            h('div', { class: 'row', style: 'justify-content:space-between;margin-top:10px' }, h('span', null, h('b', { class: 'num' }, money(b.price)), ' ', h('span', { class: 'strike num' }, money(full))),
-              h('button', { type: 'button', class: 'btn sm', onclick: () => { b.items.forEach(([id, q, w]) => { const p = P(id); addLine(id, p.unit === 'kg' ? 1 : q, w && p.unit === 'kg' ? { w } : {}, { quiet: true }); }); toast(T('gen.added') + ' · ' + N(b)); } }, T('ram.add'))));
-        })) : null,
+        rewardsTile(),
+        mine.length ? h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, E('x4.yours', 'Yours to use')), mine.map(yourCard)) : null,
+        h('div', { class: 'card pad setrow sec', id: 'ramadan', style: 'border:1px solid var(--line)' }, h('div', { class: 'grow' }, h('b', null, T('f.ram')), h('small', null, T('f.ramS'))), tog),
+        S.ram ? ramadanBlock() : null,
+        S.ram ? h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, T('ram.bundles')), NF.IFTAR.map((b) => bundleCard(b, true))) : null,
+        S.ram ? eidPlanner() : null,
         bundlesSection(),
+        h('div', { class: 'sec', id: 'deals' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, E('x4.deals', 'Deals')), h('span', { class: 'tag pink' }, E('x4.examples', 'Examples'))),
+          h('p', { class: 'fine', style: 'margin:-2px 0 10px' }, E('x4.exampleNote', 'These are example offers to show how deals will look. Real offers will be set by Nasons.')),
+          h('div', { class: 'offgrid' }, NF.OFFERS.filter((o) => !o.ramadan || S.ram).map(offerCard))),
         S.notify.length ? h('div', { class: 'card pad sec' }, h('b', null, '🔔 ' + E('x.alerts', 'Back-in-stock alerts')), S.notify.map((id) => h('div', { class: 'li' }, h('span', { class: 'thumb' }, pimg(P(id))), h('b', { class: 'grow' }, N(P(id))), h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(P(id)) }), onclick: () => { S.notify = S.notify.filter((x) => x !== id); save(); rerender(); } }, svg(IC.x))))) : null,
-        h('div', { class: 'sec' }, NF.FEED.map((f) => h('article', { class: 'post rise' },
-          h('div', { class: 'pim' }, f.img ? h('img', { src: 'img/' + f.img + '.webp', alt: '', loading: 'lazy' }) : h('span', { html: NFI.ILL[f.ill](), style: 'display:contents' })),
-          h('div', { class: 'pb' }, h('span', { class: 'tag' + (f.kind === 'offer' ? ' red' : f.kind === 'recipe' ? ' pink' : '') }, T('kind.' + f.kind)), h('h3', null, S.lang === 'ur' ? f.ur : f.en), h('p', null, S.lang === 'ur' && f.bodyUr ? f.bodyUr : f.body),
-            f.link ? h('a', { class: 'lnk', href: '#/' + f.link }, T('f.open') + ' →') : null))))));
+        h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, E('x4.news', 'From the shop')), feedList())));
+    const hs = location.hash.split('#')[2]; if (hs) setTimeout(() => { const t = document.getElementById(hs); t && t.scrollIntoView({ block: 'start', behavior: S.a11y.rm ? 'auto' : 'smooth' }); }, 120);
   };
+  function feedList() {
+    const items = NF.FEED.map((f) => h('article', { class: 'post rise' },
+      h('div', { class: 'pim' }, f.img ? h('img', { src: 'img/' + f.img + '.webp', alt: '', loading: 'lazy' }) : h('span', { html: NFI.ILL[f.ill](), style: 'display:contents' })),
+      h('div', { class: 'pb' }, h('span', { class: 'tag' + (f.kind === 'offer' ? ' red' : f.kind === 'recipe' ? ' pink' : '') }, T('kind.' + f.kind)), h('h3', null, S.lang === 'ur' ? f.ur : f.en), h('p', null, S.lang === 'ur' && f.bodyUr ? f.bodyUr : f.body),
+        f.link ? h('a', { class: 'lnk', href: '#/' + f.link }, T('f.open') + ' →') : null)));
+    if (items.length <= 3) return h('div', null, items);
+    const rest = h('div', { class: 'collapse' }, items.slice(3));
+    const b = h('button', { type: 'button', class: 'morebtn', 'aria-expanded': 'false', onclick: () => { const o = b.getAttribute('aria-expanded') === 'true'; expand(rest, !o); b.setAttribute('aria-expanded', String(!o)); b.textContent = o ? E('x4.moreNews', 'Show {n} more', { n: items.length - 3 }) : T('gen.less'); } }, E('x4.moreNews', 'Show {n} more', { n: items.length - 3 }));
+    return h('div', null, items.slice(0, 3), rest, b);
+  }
+  // smooth open/close of any block (height + fade); reduced motion = instant
+  function expand(el, open) {
+    const rm = S.a11y.rm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm) { el.classList.toggle('open', open); el.style.height = open ? 'auto' : '0px'; return; }
+    const from = el.getBoundingClientRect().height; el.classList.toggle('open', open);
+    el.style.height = 'auto'; const to = open ? el.scrollHeight : 0;
+    el.style.height = from + 'px'; void el.offsetHeight; el.style.height = to + 'px';
+    clearTimeout(el._t); el._t = setTimeout(() => { if (open) el.style.height = 'auto'; }, 360);
+  }
 
-  /* ---------- rewards ---------- */
-  VIEWS.rewards = (pg) => {
-    pg.dataset.title = T('r.title');
-    const full = S.stamps >= 10;
-    pg.append(h('div', { class: 'phead' }, h('h1', { class: 'h h1' }, T('r.title')), h('p', { class: 'lede' }, T('r.lede'))),
-      h('div', { class: 'narrow' },
-        h('div', { class: 'stampcard' }, h('div', { class: 'eyebrow', style: 'color:var(--pink)' }, T('r.head')), h('div', { class: 'h', style: 'font-size:2rem;margin-top:6px' }, full ? T('r.choose') : T('r.left', { n: 10 - S.stamps })),
-          h('div', { class: 'sg' }, [...Array(10)].map((_, i) => h('div', { class: 'st' + (i < S.stamps ? ' on' + (i === S.stamps - 1 ? ' new' : '') : '') + (i === 9 && i >= S.stamps ? ' last' : ''), html: i < S.stamps ? IC.stamp : '' }, i === 9 && i >= S.stamps ? T('r.reward') : null)))),
-        full ? h('div', { class: 'grid2 sec' }, ['off10', 'kg1'].map((k, i) => h('button', { type: 'button', class: 'btn' + (i ? ' sec2' : ''), onclick: () => { S.reward = k; S.stamps = 0; save(); toast(T('r.claimed')); rerender(); } }, T('r.opt' + (i + 1))))) : null,
-        h('div', { class: 'card pad sec' }, h('h2', { class: 'h h3' }, T('r.how')), ['r.h1', 'r.h2', 'r.h3'].map((k) => h('div', { class: 'li' }, h('span', { class: 'ok', style: 'margin:0' }, '✓'), h('span', null, T(k)))))));
-  };
+  /* ---------- rewards (stamps / spend / points, switch in NF.REWARDS.mode) ---------- */
+  const RW = () => NF.REWARDS || { mode: 'stamps', stamps: { need: 10, minOrder: 20, reward: 10 }, expiryDays: 30 };
+  const DAY = 864e5;
+  function myRewards() { const now = Date.now(); return (S.earned || []).filter((r) => !r.used && r.exp > now); }
+  function myReward() {
+    if (S.reward === 'off10' || S.reward === 'kg1') { earn(S.reward === 'off10' ? { k: 'off', amt: 10 } : { k: 'kg', pid: 'breast' }); S.reward = (S.earned[S.earned.length - 1] || {}).id || ''; save(); }
+    return myRewards().find((r) => r.id === S.reward) || null;
+  }
+  function earn(r) {
+    const p = r.k === 'kg' ? P(r.pid || 'breast') : null;
+    const o = Object.assign({ id: 'rw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), min: 0, exp: Date.now() + RW().expiryDays * DAY, at: Date.now() }, r);
+    if (p) o.amt = Math.round(unitPrice(p, Object.assign(defOpts(p), { w: 1 })) * 100) / 100;
+    S.earned = (S.earned || []).concat(o); save(); offersBadge(); return o;
+  }
+  function rwName(r) {
+    if (r.k === 'kg') return E('x4.rwKg', 'Free 1kg of {x}', { x: N(P(r.pid || 'breast')) });
+    if (r.k === 'welcome') return E('x4.rwWelcome', '£{a} off your next order over £{m}', { a: r.amt, m: r.min });
+    return E('x4.rwOff', '£{a} off your order', { a: r.amt });
+  }
+  const fmtD = (t) => new Date(t).toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { day: 'numeric', month: 'short' });
+  function useReward(r) {
+    if (r.k === 'kg' && !S.basket.some((l) => l.id === (r.pid || 'breast'))) addLine(r.pid || 'breast', 1, { w: 1 }, { quiet: true });
+    S.reward = r.id; save(); toast(E('x4.applied', 'Applied to your basket: {x}', { x: rwName(r) })); offersBadge(); rerender();
+  }
+  function yourCard(r) {
+    const on = S.reward === r.id; const sub = subtotal(); const short = sub < (r.min || 0);
+    return h('div', { class: 'card pad yours' + (on ? ' on' : '') },
+      h('div', { class: 'row', style: 'gap:8px;justify-content:space-between;align-items:flex-start' }, h('span', { class: 'tag g' }, E('x4.yoursTag', 'Yours')), h('small', { class: 'mut' }, E('x4.useBy', 'Use by {d}', { d: fmtD(r.exp) }))),
+      h('b', { class: 'yt' }, rwName(r)),
+      r.min ? h('small', { class: 'mut', style: 'display:block' }, short ? E('x4.minLeft', 'Add {x} more to use it', { x: money(r.min - sub) }) : E('x4.minOk', 'Your basket qualifies')) : null,
+      h('div', { class: 'row', style: 'gap:8px;margin-top:10px;flex-wrap:wrap' },
+        on ? h('span', { class: 'ok', style: 'margin:0' }, '✓ ' + E('x4.inBasket', 'In your basket')) : h('button', { type: 'button', class: 'btn sm', style: 'width:auto', onclick: () => useReward(r) }, E('x4.useIt', 'Use it')),
+        on ? h('button', { type: 'button', class: 'lnk', onclick: () => { S.reward = ''; save(); offersBadge(); rerender(); } }, E('x4.remove', 'Remove')) : null));
+  }
+  function rwProgress() {
+    const R = RW(), m = R.mode;
+    if (m === 'spend') { const sp = S.spent || 0, t = R.spend.target; return { m, have: sp % t, need: t, label: E('x4.spendL', '£{x} to your next £{r} off', { x: (t - sp % t).toFixed(2), r: R.spend.reward }) }; }
+    if (m === 'points') { const pts = S.points || 0; const tiers = R.points.tiers; let tier = tiers[0]; tiers.forEach((x) => { if (pts >= x[1]) tier = x; }); const nx = tiers.find((x) => x[1] > pts); return { m, pts, tier: tier[0], next: nx, label: nx ? E('x4.ptsL', '{n} points to {t}', { n: nx[1] - pts, t: nx[0] }) : E('x4.ptsTop', 'Top tier') }; }
+    const need = R.stamps.need; return { m: 'stamps', have: S.stamps, need, label: T('home.stampsL', { n: S.stamps, left: Math.max(0, need - S.stamps) }) };
+  }
+  function rewardsTile() {
+    const g = rwProgress(), guest = !S.user;
+    const vis = g.m === 'stamps' ? h('div', { class: 'rwst' }, [...Array(g.need)].map((_, i) => h('i', { class: 'st' + (!guest && i < g.have ? ' on' : ''), html: !guest && i < g.have ? IC.stamp : '' })))
+      : g.m === 'spend' ? h('div', { class: 'bar rwbar' }, h('i', { style: 'width:' + (guest ? 0 : Math.min(100, g.have / g.need * 100)) + '%' }))
+      : h('div', { class: 'rwpts' }, h('b', { class: 'h num' }, guest ? '0' : String(g.pts)), h('span', null, E('x4.points', 'points')), h('span', { class: 'tag' }, guest ? RW().points.tiers[0][0] : g.tier));
+    return h('button', { type: 'button', class: 'rwtile rise', onclick: rewardsPop, 'aria-haspopup': 'dialog' },
+      window.NFPhoto ? NFPhoto.img('rewards', { w: 900, cls: 'rwbg' }) : null,
+      h('div', { class: 'rwin' },
+        h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { class: 'eyebrow', style: 'color:var(--pink)' }, T('r.title')), h('span', { class: 'rwinfo' }, svg(IC.info), E('x4.how', 'How it works'))),
+        h('b', { class: 'h rwh' }, guest ? E('x4.signCollect', 'Sign in to start collecting') : g.label),
+        vis,
+        guest ? h('span', { class: 'btn sm rwsign', role: 'presentation' }, T('acc.signin')) : null));
+  }
+  function rewardsPop() {
+    const R = RW(), g = rwProgress();
+    const how = g.m === 'spend' ? [E('x4.spH1', 'Every £1 you spend counts, collection or delivery.'), E('x4.spH2', 'Reach £{t} and you get £{r} off, added to your offers.', { t: R.spend.target, r: R.spend.reward }), E('x4.spH3', 'Your progress carries on to the next £{t}.', { t: R.spend.target })]
+      : g.m === 'points' ? [E('x4.ptH1', '{n} point for every £1 you spend.', { n: R.points.perPound }), E('x4.ptH2', '{p} points = £{v} off, whenever you like.', { p: R.points.redeem[0], v: R.points.redeem[1] }), E('x4.ptH3', 'Silver and Gold members get early access to Eid pre-orders.')]
+      : [T('r.h1'), T('r.h2'), T('r.h3')];
+    const full = g.m === 'stamps' && S.stamps >= R.stamps.need, canPts = g.m === 'points' && (S.points || 0) >= R.points.redeem[0];
+    const body = h('div', null,
+      window.NFPhoto ? NFPhoto.img('rewards', { w: 900, cls: 'popph', credit: true }) : null,
+      !S.user ? h('div', { class: 'card pad', style: 'margin-bottom:12px' }, h('b', null, E('x4.signCollect', 'Sign in to start collecting')), h('p', { class: 'mut', style: 'margin:4px 0 10px;font-size:.9rem' }, E('x4.guestNote', 'Guest orders don’t collect rewards. It takes a minute.')), h('button', { type: 'button', class: 'btn', onclick: () => { closeSheet(); setTimeout(() => signIn(), 200); } }, T('acc.signin'))) : null,
+      full ? h('div', { class: 'card pad', style: 'margin-bottom:12px' }, h('b', null, T('r.choose')), h('div', { class: 'grid2', style: 'margin-top:10px' }, [['off', 'r.opt1'], ['kg', 'r.opt2']].map(([k, t], i) => h('button', { type: 'button', class: 'btn sm' + (i ? ' sec2' : ''), style: 'width:100%', onclick: () => { earn(k === 'off' ? { k: 'off', amt: R.stamps.reward } : { k: 'kg', pid: 'breast' }); S.stamps = 0; save(); closeSheet(); toast(T('r.claimed')); rerender(); } }, T(t))))) : null,
+      canPts ? h('button', { type: 'button', class: 'btn', style: 'margin-bottom:12px', onclick: () => { S.points -= R.points.redeem[0]; earn({ k: 'off', amt: R.points.redeem[1] }); save(); closeSheet(); toast(T('r.claimed')); rerender(); } }, E('x4.redeem', 'Swap {p} points for £{v} off', { p: R.points.redeem[0], v: R.points.redeem[1] })) : null,
+      h('h3', { class: 'h h3' }, T('r.how')), h('ul', { class: 'ticks' }, how.map((x) => h('li', null, x))),
+      h('details', { class: 'terms' }, h('summary', null, E('x4.terms', 'Terms')), h('p', { class: 'fine' }, E('x4.rwTerms', 'Demo scheme. Rewards last {d} days from when you earn them and can’t be swapped for cash. One reward per order. Nasons may change the scheme with notice.', { d: R.expiryDays }))));
+    sheet(T('r.title'), body, { pop: true });
+  }
+  function offersBadge() {
+    const n = myRewards().filter((r) => r.id !== S.reward).length;
+    $$('#tabs a[data-r="offers"] .badge, #dnav a[data-r="offers"] .badge').forEach((b) => { b.textContent = n; b.hidden = !n; });
+  }
+  function offerState(o) {
+    const d = new Date().getDay();
+    if (o.days) { const on = o.days.includes(d); const name = new Date(2024, 0, 7 + o.days[0]).toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { weekday: 'long' }); return on ? [1, E('x4.onToday', 'On today')] : [0, E('x4.backOn', 'Back on {d}', { d: name })]; }
+    if (o.ramadan) return ramInfo().inRam ? [1, E('x4.onNow', 'On now')] : [0, E('x4.duringRam', 'During Ramadan')];
+    if (o.first) return S.orders.some((x) => !x.demo) ? [0, E('x4.used', 'Used')] : [1, E('x4.forYou', 'For you')];
+    if (o.spend) { const sub = subtotal(); return sub >= o.spend ? [1, E('x4.unlocked', 'Unlocked')] : [1, E('x4.toGo', '{x} to go', { x: money(o.spend - sub) })]; }
+    return [1, E('x4.onNow', 'On now')];
+  }
+  function offerCard(o) {
+    const [live, st] = offerState(o);
+    return h('article', { class: 'card offcard rise' + (live ? '' : ' off') },
+      window.NFPhoto ? NFPhoto.img(o.photo, { w: 700, cls: 'offph', credit: true }) : null,
+      h('div', { class: 'pad' },
+        h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('span', { class: 'tag ' + (live ? 'g' : '') }, st), o.example ? h('span', { class: 'tag pink' }, E('x4.example', 'Example')) : null),
+        h('h3', { class: 'h h3', style: 'margin-top:8px' }, E('x4.o.' + o.id, o.t)), h('p', { class: 'mut', style: 'font-size:.9rem;margin-top:4px' }, E('x4.o.' + o.id + '.s', o.s)),
+        more(E('x4.o.' + o.id + '.terms', o.terms), 0),
+        h('a', { class: 'btn sm sec2', style: 'margin-top:8px', href: '#/' + o.link }, E('x4.shopOffer', 'Shop this offer'))));
+  }
+
+  /* ---------- bundles: type, short description, pitch, what's inside, add with your own amounts ---------- */
+  const KIND = (k) => ({ recipe: E('x4.kRecipe', 'Recipe bundle'), basics: E('x4.kBasics', 'Basics'), party: E('x4.kParty', 'Party pack') })[k] || E('x4.kBasics', 'Basics');
+  const bItems = (b) => b.items.map(([id, q, w]) => { const p = P(id); const o = defOpts(p); if (w && p.unit === 'kg') o.w = w; return { p, o, qty: p.unit === 'kg' ? 1 : (q || 1) }; }).filter((x) => x.p);
+  function bundleFull(b) { return bItems(b).reduce((a, x) => a + unitPrice(x.p, x.o) * x.qty, 0); }
+  const bPrice = (b) => b.price != null ? b.price : bundleFull(b) - (b.save || 0);
+  function bundleCard(b, iftar) {
+    const full = bundleFull(b), price = bPrice(b);
+    const its = bItems(b); const qs = its.map((x) => x.qty);
+    const quick = () => { its.forEach((x, i) => { if (qs[i] > 0) addLine(x.p.id, qs[i], x.o, { quiet: true }); }); buzz(); toast(T('gen.added') + ' · ' + N(b)); };
+    const list = h('div', { class: 'bin' });
+    const tot = h('b', { class: 'num' });
+    const recalc = () => { const t = its.reduce((a, x, i) => a + unitPrice(x.p, x.o) * qs[i], 0); const same = qs.every((q, i) => q === its[i].qty); tot.textContent = money(same ? price : t); note.textContent = same ? E('x4.bundlePrice', 'Bundle price, you save {x}', { x: money(Math.max(0, full - price)) }) : E('x4.custom', 'Changed amounts: normal prices apply'); };
+    const note = h('small', { class: 'mut' });
+    its.forEach((x, i) => {
+      const n = h('b', { class: 'num' }, qs[i]);
+      const row = h('div', { class: 'bli' },
+        h('span', { class: 'thumb' }, pimg(x.p)),
+        h('div', { class: 'grow' }, h('b', null, N(x.p)), h('small', { class: 'mut', style: 'display:block' }, [describe(x.p, x.o), money(unitPrice(x.p, x.o)) + ' ' + E('x4.each', 'each')].filter(Boolean).join(' · '))),
+        h('div', { class: 'step sm' }, h('button', { type: 'button', 'aria-label': T('p.less'), onclick: () => { qs[i] = Math.max(0, qs[i] - 1); n.textContent = qs[i]; row.classList.toggle('gone', !qs[i]); recalc(); } }, '−'), n, h('button', { type: 'button', 'aria-label': T('p.moreq'), onclick: () => { qs[i] = Math.min(20, qs[i] + 1); n.textContent = qs[i]; row.classList.remove('gone'); recalc(); } }, '+')),
+        h('button', { type: 'button', class: 'x', 'aria-label': T('b.remove', { x: N(x.p) }), onclick: () => { qs[i] = 0; n.textContent = 0; row.classList.add('gone'); recalc(); } }, svg(IC.x)));
+      list.append(row);
+    });
+    recalc();
+    const inside = h('div', { class: 'collapse' }, list,
+      h('div', { class: 'sumt', style: 'margin-top:8px' }, h('span', { class: 'eyebrow', style: 'color:var(--ink)' }, T('b.total')), tot), note,
+      b.recipe ? h('a', { class: 'lnk', href: '#/cook/' + b.recipe, style: 'display:flex' }, E('x4.seeRecipe', 'See the recipe') + ' →') : null,
+      h('button', { type: 'button', class: 'btn', style: 'margin-top:10px', onclick: (e) => { quick(); fly(e.currentTarget, its[0].p); } }, E('x4.addBundle', 'Add bundle to basket')));
+    const tg = h('button', { type: 'button', class: 'bsee', 'aria-expanded': 'false', onclick: () => { const o = tg.getAttribute('aria-expanded') === 'true'; expand(inside, !o); tg.setAttribute('aria-expanded', String(!o)); } }, h('span', null, E('x4.inside', 'See what’s inside')), h('span', { class: 'car', 'aria-hidden': 'true' }, '▾'));
+    return h('div', { class: 'card pad bcard', id: 'b-' + b.id },
+      h('div', { class: 'row', style: 'justify-content:space-between;gap:8px;align-items:flex-start' }, h('div', { class: 'grow' }, h('span', { class: 'tag g' }, KIND(b.kind)), h('h3', { class: 'h h3', style: 'margin-top:8px' }, N(b))), h('span', { class: 'tag red', style: 'flex:none' }, T('ram.save', { x: money(Math.max(0, full - price)) }))),
+      h('p', { style: 'font-size:.92rem;margin-top:6px' }, E('bdesc.' + b.id, b.desc || '')),
+      b.pitch ? h('p', { class: 'pitch' }, E('bpitch.' + b.id, b.pitch)) : null,
+      h('div', { class: 'row', style: 'gap:6px;margin-top:8px;flex-wrap:wrap' }, its.map((x) => h('span', { class: 'thumb', style: 'width:44px;height:44px', title: N(x.p) }, pimg(x.p)))),
+      iftar ? h('small', { class: 'mut', style: 'display:block;margin-top:6px' }, T('ram.for', { n: b.people })) : null,
+      h('div', { class: 'row', style: 'justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap' }, h('span', null, h('b', { class: 'num' }, money(price)), ' ', h('span', { class: 'strike num' }, money(full))),
+        h('button', { type: 'button', class: 'btn sm', style: 'width:auto', onclick: (e) => { quick(); fly(e.currentTarget, its[0].p); } }, E('x4.quickAdd', 'Quick add'))),
+      tg, inside);
+  }
+  function bundlesSection() {
+    return h('div', { class: 'sec', id: 'bundles' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, E('x.bundles', 'Bundles')), NF.BUNDLES.map((b) => bundleCard(b, false)));
+  }
+
+  /* ---------- Ramadan & Eid: real Luton times for today (Europe/London) ---------- */
+  const LUTON = { lat: 51.8787, lng: -0.4200 };
+  function sunTimes(date) {
+    // NOAA solar position; returns UTC hours for Fajr (sun 18° below, Muslim World League) and Maghrib (sunset, 0.833°)
+    const d0 = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+    const n = d0 / DAY + 2440587.5 - 2451545.0;
+    const L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * Math.PI / 180;
+    const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180, eps = (23.439 - 0.0000004 * n) * Math.PI / 180;
+    const dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+    let ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) * 180 / Math.PI; ra = ((ra % 360) + 360) % 360;
+    let eot = (L - ra); if (eot > 180) eot -= 360; if (eot < -180) eot += 360; eot *= 4; // minutes
+    const noon = 12 - LUTON.lng / 15 - eot / 60;
+    const phi = LUTON.lat * Math.PI / 180;
+    const ha = (alt) => { const c = (Math.sin(-alt * Math.PI / 180) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)); return c > 1 || c < -1 ? null : Math.acos(c) * 180 / Math.PI / 15; };
+    const hf = ha(18), hs = ha(0.833);
+    const at = (hrs) => hrs == null ? null : new Date(d0 - 12 * 3600e3 + hrs * 3600e3);
+    return { fajr: at(hf == null ? noon - 12 + 1.5 : noon - hf), maghrib: at(noon + hs) };
+  }
+  const hm = (dt) => dt ? dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '–';
+  function hijri(dt) {
+    try { const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/London' }).formatToParts(dt); const g = (t) => +((p.find((x) => x.type === t) || {}).value || '').replace(/\D/g, ''); return { d: g('day'), m: g('month'), y: g('year') }; } catch (e) { return null; }
+  }
+  let ramCache = null;
+  function ramInfo() {
+    const today = new Date(); const key = today.toDateString();
+    if (ramCache && ramCache.key === key) return ramCache;
+    const H = hijri(today); let start = null, eidF = null, eidA = null;
+    for (let i = 0; i < 420 && (!start || !eidF || !eidA); i++) { const d = new Date(today.getTime() + i * DAY); const x = hijri(d); if (!x) break; if (!start && x.m === 9 && x.d === 1) start = d; if (!eidF && x.m === 10 && x.d === 1) eidF = d; if (!eidA && x.m === 12 && x.d === 10) eidA = d; }
+    if (!H) { start = new Date(2027, 1, 8); eidF = new Date(2027, 2, 10); eidA = new Date(2027, 4, 16); }  // fallback (expected dates)
+    const inRam = !!H && H.m === 9;
+    const eidSoon = (H && ((H.m === 9 && H.d >= 20) || (H.m === 10 && H.d <= 3) || (H.m === 12 && H.d <= 13))) || false;
+    const daysTo = start ? Math.round((new Date(start.toDateString()) - new Date(key)) / DAY) : null;
+    ramCache = { key, H, inRam, day: inRam ? H.d : 0, start, daysTo, eidF, eidA, eidSoon };
+    return ramCache;
+  }
+  function ramadanBlock() {
+    const R = ramInfo(); const now = new Date();
+    const t = sunTimes(now), tm = sunTimes(new Date(now.getTime() + DAY));
+    const first = R.start ? sunTimes(R.start) : null;
+    const cd = h('div', { class: 'cd num' }); const cdl = h('div', { class: 'm', style: 'margin-top:8px;font-size:.7rem' });
+    const tick = () => {
+      if (!cd.isConnected) return;
+      const n = new Date(); let target, lab;
+      if (R.inRam) {
+        if (n < t.fajr) { target = t.fajr; lab = E('x4.suhoorIn', 'Suhoor ends in'); } else if (n < t.maghrib) { target = t.maghrib; lab = T('ram.iftarIn'); } else { target = tm.fajr; lab = E('x4.suhoorIn', 'Suhoor ends in'); }
+      } else if (R.start) { target = first.fajr; lab = E('x4.firstFastIn', 'First fast begins in'); }
+      let s2 = Math.max(0, Math.floor((target - n) / 1000));
+      cdl.textContent = lab;
+      cd.textContent = s2 > 2 * 86400 ? E('x4.days', '{n} days', { n: Math.ceil(s2 / 86400) }) : [Math.floor(s2 / 3600), Math.floor(s2 / 60) % 60, s2 % 60].map((x) => String(x).padStart(2, '0')).join(':');
+      setTimeout(tick, 1000);
+    };
+    setTimeout(tick, 0);
+    const startTxt = R.start ? R.start.toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) : '';
+    const times = R.inRam ? [[E('x4.suhoorEnds', 'Suhoor ends'), hm(now < t.maghrib ? t.fajr : tm.fajr)], [E('x4.iftar', 'Iftar'), hm(t.maghrib)]]
+      : [[E('x4.suhoorEnds', 'Suhoor ends'), hm(first && first.fajr)], [E('x4.iftar', 'Iftar'), hm(first && first.maghrib)]];
+    // pre-order slot: collect in the hours before iftar
+    const ifH = (R.inRam ? t.maghrib : first && first.maghrib);
+    const ifHour = ifH ? +hm(ifH).slice(0, 2) : 16;
+    const slotsB4 = [ifHour - 3, ifHour - 2, ifHour - 1].filter((x) => x >= NF.SHOP.open[0] + 1 && x < NF.SHOP.open[1]);
+    return h('div', { class: 'ramadan' },
+      window.NFPhoto ? NFPhoto.img('ramadan', { w: 900, cls: 'ramph' }) : null,
+      h('div', { class: 'ramin' },
+        svg('<svg class="moon" viewBox="0 0 86 110"><g class="lantern"><path d="M43 0v14" stroke="#F4B9A9" stroke-width="2"/><path d="M33 16h20l4 8v36l-4 8H33l-4-8V24z" fill="#D23A1E"/><path d="M36 28h14v30H36z" fill="#F7D48A" class="twinkle"/></g><path d="M70 74a18 18 0 1 1-12-30 14 14 0 1 0 12 30z" fill="#F2EDE3"/></svg>', 'x'),
+        h('div', { class: 'eyebrow', style: 'color:var(--pink)' }, R.inRam ? E('x4.ramDay', 'Ramadan · day {n}', { n: R.day }) : T('ram.eyebrow')),
+        R.inRam ? null : h('div', { class: 'h ramsoon' }, R.daysTo != null ? E('x4.ramIn', 'Ramadan starts in {n} days', { n: R.daysTo }) : ''),
+        R.inRam ? null : h('small', { class: 'ramexp' }, E('x4.ramExp', 'Expected {d}, subject to moon sighting.', { d: startTxt })),
+        cdl, cd,
+        h('div', { class: 'ramt' }, times.map(([a, b]) => h('div', null, h('small', null, a + (R.inRam ? '' : ' · ' + E('x4.day1', 'day 1'))), h('b', { class: 'num' }, b)))),
+        h('p', { class: 'rammeth' }, E('x4.method', 'Luton times, Europe/London. Suhoor ends at Fajr (sun 18° below the horizon, Muslim World League); iftar at sunset. Follow your masjid’s timetable.')),
+        slotsB4.length ? h('div', { class: 'ramslots' }, h('small', null, E('x4.preIftar', 'Pre-order, collect before iftar')), h('div', { class: 'chips wrap' }, slotsB4.map((x) => h('button', { type: 'button', class: 'chip', onclick: () => { S.mode = 'collect'; const dayK = R.inRam ? 0 : Math.min(3, Math.max(0, R.daysTo || 0)); S.slot = { mode: 'collect', day: dayK, slot: x + ':00' }; save(); slotLabel(); toast(E('x4.slotSet', 'Collection set for {t}', { t: x + ':00' })); } }, x + ':00')))) : null));
+  }
+  function eidPlanner() {
+    const R = ramInfo(); const ei = R.eidF && (!R.eidA || R.eidF < R.eidA) ? ['fitr', R.eidF] : ['adha', R.eidA];
+    if (!ei[1]) return null;
+    const d = ei[1]; const dTxt = d.toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
+    const days = Math.round((new Date(d.toDateString()) - new Date(new Date().toDateString())) / DAY);
+    let guests = 12, pick = 1;
+    const b = NF.IFTAR.find((x) => x.id === 'eid12');
+    const out = h('div');
+    const pre = [2, 1].map((k) => { const x = new Date(d.getTime() - k * DAY); return [k, x.toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { weekday: 'short', day: 'numeric', month: 'short' })]; });
+    const draw = () => {
+      out.textContent = ''; const packs = Math.max(1, Math.ceil(guests / 12));
+      out.append(h('div', { class: 'row', style: 'justify-content:space-between;gap:10px;margin-top:10px' }, h('b', null, E('x4.guests', 'Guests')),
+        h('div', { class: 'step sm' }, h('button', { type: 'button', 'aria-label': T('p.less'), onclick: () => { guests = Math.max(4, guests - 2); draw(); } }, '−'), h('b', { class: 'num' }, guests), h('button', { type: 'button', 'aria-label': T('p.moreq'), onclick: () => { guests = Math.min(80, guests + 2); draw(); } }, '+'))),
+        h('p', { style: 'margin-top:8px;font-size:.92rem' }, E('x4.eidSuggest', 'We suggest {n} × {b} ({x}).', { n: packs, b: N(b), x: money(b.price * packs) })),
+        h('div', { class: 'opt' }, h('span', { class: 'eyebrow' }, E('x4.collectOn', 'Collect on')), chipRow(pre.map(([k, l]) => [k, l]), pick, (v) => { pick = +v; })),
+        h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => { for (let i = 0; i < packs; i++) bItems(b).forEach((x) => addLine(x.p.id, x.qty, x.o, { quiet: true })); S.preorder = { eid: ei[0], date: d.getTime() - pick * DAY }; save(); toast(E('x4.preordered', 'Added for Eid. Collect {d}.', { d: pre.find((x) => x[0] === pick)[1] })); go('#/basket'); } }, E('x4.preorder', 'Pre-order for Eid')));
+    };
+    draw();
+    return h('div', { class: 'card eidcard sec' }, window.NFPhoto ? NFPhoto.img('eid', { w: 900, cls: 'eidph', credit: true }) : null,
+      h('div', { class: 'pad' }, h('span', { class: 'eyebrow' }, E('x4.eidPlanner', 'Eid planner')),
+        h('h3', { class: 'h h3', style: 'margin-top:6px' }, ei[0] === 'fitr' ? E('x4.eidFitr', 'Eid al-Fitr') : E('x4.eidAdha', 'Eid al-Adha')),
+        h('small', { class: 'mut', style: 'display:block' }, E('x4.eidWhen', 'Expected {d} ({n} days), subject to moon sighting.', { d: dTxt, n: days })), out));
+  }
+
+  /* ---------- rewards page (kept for old links) opens the pop-up over Offers ---------- */
+  VIEWS.rewards = (pg) => { VIEWS.offers(pg); history.replaceState(null, '', '#/offers'); setTimeout(rewardsPop, 80); };
 
   /* ---------- account ---------- */
   VIEWS.account = (pg) => {
@@ -998,7 +1264,7 @@
       h('div', { class: 'narrow' },
         !S.user ? h('button', { type: 'button', class: 'btn', onclick: signIn }, T('acc.signin')) : null,
         h('div', { class: 'card pad sec' },
-          row(T('r.title'), T('home.stampsL', { n: S.stamps, left: Math.max(0, 10 - S.stamps) }), () => go('#/rewards')),
+          row(T('r.title'), rwProgress().label, () => rewardsPop()),
           row(T('os.title'), '', () => go('#/orders')),
           row(T('a11y.access'), LG(S.lang).n + ' · ' + LG(S.lang).e, () => accessPop(), flagEl(LG(S.lang))),
           row(T('acc.help'), T('chat.sub'), () => NFChat.open()),
@@ -1023,7 +1289,7 @@
     if (!window.NasonsAuth) return;
     NasonsAuth.open({ mode: 'retail', start: typeof start === 'string' ? start : null, img: 'img/google_g.svg',
       labels: { title: T('si.title'), lede: T('si.lede'), google: T('si.google'), apple: T('si.apple'), email: E('si.emailBtn', 'Continue with email'), guest: E('si.guest', 'Continue as guest') },
-      onDone: (u) => { S.user = { name: u.name, via: u.via, email: u.email || '', phone: u.phone || '' }; save(); toast(T('si.done')); rerender(); } });
+      onDone: (u) => { S.user = { name: u.name, via: u.via, email: u.email || '', phone: u.phone || '' }; welcome(); save(); toast(T('si.done')); rerender(); } });
   }
 
   /* ---------- language & access ---------- */
@@ -1178,16 +1444,6 @@
     const rec = [...new Set([...seen].flatMap((id) => (P(id) && P(id).goes) || []))].filter((id) => !seen.has(id) && P(id)).slice(0, 6).map(P);
     if (!rec.length) return null;
     return h('div', { class: 'sec' }, h('div', { class: 'sech' }, h('h2', { class: 'h h2' }, E('x.forYou', 'Picked for you'))), upsellRow(rec));
-  }
-  function bundlesSection() {
-    return h('div', { class: 'sec' }, h('h2', { class: 'h h2', style: 'margin-bottom:10px' }, E('x.bundles', 'Bundles')), NF.BUNDLES.map((b) => {
-      const full = b.items.reduce((a, [id, q, w]) => { const p = P(id); const o = defOpts(p); if (w && p.unit === 'kg') o.w = w; return a + unitPrice(p, o) * (p.unit === 'kg' ? 1 : (q || 1)); }, 0);
-      return h('div', { class: 'card pad', style: 'margin-bottom:10px' },
-        h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('b', null, N(b)), h('span', { class: 'tag red' }, T('ram.save', { x: money(b.save) }))),
-        h('div', { class: 'row', style: 'gap:6px;margin-top:8px' }, b.items.map(([id]) => h('span', { class: 'thumb', style: 'width:44px;height:44px', title: N(P(id)) }, pimg(P(id))))),
-        h('div', { class: 'row', style: 'justify-content:space-between;margin-top:10px' }, h('span', null, h('b', { class: 'num' }, money(full - b.save)), ' ', h('span', { class: 'strike num' }, money(full))),
-          h('button', { type: 'button', class: 'btn sm', onclick: () => { b.items.forEach(([id, q, w]) => { const p = P(id); addLine(id, p.unit === 'kg' ? 1 : (q || 1), w && p.unit === 'kg' ? { w } : {}, { quiet: true }); }); toast(T('gen.added') + ' · ' + N(b)); } }, T('ram.add'))));
-    }));
   }
   function prefsSheet() {
     const ids = Object.keys(S.prefs);

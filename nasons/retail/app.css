@@ -529,3 +529,76 @@ body.hc .tabs a.on span,body.hc .lnk,body.hc .morebtn,body.hc .sech a{-webkit-te
 .step button,.cstep button{transition:transform .12s ease}
 .step button:active{transform:scale(.88)}
 .pc .pp2 .plus span,.pc .pp2 .ctl span{color:inherit;font-size:inherit}
+
+/* ===== rewards, offers, bundles, Ramadan & Eid (Dec 17) ===== */
+.rwtile{position:relative;display:block;width:100%;text-align:start;border-radius:20px;overflow:hidden;color:var(--paper);background:#0B3F1C;min-height:168px;box-shadow:var(--shadow);transition:transform .15s}
+.rwtile:active{transform:scale(.985)}
+.rwtile .rwbg{position:absolute;inset:0}
+.rwtile .rwbg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(6,38,17,.96) 0%,rgba(11,63,28,.88) 48%,rgba(11,63,28,.55) 100%)}
+.rwin{position:relative;padding:16px 18px 18px;display:grid;gap:10px}
+.rwh{font-size:clamp(1.35rem,5.6vw,1.8rem);line-height:1.05;overflow-wrap:anywhere}
+html.nast .rwh,html.naskh .rwh{line-height:1.7;font-size:1.25rem}
+.rwinfo{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;opacity:.9;flex:none}.rwinfo .ic svg{width:16px;height:16px}
+.rwst{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:420px}
+.rwst .st{border-width:1.5px}
+.rwbar{height:10px;background:rgba(242,237,227,.25)}
+.rwbar i{background:linear-gradient(90deg,#F4B9A9,#fff)}
+.rwpts{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rwpts b{font-size:2.2rem}
+.rwsign{justify-self:start;background:var(--paper);color:var(--g);width:auto}
+.yours{border:1.5px solid var(--g2);margin-bottom:10px;background:linear-gradient(#fff,#F4F9F2)}
+.yours.on{box-shadow:0 0 0 2px var(--g2) inset}
+.yours .yt{display:block;font-size:1.08rem;margin-top:8px;overflow-wrap:anywhere}
+.rwline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.9rem;font-weight:700}
+.popph{height:130px;border-radius:14px;margin-bottom:12px}
+.ticks{list-style:none;display:grid;gap:8px;margin:8px 0 12px}.ticks li{position:relative;padding-inline-start:24px;font-size:.93rem}
+.ticks li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;font-weight:900;color:var(--g2)}
+.terms summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--g)}
+.offgrid{display:grid;gap:12px}
+@media (min-width:700px){.offgrid{grid-template-columns:1fr 1fr}}
+.offcard{overflow:hidden;display:flex;flex-direction:column}
+.offcard .offph{height:132px}
+.offcard.off .offph img{filter:saturate(.55)}
+.offcard .h3{overflow-wrap:anywhere}
+.tag.g{background:var(--g-grad);color:#fff}
+.collapse{height:0;overflow:hidden;transition:height .34s var(--ease)}
+.collapse.open{overflow:visible}
+.bcard{margin-bottom:12px}
+.bcard .pitch{font-size:.86rem;color:var(--g2);font-weight:700;margin-top:4px}
+.bsee{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:10px;padding:0 2px;border-top:1px solid var(--line);font-weight:800;color:var(--g)}
+.bsee .car{transition:transform .3s var(--ease)}.bsee[aria-expanded=true] .car{transform:rotate(180deg)}
+.bin{display:grid;gap:4px;padding-top:6px}
+.bli{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);transition:opacity .2s}
+.bli.gone{opacity:.45}
+.bli .thumb{width:44px;height:44px;flex:none}
+.bli .grow b{display:block;font-size:.92rem;overflow-wrap:anywhere}
+.ramadan{padding:0}
+.ramadan .ramph{position:absolute;inset:0;opacity:.32}
+.ramadan .ramph::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(11,63,28,.6),rgba(6,38,17,.95))}
+.ramin{position:relative;padding:18px}
+.ramsoon{font-size:clamp(1.5rem,6.4vw,2.1rem);line-height:1.05;margin-top:8px;max-width:calc(100% - 90px);overflow-wrap:anywhere}
+.ramexp{display:block;opacity:.85;margin-top:4px;max-width:calc(100% - 90px)}
+.ramt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ramt>div{background:rgba(242,237,227,.1);border:1px solid rgba(242,237,227,.18);border-radius:12px;padding:10px 12px;min-width:0}
+.ramt small{display:block;font-size:.75rem;opacity:.85;overflow-wrap:anywhere}.ramt b{font-family:BS;font-size:1.7rem}
+.rammeth{font-size:.75rem;opacity:.8;margin-top:10px;line-height:1.45}
+.ramslots{margin-top:12px}.ramslots small{display:block;font-weight:700;margin-bottom:6px}
+.ramslots .chip{background:rgba(242,237,227,.12);color:var(--paper);border-color:rgba(242,237,227,.3)}
+html.nast .ramin,html.naskh .ramin{line-height:1.8}
+.eidcard{overflow:hidden}.eidcard .eidph{height:120px}
+.emptyph{width:min(320px,80vw);height:170px;margin:0 auto;border-radius:20px}
+.emptyph2{height:150px}
+.cksteps{display:flex;justify-content:center;gap:6px;list-style:none;margin:12px auto 4px;flex-wrap:wrap}
+.cksteps li{display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:var(--mut);padding:4px 10px 4px 4px;border-radius:999px;background:#fff;border:1px solid var(--line);transition:background .25s,color .25s}
+.cksteps .ckn{width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--p2);font-size:.78rem;flex:none}
+.cksteps .ckn .ic svg{width:14px;height:14px}
+.cksteps li.now{color:#fff;background:var(--g-grad);border-color:transparent}.cksteps li.now .ckn{background:rgba(255,255,255,.2)}
+.cksteps li.done{color:var(--g)}.cksteps li.done .ckn{background:var(--g-grad);color:#fff}
+.ckgo{gap:8px}.ckgo .ic svg{width:18px;height:18px}
+[dir=rtl] .ckgo .ic svg{transform:scaleX(-1)}
+.ckrecap .lnk{min-height:36px}
+.backbar button.bb-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px 8px 10px;border-radius:999px;font-weight:700;font-size:15px;color:#0B3F1C;background:rgba(11,63,28,.07)}
+.backbar button.bb-back svg{width:18px;height:18px}
+[dir=rtl] .backbar button.bb-back svg{transform:scaleX(-1)}
+img.inv{filter:invert(1)}
+.lg img{display:block}.lg.cards{gap:4px;display:inline-flex;align-items:center;justify-content:center}
+.tabs a .badge.g{position:absolute;top:4px;inset-inline-end:calc(50% - 22px)}
