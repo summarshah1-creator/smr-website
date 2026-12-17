@@ -336,7 +336,7 @@
     const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; send.disabled = !ta.value.trim(); };
     ta.addEventListener('input', grow);
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !phone()) { e.preventDefault(); $('.tbc-comp', p).requestSubmit(); } });
-    $('.tbc-comp', p).addEventListener('submit', (e) => { e.preventDefault(); const v = ta.value.trim(); if (!v) return; ta.value = ''; grow(); say(v); if (!phone()) ta.focus(); });
+    $('.tbc-comp', p).addEventListener('submit', (e) => { e.preventDefault(); const v = ta.value.trim(); if (!v) return; ta.value = ''; grow(); say(v); if (!phone()) ta.focus({ preventScroll: true }); });
     p.addEventListener('click', (e) => {
       if (e.target.closest('[data-min]')) collapse();
       const ch = e.target.closest('.tbc-chip'); if (ch) chip(ch.dataset.v || ch.textContent);
@@ -384,10 +384,10 @@
     ST.open = true; ST.unread = 0; badge();
     W.classList.add('is-open'); p.hidden = false;
     const l = document.getElementById('tbcLaunch'); if (l) { l.setAttribute('aria-expanded', 'true'); l.classList.add('on'); }
-    if (phone()) { document.documentElement.style.setProperty('--tblock', -window.scrollY + 'px'); lockScroll(true); sheet(); }
+    if (phone()) { document.documentElement.classList.add('tbc-lock'); sheet(); }
     if (!L.childElementCount) draw(); else scrollEnd(true);
     requestAnimationFrame(() => { p.classList.remove('closing'); p.classList.add('opening'); requestAnimationFrame(() => p.classList.add('in')); });
-    setTimeout(() => { p.classList.remove('opening'); if (!phone()) $('textarea', p).focus(); else $('[data-min]', p).focus({ preventScroll: true }); }, reduce() ? 10 : 720);
+    setTimeout(() => { p.classList.remove('opening'); if (!phone()) $('textarea', p).focus({ preventScroll: true }); else $('[data-min]', p).focus({ preventScroll: true }); }, reduce() ? 10 : 720);
     if (ST.chat) S.poll(ST.since, true).then((r) => r.chat && merge(r.chat)).catch(() => {});
     schedule(1500);
   }
@@ -395,7 +395,7 @@
     if (!W || !ST.open) return; const p = panel();
     ST.open = false; showMenu(false); p.classList.remove('in'); p.classList.add('closing');
     const l = document.getElementById('tbcLaunch'); if (l) { l.setAttribute('aria-expanded', 'false'); l.classList.remove('on'); }
-    if (phone()) lockScroll(false);
+    document.documentElement.classList.remove('tbc-lock');
     setTimeout(() => { if (!ST.open) { p.hidden = true; p.classList.remove('closing'); W.classList.remove('is-open'); } }, quick || reduce() ? 10 : 420);
     if (!quick && l) l.focus({ preventScroll: true });
     schedule(4000);
@@ -617,7 +617,7 @@
     const d = document.createElement('div'); d.className = 'tbc-card ended pop';
     d.innerHTML = `<b>${esc(T('Thanks for chatting'))}</b><p>${esc(T('Need anything else? Start a new chat whenever you like.'))}</p><button type="button" class="tbc-card-btn" data-new>${esc(T('Start a new chat'))}${icon('chev')}</button>`;
     L.appendChild(d); scrollEnd(true);
-    $('[data-new]', d).addEventListener('click', () => { ST.chat = null; ST.since = ''; draw(); $('textarea', panel()).focus(); });
+    $('[data-new]', d).addEventListener('click', () => { ST.chat = null; ST.since = ''; draw(); $('textarea', panel()).focus({ preventScroll: true }); });
   }
 
   /* ----- gentle prompts: a one-line teaser by the button, once per visit, timed by page (never pops the chat open) ----- */
