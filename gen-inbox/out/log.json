@@ -1,0 +1,198 @@
+{
+ "p-whole-chicken": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-whole-chicken.png",
+   "text": []
+  }
+ ],
+ "p-thigh": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-thigh.png",
+   "text": []
+  }
+ ],
+ "p-drums": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-drums.png",
+   "text": []
+  }
+ ],
+ "p-chicken-mince": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-chicken-mince.png",
+   "text": []
+  }
+ ],
+ "p-lamb-chops": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-lamb-chops.png",
+   "text": []
+  }
+ ],
+ "p-lamb-leg": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-lamb-leg.png",
+   "text": []
+  }
+ ],
+ "p-lamb-boti": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-lamb-boti.png",
+   "text": []
+  }
+ ],
+ "p-mutton": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-mutton.png",
+   "text": []
+  }
+ ],
+ "p-lamb-mince": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-lamb-mince.png",
+   "text": []
+  }
+ ],
+ "p-paya": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-paya.png",
+   "text": []
+  }
+ ],
+ "p-beef-mince": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-beef-mince.png",
+   "text": []
+  }
+ ],
+ "p-beef-boti": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-beef-boti.png",
+   "text": []
+  }
+ ],
+ "p-beef-shin": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-beef-shin.png",
+   "text": []
+  }
+ ],
+ "p-ribeye": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-ribeye.png",
+   "text": []
+  }
+ ],
+ "p-tandoori-legs": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-tandoori-legs.png",
+   "text": []
+  }
+ ],
+ "p-biryani-masala": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-biryani-masala.png",
+   "text": []
+  }
+ ],
+ "p-karahi-masala": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-karahi-masala.png",
+   "text": []
+  }
+ ],
+ "p-nihari-masala": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-nihari-masala.png",
+   "text": []
+  }
+ ],
+ "p-onions": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-onions.png",
+   "text": []
+  }
+ ],
+ "p-ginger": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-ginger.png",
+   "text": []
+  }
+ ],
+ "p-yoghurt": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-yoghurt.png",
+   "text": []
+  }
+ ],
+ "p-naan": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-naan.png",
+   "text": []
+  }
+ ],
+ "p-dates": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "p-dates.png",
+   "text": []
+  }
+ ],
+ "o-wings": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "o-wings.png",
+   "text": []
+  }
+ ],
+ "o-marinated": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "o-marinated.png",
+   "text": []
+  }
+ ],
+ "o-family": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "o-family.png",
+   "text": []
+  }
+ ],
+ "o-jummah": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "o-jummah.png",
+   "text": []
+  }
+ ],
+ "o-iftar": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "o-iftar.png",
+   "text": []
+  }
+ ]
+}
