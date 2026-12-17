@@ -121,12 +121,14 @@
     if (live && live.rating) return { rating: +live.rating, count: live.count || 0, live: true };
     const f = B.contact.googleRating || {}; return f.rating ? { rating: +f.rating, count: f.count || 0, live: false, note: f.note } : null;
   }
+  // The real four-colour Google G (Shah, 17 Dec), never a typed letter.
+  const GLOGO = `<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
   function gStars(r) { return Array.from({ length: 5 }, (_, i) => `<span class="gs${r >= i + 0.75 ? ' on' : r >= i + 0.25 ? ' half' : ''}">${icon('star')}</span>`).join(''); }
   function gBadge(cls = '', hero = false) {
     const g = gRating(); if (!g) return '';
     // Hero (Shah, 17 Dec): five real gold stars and the score, no review count.
-    if (hero) return `<a class="g-badge g-hero ${cls}" href="${B.contact.googleReviewUrl}" target="_blank" rel="noopener" aria-label="Rated ${g.rating.toFixed(1)} out of 5 on Google. Opens Google."><span class="g-g" aria-hidden="true">G</span><span class="g-stars" aria-hidden="true">${gStars(g.rating)}</span><b>${g.rating.toFixed(1)}</b></a>`;
-    return `<a class="g-badge ${cls}" href="${B.contact.googleReviewUrl}" target="_blank" rel="noopener" aria-label="Rated ${g.rating.toFixed(1)} out of 5 on Google from ${g.count} reviews. Opens Google."><span class="g-g" aria-hidden="true">G</span><span class="g-stars" aria-hidden="true">${gStars(g.rating)}</span><b>${g.rating.toFixed(1)}</b><span class="g-n">on Google${g.count ? ` · ${g.count} reviews` : ''}</span></a>`;
+    if (hero) return `<a class="g-badge g-hero ${cls}" href="${B.contact.googleReviewUrl}" target="_blank" rel="noopener" aria-label="Rated ${g.rating.toFixed(1)} out of 5 on Google. Opens Google."><span class="g-g" aria-hidden="true">${GLOGO}</span><span class="g-stars" aria-hidden="true">${gStars(g.rating)}</span><b>${g.rating.toFixed(1)}</b></a>`;
+    return `<a class="g-badge ${cls}" href="${B.contact.googleReviewUrl}" target="_blank" rel="noopener" aria-label="Rated ${g.rating.toFixed(1)} out of 5 on Google from ${g.count} reviews. Opens Google."><span class="g-g" aria-hidden="true">${GLOGO}</span><span class="g-stars" aria-hidden="true">${gStars(g.rating)}</span><b>${g.rating.toFixed(1)}</b><span class="g-n">on Google${g.count ? ` · ${g.count} reviews` : ''}</span></a>`;
   }
   function tpBadge(cls = '') {
     const t = B.contact.trustpilotRating; if (!t || !t.rating) return '';
@@ -136,7 +138,7 @@
   function reviewCarousel(dark) {
     const rv = (B.contact.reviews || []); if (!rv.length) return '';
     return `<div class="rv-car${dark ? ' on-dark' : ''}" data-car>
-      <div class="rv-track" tabindex="0" role="region" aria-label="Reviews from Google and Trustpilot">${rv.map((r, i) => `<figure class="rv-card"><div class="rv-src">${r.source === 'Trustpilot' ? `<span class="tp-mark sm" aria-hidden="true">${icon('star')}</span>` : '<span class="g-g sm" aria-hidden="true">G</span>'}<span>${esc(r.source)} review</span></div><blockquote>${esc(r.text)}</blockquote><button type="button" class="rv-more" hidden>Read more</button><figcaption>${esc(r.name)}</figcaption></figure>`).join('')}</div>
+      <div class="rv-track" tabindex="0" role="region" aria-label="Reviews from Google and Trustpilot">${rv.map((r, i) => `<figure class="rv-card"><div class="rv-src">${r.source === 'Trustpilot' ? `<span class="tp-mark sm" aria-hidden="true">${icon('star')}</span>` : `<span class="g-g sm" aria-hidden="true">${GLOGO}</span>`}<span>${esc(r.source)} review</span></div><blockquote>${esc(r.text)}</blockquote><button type="button" class="rv-more" hidden>Read more</button><figcaption>${esc(r.name)}</figcaption></figure>`).join('')}</div>
       <div class="rv-ctl"><button type="button" class="icon-btn rv-prev" aria-label="Previous reviews">${icon('back')}</button><span class="rv-dots" aria-hidden="true"></span><button type="button" class="icon-btn rv-next" aria-label="Next reviews">${icon('arrow')}</button></div></div>`;
   }
   function wireCarousels(root = document) {

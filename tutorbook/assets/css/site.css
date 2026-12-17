@@ -888,3 +888,5 @@ html.menu-lock { overflow: hidden; overscroll-behavior: none; }
   html.locked .fab-wrap .fab-top, html.menu-lock .fab-wrap .fab-top, body.typing .fab-wrap .fab-top { opacity: 0; pointer-events: none; }
 }
 :root[data-theme=dark] .fab-wrap .fab-top { color: #fff; }
+/* Real Google G inside the white circle (Shah, 17 Dec) */
+.g-g .g-logo { width: 58%; height: 58%; display: block; }
