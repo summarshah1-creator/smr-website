@@ -115,7 +115,7 @@
       <div class="sp-body">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}<h3><a href="#/shop/p/${esc(p.id)}">${esc(p.name)}</a></h3>
       <div class="sp-buy"><span class="sp-price">${from != null ? `<small>from</small> ${money(from)}` : priceHtml(p, p.price)}</span>${btn}</div></div></article>`;
   }
-  const grid = (list) => `<div class="sp-grid" data-stagger>${list.map(card).join('')}</div>`;
+  const grid = (list) => `<div class="st-grid st-grid-4">${list.map(stCard).join('')}</div>`;
 
   /* ---------------- Header basket button + drawer ---------------- */
   function hdrBtn() {
@@ -229,35 +229,152 @@
 
   /* ---------------- #/shop and #/shop/c/:cat ---------------- */
   function featuredService() { const s = services(); return s.find((x) => x.hero) || s.find((x) => /diagnostic/i.test(x.name)) || s.find((x) => x.featured) || s[0] || null; }
-  function chipsBar(cur) {
-    const have = new Set(products().map((p) => p.cat));
-    const cs = CATS.filter((c) => have.has(c.id));
-    return `<nav class="sp-chips" aria-label="Shop categories"><div class="sp-chips-in">${[['', 'All'], ...cs.map((c) => [c.id, c.label])].map(([id, l]) => `<a class="chip${cur === id ? ' on' : ''}" href="#/shop${id ? '/c/' + id : ''}" ${cur === id ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</div></nav>`;
-  }
   function diagStrip() {
     const s = featuredService(); if (!s) return '';
     return `<section class="sec sec-plum ruled sp-strip"><div class="wrap center narrow"><span class="tag sun">${esc(s.mins)} minutes · ${money(s.price)}</span><h2 class="split">Not sure what they need? Book a ${esc(s.name.toLowerCase())}</h2>
       <p class="lead" data-reveal>${esc(s.short || 'A senior tutor works through it with your child and writes you a plan.')}${s.credit ? ` The fee comes off your first month if you join.` : ''}</p>
       <div class="hero-ctas" data-reveal><a class="btn btn-sun" href="#/consultation?s=${esc(s.id)}">Book a ${esc(s.name.toLowerCase())}${icon('arrow')}</a><a class="btn btn-outline-light" href="#/consultation">See all consultations</a></div></div></section>`;
   }
-  function shopPage(cat) {
+  /* ---------------- #/shop: a retailer-style catalogue ----------------
+     Category list with counts on the left, search, sort and filters on top, a plain product grid.
+     Filters live in the address (#/shop?c=books&lvl=GCSE&sort=low) so a filtered view can be shared and Back works. */
+  const LEVELS = ['KS2', 'KS3', 'GCSE', 'A-level'];
+  const SUBJ = ['Maths', 'English', 'Science'];
+  const PRICES = [['u5', 'Under £5', 0, 499], ['5-10', '£5 to £10', 500, 1000], ['10-25', '£10 to £25', 1001, 2500], ['25', 'Over £25', 2501, 1e9]];
+  const TYPES = [['physical', 'Books and kit'], ['made', 'Made to order'], ['digital', 'Downloads and courses'], ['service', 'Marked by a tutor'], ['voucher', 'Gift vouchers']];
+  const SORTS = [['', 'Recommended'], ['low', 'Price, low to high'], ['high', 'Price, high to low'], ['az', 'Name, A to Z']];
+  const hay = (p) => `${p.name} ${p.tag || ''} ${p.desc || ''} ${p.level || ''} ${p.subject || ''}`;
+  function levelsOf(p) {
+    const t = hay(p), out = new Set();
+    if (/\bKS2\b|SATs|Year 6|primary/i.test(t)) out.add('KS2');
+    if (/\bKS3\b|Year 7|Years 7/i.test(t)) out.add('KS3');
+    if (/GCSE/i.test(t)) out.add('GCSE');
+    if (/A-level/i.test(t)) out.add('A-level');
+    return [...out];
+  }
+  function subjectsOf(p) {
+    const t = hay(p), out = new Set();
+    if (/math|calculat|geometry|arithmetic/i.test(t)) out.add('Maths');
+    if (/english|essay|literature|language paper/i.test(t)) out.add('English');
+    if (/science|chemistry|biology|physics/i.test(t)) out.add('Science');
+    return [...out];
+  }
+  function typeOf(p) {
+    if (p.kind === 'voucher') return 'voucher';
+    if (p.kind === 'service' || p.fulfil === 'tutor') return 'service';
+    if (p.kind === 'digital' || p.digital) return 'digital';
+    if (p.fulfil === 'made') return 'made';
+    return 'physical';
+  }
+  const priceOf = (p) => (fromPrice(p) != null ? fromPrice(p) : p.price);
+  const listQ = (q, k) => String(q[k] || '').split(',').filter(Boolean);
+
+  function stCard(p, i) {
+    const soon = isSoon(p), from = fromPrice(p);
+    const btn = soon ? `<a class="st-add ghost" href="#/shop/p/${esc(p.id)}">${icon('bell')}Tell me</a>`
+      : hasText(p) ? `<a class="st-add ghost" href="#/shop/p/${esc(p.id)}">${p.cat === 'personalised' ? 'Personalise' : 'Choose options'}<span class="sr"> for ${esc(p.name)}</span></a>`
+      : `<button class="st-add" type="button" data-spadd="${esc(p.id)}">${icon('plus')}Add to basket<span class="sr">: ${esc(p.name)}</span></button>`;
+    const low = typeof p.stock === 'number' && p.stock > 0 && p.stock <= 5 && p.fulfil === 'stock';
+    return `<article class="st-card sp-card" style="--i:${Math.min(i, 8)}">
+      <a class="st-img sp-img" href="#/shop/p/${esc(p.id)}" tabindex="-1" aria-hidden="true">${p.badge ? `<span class="st-badge">${esc(p.badge)}</span>` : p.compareAt && p.compareAt > p.price ? '<span class="st-badge sale">Save</span>' : ''}<img class="sp-pic" src="${esc(p.img || '')}" alt="" loading="lazy" decoding="async"></a>
+      <div class="st-body"><span class="st-cat">${esc(catLabel(p.cat))}</span><h3><a href="#/shop/p/${esc(p.id)}">${esc(p.name)}</a></h3>
+        ${p.tag ? `<p class="st-tag">${esc(p.tag)}</p>` : ''}
+        <p class="st-price">${from != null ? `<small>From</small> ${money(from)}` : priceHtml(p, p.price)}</p>
+        <p class="st-stock">${p.fulfil === 'made' ? `Made to order, ${p.leadDays || 5} working days` : typeOf(p) === 'digital' || typeOf(p) === 'voucher' ? 'Emailed after payment' : typeOf(p) === 'service' ? 'Booked online after payment' : low ? `Only ${p.stock} left` : 'In stock, collect or post'}</p>
+        ${btn}</div></article>`;
+  }
+
+  function shopPage(cat, query = {}) {
     const host = document.createElement('div');
     const all = products();
-    const list = cat ? all.filter((p) => p.cat === cat) : all;
-    const title = cat ? esc(catLabel(cat)) : 'The TutorBook shop';
-    const lead = cat ? catLead(cat) : 'Revision books, exam kit and stationery our tutors actually use. Collect from the centre or we post it.';
-    let body;
-    if (!all.length) body = emptyBlock('The shop is being stocked. Check back soon, or call us and we can order what you need.', `<a class="btn btn-sm" href="#/contact">Contact us${icon('arrow')}</a>`);
-    else if (!list.length) body = emptyBlock('Nothing in this category yet.', `<a class="btn btn-sm" href="#/shop">See everything${icon('arrow')}</a>`);
-    else if (cat) body = grid(list);
-    else body = CATS.filter((c) => all.some((p) => p.cat === c.id)).map((c, ci) => {
-      const ps = all.filter((p) => p.cat === c.id);
-      return `<div class="sp-group" id="g-${c.id}"><div class="sp-group-h"><h2>${esc(c.label)}</h2><a class="link small" href="#/shop/c/${c.id}">See ${ps.length > 1 ? 'all ' + ps.length : 'it'}<span class="sr"> in ${esc(c.label)}</span></a></div>${grid(ps)}</div>${ci === 2 ? '</div></section>' + diagStrip() + '<section class="sec sp-sec"><div class="wrap">' : ''}`;
-    }).join('');
-    host.innerHTML = `${head(title, lead, { crumbs: cat ? [['#/shop', 'Shop'], [null, catLabel(cat)]] : [[null, 'Shop']], compact: true })}
-      <section class="sec sp-sec sp-first"><div class="wrap">${chipsBar(cat || '')}${body}${EXAMPLE}</div></section>
-      ${cat ? diagStrip() : ''}${explore([['#/consultation', 'Book a consultation'], ['#/level-check', 'Free level check'], ['#/resources', 'Free resources']])}`;
-    setTimeout(() => { fitAll(host); const on = $('.sp-chips .chip.on', host); if (on) { const sc = on.parentElement; sc.scrollLeft = on.offsetLeft - sc.clientWidth / 2 + on.offsetWidth / 2; } });
+    const st = { c: cat || query.c || '', q: query.q || '', sort: query.sort || '', lvl: listQ(query, 'lvl'), sub: listQ(query, 'sub'), pr: listQ(query, 'pr'), ty: listQ(query, 'ty') };
+    const cats = CATS.filter((c) => all.some((p) => p.cat === c.id));
+    const match = (p, skip) => (skip === 'c' || !st.c || p.cat === st.c)
+      && (!st.q || st.q.toLowerCase().split(/\s+/).every((w) => hay(p).toLowerCase().includes(w)))
+      && (skip === 'lvl' || !st.lvl.length || levelsOf(p).some((l) => st.lvl.includes(l)))
+      && (skip === 'sub' || !st.sub.length || subjectsOf(p).some((s) => st.sub.includes(s)))
+      && (skip === 'pr' || !st.pr.length || PRICES.some(([k, , lo, hi]) => st.pr.includes(k) && priceOf(p) >= lo && priceOf(p) <= hi))
+      && (skip === 'ty' || !st.ty.length || st.ty.includes(typeOf(p)));
+    const sorted = (list) => { const l = list.slice(); if (st.sort === 'low') l.sort((a, b) => priceOf(a) - priceOf(b)); else if (st.sort === 'high') l.sort((a, b) => priceOf(b) - priceOf(a)); else if (st.sort === 'az') l.sort((a, b) => String(a.name).localeCompare(b.name)); else l.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)); return l; };
+    const active = () => st.lvl.length + st.sub.length + st.pr.length + st.ty.length;
+    const box = (group, key, label, n) => `<label class="st-check${n ? '' : ' none'}"><input type="checkbox" data-g="${group}" value="${esc(key)}" ${st[group].includes(key) ? 'checked' : ''}><span class="st-box" aria-hidden="true">${icon('check')}</span><span class="st-l">${esc(label)}</span><span class="st-n">${n}</span></label>`;
+    const facet = (title, group, items, test) => { const base = all.filter((p) => match(p, group)); return `<fieldset class="st-facet"><legend>${title}</legend>${items.map(([k, l]) => box(group, k, l, base.filter((p) => test(p, k)).length)).join('')}</fieldset>`; };
+    const side = () => {
+      const base = all.filter((p) => match(p, 'c'));
+      return `<nav class="st-cats" aria-label="Shop categories"><h2>Categories</h2><ul>
+        <li><a href="#/shop" data-c="" ${!st.c ? 'aria-current="page"' : ''}><span>All products</span><span class="st-n">${base.length}</span></a></li>
+        ${cats.map((c) => `<li><a href="#/shop/c/${c.id}" data-c="${c.id}" ${st.c === c.id ? 'aria-current="page"' : ''}><span>${esc(c.label)}</span><span class="st-n">${base.filter((p) => p.cat === c.id).length}</span></a></li>`).join('')}</ul></nav>
+        <div class="st-facets"><h2>Filter</h2>
+        ${facet('Level', 'lvl', LEVELS.map((l) => [l, l]), (p, k) => levelsOf(p).includes(k))}
+        ${facet('Subject', 'sub', SUBJ.map((s) => [s, s]), (p, k) => subjectsOf(p).includes(k))}
+        ${facet('Price', 'pr', PRICES.map(([k, l]) => [k, l]), (p, k) => { const r = PRICES.find((x) => x[0] === k); return priceOf(p) >= r[2] && priceOf(p) <= r[3]; })}
+        ${facet('Type', 'ty', TYPES, (p, k) => typeOf(p) === k)}</div>`;
+    };
+    const chipsOn = () => { const c = []; st.lvl.forEach((v) => c.push(['lvl', v, v])); st.sub.forEach((v) => c.push(['sub', v, v])); st.pr.forEach((v) => c.push(['pr', v, (PRICES.find((x) => x[0] === v) || [, v])[1]])); st.ty.forEach((v) => c.push(['ty', v, (TYPES.find((x) => x[0] === v) || [, v])[1]])); if (st.q) c.unshift(['q', st.q, `“${st.q}”`]); return c; };
+    const syncUrl = () => {
+      const qs = new URLSearchParams(); if (st.q) qs.set('q', st.q); if (st.sort) qs.set('sort', st.sort); ['lvl', 'sub', 'pr', 'ty'].forEach((k) => st[k].length && qs.set(k, st[k].join(',')));
+      const h = '#/shop' + (st.c ? '/c/' + st.c : '') + (qs.toString() ? '?' + qs : '');
+      if (location.hash !== h) history.replaceState(null, '', h);
+      document.title = (st.c ? catLabel(st.c) : 'Shop') + ' · ' + (B.name || 'TutorBook');
+    };
+    const paint = (animate) => {
+      const list = sorted(all.filter((p) => match(p)));
+      $('#stSide', host).innerHTML = side();
+      $('#stDrawerBody', host).innerHTML = side();
+      $('#stTitle', host).textContent = st.c ? catLabel(st.c) : 'All products';
+      $('#stLead', host).textContent = st.c ? catLead(st.c) : 'Revision books, calculators, exam kit and stationery our tutors use. Collect from the centre or we post it.';
+      $('#stCount', host).textContent = `${list.length} product${list.length === 1 ? '' : 's'}`;
+      $('#stFiltN', host).textContent = active() ? `(${active()})` : '';
+      const cs = chipsOn();
+      $('#stOn', host).innerHTML = cs.length ? cs.map(([g, v, l]) => `<button type="button" class="st-chip" data-off="${g}" data-v="${esc(v)}">${esc(l)}${icon('close')}<span class="sr"> remove filter</span></button>`).join('') + '<button type="button" class="st-clear" data-clear>Clear all</button>' : '';
+      $('#stOn', host).hidden = !cs.length;
+      $('#stGrid', host).innerHTML = list.length ? list.map(stCard).join('') : `<div class="st-none">${icon('search')}<p>Nothing matches all of those. Try removing a filter, or ask us and we can order it in.</p><button type="button" class="btn btn-sm btn-ghost" data-clear>Clear filters</button></div>`;
+      $('#stGrid', host).classList.toggle('anim', !!animate && !RM.matches);
+      $$('.st-mcats a', host).forEach((a) => (a.dataset.c === st.c ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+      fitAll(host); syncUrl();
+    };
+    host.innerHTML = `
+      <section class="st-top"><div class="wrap"><nav class="small st-crumbs" aria-label="Breadcrumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> <a href="#/shop" data-c="">Shop</a><span id="stCrumb"></span></nav>
+        <div class="st-titlebar"><div><h1 id="stTitle">All products</h1><p id="stLead" class="st-lead"></p></div>
+        <ul class="st-perks"><li>${icon('home')}Free collection from the centre</li><li>${icon('bag')}Free UK post over ${money(delivery().freeOver || 4000, { whole: true })}</li><li>${icon('shield')}Secure checkout</li></ul></div></div></section>
+      <div class="st-mcats" role="navigation" aria-label="Categories"><div class="st-mcats-in"><a href="#/shop" data-c="">All</a>${cats.map((c) => `<a href="#/shop/c/${c.id}" data-c="${c.id}">${esc(c.label)}</a>`).join('')}</div></div>
+      <section class="st-main"><div class="wrap st-layout">
+        <aside class="st-side" id="stSide" aria-label="Categories and filters"></aside>
+        <div class="st-results">
+          <div class="st-bar">
+            <form class="st-search" role="search" id="stSearch"><label class="sr" for="stQ">Search the shop</label>${icon('search')}<input id="stQ" type="search" placeholder="Search books, calculators, kit" value="${esc(st.q)}" autocomplete="off"></form>
+            <button type="button" class="st-filt-btn" id="stFiltBtn" aria-controls="stDrawer" aria-expanded="false">${icon('filter')}Filters <span id="stFiltN"></span></button>
+            <label class="st-sort"><span>Sort by</span><select id="stSort">${SORTS.map(([v, l]) => `<option value="${v}" ${st.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          </div>
+          <div class="st-meta"><p id="stCount" aria-live="polite"></p><div class="st-on" id="stOn" hidden></div></div>
+          <div class="st-grid" id="stGrid"></div>
+        </div></div></section>
+      <div class="st-drawer" id="stDrawer" hidden><div class="st-dbg" data-dclose></div><div class="st-dpanel" role="dialog" aria-modal="true" aria-labelledby="stDH" tabindex="-1"><div class="st-dhead"><h2 id="stDH">Filter and categories</h2><button type="button" class="icon-btn" data-dclose aria-label="Close filters">${icon('close')}</button></div><div class="st-dbody" id="stDrawerBody"></div><div class="st-dfoot"><button type="button" class="btn btn-ghost btn-sm" data-clear>Clear all</button><button type="button" class="btn btn-sm" data-dclose id="stShow">Show products</button></div></div></div>
+      ${diagStrip()}`;
+    const dr = $('#stDrawer', host);
+    const openD = (o) => {
+      $('#stFiltBtn', host).setAttribute('aria-expanded', o);
+      document.documentElement.classList.toggle('st-dopen', o);
+      if (o) { dr.hidden = false; TB.lockScroll(true); requestAnimationFrame(() => dr.classList.add('open')); setTimeout(() => $('.st-dpanel', dr).focus(), 60); }
+      else { dr.classList.remove('open'); TB.lockScroll(false); setTimeout(() => { if (!dr.classList.contains('open')) dr.hidden = true; }, RM.matches ? 0 : 320); $('#stFiltBtn', host).focus({ preventScroll: true }); }
+    };
+    host.addEventListener('click', (e) => {
+      const ca = e.target.closest('a[data-c]'); if (ca && !e.metaKey && !e.ctrlKey) { e.preventDefault(); st.c = ca.dataset.c; if (!dr.hidden) openD(false); paint(true); const t = $('.st-results', host); if (t.getBoundingClientRect().top < 0) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 90, behavior: RM.matches ? 'auto' : 'smooth' }); return; }
+      const off = e.target.closest('[data-off]'); if (off) { const g = off.dataset.off; if (g === 'q') { st.q = ''; $('#stQ', host).value = ''; } else st[g] = st[g].filter((v) => v !== off.dataset.v); paint(true); return; }
+      if (e.target.closest('[data-clear]')) { st.lvl = []; st.sub = []; st.pr = []; st.ty = []; st.q = ''; $('#stQ', host).value = ''; paint(true); return; }
+      if (e.target.closest('#stFiltBtn')) { openD(true); return; }
+      if (e.target.closest('[data-dclose]')) { openD(false); }
+    });
+    host.addEventListener('change', (e) => {
+      const g = e.target.dataset.g; if (g) { const v = e.target.value; st[g] = e.target.checked ? [...new Set([...st[g], v])] : st[g].filter((x) => x !== v); const keep = e.target.closest('.st-dbody') ? 'd' : 's'; paint(true); const sel = $(`${keep === 'd' ? '#stDrawerBody' : '#stSide'} input[data-g="${g}"][value="${CSS.escape(v)}"]`, host); sel && sel.focus({ preventScroll: true }); return; }
+      if (e.target.id === 'stSort') { st.sort = e.target.value; paint(true); }
+    });
+    let qt = 0;
+    host.addEventListener('input', (e) => { if (e.target.id !== 'stQ') return; clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim(); paint(true); }, 180); });
+    host.addEventListener('submit', (e) => { if (e.target.id === 'stSearch') { e.preventDefault(); st.q = $('#stQ', host).value.trim(); paint(true); } });
+    host.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dr.hidden) { e.stopPropagation(); openD(false); } });
+    if (!all.length) { host.innerHTML = `${head('The TutorBook shop', '', { crumbs: [[null, 'Shop']], compact: true })}<section class="sec"><div class="wrap">${emptyBlock('Call us and we can order what you need.', `<a class="btn btn-sm" href="#/contact">Contact us${icon('arrow')}</a>`)}</div></section>`; return host; }
+    setTimeout(() => paint(false));
     return host;
   }
   function catLead(c) {
@@ -274,8 +391,9 @@
       vouchers: 'Give tuition, kit or books as a gift. The voucher code is emailed.',
     })[c] || '';
   }
-  route('/shop', () => shopPage(''), { title: 'Shop' });
-  route('/shop/c/:cat', ({ params }) => shopPage(params.cat), { title: (p) => catLabel(p.cat) });
+  document.addEventListener('tb:route', () => document.documentElement.classList.remove('st-dopen'));
+  route('/shop', ({ query }) => shopPage('', query), { title: 'Shop' });
+  route('/shop/c/:cat', ({ params, query }) => shopPage(params.cat, query), { title: (p) => catLabel(p.cat) });
 
   /* ---------------- #/shop/p/:id ---------------- */
   route('/shop/p/:id', ({ params }) => {

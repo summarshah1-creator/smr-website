@@ -270,7 +270,7 @@ body[data-area=site] #view ul.plain { list-style: none; padding: 0; }
 .photo-stack .photo:nth-child(2) { position: absolute; width: 46%; right: -4%; bottom: -8%; border: 6px solid var(--bg); aspect-ratio: 1; }
 @media (max-width: 860px) { .photo-stack .photo:nth-child(2) { right: 2%; } }
 .founder-img { width: min(320px, 70vw); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; overflow: hidden; background: var(--purple); }
-.founder-img img { width: 100%; height: 100%; object-fit: cover; }
+.founder-img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 
 /* ---------- Steps (how it works): a ruled exercise-book page ---------- */
 .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0; max-width: 1100px; margin: 0 auto; }
@@ -810,3 +810,25 @@ body.menu-open .prog { opacity: 0; }
 .rp-day li { width: 100%; box-sizing: border-box; margin: 0; text-align: left; align-items: baseline; }
 .lc-topics ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .lc-topics li { padding: 4px 10px; border-radius: 999px; background: var(--lilac); font-size: 14.5px; }
+
+/* ---------- Founder: a plain photo and the facts as a short list (no floating badges) ---------- */
+.founder-photo { margin: 0 auto; width: min(400px, 86vw); }
+.founder-photo img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: 22px; display: block; background: var(--purple); }
+.founder-photo figcaption { margin-top: 10px; font-size: 14px; color: rgba(255, 255, 255, .7); text-align: center; }
+.founder-facts { list-style: none; margin: 6px auto 20px; padding: 0; display: grid; gap: 0; max-width: 420px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.founder-facts li { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.founder-facts b { color: var(--sun); }
+.founder-facts span { color: rgba(255, 255, 255, .85); }
+
+/* Desktop header: logo left, the five menu items centred exactly in the bar, language, log in and basket right. */
+@media (min-width: 1081px) {
+  .hdr-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .hdr-in .brand { justify-self: start; }
+  .hdr-in .nav { margin: 0; justify-self: center; }
+  .hdr-in .hdr-cta { margin: 0; justify-self: end; }
+}
+/* Shop sits fifth in brand yellow. On the light header the yellow is a touch deeper so it can still be read. */
+.nav > a.nav-shop { color: #D99A0B; font-weight: 700; }
+.nav > a.nav-shop::after { background: var(--sun); height: 3px; }
+.nav > a.nav-shop:hover { color: #B57F06; }
+:root[data-theme=dark] .nav > a.nav-shop { color: var(--sun); }
