@@ -224,7 +224,7 @@ NF.IFTAR = [
 /* Recipes for "What are you cooking?". qty per `serves` people.
    [productId, amount, opts]  amount = kg for kg items, count for each/pack. */
 NF.RECIPES = [
-  { id: 'karahi', serves: 4, mins: 45, img: 'eightway', keys: 'karahi kadai karai kadahi karhai',
+  { id: 'karahi', serves: 4, mins: 45, img: 'dish/chicken-karahi-600', keys: 'karahi kadai karai kadahi karhai',
     en: 'Chicken karahi', ur: 'چکن کڑاہی',
     blurb: 'Bone-in chicken, tomatoes, green chilli. On the table in 45 minutes.', blurbUr: 'ہڈی والی مرغی، ٹماٹر، ہری مرچ۔ 45 منٹ میں تیار۔',
     items: [['whole-chicken', 1, { cut: 'curry', skin: 'off', piece: 'small' }], ['karahi-masala', 1], ['ginger', 1], ['naan', 1]],
@@ -237,7 +237,7 @@ NF.RECIPES = [
       '4 کٹے ٹماٹر، نمک اور 2 چمچ کڑاہی مصالحہ ڈالیں۔ 10 منٹ ڈھک دیں۔',
       'ڈھکن ہٹائیں، ٹماٹر مرغی میں ملا دیں اور تیل الگ ہونے تک بھونیں۔',
       'ہری مرچ، ادرک اور ہرا دھنیا ڈالیں۔ گرم نان کے ساتھ پیش کریں۔'] },
-  { id: 'biryani', serves: 4, mins: 75, img: 'rice', keys: 'biryani biriyani briyani biriani beryani pulao',
+  { id: 'biryani', serves: 4, mins: 75, img: 'dish/chicken-biryani-600', keys: 'biryani biriyani briyani biriani beryani pulao',
     en: 'Chicken biryani', ur: 'چکن بریانی',
     blurb: 'Layered sella rice and spiced curry-cut chicken.', blurbUr: 'سیلا چاول اور مصالحے دار مرغی کی تہیں۔',
     items: [['whole-chicken', 1, { cut: 'curry', skin: 'off', piece: 'large' }], ['rice-5', 1], ['biryani-masala', 1], ['onions', 1], ['yoghurt', 1]],
@@ -248,7 +248,7 @@ NF.RECIPES = [
     stepsUr: ['ہر 4 لوگوں کے لیے 500g چاول 30 منٹ بھگو دیں۔', '2 پیاز سنہری ہونے تک تلیں، آدھے اوپر کے لیے رکھ لیں۔',
       'مرغی کو دہی، مصالحے اور پیاز کے ساتھ گلنے تک پکائیں۔', 'چاول 70% ابالیں، پھر مرغی کے اوپر تہہ لگائیں۔',
       'دیگچی بند کر کے ہلکی آنچ پر 20 منٹ دم دیں۔'] },
-  { id: 'nihari', serves: 4, mins: 240, img: null, ill: 'shin', keys: 'nihari nehari nahari niari',
+  { id: 'nihari', serves: 4, mins: 240, img: 'dish/beef-nihari-600', ill: 'shin', keys: 'nihari nehari nahari niari',
     en: 'Beef nihari', ur: 'بیف نہاری',
     blurb: 'Slow-cooked shin in a silky, spiced gravy.', blurbUr: 'دیر سے پکی نلی، گاڑھا شوربہ۔',
     items: [['beef-shin', 1, { cut: 'bonein' }], ['nihari-masala', 1], ['ginger', 1], ['naan', 1]],
@@ -277,7 +277,7 @@ NF.RECIPES = [
       'Grill on high for 4 minutes each side.', 'Rest for 5 minutes, squeeze over lemon and serve.'],
     stepsUr: ['دہی، ادرک لہسن، مرچ، گرم مصالحہ اور لیموں ملائیں۔', 'چانپوں پر لگائیں اور کم از کم 2 گھنٹے رکھیں۔',
       'تیز آنچ پر ہر طرف 4 منٹ گرل کریں۔', '5 منٹ رکھیں، لیموں نچوڑیں اور پیش کریں۔'] },
-  { id: 'iftar', serves: 6, mins: 35, img: 'iftar', keys: 'iftar iftari aftari platter ramadan ramzan party',
+  { id: 'iftar', serves: 6, mins: 35, img: 'dish/iftar-platter-600', keys: 'iftar iftari aftari platter ramadan ramzan party',
     en: 'Iftar platter', ur: 'افطار پلیٹر',
     blurb: 'Kebabs, wings, tikka and dates: one big sharing platter.', blurbUr: 'کباب، ونگز، تکہ اور کھجور، ایک بڑی پلیٹ۔',
     items: [['seekh', 1], ['peri-wings', 1], ['tikka', 1, {}], ['dates', 1], ['naan', 1]],

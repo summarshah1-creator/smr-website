@@ -378,7 +378,7 @@
   /* where the dish sits when it isn't centred: C.POS[recipe id] = CSS object-position, e.g. '50% 70%' */
   const posOf = (r) => (C.POS && C.POS[r.id]) || '';
   const credit = (pid) => 'https://unsplash.com/photos/' + pid;
-  const LOCAL = {'achari-chicken':1,'aloo-chicken':1,'beef-aloo-gosht':1,'beef-haleem':1,'beef-keema-aloo':1,'beef-kofta-kebab':1,'beef-pulao':1,'beef-shami-kebab':1,'chicken-chapli-kebab':1,'chicken-handi':1,'chicken-jalfrezi':1,'chicken-kabsa':1,'chicken-keema-matar':1,'chicken-mandi':1,'chicken-seekh-homemade':1,'chicken-shawarma-bowl':1,'chicken-tikka-naan':1,'chicken-tikka-raita-plate':1,'dates-yoghurt-bowl':1,'family-curry-night':1,'guest-platter-tandoori':1,'kids-party-box':1,'lahmacun':1,'musakhan':1,'naan-pizza':1,'nugget-wraps':1,'seekh-kebab-curry':1,'seekh-kebab-pulao':1,'seekh-kebab-wrap':1,'steak-sandwich':1,'takeaway-night':1,'white-karahi':1};
+  const LOCAL = {'achari-chicken':1,'aloo-chicken':1,'bbq-chicken-drumsticks':1,'bbq-party':1,'bbq-wings':1,'beef-aloo-gosht':1,'beef-haleem':1,'beef-keema-aloo':1,'beef-kofta-kebab':1,'beef-nihari':1,'beef-pulao':1,'beef-shami-kebab':1,'burger-and-wedges':1,'chicken-biryani':1,'chicken-chapli-kebab':1,'chicken-drumstick-masala':1,'chicken-handi':1,'chicken-jalfrezi':1,'chicken-kabsa':1,'chicken-karahi':1,'chicken-katsu-curry':1,'chicken-keema-matar':1,'chicken-mandi':1,'chicken-seekh-homemade':1,'chicken-shawarma-bowl':1,'chicken-soup':1,'chicken-tikka-naan':1,'chicken-tikka-raita-plate':1,'chicken-tikka-skewers-bbq':1,'chicken-yakhni-soup':1,'dates-yoghurt-bowl':1,'eid-biryani-feast':1,'family-curry-night':1,'guest-platter-tandoori':1,'iftar-platter':1,'kids-party-box':1,'lahmacun':1,'masala-fries':1,'mixed-grill':1,'musakhan':1,'naan-pizza':1,'nugget-wraps':1,'popcorn-chicken':1,'seekh-kebab-curry':1,'seekh-kebab-pulao':1,'seekh-kebab-wrap':1,'steak-and-chips':1,'steak-sandwich':1,'takeaway-night':1,'white-karahi':1};
   const photoOf = (r) => (C.PHOTO && C.PHOTO[r.id]) ? C.PHOTO[r.id][0] : null;
   function el(tag, a, ...kids) {
     const e = document.createElement(tag);
@@ -440,7 +440,7 @@
   function photo(r, w, cls, ar) {
     const pid = photoOf(r);
     const box = el('div', { class: 'ck-ph ' + (cls || '') });
-    if (!pid && LOCAL[r.id]) {   // our own dish photos (Nano Banana, approved 17 Dec)
+    if (!pid && LOCAL[r.id]) {   // our own dish photos (Nano Banana, owner approved 17 Dec; 18 more replaced weak/duplicate stock photos)
       const b = (window.NF_BASE || '') + 'img/dish/' + r.id;
       const im = el('img', { src: b + (w && w <= 700 ? '-600' : '') + '.webp', srcset: b + '-600.webp 600w, ' + b + '.webp 1200w', sizes: w && w <= 700 ? '(max-width:700px) 92vw, 600px' : '(max-width:700px) 100vw, 1200px', alt: r.en, loading: 'lazy', decoding: 'async' });
       im.addEventListener('load', () => box.classList.add('ld'));
