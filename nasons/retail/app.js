@@ -1271,7 +1271,7 @@
           row(T('acc.help'), T('chat.sub'), () => NFChat.open()),
           row(T('acc.halal'), '', () => sheet(T('p.halalT'), h('div', null, h('p', null, T('p.halal')), h('p', { class: 'lede' }, T('p.halalQ'))))),
           row(E('x.savedCuts', 'Your saved cuts'), E('x.savedCutsS', '{n} remembered · used as your defaults', { n: Object.keys(S.prefs).length }), () => prefsSheet()),
-          row(E('x.waOrder', 'Order on WhatsApp'), E('x.waOrderS', 'Send your list, we reply with a basket'), () => window.open('https://wa.me/447481770435?text=' + encodeURIComponent('Salaam Nasons, I would like to order:\n'), '_blank')),
+          row(E('x.waOrder', 'Order on WhatsApp'), E('x.waOrderS', 'Send your list, we reply with a basket'), () => window.open('https://wa.me/447481770435?text=' + encodeURIComponent('Salaam Nasons, I would like to order:\n'), '_blank'), h('img', { src: '../shared/img/brands/whatsapp.svg', alt: '', width: 26, height: 26, style: 'flex:none' })),
           row(E('x.call', 'Call the shop'), E('x.callS', '01582 455922 · out of hours, leave a message'), () => { location.href = 'tel:+441582455922'; }),
           row(T('acc.trade'), 'Nasons Trade', () => { location.href = '../trade/'; })),
         h('div', { class: 'card pad sec' }, h('span', { class: 'eyebrow', style: 'display:block;color:var(--ink)' }, E('x.reminders', 'Reminders')),

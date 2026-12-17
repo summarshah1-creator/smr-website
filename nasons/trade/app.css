@@ -2,7 +2,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{overscroll-behavior:none;touch-action:manipulation}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
-body{min-height:100vh;font-size:15px;line-height:1.4}
+body{min-height:100vh;font-size:15px;line-height:1.4;font-family:Arc,Scr,Nast,system-ui,sans-serif}
 img{display:block;max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
@@ -730,3 +730,60 @@ html.rm .page.leave{transition:none}
 .ailang{height:auto;min-height:34px;line-height:1.7;padding:2px 6px;font-family:system-ui,Scr,Nast,sans-serif;max-width:132px;text-overflow:ellipsis}
 @media (max-width:860px){.ailang{max-width:118px}}
 .ai,.ailang{font-family:Arc,Scr,Nast,system-ui,sans-serif}
+
+/* ===== polish pass (Dec 17): bundles, deals, review bar ===== */
+.bundle .pitch{font-size:12.5px;color:var(--g2);font-weight:700;margin-top:2px}
+.tbsee{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;margin-top:8px;border-top:1px solid var(--line);font-weight:800;color:var(--g);background:none;border-left:0;border-right:0;border-bottom:0;cursor:pointer;font:inherit;font-weight:800}
+.tbsee .car{transition:transform .3s var(--ease)}.tbsee[aria-expanded=true] .car{transform:rotate(180deg)}
+.collapse{height:0;overflow:hidden;transition:height .34s var(--ease)}.collapse.open{overflow:visible}
+.tbin{display:grid;gap:2px;padding-top:4px}
+.tbl-i{display:grid;grid-template-columns:36px 1fr auto;grid-template-areas:"t n n" "t s l";align-items:center;gap:4px 8px;padding:6px 0;border-bottom:1px solid var(--line);transition:opacity .2s;position:relative}
+.tbl-i .thumb{grid-area:t;width:36px;height:36px}.tbl-i .nm{grid-area:n;min-width:0;padding-inline-end:26px}.tbl-i .nm b{display:block;font-size:13px;overflow-wrap:anywhere}.tbl-i .nm span{font-size:11.5px}
+.tbl-i .step{grid-area:s;justify-self:start}.tbl-i .step button{width:32px;height:32px}.tbl-i .lt{grid-area:l;font-size:13px}
+.tbl-i .x{position:absolute;top:4px;inset-inline-end:0;width:28px;height:28px;border:0;background:none;font-size:20px;color:var(--mut);cursor:pointer}
+.tbl-i.gone{opacity:.45}
+.tbl-t{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}.tbl-t .h{font-size:22px}
+.deals{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.deal{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.deal .dph{height:110px}.deal .dph .nfph{height:100%}
+.deal .dpad{padding:12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.deal .dt{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.revbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-6px 30px 10px 0;flex-wrap:wrap}
+.revbar button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 14px 6px 10px;border-radius:999px;font:inherit;font-weight:700;font-size:14px;border:0;cursor:pointer}
+.revbar .rb-back{background:rgba(11,63,28,.07);color:#0B3F1C}.revbar .rb-back svg{width:18px;height:18px}
+.revbar .rb-home{background:var(--g-grad);color:#fff;padding:6px 16px}
+[dir=rtl] .revbar .rb-back svg{transform:scaleX(-1)}
+.tab.on span,.more-b{background:var(--g-txt);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-block:.06em}
+.sheet .revbar .rb-home,.revbar .rb-home{border-radius:999px!important;text-decoration:none!important;min-height:42px}
+.paylogo img{display:block;height:15px;width:auto}
+.revbar .rb-home svg{width:17px;height:17px}
+/* translated text: room for tall scripts and long words */
+html.nast body{line-height:1.75}
+html.nast .h,html.nast .ctitle,html.nast .nv,html.nast .tab,html.nast .btn,html.nast .chip{font-family:Nast,Arc,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+html.nast .h{line-height:1.6}
+html[lang]:not([lang=en]) .h{overflow-wrap:anywhere;hyphens:auto}
+html[lang]:not([lang=en]) .tab{font-size:10.5px;line-height:1.25;text-align:center;overflow-wrap:anywhere;padding-inline:2px}
+html.nast .tab{font-size:10px;line-height:1.6}
+html[lang]:not([lang=en]) .btn,html[lang]:not([lang=en]) .chip,html[lang]:not([lang=en]) .addb{white-space:normal;height:auto;min-height:44px;line-height:1.3;text-align:center}
+html.nast .btn,html.nast .chip,html.nast .addb{line-height:1.8}
+[dir=rtl] .side{border-radius:0}
+.emptyart{height:120px;border-radius:14px;margin-bottom:12px}
+.deal .dph .nfart{height:100%}
+/* ===== one look for every product picture (Dec 17): white tile, square, whole pack shown with even padding ===== */
+.thumb{background:#fff;border:1px solid var(--line);padding:5px;aspect-ratio:1}
+.thumb img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center}
+.dlines .thumb{padding:3px}.bimgs .thumb,.tbl-i .thumb,.kgprod .thumb{padding:4px}
+/* easy-read cooking steps */
+.kgsteps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;font-size:15px;line-height:1.55}
+.kgsteps li{display:grid;grid-template-columns:36px 1fr;gap:0 12px;align-items:start;margin:0;position:relative}
+.kgsteps .kgic{grid-row:span 2;width:36px;height:36px;border-radius:12px;background:rgba(46,148,71,.12);color:var(--g);display:flex;align-items:center;justify-content:center}
+.kgsteps .kgic svg{width:20px;height:20px}
+.kgsteps .kgn{font-family:Mono,monospace;font-size:10.5px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.kgsteps .kgn::before{content:"Step "}
+.kgsteps .kgx{overflow-wrap:anywhere}
+.kgsteps b,.kgalt b{font-weight:800;color:var(--ink)}
+.kgsteps b.kgt,.kgalt b.kgt{color:#B03020;background:rgba(210,58,30,.08);border-radius:5px;padding:0 4px;white-space:nowrap}
+.kgsteps b.kgtm,.kgalt b.kgtm{color:var(--g);background:rgba(46,148,71,.1);border-radius:5px;padding:0 4px;white-space:nowrap}
+.kgalt{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.kgalt ul{margin:6px 0 0;padding-inline-start:18px;font-size:14px;line-height:1.55;display:grid;gap:4px}
+html:not([lang=en]) .kgsteps .kgn::before{content:""}

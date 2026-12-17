@@ -24,11 +24,14 @@
     'bundle-basics': { id: '1605908580297-f3e1c02e64ff', c: '#9c5a32', alt: 'Grilled chicken', name: 'grilled chicken thighs' },
     'bundle-party': { id: '1532636875304-0c89119d9b4d', c: '#8a4a2a', alt: 'A kebab platter', name: 'kebab platter' }
   };
-  function url(id, w) { return 'https://images.unsplash.com/photo-' + id + '?w=' + (w || 800) + '&q=75&auto=format&fit=crop'; }
+  function url(id, w, fp) { return 'https://images.unsplash.com/photo-' + id + '?w=' + (w || 800) + '&q=80&auto=format&fit=crop' + (fp ? '&crop=focalpoint&fp-x=' + fp[0] + '&fp-y=' + fp[1] : '&crop=entropy'); }
+  function srcset(id, fp) { return [600, 1200, 1800].map(function (w) { return url(id, w, fp) + ' ' + w + 'w'; }).join(', '); }
   function img(key, o) {
-    o = o || {}; var p = P[key]; var f = document.createElement('figure'); f.className = 'nfph' + (o.cls ? ' ' + o.cls : ''); f.style.backgroundColor = p ? p.c : '#d9d1c1';
+    o = o || {};
+    if (window.NFArt && NFArt.has(key) && !(o && o.photo)) return NFArt.fig(key, o.cls);   // drawn graphic: photos only where they add something (owner 17 Dec)
+    var p = P[key]; var f = document.createElement('figure'); f.className = 'nfph' + (o.cls ? ' ' + o.cls : ''); f.style.backgroundColor = p ? p.c : '#d9d1c1';
     if (!p) return f;
-    var i = document.createElement('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = o.alt != null ? o.alt : ''; i.src = url(p.id, o.w); i.referrerPolicy = 'no-referrer';
+    var i = document.createElement('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = o.alt != null ? o.alt : ''; i.src = url(p.id, 1200, p.fp); i.srcset = srcset(p.id, p.fp); i.sizes = o.sizes || '(min-width: 960px) 50vw, 100vw'; if (p.pos) i.style.objectPosition = p.pos; i.referrerPolicy = 'no-referrer';
     i.onload = function () { f.classList.add('ld'); }; i.onerror = function () { i.remove(); f.classList.add('nf-noimg'); };
     f.appendChild(i);
     if (o.credit) { var c = document.createElement('figcaption'); c.textContent = 'Photo: Unsplash'; f.appendChild(c); }
@@ -38,5 +41,5 @@
     '.nfph figcaption{position:absolute;right:6px;bottom:4px;font:600 9px/1.2 system-ui,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:.02em;pointer-events:none}' +
     '[dir=rtl] .nfph figcaption{right:auto;left:6px}@media (prefers-reduced-motion:reduce){.nfph img{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
-  window.NFPhoto = { map: P, url: url, img: img };
+  window.NFPhoto = { map: P, url: url, srcset: srcset, img: img };
 })();

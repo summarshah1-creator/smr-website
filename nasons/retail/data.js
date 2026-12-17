@@ -57,7 +57,7 @@ NF.GRADES = { std: { en: 'Standard 20% fat', ur: 'عام (20% fat)' }, lean: { e
 /* Products. unit: 'each' (price per item) | 'kg' (price per kg, choose weight) | 'pack'.
    ill: drawn illustration key (ill.js) when there is no cut-out photo. */
 NF.PRODUCTS = [
-  { id: 'whole-chicken', cat: 'chicken', img: 'whole', unit: 'each', price: 5.49,
+  { id: 'whole-chicken', cat: 'chicken', ill: 'whole', unit: 'each', price: 5.49,
     en: 'Whole fresh chicken', ur: 'تازہ پوری مرغی',
     sub: 'Cut fresh to order at Wingate Road', subUr: 'آرڈر پر ونگیٹ روڈ پر تازہ کٹی',
     sizesEach: [{ k: '1.1', w: 1.2, en: '1.1–1.3kg', price: 4.99 }, { k: '1.3', w: 1.4, en: '1.3–1.5kg', price: 5.49 }, { k: '1.5', w: 1.6, en: '1.5–1.7kg', price: 5.99 }],
@@ -67,7 +67,7 @@ NF.PRODUCTS = [
     en: 'Chicken breast fillets', ur: 'چکن بریسٹ فلے', sub: 'Skinless, boneless, 180–220g each', subUr: 'بغیر کھال، بغیر ہڈی',
     weights: [0.5, 1, 2, 3], cuts: ['fillet', 'strips', 'diced', 'mince'], skin: false, piece: true, split: true,
     goes: ['mar-lh', 'aj-mild', 'fries'], tags: 'fillet chest boneless tikka', allergens: [] },
-  { id: 'thigh', cat: 'chicken', img: 'fillet_peri', ill: 'thigh', unit: 'kg', price: 6.49,
+  { id: 'thigh', cat: 'chicken', ill: 'thigh', unit: 'kg', price: 6.49,
     en: 'Boneless chicken thigh', ur: 'بغیر ہڈی چکن ران', sub: 'Juicier than breast, great for karahi', subUr: 'کڑاہی کے لیے بہترین',
     weights: [0.5, 1, 2, 3], cuts: ['fillet', 'diced', 'mince'], skin: true, piece: true, split: true,
     goes: ['mar-xh', 'rice-5', 'aj-hot'], tags: 'thai thighs leg boneless boti', allergens: [], noPhoto: true },
@@ -137,7 +137,7 @@ NF.PRODUCTS = [
   { id: 'peri-butterfly', cat: 'marinated', img: 'fillet_peri', unit: 'each', price: 7.49,
     en: 'Peri-peri butterfly chicken', ur: 'پیری پیری بٹر فلائی چکن', sub: 'Whole bird, flattened, ready to roast', subUr: 'پوری مرغی، تیار',
     cuts: [], goes: ['fries', 'rice-5'], tags: 'piri peri butterfly spatchcock', allergens: ['Mustard'] },
-  { id: 'tandoori-legs', cat: 'marinated', img: 'fourway', unit: 'kg', price: 4.49,
+  { id: 'tandoori-legs', cat: 'marinated', ill: 'drum', illCol: '#C8452A', unit: 'kg', price: 4.49,
     en: 'Tandoori leg quarters', ur: 'تندوری چکن لیگ', sub: 'Skin off, scored & marinated', subUr: 'بغیر کھال، مصالحہ لگا',
     weights: [1, 2, 3], cuts: [], goes: ['naan', 'yoghurt'], tags: 'tandoori leg quarter', allergens: ['Milk'], photoBox: true },
   { id: 'fries', cat: 'frozen', img: 'fries', unit: 'pack', price: 5.49,

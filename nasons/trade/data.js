@@ -219,9 +219,9 @@ NFT.allergens = {
 NFT.oos = { pizzacheese: 'Back Monday (example)' };
 /* Bundles built from what sells together. */
 NFT.bundles = [
-  { id: 'starter', kind: 'Starter kit', n: 'Takeaway starter kit', s: 'For a new or relaunching shop', items: { breast: 2, wings: 2, fries: 4, perihot: 2, box: 1, dippots: 1 } },
-  { id: 'friday', kind: 'Peak top-up', n: 'Friday peak pack', s: 'Top-up for the busiest night', items: { wings: 2, eightway: 1, fries: 3, cans: 1 } },
-  { id: 'smashnight', kind: 'Menu bundle', n: 'Burger night', s: 'Cheese burgers, buns, slices, boxes', items: { cheeseburgers: 2, buns: 2, cheese: 1, fc0: 1 } }
+  { id: 'starter', kind: 'basics', n: 'Takeaway starter kit', s: 'For a new or relaunching shop', pitch: 'Everything to open the doors on day one, nothing you won’t sell.', items: { breast: 2, wings: 2, fries: 4, perihot: 2, box: 1, dippots: 1 } },
+  { id: 'friday', kind: 'party', n: 'Friday peak pack', s: 'Top-up for the busiest night', pitch: 'Never say “sorry, sold out” on a Friday again.', items: { wings: 2, eightway: 1, fries: 3, cans: 1 } },
+  { id: 'smashnight', kind: 'recipe', recipe: 'smash', n: 'Burger night', s: 'Cheese burgers, buns, slices, boxes', pitch: 'A full burger menu from one order, priced per burger in the calculator.', items: { cheeseburgers: 2, buns: 2, cheese: 1, fc0: 1 } }
 ];
 /* Order history for the draft-order prediction (last 6 Fridays, cases). */
 NFT.history = [
@@ -422,3 +422,9 @@ NFT.pitch = {
   oil: 'Fryer oil in bulk: steady price, fewer runs to the cash & carry.',
   cans: 'Make it a meal: a can adds profit to every order 🥤'
 };
+
+/* EXAMPLE trade deals (clearly labelled). Real deals set by Nasons. */
+NFT.deals = [
+  { id: 'vol10', example: true, photo: 'trade-volume', t: 'Volume deal: 10 cases of hotwings, 11th free', s: 'Trade accounts only. Mix hot and spicy.', terms: 'Order 10 cases of Ceekays hotwings for one delivery and the 11th case is free. Trade accounts only, one per delivery. Example deal.', p: 'wings', q: 10 },
+  { id: 'month500', example: true, photo: 'trade-bundle', t: 'Spend £500 a month, free delivery all month', s: 'Every van, every day, once you pass £500.', terms: 'Counted on invoices dated in the calendar month, ex VAT. Example deal.' }
+];

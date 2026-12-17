@@ -90,6 +90,7 @@
 
   /* ---------- icons ---------- */
   var ICO = {
+    back: '<path d="M15 5l-7 7 7 7"/>',
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     order: '<path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',
     van: '<path d="M2 6h11v10H2zM13 9h5l3 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -105,18 +106,20 @@
     mark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     spk: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/>',
     a11y: '<circle cx="12" cy="4.5" r="1.8"/><path d="M4 8l8 1.5L20 8M12 9.5V14l-3 7M12 14l3 7"/>',
     person: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5M19.5 5.5V10.5"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     meat: '<path d="M15 4c3 0 5 2 5 5 0 4-5 9-10 9-3 0-6-2-6-5 0-5 6-9 11-9z"/><circle cx="14" cy="9" r="2"/>',
-    wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.4-2-1.4-2.5-2.5l1-1-1-2z"/>',
+    wa: '<path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>',
     cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
     bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'
   };
   function ico(k, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[k] || ICO.meat) + '</svg>'; }
-  function thumb(p) { return '<span class="thumb">' + (p.img ? '<img src="' + imgSrc(p.img) + '" alt="" loading="lazy" decoding="async">' : ico('meat')) + '</span>'; }
+  function cdnW(u, w) { return /cdn\.shopify\.com/.test(u) ? u.replace(/_(\d+x\d*|\d*x\d+|small|medium|large|grande|compact|thumb)(?=\.\w+$)/, '') + (u.indexOf('?') > -1 ? '&' : '?') + 'width=' + w : u; }
+  function thumb(p) { var u = p.img && imgSrc(p.img); return '<span class="thumb">' + (p.img ? '<img src="' + cdnW(u, 160) + '" srcset="' + cdnW(u, 160) + ' 1x, ' + cdnW(u, 320) + ' 2x, ' + cdnW(u, 480) + ' 3x" alt="" loading="lazy" decoding="async">' : ico('meat')) + '</span>'; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- navigation ---------- */
@@ -141,10 +144,11 @@
     setNav();
     var n = totals().n;
     if (!$('#a11yTop')) { var ab = document.createElement('button'); ab.id = 'a11yTop'; ab.className = 'a11yb'; ab.dataset.act = 'a11y'; ab.setAttribute('aria-label', 'Accessibility: text size, contrast, read aloud'); ab.innerHTML = ico('a11y'); $('.topm').insertBefore(ab, $('.avatar')); }
+    if (!$('#langTop')) { var lb = document.createElement('button'); lb.id = 'langTop'; lb.className = 'a11yb'; lb.dataset.act = 'lang'; lb.setAttribute('aria-label', 'Language'); lb.innerHTML = ico('globe'); $('.topm').insertBefore(lb, $('#a11yTop')); }
     $('#sideNav').innerHTML = NAV.map(function (x) {
       if (x.sep) return '<div class="nvsep"></div>';
       return '<a class="nv' + (x.r === r ? ' on' : '') + '" href="#' + x.r + '"' + (x.r === r ? ' aria-current="page"' : '') + '><i></i>' + x.n + (x.r === 'order' && n ? '<em class="bd">' + n + '</em>' : '') + '</a>';
-    }).join('') + '<div class="nvsep"></div><button class="nv" data-act="a11y"><i></i>Text size & read aloud</button>';
+    }).join('') + '<div class="nvsep"></div><button class="nv" data-act="lang"><i></i>Language</button><button class="nv" data-act="a11y"><i></i>Text size & read aloud</button>';
     $('#tabbar').innerHTML = TABS.map(function (x) {
       var on = x.r === r || (x.r === 'more' && MORE_R.indexOf(r) > -1);
       return x.r === 'more' ? '<button class="tab' + (on ? ' on' : '') + '" data-act="more">' + ico(x.i) + x.n + '</button>'
@@ -171,6 +175,7 @@
     navGen++; var same = r === lastRoute; lastRoute = r;
     var m = $('#main'); m.innerHTML = '<div class="page' + (same ? ' same' : '') + '">' + PAGES[r]() + '</div>';
     if (AFTER[r]) AFTER[r]();
+    fillPhotos();
     window.scrollTo(0, 0); m.focus({ preventScroll: true });
     bar(); tick();
     $('.shell').dataset.mode = MODE();
@@ -274,7 +279,7 @@
   var FREE = 250;
   function summary() {
     var t = totals(), nd = nextDelivery(), pct = Math.min(100, t.ex / FREE * 100);
-    if (!t.n) return '<div class="lab m">Your order for ' + nd.day + '</div><div class="h" style="font-size:26px;margin-top:6px">Nothing on it yet</div><p class="mut" style="margin-top:8px;font-size:14px">Start with your usual. It’s one tap.</p><button class="btn full" style="margin-top:14px" data-act="reorder">' + ico('repeat') + 'Reorder Friday’s order</button>';
+    if (!t.n) return (window.NFArt ? '<figure class="nfart emptyart">' + NFArt.svg('basket') + '</figure>' : '') + '<div class="lab m">Your order for ' + nd.day + '</div><div class="h" style="font-size:26px;margin-top:6px">Nothing on it yet</div><p class="mut" style="margin-top:8px;font-size:14px">Start with your usual. It’s one tap.</p><button class="btn full" style="margin-top:14px" data-act="reorder">' + ico('repeat') + 'Reorder Friday’s order</button>';
     return '<div class="lab m">' + nd.day + ' · ' + A.slot + ' · ' + A.van + '</div><div class="h" style="font-size:26px;margin-top:6px">' + (S.placed ? 'Order placed' : 'Your order') + '</div>' +
       '<div class="sgrid"><span>' + t.n + ' case' + (t.n > 1 ? 's' : '') + ', ex VAT</span><span>' + money(t.ex) + '</span><span>VAT (sauces, packaging, drinks)</span><span>' + money(t.vat) + '</span><span>Delivery</span><span>' + (t.ex >= FREE ? 'Free' : money(9.5)) + '</span></div>' +
       '<div class="stot"><span class="m">Total</span><span class="h">' + money(t.inc + (t.ex >= FREE ? 0 : 9.5)) + '</span></div>' +
@@ -311,7 +316,7 @@
           '<div class="alert gr"><div class="at"><b>Breast fillets down ' + money(1.5) + ' a case</b>' + money(P.breast.p) + ' this week. Good time to stock the freezer.</div><button class="chip sm" data-act="add" data-p="breast">Add</button></div>' +
           '<div class="alert r"><div class="at"><b>Invoice ' + INVOICES[3].no + ' due in ' + Math.round((INVOICES[3].due - today) / 864e5) + ' days</b>' + money(INVOICES[3].amt) + ' on your 30-day account.</div><a class="chip sm" href="#invoices">View</a></div>' +
         '</div></div>' +
-        (isSite() ? '' : bundlesCard()) + '<div class="card"><div class="chead"><div class="ctitle h">' + (isSite() ? 'Also on your approved list' : 'Kitchens like yours also order') + '</div></div>' + recs.filter(allowed).map(function (id) { return prow(P[id], { nofav: 1 }); }).join('') + '</div>' +
+        (isSite() ? '' : bundlesCard()) + dealsCard() + '<div class="card"><div class="chead"><div class="ctitle h">' + (isSite() ? 'Also on your approved list' : 'Kitchens like yours also order') + '</div></div>' + recs.filter(allowed).map(function (id) { return prow(P[id], { nofav: 1 }); }).join('') + '</div>' +
       '</div><div class="aside">' +
         '<div class="card"><div class="chead"><div class="ctitle h">Quick jobs</div></div><div class="quick">' +
           qt('order', 'repeat', 'Reorder', 'Last Friday', 'reorder') + qt('profit', 'calc', 'Price calculator', 'Menu margins') + qt('check', 'check', 'Kitchen Check', 'Free, 20 min') +
@@ -552,6 +557,51 @@
         (!ok ? '<button class="addb ghostb" data-req="' + id + '">' + ((S.reqs || {})[id] ? '✓ Asked HQ' : 'Ask head office') + '</button>' : q ? '<span class="pill ok">On order · ' + q + '</span>' : '<button class="addb" data-kgadd="' + id + '">Add</button>') + '</div>';
     }).join('') + '</div>';
   }
+  /* Easy-read cooking steps: one icon per step, times / temperatures / heat / equipment in bold, and "Other ways" for kitchens without that kit. */
+  var STEP_IC = {
+    knife: '<path d="M4 20L16 8l3 3L7 23z" transform="translate(0 -3)"/><path d="M16 5l3-2 2 2-2 3"/>',
+    bowl: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
+    fire: '<path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 4 4 4 6 1-1 2-2 2-4 2 2 4 5 4 8 0 4-3 7-7 7z"/>',
+    probe: '<path d="M14 4a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M16 14v3"/><path d="M4 20l8-8"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+    fryer: '<path d="M4 9h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 9V5h8v4M2 9h2M20 9h2"/>',
+    pot: '<path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2 10h20M9 6c0-1.5 1-1.5 1-3M14 6c0-1.5 1-1.5 1-3"/>',
+    snow: '<path d="M12 3v18M4 7.5l16 9M4 16.5l16-9"/>',
+    wrap: '<path d="M5 8c4-3 10-3 14 0v8c-4 3-10 3-14 0z"/><path d="M5 12c4 2 10 2 14 0"/>'
+  };
+  function stepIcon(t) {
+    t = t.toLowerCase();
+    if (/probe|°c core|core temp/.test(t)) return 'probe';
+    if (/cool|fridge|freez|thaw|defrost/.test(t) && !/marinat/.test(t)) return 'snow';
+    if (/marinat|dip|toss|season|coat|breading|mix/.test(t)) return 'bowl';
+    if (/\bfry|fryer/.test(t)) return 'fryer';
+    if (/rest|hold|steam|simmer/.test(t) && !/grill/.test(t)) return /pot|simmer|steam|lid/.test(t) ? 'pot' : 'clock';
+    if (/^(cut|slice|butterfl|score|lay the|open like|use \d)|\b(cut into|slice|butterfly|score|flatten|trim)\b/.test(t)) return 'knife';
+    if (/grill|griddle|tandoor|oven|char|sear|seal|cook/.test(t)) return 'fire';
+    if (/wrap|bun|roll|serve|build|box/.test(t)) return 'wrap';
+    return 'clock';
+  }
+  function boldSteps(x) {
+    var e = esc(x);
+    return e.replace(/(\d+(?:[.,]\d+)?(?:\s?[–-]\s?\d+(?:[.,]\d+)?)?\s?(?:°C|°F))(\s(?:core|fan))?/g, '<b class="kgt">$1$2</b>')
+      .replace(/(\d+(?:\s?[–-]\s?\d+)?\s?(?:min|mins|minutes|h|hrs|hours|seconds|secs|s)\b(?:\s(?:a side|each side))?)/g, '<b class="kgtm">$1</b>')
+      .replace(/\b(high heat|medium heat|low heat|on high|on low|hot grill|hot griddle|medium-hot grill|hottest spot|single layer)\b/gi, '<b>$1</b>')
+      .replace(/\b(fryer|griddle|grill|oven|tandoor|karahi|skewers?|pan|pot|lid|fridge|freezer|probe)\b/gi, '<b class="kge">$1</b>');
+  }
+  function stepLi(x, k) { return '<li><span class="kgic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + STEP_IC[stepIcon(x)] + '</svg></span><span class="kgn">' + (k + 1) + '</span><span class="kgx">' + boldSteps(x) + '</span></li>'; }
+  var OTHER = [
+    [/deep fry from frozen/i, ['No fryer: air fryer at 200°C for 12–15 min, shake halfway', 'Oven: 220°C fan on a wire rack for 18–22 min, turn once']],
+    [/fry/i, ['No fryer: air fryer at 190°C for 14–18 min, spray the coating with oil first', 'Shallow fry: 2cm oil in a heavy pan at 170°C, 4–5 min a side']],
+    [/chargrill|grill|tandoor/i, ['No grill: ridged griddle pan on high heat, same times, turn every 3 min', 'Oven: 220°C fan on a rack over a tray for 18–25 min, then 2 min under a hot grill for colour']],
+    [/griddle/i, ['No griddle: heavy frying pan on high heat, cook in small batches', 'Oven: 220°C fan on a lined tray, 12–15 min, turn halfway']],
+    [/karahi|pan|pot|simmer/i, ['No karahi: any wide heavy pan or casserole', 'Batch: cool below 8°C within 90 min, reheat to 75°C core']],
+    [/dum|steam/i, ['No dum pot: oven at 160°C, dish sealed with foil and a lid, 25–30 min']],
+    [/oven/i, ['No oven space: covered griddle on medium heat, turning, until 75°C core']]
+  ];
+  function otherWays(d) {
+    var m = OTHER.filter(function (o) { return o[0].test(d.method); })[0]; if (!m) return '';
+    return '<div class="kgalt"><div class="m">Other ways</div><ul>' + m[1].map(function (x) { return '<li>' + boldSteps(x) + '</li>'; }).join('') + '</ul></div>';
+  }
   function kgResult() {
     var it = NFT.kg.items.filter(function (x) { return x.id === KG.item; })[0], d = NFT.kg.dishes[KG.dish], p = P[it.p];
     if (!d || !p) return '';
@@ -559,8 +609,7 @@
     var q = 'How do I make ' + d.n.toLowerCase() + ' with ' + p.n + '? Give me tips for a busy kitchen.';
     return '<div class="card kgres" id="kgres"><div class="m mut">' + esc(p.n) + '</div><div class="h" style="font-size:28px">' + esc(d.n) + '</div>' +
       '<div class="facts"><div class="fact"><div class="m">Method</div><b>' + esc(d.method) + '</b></div><div class="fact"><div class="m">Time</div><b>' + esc(d.time) + '</b></div><div class="fact"><div class="m">Heat</div><b>' + esc(d.heat) + '</b></div><div class="fact"><div class="m">Safe</div><b>' + kgCore(d, p) + '</b></div></div>' +
-      '<ol class="kgsteps">' + d.steps.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
-      (d.steps.length > 3 ? '<ol class="kgsteps more-t" start="4" id="mt-kgs">' + d.steps.slice(3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><button class="more-b" data-act="more-t" data-id="kgs" aria-expanded="false">Show more</button>' : '') +
+      '<ol class="kgsteps">' + d.steps.map(function (x, k) { return stepLi(x, k); }).join('') + '</ol>' + otherWays(d) +
       '<div class="kgmenu"><div class="m">Menu idea</div><b>' + esc(d.menu) + '</b><div class="kgnums"><span>Sell at <b>' + money(d.sell) + '</b></span><span>Food cost about <b>' + money(c.food) + '</b></span><span><b>' + (c.gp > 0 ? c.gp : 0) + '%</b> gross margin after VAT</span>' + (c.yieldN ? '<span>About <b>' + c.yieldN + '</b> portions a case</span>' : '') + '</div><p class="mut" style="font-size:12px;margin-top:6px">Guide only: based on today’s case price, ' + (d.unit ? d.portion + ' ' + d.unit : d.portion + 'g raw') + ' a portion and about ' + money(d.extra) + ' for sides and packaging.</p></div>' +
       '<div class="lab m" style="margin-top:14px">What you’ll need</div>' + kgCards([it.p].concat(d.need)) +
       '<button class="btn ghost full" style="margin-top:12px" data-askq="' + esc(q) + '">' + ico('bulb') + ' Ask the assistant about this</button>' +
@@ -639,18 +688,19 @@
     if (MODE() === 'staff') { sendMgr(); return; }
     if (isSite()) {
       var needs = t.ex > G.approvalOver;
-      sheet('<div class="h st">' + (needs ? 'Send to HQ' : 'Place order') + '</div><p class="sl">' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + ' · <b>' + money(t.ex) + '</b> ex VAT · ' + (A.billing === 'hq' ? 'billed to HQ' : 'your 30-day account') + '</p>' +
+      sheet(reviewBar() + '<div class="h st">' + (needs ? 'Send to HQ' : 'Place order') + '</div><p class="sl">' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + ' · <b>' + money(t.ex) + '</b> ex VAT · ' + (A.billing === 'hq' ? 'billed to HQ' : 'your 30-day account') + '</p>' +
         (needs ? '<p class="risk">Pepe’s HQ approves orders over <b>' + money(G.approvalOver) + '</b>. Faisal gets it straight away; it stays on the ' + nd.day + ' van if approved before 8pm.</p><div class="field"><label for="hqNote">Note for HQ (optional)</label><input class="inp" id="hqNote" placeholder="e.g. Match on Saturday, expecting a busy night"></div>' : '<p class="risk">All items are on your approved list at HQ prices.</p>') +
         forgot() + '<button class="btn full red" style="margin-top:16px" data-act="' + (needs ? 'sendHQ' : 'confirm') + '">' + (needs ? 'Send for approval' : 'Confirm order') + '</button>');
       return;
     }
-    sheet('<div class="h st">' + (S.placed ? 'Update order' : 'Place order') + '</div><p class="sl">' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + ' · ' + money(t.inc + (t.ex >= FREE ? 0 : 9.5)) + ' inc VAT</p>' +
+    sheet(reviewBar() + '<div class="h st">' + (S.placed ? 'Update order' : 'Place order') + '</div><p class="sl">' + nd.day + ' ' + fmtDate(nd.date) + ' · ' + A.slot + ' · ' + money(t.inc + (t.ex >= FREE ? 0 : 9.5)) + ' inc VAT</p>' +
       '<div class="opts" role="radiogroup" aria-label="How to pay">' +
         opt('acc', 'On your 30-day account', 'Due ' + fmtDate(new Date(nd.date.getTime() + A.terms * 864e5)) + ' · ' + money(A.creditLeft) + ' credit left', true) +
-        opt('card', 'Card, Apple Pay or Google Pay', 'Paid now, receipt by email', false, '<span class="paylogo">VISA</span><span class="paylogo"> Pay</span><span class="paylogo">G Pay</span>') +
+        opt('card', 'Card, Apple Pay or Google Pay', 'Paid now, receipt by email', false, '<span class="paylogo"><img src="../shared/img/brands/visa.svg" alt="Visa" height="11"></span><span class="paylogo"><img src="../shared/img/brands/apple-pay.svg" alt="Apple Pay" height="15"></span><span class="paylogo"><img src="../shared/img/brands/google-pay.svg" alt="Google Pay" height="15"></span>') +
         opt('cod', 'Card on delivery', 'Bilal brings the card machine', false) +
       '</div>' + forgot() + '<button class="btn full red" style="margin-top:16px" data-act="confirm">Confirm order</button><p class="note">You can change it until 8pm ' + DAYS[nd.cut.getDay()] + '. Card payments are secured by Stripe, with fraud checks built in.</p><button class="more-b" style="display:block;margin:6px auto 0" data-act="waOrder">Prefer WhatsApp? Send this order to Imran</button>');
   }
+  function reviewBar() { return '<div class="revbar"><button class="rb-back" data-act="backOrder">' + ico('back') + '<span>Back to ordering</span></button><button class="rb-home" data-act="homeClose">' + ico('home') + '<span>Home</span></button></div>'; }
   function opt(v, b, s, on, ic) { return '<button class="opt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + !!on + '" data-pay="' + v + '"><span class="rd"></span><span class="ot"><b>' + b + '</b><span>' + s + '</span></span>' + (ic ? '<span class="ic">' + ic + '</span>' : '') + '</button>'; }
   function confirmed() {
     S.placed = true; S.lastSource = Object.keys(S.cart).some(function (id) { return (S.chatTag || {})[id]; }) ? 'chat' : 'portal'; save(); var nd = nextDelivery();
@@ -726,6 +776,8 @@
       case 'print': window.print(); break;
       case 'printSheet': document.body.classList.add('printing-sheet'); window.print(); setTimeout(function () { document.body.classList.remove('printing-sheet'); }, 500); break;
       case 'pay': paySheet(); break;
+      case 'homeClose': closeSheet(); go('home'); break;
+      case 'backOrder': closeSheet(); if (route !== 'order') go('order'); break;
       case 'apply': applySheet(); break;
       case 'signin': closeSheet(); setTimeout(function () { authOpen(null); }, RM ? 0 : 200); break;
       case 'signup': closeSheet(); setTimeout(function () { authOpen('up', true); }, RM ? 0 : 200); break;
@@ -744,6 +796,7 @@
       case 'rateSend': S.ratedSent = true; save(); var rc = $('#rateCard'); if (rc) rc.innerHTML = '<div class="lab m">Today’s delivery</div><p style="margin-top:6px"><b>Thanks.</b> Imran sees every rating, and anything under 4 stars gets a call back.</p>'; break;
       case 'savePrefs': S.prefs = S.prefs || {}; S.prefs.note = ($('#dnote') || {}).value || ''; save(); toast('Saved. Bilal and the cutting room will see this.'); break;
       case 'a11y': a11ySheet(); break;
+      case 'lang': closeSheet(); setTimeout(function () { window.NFDom && NFDom.pop(); }, $('#sheet.on') ? 220 : 0); break;
       case 'human': handover(); break;
       case 'voiceMode': AI.voice = !AI.voice; t.setAttribute('aria-pressed', AI.voice); t.classList.toggle('on', AI.voice); if (!AI.voice && window.speechSynthesis) speechSynthesis.cancel(); toast(AI.voice ? 'Replies will be read aloud' : 'Read aloud off'); break;
       case 'mic': dictate(t); break;
@@ -1194,10 +1247,43 @@
     if (S.placed || ms > 3 * 36e5 || ms <= 0) return '';
     return '<div class="alert r remind"><div class="at"><b>' + (t.n ? 'Your ' + nd.day + ' order isn’t placed yet' : 'Nothing ordered for ' + nd.day + ' yet') + '</b>' + leftTxt(ms) + ' until the 8pm cut-off. ' + (t.n ? t.n + ' cases waiting, ' + money(t.ex) + '.' : 'Your draft is ready below.') + '</div>' + (t.n ? '<button class="chip sm" data-act="place">Place it</button>' : '') + '</div>';
   }
-  function bundlesCard() {
-    return '<div class="card"><div class="chead"><div class="ctitle h">Bundles</div><span class="m mut">Built from what sells together</span></div><div class="bundles">' +
-      NFT.bundles.map(function (b) { var ids = Object.keys(b.items); return '<div class="bundle"><div class="bimgs">' + ids.slice(0, 4).map(function (id) { return thumb(P[id]); }).join('') + '</div><b>' + esc(b.n) + '</b><span class="mut">' + esc(b.s) + ' · ' + ids.length + ' lines</span><div class="row" style="justify-content:space-between;margin-top:8px"><b>' + money(totals(b.items).ex) + '</b><button class="addb" data-bundle="' + b.id + '">Add all</button></div></div>'; }).join('') + '</div></div>';
+  /* Bundles: type, what it's for, a one-line pitch, and "See what's inside" with your own case counts. */
+  var TB = {};
+  var KIND = { recipe: 'Recipe bundle', basics: 'Basics', party: 'Party pack' };
+  function bundleRows(b) {
+    var q = TB[b.id] || (TB[b.id] = JSON.parse(JSON.stringify(b.items)));
+    var ids = Object.keys(b.items);
+    var tot = totals(q).ex, same = ids.every(function (id) { return q[id] === b.items[id]; });
+    return ids.map(function (id) { var p = P[id]; if (!p) return ''; var n = q[id] || 0; return '<div class="tbl-i' + (n ? '' : ' gone') + '">' + thumb(p) + '<div class="nm"><b>' + esc(p.n) + '</b><span class="mut">' + esc(p.d) + ' · ' + money(priceOf(p)) + ' a case</span></div><div class="step sm" role="group" aria-label="' + esc(p.n) + '"><button data-tbq="' + b.id + ':' + id + ':-1" aria-label="One fewer">−</button><b class="num">' + n + '</b><button data-tbq="' + b.id + ':' + id + ':1" aria-label="One more">+</button></div><b class="num lt">' + money(priceOf(p) * n) + '</b><button class="x" data-tbq="' + b.id + ':' + id + ':x" aria-label="Remove ' + esc(p.n) + '">×</button></div>'; }).join('') +
+      '<div class="tbl-t"><span class="m">Total ex VAT</span><b class="h num">' + money(tot) + '</b></div><p class="note" style="text-align:left;margin-top:2px">' + (same ? 'The usual amounts for this bundle.' : 'Your amounts. Change any line before adding.') + '</p>';
   }
+  function bundlesCard() {
+    return '<div class="card" id="bundles"><div class="chead"><div class="ctitle h">Bundles</div><span class="m mut">Built from what sells together</span></div><div class="bundles">' +
+      NFT.bundles.map(function (b) { var ids = Object.keys(b.items); return '<div class="bundle" id="tb-' + b.id + '"><span class="pill dark" style="align-self:flex-start">' + (KIND[b.kind] || 'Basics') + '</span><div class="bimgs" style="margin-top:6px">' + ids.slice(0, 4).map(function (id) { return thumb(P[id]); }).join('') + '</div><b style="font-size:15px">' + esc(b.n) + '</b><span class="mut">' + esc(b.s) + ' · ' + ids.length + ' lines</span>' + (b.pitch ? '<span class="pitch">' + esc(b.pitch) + '</span>' : '') +
+        '<div class="row" style="justify-content:space-between;margin-top:8px;gap:8px"><b>' + money(totals(b.items).ex) + '</b><button class="addb" data-bundle="' + b.id + '">Quick add</button></div>' +
+        '<button class="tbsee" data-tbsee="' + b.id + '" aria-expanded="false"><span>See what’s inside</span><span class="car" aria-hidden="true">▾</span></button>' +
+        '<div class="collapse" id="tbin-' + b.id + '"><div class="tbin" id="tbr-' + b.id + '">' + bundleRows(b) + '</div>' + (b.recipe ? '<a class="more-b" href="#profit" style="display:inline-block;margin-top:4px">Cost it per burger in the calculator →</a>' : '') + '<button class="btn full" style="margin-top:10px" data-tbadd="' + b.id + '">Add bundle to order</button></div></div>'; }).join('') + '</div></div>';
+  }
+  function tExpand(el, open) {
+    if (!el) return;
+    if (RM || document.documentElement.classList.contains('rm')) { el.classList.toggle('open', open); el.style.height = open ? 'auto' : '0px'; return; }
+    var from = el.getBoundingClientRect().height; el.classList.toggle('open', open); el.style.height = 'auto'; var to = open ? el.scrollHeight : 0;
+    el.style.height = from + 'px'; void el.offsetHeight; el.style.height = to + 'px'; clearTimeout(el._t); el._t = setTimeout(function () { if (open) el.style.height = 'auto'; }, 360);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-tbsee],[data-tbq],[data-tbadd],[data-dealmore]'); if (!t) return;
+    if (t.dataset.tbsee) { var o = t.getAttribute('aria-expanded') === 'true'; tExpand($('#tbin-' + t.dataset.tbsee), !o); t.setAttribute('aria-expanded', String(!o)); return; }
+    if (t.dataset.tbq) { var x = t.dataset.tbq.split(':'), b = NFT.bundles.filter(function (y) { return y.id === x[0]; })[0], q = TB[b.id]; q[x[1]] = x[2] === 'x' ? 0 : Math.max(0, Math.min(50, (q[x[1]] || 0) + (+x[2]))); $('#tbr-' + b.id).innerHTML = bundleRows(b); return; }
+    if (t.dataset.tbadd) { var bd = NFT.bundles.filter(function (y) { return y.id === t.dataset.tbadd; })[0], qq = TB[bd.id] || bd.items; snap(); Object.keys(qq).forEach(function (id) { if (qq[id] > 0 && allowed(id)) S.cart[id] = (S.cart[id] || 0) + qq[id]; }); save(); bar(); drawNav(route); toast(bd.n + ' added · ' + money(totals(qq).ex), { undo: true }); return; }
+    if (t.dataset.dealmore) { var m = $('#dm-' + t.dataset.dealmore), op = t.getAttribute('aria-expanded') === 'true'; tExpand(m, !op); t.setAttribute('aria-expanded', String(!op)); t.textContent = op ? 'Show more' : 'Show less'; }
+  });
+  function dealsCard() {
+    if (!NFT.deals || isSite()) return '';
+    var dow = new Date().getDay();
+    return '<div class="card" id="deals"><div class="chead"><div class="ctitle h">Trade deals</div><span class="pill" style="background:var(--pink);color:var(--ink)">Examples</span></div><p class="mut" style="font-size:13px;margin:-2px 0 8px">Example deals to show how they’ll look. Real deals are set by Nasons.</p><div class="deals">' +
+      NFT.deals.map(function (d) { return '<div class="deal">' + (window.NFPhoto ? '<div class="dph" data-ph="' + d.photo + '"></div>' : '') + '<div class="dpad"><span class="pill dark">' + (d.p ? 'Trade only' : 'On now') + '</span><b class="dt">' + esc(d.t) + '</b><span class="mut" style="font-size:13px">' + esc(d.s) + '</span><div class="collapse" id="dm-' + d.id + '"><p class="note" style="text-align:left;margin-top:6px">' + esc(d.terms) + '</p></div><button class="more-b" data-dealmore="' + d.id + '" aria-expanded="false">Show more</button>' + (d.p && P[d.p] ? '<button class="btn" style="margin-top:8px" data-act="add" data-p="' + d.p + '">Add a case</button>' : '') + '</div></div>'; }).join('') + '</div></div>';
+  }
+  function fillPhotos() { if (!window.NFPhoto) return; $$('[data-ph]').forEach(function (el) { if (el.firstChild) return; el.appendChild(NFPhoto.img(el.dataset.ph, { w: 700, credit: true })); }); }
   function levd(a, b) { var d = [], i, j; for (i = 0; i <= a.length; i++) d[i] = [i]; for (j = 0; j <= b.length; j++) d[0][j] = j; for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
   function closest(q, n) {
     q = q.toLowerCase();
