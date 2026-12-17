@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TutorBook · English, Maths and Science tuition</title>
+<meta name="description" content="English, Maths and Science tuition for KS2, KS3, GCSE and A-level. Live online in our own classroom or in small groups at the centre. Book a free trial lesson.">
+<meta name="theme-color" content="#6A03B4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/chat.css">
+</head>
+<body data-area="site">
+<div id="top"></div>
+<main id="view" tabindex="-1"></main>
+<div id="bottom"></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript><p style="padding:24px;text-align:center">TutorBook needs JavaScript. Call 020 3092 0078 or email info@tutorbooklearning.com.</p></noscript>
+<script src="brand.js"></script>
+<script src="assets/js/logo-data.js"></script>
+<script src="assets/js/logo.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/whiteboard.js"></script>
+<script src="assets/js/classroom.js"></script>
+<script src="assets/js/portal.js"></script>
+<script src="assets/js/staff.js"></script>
+<script src="assets/js/admin.js"></script>
+<script src="assets/js/chat.js"></script>
+<script>
+(async function boot() {
+  await DB.init();
+  Site.shell();
+  if (window.App) App.shell();
+  const portal = /^#\/(portal|staff|admin|class|login|signup|logout|meet)/.test(location.hash);
+  TB.render();
+  if (!portal) TBLogo.intro();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

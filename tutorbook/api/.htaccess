@@ -1,0 +1,6 @@
+# Only the entry points can be reached from the web. config.php, bootstrap.php and the seed stay private.
+Require all denied
+<FilesMatch "^(index|chat|stripe-webhook|meta-webhook|cron)\.php$">
+  Require all granted
+</FilesMatch>
+Options -Indexes

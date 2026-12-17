@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "note": "Everything built into the TutorBook site, by area. Sample data and example prices are labelled in the app.",
+  "areas": [
+    {
+      "area": "Public website",
+      "features": [
+        {
+          "name": "Home",
+          "detail": "Animated globe hero, what we teach, how it works, photos from the centre, Instagram feed, impact figures from the current site (marked to confirm)"
+        },
+        {
+          "name": "Online, in-centre, schools and mentoring pages",
+          "detail": "Each with real photos, how it works and a booking call to action"
+        },
+        {
+          "name": "Subjects",
+          "detail": "Maths, English and Science pages for KS2 to A-level"
+        },
+        {
+          "name": "Tutor finder",
+          "detail": "Filter tutors by subject and level"
+        },
+        {
+          "name": "Price calculator",
+          "detail": "Example prices, sibling discount, clearly labelled as examples until confirmed"
+        },
+        {
+          "name": "Book a trial",
+          "detail": "Four steps, WhatsApp confirmation and Google Calendar link"
+        },
+        {
+          "name": "Level check",
+          "detail": "Generated maths questions and a question bank, result emailed to the office"
+        },
+        {
+          "name": "Brain teaser",
+          "detail": ""
+        },
+        {
+          "name": "Revision planner",
+          "detail": "Builds a week-by-week plan and downloads it as a PDF"
+        },
+        {
+          "name": "Term dates, exam countdowns and holiday courses",
+          "detail": "Edited in Admin"
+        },
+        {
+          "name": "Free resources",
+          "detail": "Email-gated downloads"
+        },
+        {
+          "name": "Shop and gift vouchers",
+          "detail": "Card payments through Stripe"
+        },
+        {
+          "name": "Refer a friend",
+          "detail": "Account credit for both families"
+        },
+        {
+          "name": "FAQ, contact, call back, careers and tutor applications",
+          "detail": ""
+        },
+        {
+          "name": "Privacy notice and safeguarding page",
+          "detail": ""
+        },
+        {
+          "name": "Accessibility",
+          "detail": "Dark mode, listen to this page, language switcher, reduced motion, 44px buttons"
+        },
+        {
+          "name": "Translate in the menu bar",
+          "detail": "Globe button in the header and a language list in the phone menu. Uses Google Translate on the live site for 15 languages, with right-to-left layout for Urdu and Arabic. The choice is remembered."
+        },
+        {
+          "name": "Accessibility options",
+          "detail": "Button above WhatsApp: text size, high contrast, easier font, stop motion, underline links, more spacing, reading guide, big cursor, dark mode, listen to this page and reset. Choices are remembered on that device."
+        }
+      ]
+    },
+    {
+      "area": "Parent and student portal",
+      "features": [
+        {
+          "name": "Lessons",
+          "detail": "List and calendar, join online lessons, cancel within the notice period, ask to move, add to calendar"
+        },
+        {
+          "name": "Progress",
+          "detail": "Topic scores, attendance, quiz and mock results, points and badges"
+        },
+        {
+          "name": "Homework",
+          "detail": "Hand in files, points for on-time work"
+        },
+        {
+          "name": "Messages",
+          "detail": "With tutors and the office, with attachments"
+        },
+        {
+          "name": "Billing",
+          "detail": "Invoices, card payment, Direct Debit"
+        },
+        {
+          "name": "Family",
+          "detail": "Children, collection list, consents with a change log, data download and deletion request"
+        },
+        {
+          "name": "Revise",
+          "detail": "Flashcards, practice quizzes and timed mock papers"
+        },
+        {
+          "name": "Recordings",
+          "detail": "Recorded online lessons, only with consent"
+        }
+      ]
+    },
+    {
+      "area": "Online classroom",
+      "features": [
+        {
+          "name": "HD video",
+          "detail": "Daily in live mode, up to 20 students plus the tutor, phone and laptop"
+        },
+        {
+          "name": "Pre-join check",
+          "detail": "Camera and microphone choice, level meter, background blur and TutorBook backgrounds, noise reduction"
+        },
+        {
+          "name": "Waiting room",
+          "detail": "Students knock and the tutor lets them in; the room can be locked"
+        },
+        {
+          "name": "Tutor controls",
+          "detail": "Mute all, cameras off, lower hands, spotlight, remove"
+        },
+        {
+          "name": "Hands up and stuck or got it",
+          "detail": ""
+        },
+        {
+          "name": "Chat and files",
+          "detail": ""
+        },
+        {
+          "name": "Screen share",
+          "detail": ""
+        },
+        {
+          "name": "Live captions and transcript download",
+          "detail": ""
+        },
+        {
+          "name": "Recording",
+          "detail": "Checks parent consent first"
+        },
+        {
+          "name": "Breakout rooms",
+          "detail": "Random or chosen groups, with a timer and visiting"
+        },
+        {
+          "name": "Whiteboard",
+          "detail": "Pens, shapes, text, graph paper, pages, images, live cursors, export"
+        },
+        {
+          "name": "Worksheets",
+          "detail": "Open a PDF page or image on the board and write on it"
+        },
+        {
+          "name": "Live quiz with leaderboard",
+          "detail": "Points go to the student's record"
+        },
+        {
+          "name": "Timed exam question",
+          "detail": "Students hand in, tutor marks, mark sent back"
+        },
+        {
+          "name": "Polls, spinner, flashcards, timer, shared document and code editor",
+          "detail": ""
+        },
+        {
+          "name": "Presets",
+          "detail": "Tool sets per subject and per class"
+        },
+        {
+          "name": "Attendance",
+          "detail": "Filled in from who joined, late after 10 minutes"
+        },
+        {
+          "name": "Notes and saved board",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "area": "Staff app (installable)",
+      "features": [
+        {
+          "name": "Today",
+          "detail": "Clock in and out, lessons, register, tasks, meetings, expiring documents"
+        },
+        {
+          "name": "Timetable",
+          "detail": "Cover requests and cancellations"
+        },
+        {
+          "name": "Chat",
+          "detail": "Channels, direct messages, parent threads and video calls"
+        },
+        {
+          "name": "Meetings",
+          "detail": "Schedule, meet now, calendar invites, notes"
+        },
+        {
+          "name": "Tasks",
+          "detail": "Kanban board"
+        },
+        {
+          "name": "Lesson plans, marking and library",
+          "detail": "Quiz and flashcard editors"
+        },
+        {
+          "name": "My hours and leave",
+          "detail": "Hours, leave requests, sickness, rota, timesheet corrections, documents"
+        },
+        {
+          "name": "Safeguarding concern form",
+          "detail": ""
+        },
+        {
+          "name": "Manager tools",
+          "detail": "Rota, timesheets and payroll export, leave approvals and allowances, sickness and return to work, staff files with DBS and training expiry"
+        }
+      ]
+    },
+    {
+      "area": "Admin",
+      "features": [
+        {
+          "name": "Overview",
+          "detail": "Students, lessons, income, overdue, attendance, enquiries, places filled, branches, video cost"
+        },
+        {
+          "name": "Enquiries",
+          "detail": "Status pipeline, WhatsApp and email replies, turn into a family"
+        },
+        {
+          "name": "Unified inbox",
+          "detail": "Instagram, Facebook and WhatsApp messages and comments, website enquiries, email, Google and Trustpilot reviews. TikTok and LinkedIn DMs open in their own apps because those networks do not allow it"
+        },
+        {
+          "name": "Social media",
+          "detail": "Post and schedule to Instagram, TikTok, Facebook and LinkedIn through Ayrshare, calendar, follower growth and projections from real numbers only"
+        },
+        {
+          "name": "Reviews",
+          "detail": "Real Google and Trustpilot reviews only, review requests by WhatsApp or email"
+        },
+        {
+          "name": "Families and students",
+          "detail": "Search, edit, add to classes"
+        },
+        {
+          "name": "Classes and timetable",
+          "detail": "Create classes and lessons, bank holidays skipped"
+        },
+        {
+          "name": "Billing",
+          "detail": "Monthly invoices with sibling discount and credit, reminders, export"
+        },
+        {
+          "name": "Shop and vouchers",
+          "detail": ""
+        },
+        {
+          "name": "Lesson reports",
+          "detail": "Written only from what tutors recorded"
+        },
+        {
+          "name": "Reminders",
+          "detail": "Lesson tomorrow, invoices, homework, DBS expiry"
+        },
+        {
+          "name": "Safeguarding",
+          "detail": "Contacts and checks"
+        },
+        {
+          "name": "GDPR",
+          "detail": "Consents, data export, deletion with legal exceptions, retention"
+        },
+        {
+          "name": "Website content",
+          "detail": "Announcements, notice bar, term dates, exams, holiday courses, resources"
+        },
+        {
+          "name": "Settings and keys",
+          "detail": "Daily, Stripe, GoCardless, Ayrshare, Meta, WhatsApp, Google, Trustpilot, SMTP, branches, video cost, backup"
+        }
+      ]
+    }
+  ]
+}
