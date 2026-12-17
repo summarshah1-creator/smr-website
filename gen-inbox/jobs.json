@@ -1,0 +1,92 @@
+[
+ {
+  "name": "na-chai",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: Two glasses of steaming fresh desi doodh-patti chai (milky, caramel-brown) in clear handled glass cups, and one cup of pink Kashmiri chai with crushed pistachio on top, on the tabletop.",
+  "refs": [
+   "refs/halwa-puri.jpg",
+   "refs/chana.jpg",
+   "refs/paye.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ },
+ {
+  "name": "na-sauces",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: A neat row of small clear takeaway sauce pots with lids off: bright green homemade mint yoghurt sauce, dark brown imli (tamarind) sauce, red chilli sauce, white raita with mint, a pot of mixed achar pickle, plus a small bowl of fresh mixed salad (onion, cucumber, tomato, lettuce).",
+  "refs": [
+   "refs/halwa-puri.jpg",
+   "refs/chana.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ },
+ {
+  "name": "na-biscuits",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: An open white bakery box lined with paper, filled with assorted fresh Pakistani desi bakery biscuits: nan khatai, coconut biscuits, peanut biscuits, round biscuits with red jam and green jam centres, pistachio biscuits and jeera (cumin) biscuits.",
+  "refs": [
+   "refs/halwa-puri.jpg",
+   "refs/chana.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ },
+ {
+  "name": "na-plate",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: A takeaway meal plate: golden crispy chicken pakoras with chips, a little side salad and a pot of mint sauce on a white floral-rim melamine plate, with a red can of cola beside it (plain can, no logo).",
+  "refs": [
+   "refs/halwa-puri.jpg",
+   "refs/chana.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ },
+ {
+  "name": "na-samosa",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: A plate of freshly fried Punjabi samosas (golden, flaky, a few cut open showing spiced potato and pea filling) with small bowls of green mint chutney and dark tamarind chutney.",
+  "refs": [
+   "refs/halwa-puri.jpg",
+   "refs/chana.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ },
+ {
+  "name": "na-naan",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: Fresh tandoori naan and garlic naan with coriander, blistered and charred in spots, stacked in a yellow plastic bread basket lined with paper, as served in the shop.",
+  "refs": [
+   "refs/halwa-puri.jpg",
+   "refs/chana.jpg",
+   "refs/chana.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ },
+ {
+  "name": "na-falooda",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: Three tall falooda drinks in clear plastic cups with clear domed lids: original kulfi (pink, rose syrup streaks), pistachio (pale green with green syrup streaks) and mango (pale yellow with mango syrup streaks), topped with chopped nuts, standing on a stainless steel counter.",
+  "refs": [
+   "refs/falooda.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ },
+ {
+  "name": "na-biryani",
+  "prompt": "Photorealistic food photograph for a Pakistani sweet centre and takeaway in Luton, UK (New Ambala). Match the real shop photos given as references: same grey speckled formica tabletop, the same style of white melamine plates with a floral rim, soft natural in-shop daylight, shot on a phone from a slightly high angle, sharp focus, true-to-life colours, appetising but not over-styled. Landscape 3:2, subject centred and fully in frame with a little space around it. No text, no logos, no people, no hands. Scene: A generous plate of Sindhi chicken biryani: long-grain basmati with saffron-orange and white grains, tender chicken pieces, potato, fried onions and fresh coriander, with a small bowl of raita beside it.",
+  "refs": [
+   "refs/halwa-puri.jpg",
+   "refs/chana.jpg",
+   "refs/hot-counter.jpg"
+  ],
+  "aspect": "3:2",
+  "size": "1K",
+  "count": 1
+ }
+]
