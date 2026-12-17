@@ -148,7 +148,7 @@ function chat_ai(array $c, array $cfg): ?array {
     while ($msgs && $msgs[0]['role'] !== 'user') array_shift($msgs);
     if (!$msgs || end($msgs)['role'] !== 'user') return null;
     $lg = ($c['lang'] ?? '') ?: 'en'; $ln = ($c['langName'] ?? '') ?: ($lg === 'en' ? 'English' : $lg);
-    $ctx = 'Page they are on: ' . ($c['page'] ?: '/') . '. Language picked in the chat: ' . $ln . ' (' . $lg . ')' . ($lg === 'en' ? '' : '. Write your reply and chips in ' . $ln . ' unless they write in a different language or script, then match how they write') . '. Browser language: ' . (($c['browser'] ?? '') ?: 'unknown') . '. UK time now: ' . date('D j M Y, H:i') . '.';
+    $ctx = 'Page they are on: ' . ($c['page'] ?: '/') . '. Language picked in the chat: ' . $ln . ' (' . $lg . ')' . ($lg === 'en' ? '' : '. Write your reply and chips in ' . $ln . ' in its own script' . ($lg === 'ur' ? ' (Urdu letters, as in اردو, never Roman Urdu)' : ($lg === 'pa' ? ' (Gurmukhi)' : ($lg === 'hi' ? ' (Devanagari)' : ($lg === 'bn' ? ' (Bengali letters)' : '')))) . ', even if they type in English. Only if they write ' . $ln . ' in English letters themselves (like Roman Urdu or Banglish), reply the same way they wrote') . '. Browser language: ' . (($c['browser'] ?? '') ?: 'unknown') . '. UK time now: ' . date('D j M Y, H:i') . '.';
     if (!empty($c['name']) || !empty($c['email'])) $ctx .= ' They saved the chat as ' . ($c['name'] ?? '') . ' ' . ($c['email'] ?? '') . '.';
     $msgs[count($msgs) - 1]['content'] = "(Context, not from the visitor: $ctx)\n\n" . $msgs[count($msgs) - 1]['content'];
     $body = ['model' => $model, 'max_tokens' => 2000, 'system' => chat_system($cfg), 'messages' => $msgs,
