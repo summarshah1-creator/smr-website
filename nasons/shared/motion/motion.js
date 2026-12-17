@@ -13,7 +13,7 @@
   var EASE = 'cubic-bezier(.2,.8,.2,1)';
   function rm() { return (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('rm') || (document.body && document.body.classList.contains('rm')); }
   var css = '' +
-    '.nfg{position:relative}' +
+    ':where(.nfg){position:relative}' +   // zero specificity: never overrides a fixed/sticky bar (the tab bar went position:relative and scrolled away)
     '.nfg.nfgb::before,.nfg.nfga::after{content:"";position:absolute;left:0;top:0;width:var(--mgw,0);height:var(--mgh,0);transform:translate3d(var(--mgx,0),var(--mgy,0),0);background:var(--mgbg,transparent);border:var(--mgbw,0) solid var(--mgbd,transparent);box-shadow:var(--mgsh,none);border-radius:var(--mgr,0);box-sizing:border-box;pointer-events:none;z-index:0;opacity:var(--mgo,0);transition:transform .32s ' + EASE + ',width .32s ' + EASE + ',height .32s ' + EASE + ',opacity .2s ease,border-radius .32s ' + EASE + '}' +
     '.nfg.nfg0::before,.nfg.nfg0::after{transition:none!important}' +
     '.nfg>.nfgi{position:relative;z-index:1}' +
