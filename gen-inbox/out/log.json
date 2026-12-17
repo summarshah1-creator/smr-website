@@ -418,5 +418,131 @@
    "file": "d-takeaway-night.png",
    "text": []
   }
+ ],
+ "d2-beef-nihari": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-beef-nihari.png",
+   "text": []
+  }
+ ],
+ "d2-chicken-yakhni-soup": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-chicken-yakhni-soup.png",
+   "text": []
+  }
+ ],
+ "d2-chicken-drumstick-masala": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-chicken-drumstick-masala.png",
+   "text": []
+  }
+ ],
+ "d2-masala-fries": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-masala-fries.png",
+   "text": []
+  }
+ ],
+ "d2-mixed-grill": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-mixed-grill.png",
+   "text": []
+  }
+ ],
+ "d2-chicken-soup": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-chicken-soup.png",
+   "text": []
+  }
+ ],
+ "d2-steak-and-chips": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-steak-and-chips.png",
+   "text": []
+  }
+ ],
+ "d2-burger-and-wedges": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-burger-and-wedges.png",
+   "text": []
+  }
+ ],
+ "d2-popcorn-chicken": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-popcorn-chicken.png",
+   "text": []
+  }
+ ],
+ "d2-bbq-wings": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-bbq-wings.png",
+   "text": []
+  }
+ ],
+ "d2-bbq-chicken-drumsticks": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-bbq-chicken-drumsticks.png",
+   "text": []
+  }
+ ],
+ "d2-chicken-katsu-curry": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-chicken-katsu-curry.png",
+   "text": []
+  }
+ ],
+ "d2-iftar-platter": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-iftar-platter.png",
+   "text": []
+  }
+ ],
+ "d2-eid-biryani-feast": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-eid-biryani-feast.png",
+   "text": []
+  }
+ ],
+ "d2-bbq-party": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-bbq-party.png",
+   "text": []
+  }
+ ],
+ "d2-chicken-tikka-skewers-bbq": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-chicken-tikka-skewers-bbq.png",
+   "text": []
+  }
+ ],
+ "d2-chicken-karahi": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-chicken-karahi.png",
+   "text": []
+  }
+ ],
+ "d2-chicken-biryani": [
+  {
+   "model": "gemini-3-pro-image",
+   "file": "d2-chicken-biryani.png",
+   "text": []
+  }
  ]
 }
