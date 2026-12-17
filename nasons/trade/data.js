@@ -161,7 +161,8 @@ NFT.channels = [
 ];
 
 /* Out-of-hours locker bays (demo stock). */
-NFT.locker = [
+NFT.locker = [];   /* out-of-hours locker switched off for now */
+NFT.lockerDemo = [
   { bay: 'C1', t: 'chilled', p: 'breast', n: 'Chicken Breast', size: '5kg pack', price: 28.50, left: 3 },
   { bay: 'C2', t: 'chilled', p: 'wings', n: 'Ceekays Hotwings', size: 'Half case', price: 18.50, left: 2 },
   { bay: 'C3', t: 'chilled', p: 'eightway', n: '8 Way Cut 1.8', size: '5 birds', price: 24.50, left: 4 },

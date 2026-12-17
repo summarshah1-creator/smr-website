@@ -124,18 +124,18 @@
     { r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Next order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' },
     { r: 'invoices', n: 'Account & invoices', i: 'money' }, { sep: 1 },
     { r: 'prices', n: 'Price list', i: 'list' }, { r: 'profit', n: 'Price calculator', i: 'calc' }, { r: 'guides', n: 'Kitchen guides', i: 'book' },
-    { r: 'check', n: 'Free Kitchen Check', i: 'check' }, { r: 'locker', n: 'Out-of-hours locker', i: 'lock' }
+    { r: 'check', n: 'Free Kitchen Check', i: 'check' }
   ];
   var TABS = [{ r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' }, { r: 'invoices', n: 'Account', i: 'money' }, { r: 'more', n: 'More', i: 'more' }];
-  var NAV_SINGLE = NAV, TABS_SINGLE = TABS, MORE_R = ['prices', 'profit', 'guides', 'check', 'locker'];
+  var NAV_SINGLE = NAV, TABS_SINGLE = TABS, MORE_R = ['prices', 'profit', 'guides', 'check'];
   var NAV_HQ = [{ r: 'home', n: 'All sites', i: 'home' }, { r: 'approvals', n: 'Approvals', i: 'check' }, { r: 'spec', n: 'Brand spec & prices', i: 'list' }, { r: 'billing', n: 'Billing', i: 'money' }, { sep: 1 }, { r: 'reports', n: 'Reports', i: 'calc' }, { r: 'compliance', n: 'Compliance', i: 'book' }, { r: 'team', n: 'Sites & staff', i: 'user' }];
   var TABS_HQ = [{ r: 'home', n: 'Sites', i: 'home' }, { r: 'approvals', n: 'Approvals', i: 'check' }, { r: 'spec', n: 'Spec', i: 'list' }, { r: 'billing', n: 'Billing', i: 'money' }, { r: 'more', n: 'More', i: 'more' }];
-  var NAV_SITE = [{ r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Next order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' }, { r: 'invoices', n: 'Account', i: 'money' }, { sep: 1 }, { r: 'compliance', n: 'Compliance', i: 'book' }, { r: 'profit', n: 'Price calculator', i: 'calc' }, { r: 'guides', n: 'Kitchen guides', i: 'book' }, { r: 'locker', n: 'Out-of-hours locker', i: 'lock' }];
+  var NAV_SITE = [{ r: 'home', n: 'Home', i: 'home' }, { r: 'order', n: 'Next order', i: 'order' }, { r: 'deliveries', n: 'Deliveries', i: 'van' }, { r: 'invoices', n: 'Account', i: 'money' }, { sep: 1 }, { r: 'compliance', n: 'Compliance', i: 'book' }, { r: 'profit', n: 'Price calculator', i: 'calc' }, { r: 'guides', n: 'Kitchen guides', i: 'book' }];
   function setNav() {
     var m = MODE();
     if (m === 'hq') { NAV = NAV_HQ; TABS = TABS_HQ; MORE_R = ['reports', 'compliance', 'team']; }
-    else if (isSite()) { NAV = NAV_SITE.filter(function (x) { return !(m === 'staff' && x.r === 'invoices'); }); TABS = TABS_SINGLE.map(function (x) { return x.r === 'invoices' && m === 'staff' ? { r: 'compliance', n: 'Compliance', i: 'book' } : x; }); MORE_R = ['compliance', 'profit', 'guides', 'locker']; }
-    else { NAV = NAV_SINGLE; TABS = TABS_SINGLE; MORE_R = ['prices', 'profit', 'guides', 'check', 'locker']; }
+    else if (isSite()) { NAV = NAV_SITE.filter(function (x) { return !(m === 'staff' && x.r === 'invoices'); }); TABS = TABS_SINGLE.map(function (x) { return x.r === 'invoices' && m === 'staff' ? { r: 'compliance', n: 'Compliance', i: 'book' } : x; }); MORE_R = ['compliance', 'profit', 'guides']; }
+    else { NAV = NAV_SINGLE; TABS = TABS_SINGLE; MORE_R = ['prices', 'profit', 'guides', 'check']; }
   }
   function drawNav(r) {
     setNav();
@@ -159,7 +159,8 @@
     var r = (location.hash.slice(1) || 'home').split('/')[0];
     if (!PAGES[r]) r = 'home';
     setNav(); if (!NAV.some(function (x) { return x.r === r; }) && ['more', 'check', 'prices'].indexOf(r) < 0 && !(isSite() && r === 'invoices' && MODE() !== 'staff')) r = 'home';
-    if (MODE() === 'hq' && ['order', 'deliveries', 'invoices', 'prices', 'profit', 'guides', 'check', 'locker'].indexOf(r) > -1) r = 'home';
+    if (MODE() === 'hq' && ['order', 'deliveries', 'invoices', 'prices', 'profit', 'guides', 'check'].indexOf(r) > -1) r = 'home';
+    if (r === 'locker') r = 'home';   // out-of-hours locker removed for now
     route = r; drawNav(r);
     var m = $('#main'); m.innerHTML = '<div class="page">' + PAGES[r]() + '</div>';
     if (AFTER[r]) AFTER[r]();
@@ -307,7 +308,7 @@
       '</div><div class="aside">' +
         '<div class="card"><div class="chead"><div class="ctitle h">Quick jobs</div></div><div class="quick">' +
           qt('order', 'repeat', 'Reorder', 'Last Friday', 'reorder') + qt('profit', 'calc', 'Price calculator', 'Menu margins') + qt('check', 'check', 'Kitchen Check', 'Free, 20 min') +
-          qt('locker', 'lock', 'Locker', 'Open 24/7') + qt('guides', 'book', 'Guides', 'Cook & store') + qt('invoices', 'money', 'Statements', 'PDF & print') +
+          qt('guides', 'book', 'Guides', 'Cook & store') + qt('invoices', 'money', 'Statements', 'PDF & print') +
         '</div></div>' +
         '<div class="card g"><div class="lab m">Your rep</div><div class="h" style="font-size:28px;margin-top:6px">Imran</div><p style="font-size:14px;opacity:.85;margin-top:6px">Chat first: the assistant answers stock, prices, cut-off and the van in seconds, in your language.</p><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" style="background:var(--paper);color:var(--g)" data-act="ai">Ask Nasons</button><a class="btn" style="background:rgba(242,237,227,.14)" href="https://wa.me/' + A.rep.wa + '?text=' + encodeURIComponent('Hi Imran, it’s ' + A.short + '.') + '" target="_blank" rel="noopener">' + ico('wa') + 'WhatsApp</a></div></div>' +
       '</div></div>';
@@ -950,7 +951,6 @@
       'Van now: ' + ctxFor().van.status + ', van temp ' + ctxFor().van.temp + '.\n' +
       'Order for next delivery: ' + cart + ' (' + money(t.ex) + ' ex VAT, ' + (S.placed ? 'placed' : 'not placed yet') + '). Usual Friday order: ' + Object.keys(NFT.lastFriday).map(function (id) { return NFT.lastFriday[id] + ' × ' + id; }).join(', ') + '. Standing order every ' + DAYS[S.standing.day] + (S.standing.paused ? ' (paused)' : '') + '.\n' +
       'Goes well together: ' + Object.keys(NFT.goesWith).map(function (k) { return k + '→' + NFT.goesWith[k]; }).join(', ') + '.\n' +
-      'Locker (24/7, Wingate Rd): ' + NFT.locker.map(function (b) { return b.bay + ' ' + b.p + ' ' + b.size + ' ' + money(b.price) + ' (' + b.left + ' left)'; }).join('; ') + '.\n' +
       'Kitchen guides: ' + NFT.cuts.map(function (x) { return x.n + ': store ' + x.store + ', cook ' + x.cook + ', ' + x.core; }).join('; ') + '.\n' +
       'Catalogue (id | name | pack | Nasons trade price ex VAT | unit price | VAT | stock):\n' + cat;
     var pf = S.prefs || {}, m = MODE();

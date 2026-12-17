@@ -38,7 +38,6 @@ The trade portal's live chat is the first place kitchens go for help. Simple mes
 - Give the cut-off time, the next delivery slot, live van status and the van's temperature.
 - Report the balance, open invoices and credit left, and send an invoice link.
 - Answer prep, storage and cooking questions from Nasons' kitchen guides (temperatures, times, portions).
-- Reserve emergency stock from the out-of-hours locker.
 - Create a support ticket and offer WhatsApp to Imran.
 
 ## Selling, politely

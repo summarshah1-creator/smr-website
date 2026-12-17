@@ -145,7 +145,7 @@
     dayNote: { en: 'Next van is {d} ({s}), not tomorrow.', ru: 'Agli van {d} ({s}) hai, kal nahi.', ur: 'اگلی وین {d} ({s}) ہے، کل نہیں۔' },
     short: { en: '{p} are short this week. Backup on the same van: {b}. Swap 1 case?', ru: '{p} is hafte kam hain. Same van pe backup: {b}. 1 case swap karun?', ur: '{p} اس ہفتے کم ہیں۔ اسی وین پر متبادل: {b}۔ ایک کیس بدل دوں؟' },
     inStock: { en: '{p}: in stock for {d}. Your price {pr} ({pk}).', ru: '{p} {d} ke liye stock mein hai. Aap ka rate {pr} ({pk}).', ur: '{p} {d} کے لیے اسٹاک میں ہے۔ آپ کا ریٹ {pr} ({pk})۔' },
-    ranOut: { en: 'Ran out of {p}? I’ll put it on {d}’s van. Need it tonight? The locker on Wingate Rd has {lk}.', ru: '{p} khatam? {d} ki van pe daal deta hun. Aaj raat chahiye? Wingate Rd locker mein {lk} hai.', ur: '{p} ختم؟ {d} کی وین پر ڈال دیتا ہوں۔ آج رات چاہیے؟ ونگیٹ روڈ لاکر میں {lk} موجود ہے۔' },
+    ranOut: { en: 'Ran out of {p}? I’ll put it on {d}’s van.', ru: '{p} khatam? {d} ki van pe daal deta hun.', ur: '{p} ختم؟ {d} کی وین پر ڈال دیتا ہوں۔' },
     howMany: { en: 'How many cases of {p}?', ru: '{p} ke kitne case chahiye?', ur: '{p} کے کتنے کیس چاہییں؟' },
     which: { en: 'Which product do you mean? Try “3 cases breast” or tap one below.', ru: 'Kaun sa item? Jaise “3 case breast” likhein ya neeche se chunein.', ur: 'کون سا آئٹم؟ جیسے “3 کیس بریسٹ” لکھیں یا نیچے سے چنیں۔' },
     cutoff: { en: 'Order by 8pm for {d} ({s}). That’s {l} from now. You can edit until then.', ru: '{d} ({s}) ke liye 8 baje tak order karein. Abhi {l} baqi hain. Tab tak badal sakte hain.', ur: '{d} ({s}) کے لیے رات 8 بجے تک آرڈر کریں۔ ابھی {l} باقی ہیں۔' },
