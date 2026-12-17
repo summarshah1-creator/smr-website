@@ -867,3 +867,9 @@ body.menu-open .prog { opacity: 0; }
 #top { display: contents; }
 /* Phone menu open: the page just stops scrolling where it is (no position-fixed lock, so nothing behind the circle jumps). */
 html.menu-lock { overflow: hidden; overscroll-behavior: none; }
+/* Hero Google badge (Shah, 17 Dec): five gold stars always showing, bigger, no review count. */
+.g-badge.g-hero .g-stars { display: inline-flex !important; gap: 2px; }
+.g-badge.g-hero .gs .ic { width: 20px; height: 20px; }
+.g-badge.g-hero .gs.on, .g-badge.g-hero .gs.half { color: #FFC83D; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
+.g-badge.g-hero b { font-size: 1.08em; }
+@media (max-width: 420px) { .g-badge.g-hero .gs .ic { width: 18px; height: 18px; } }
