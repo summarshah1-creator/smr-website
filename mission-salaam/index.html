@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mission Salaam | Luton Muslim charity for Zakat, Sadaqah and emergency appeals</title>
+<meta name="description" content="Mission Salaam is a Luton-based Muslim charity (registered charity 1199236) delivering your Zakat and Sadaqah to families in Gaza, Pakistan, Azad Kashmir, Uganda and Yemen: food, water, masjids, homes for widows and orphan care.">
+<meta name="theme-color" content="#380D4C">
+<link rel="icon" href="media/logos/ms-logo-sm.webp" type="image/webp">
+<link rel="preload" href="fonts/oswald-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="events/events.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/admin.css">
+<script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('ms-intro')&&location.hash.length<3&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('pre-intro');setTimeout(function(){document.documentElement.classList.remove('pre-intro')},2500);['intro-data.js','hand-l.webp','hand-r.webp','disc.webp','ring.webp','ribbon.webp','top-letters.webp','bottom-letters.webp','logo-final.webp'].forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as=/js$/.test(f)?'script':'image';l.href='media/intro/'+f;document.head.appendChild(l)})}}catch(e){}try{var t=localStorage.getItem('ms-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>html.pre-intro{background:#361148}html.pre-intro body{visibility:hidden}html.pre-intro #intro{visibility:visible}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="strip"><a href="#/hijrah-walk"><span class="live"><i aria-hidden="true"></i><b>Hijrah Walk</b></span><span id="strip-txt">Imam Ehsan walks Makkah to Madinah for widows and orphans</span><u>Follow the walk</u></a></div>
+
+<header class="hdr" id="hdr">
+  <div class="wrap in">
+    <a class="brand" href="#/" aria-label="Mission Salaam home"><img src="media/logos/ms-logo-sm.webp" alt="" width="52" height="52"><span>Mission Salaam</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="#/appeals">Appeals</a><a href="#/zakat">Zakat</a><a href="#/hijrah-walk">Hijrah Walk</a><a href="#events">Events</a><a href="#/volunteer">Get involved</a><a href="#/about">About</a>
+    </nav>
+    <a class="btn give" href="#/donate">Donate</a>
+    <button class="menubtn" id="menubtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <button class="scrim" tabindex="-1" aria-label="Close menu" data-close></button>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="top"><img src="media/logos/ms-logo-yellow.webp" alt="Mission Salaam" width="48" height="48"><button class="x" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div class="tiles" id="tiles"></div>
+    <nav class="dnav" aria-label="Menu links" id="dnav"></nav>
+    <div class="dcontact" id="dcontact"></div>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <div id="view"></div>
+  <section class="events-shell" id="events-shell" hidden>
+    <div class="backbar"><div class="wrap"><button type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>Back</button><ol class="crumbs" id="ev-crumbs"></ol></div></div>
+    <div class="mse-root">
+      <div id="mse-banner"></div>
+      <div id="mse-app"><section class="band"><div class="wrap"><p class="empty">Loading events…</p></div></section></div>
+    </div>
+    <div id="ev-explore"></div>
+  </section>
+</main>
+
+<footer class="ft" id="footer"></footer>
+<button id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 14l7-7 7 7"/></svg></button>
+
+<script src="js/data.js"></script>
+<script src="js/markpts.js"></script>
+<script src="events/qrcode.js"></script>
+<script>window.MSE_DATA_URL='events/seed.json';</script>
+<script src="events/events-app.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
