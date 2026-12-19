@@ -3288,7 +3288,10 @@
   {
    "slug": "masjid-e-noor",
    "name": "Masjid Noor",
-   "aliases": [],
+   "aliases": [
+    "Masjid-e-Noor",
+    "Masjid Noor Luton"
+   ],
    "category": "mosques",
    "category_name": "Mosques & Islamic centres",
    "path": "mosques/masjid-e-noor/",
@@ -3296,8 +3299,8 @@
     "logo",
     "icon"
    ],
-   "original_vector": false,
-   "quality": "hd",
+   "original_vector": true,
+   "quality": "vector",
    "details": {
     "address": "20 Cromwell Rd, Luton",
     "postcode": "LU3 1DN",
@@ -3305,8 +3308,8 @@
     "phone": "01582 414031",
     "lat": 51.8866,
     "lng": -0.4232,
-    "jummah": "12:30, 13:30",
-    "source": "Inspire FM app"
+    "jummah": "12:25, 13:15",
+    "source": "Inspire FM app; Jummah times from Brother Tariq (Inspire FM), Dec 2026"
    },
    "signed_off": false,
    "files": [
@@ -3314,102 +3317,121 @@
      "file": "masjid-e-noor-logo.png",
      "variant": "logo",
      "style": "logo",
-     "w": 966,
-     "h": 720
+     "w": 2688,
+     "h": 2192
+    },
+    {
+     "file": "masjid-e-noor-logo.svg",
+     "variant": "logo",
+     "style": "logo",
+     "vector": true
     },
     {
      "file": "masjid-e-noor-icon.png",
      "variant": "icon",
      "style": "icon",
-     "w": 435,
-     "h": 479,
-     "made": true
+     "w": 1832,
+     "h": 1496
+    },
+    {
+     "file": "masjid-e-noor-icon.svg",
+     "variant": "icon",
+     "style": "icon",
+     "vector": true
     },
     {
      "file": "masjid-e-noor-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
-     "w": 966,
-     "h": 720,
-     "made": true
-    },
-    {
-     "file": "masjid-e-noor-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 966,
-     "h": 720,
-     "made": true
+     "w": 2688,
+     "h": 2192
     },
     {
      "file": "masjid-e-noor-logo-black.svg",
      "variant": "logo-black",
      "style": "logo",
-     "vector": true,
-     "made": true
+     "vector": true
+    },
+    {
+     "file": "masjid-e-noor-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 2688,
+     "h": 2192
     },
     {
      "file": "masjid-e-noor-logo-white.svg",
      "variant": "logo-white",
      "style": "logo",
-     "vector": true,
-     "made": true
+     "vector": true
     },
     {
      "file": "masjid-e-noor-logo-on-dark.png",
      "variant": "logo-on-dark",
      "style": "logo",
-     "w": 966,
-     "h": 720,
-     "made": true
+     "w": 2688,
+     "h": 2192
+    },
+    {
+     "file": "masjid-e-noor-logo-on-dark.svg",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "vector": true
     },
     {
      "file": "masjid-e-noor-logo-brand-colour.png",
      "variant": "logo-brand-colour",
      "style": "logo",
-     "w": 966,
-     "h": 720,
-     "made": true
+     "w": 2688,
+     "h": 2192
+    },
+    {
+     "file": "masjid-e-noor-logo-brand-colour.svg",
+     "variant": "logo-brand-colour",
+     "style": "logo",
+     "vector": true
     },
     {
      "file": "masjid-e-noor-icon-black.png",
      "variant": "icon-black",
      "style": "icon",
-     "w": 435,
-     "h": 479,
-     "made": true
-    },
-    {
-     "file": "masjid-e-noor-icon-white.png",
-     "variant": "icon-white",
-     "style": "icon",
-     "w": 435,
-     "h": 479,
-     "made": true
+     "w": 1832,
+     "h": 1496
     },
     {
      "file": "masjid-e-noor-icon-black.svg",
      "variant": "icon-black",
      "style": "icon",
-     "vector": true,
-     "made": true
+     "vector": true
+    },
+    {
+     "file": "masjid-e-noor-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 1832,
+     "h": 1496
     },
     {
      "file": "masjid-e-noor-icon-white.svg",
      "variant": "icon-white",
      "style": "icon",
-     "vector": true,
-     "made": true
+     "vector": true
     },
     {
      "file": "masjid-e-noor-icon-brand-colour.png",
      "variant": "icon-brand-colour",
      "style": "icon",
-     "w": 435,
-     "h": 479,
-     "made": true
+     "w": 1832,
+     "h": 1496
+    },
+    {
+     "file": "masjid-e-noor-icon-brand-colour.svg",
+     "variant": "icon-brand-colour",
+     "style": "icon",
+     "vector": true
     }
-   ]
+   ],
+   "redrawn": "HD vector redraw of the masjid's own logo, tagline removed, name bolder (owner approved 19 Dec 2026)"
   },
   {
    "slug": "masjid-e-ali",

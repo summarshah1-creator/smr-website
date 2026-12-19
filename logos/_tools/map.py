@@ -34,7 +34,7 @@ M = {
 'luton-islamic-centre':('mosques','Luton Islamic Centre',[],[('winter/luton-islamic-centre.svg','logo')]),
 'madinah':        ('mosques','Madinah Masjid',[],[('winter/madinah.svg','logo'),('let/madinah-mark.png','icon'),('let/madinah-mark-white.png','icon-white')]),
 'masjid-e-ali':   ('mosques','Masjid-e-Ali',[],[('winter/masjid-e-ali.svg','logo')]),
-'masjid-e-noor':  ('mosques','Masjid Noor',[],[('winter/masjid-e-noor.png','logo')]),
+'masjid-e-noor':  ('mosques','Masjid Noor',['Masjid-e-Noor','Masjid Noor Luton'],[('hand/masjid-e-noor-logo.svg','logo'),('hand/masjid-e-noor-logo-on-dark.svg','logo-on-dark'),('hand/masjid-e-noor-logo-white.svg','logo-white'),('hand/masjid-e-noor-logo-black.svg','logo-black'),('hand/masjid-e-noor-icon.svg','icon')]),  # owner approved HD redraw 19 Dec 2026 (source: hand/masjid-e-noor-source.jpg)
 'raynham-way-cc': ('mosques','Raynham Way Community Centre',[],[('winter/raynham-way-cc.svg','logo')]),
 'saints-area':    ('mosques','Saints Area Masjid',[],[('winter/saints-area.svg','logo')]),
 'shah-jalal':     ('mosques','Shah Jalal Islamic Foundation',[],[('winter/shah-jalal.png','logo')]),
