@@ -760,9 +760,8 @@
    "category_name": "Mosques & Islamic centres",
    "path": "mosques/bury-park-jami-masjid/",
    "styles": [
-    "logo",
-    "logo-arabic",
-    "icon"
+    "icon",
+    "logo"
    ],
    "original_vector": false,
    "quality": "hd",
@@ -774,145 +773,106 @@
     "lat": 51.8849,
     "lng": -0.426,
     "jummah": "13:00",
-    "source": "Inspire FM app"
+    "source": "Inspire FM app",
+    "logo_source": "Owner files, 19 Dec 2026"
    },
    "signed_off": false,
    "files": [
     {
-     "file": "bury-park-jami-masjid-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 966,
-     "h": 463
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-arabic.png",
-     "variant": "logo-arabic",
-     "style": "logo-arabic",
-     "w": 967,
-     "h": 652
-    },
-    {
-     "file": "bury-park-jami-masjid-icon.png",
-     "variant": "icon",
-     "style": "icon",
-     "w": 448,
-     "h": 448,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-black.png",
-     "variant": "logo-black",
-     "style": "logo",
-     "w": 966,
-     "h": 463,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo",
-     "w": 966,
-     "h": 463,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-black.svg",
-     "variant": "logo-black",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-on-dark.png",
-     "variant": "logo-on-dark",
-     "style": "logo",
-     "w": 966,
-     "h": 463,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-arabic-black.png",
-     "variant": "logo-arabic-black",
-     "style": "logo-arabic",
-     "w": 967,
-     "h": 652,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-arabic-white.png",
-     "variant": "logo-arabic-white",
-     "style": "logo-arabic",
-     "w": 967,
-     "h": 652,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-arabic-black.svg",
-     "variant": "logo-arabic-black",
-     "style": "logo-arabic",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-arabic-white.svg",
-     "variant": "logo-arabic-white",
-     "style": "logo-arabic",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-logo-arabic-brand-colour.png",
-     "variant": "logo-arabic-brand-colour",
-     "style": "logo-arabic",
-     "w": 967,
-     "h": 652,
-     "made": true
-    },
-    {
      "file": "bury-park-jami-masjid-icon-black.png",
      "variant": "icon-black",
      "style": "icon",
-     "w": 448,
-     "h": 448,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-icon-white.png",
-     "variant": "icon-white",
-     "style": "icon",
-     "w": 448,
-     "h": 448,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-icon-black.svg",
-     "variant": "icon-black",
-     "style": "icon",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "bury-park-jami-masjid-icon-white.svg",
-     "variant": "icon-white",
-     "style": "icon",
-     "vector": true,
-     "made": true
+     "w": 1867,
+     "h": 1859
     },
     {
      "file": "bury-park-jami-masjid-icon-on-dark.png",
      "variant": "icon-on-dark",
      "style": "icon",
-     "w": 448,
-     "h": 448,
-     "made": true
+     "w": 1867,
+     "h": 1859
+    },
+    {
+     "file": "bury-park-jami-masjid-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 1867,
+     "h": 1859
+    },
+    {
+     "file": "bury-park-jami-masjid-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 1867,
+     "h": 1859
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-arabic-black.png",
+     "variant": "logo-arabic-black",
+     "style": "logo",
+     "w": 967,
+     "h": 652
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-arabic-black.svg",
+     "variant": "logo-arabic-black",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-arabic-brand-colour.png",
+     "variant": "logo-arabic-brand-colour",
+     "style": "logo",
+     "w": 967,
+     "h": 652
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-arabic-white.png",
+     "variant": "logo-arabic-white",
+     "style": "logo",
+     "w": 967,
+     "h": 652
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-arabic-white.svg",
+     "variant": "logo-arabic-white",
+     "style": "logo",
+     "vector": true
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-arabic.png",
+     "variant": "logo-arabic",
+     "style": "logo",
+     "w": 967,
+     "h": 652
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-black.png",
+     "variant": "logo-black",
+     "style": "logo",
+     "w": 3440,
+     "h": 1859
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 3440,
+     "h": 1859
+    },
+    {
+     "file": "bury-park-jami-masjid-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 3440,
+     "h": 1859
+    },
+    {
+     "file": "bury-park-jami-masjid-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 3440,
+     "h": 1859
     }
    ]
   },
@@ -1637,6 +1597,7 @@
    "category_name": "Mosques & Islamic centres",
    "path": "mosques/hockwell-ring/",
    "styles": [
+    "icon",
     "logo"
    ],
    "original_vector": false,
@@ -1649,24 +1610,66 @@
     "lat": 51.9061,
     "lng": -0.4683,
     "jummah": "12:30, 13:10",
-    "source": "Inspire FM app"
+    "source": "Inspire FM app",
+    "logo_source": "Owner files, 19 Dec 2026"
    },
    "signed_off": false,
    "files": [
     {
-     "file": "hockwell-ring-logo.png",
-     "variant": "logo",
+     "file": "hockwell-ring-icon-black.png",
+     "variant": "icon-black",
+     "style": "icon",
+     "w": 2080,
+     "h": 2192
+    },
+    {
+     "file": "hockwell-ring-icon-on-dark.png",
+     "variant": "icon-on-dark",
+     "style": "icon",
+     "w": 2080,
+     "h": 2192
+    },
+    {
+     "file": "hockwell-ring-icon-white.png",
+     "variant": "icon-white",
+     "style": "icon",
+     "w": 2080,
+     "h": 2192
+    },
+    {
+     "file": "hockwell-ring-icon.png",
+     "variant": "icon",
+     "style": "icon",
+     "w": 2080,
+     "h": 2192
+    },
+    {
+     "file": "hockwell-ring-logo-black.png",
+     "variant": "logo-black",
      "style": "logo",
-     "w": 1001,
-     "h": 1155
+     "w": 2080,
+     "h": 2692
     },
     {
      "file": "hockwell-ring-logo-on-dark.png",
      "variant": "logo-on-dark",
      "style": "logo",
-     "w": 1001,
-     "h": 1155,
-     "made": true
+     "w": 2080,
+     "h": 2692
+    },
+    {
+     "file": "hockwell-ring-logo-white.png",
+     "variant": "logo-white",
+     "style": "logo",
+     "w": 2080,
+     "h": 2692
+    },
+    {
+     "file": "hockwell-ring-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 2080,
+     "h": 2692
     }
    ],
    "note": "Owner supplied new logo 30 Nov 2026 (name built in, no separate lockup). Dome fades to transparent, so no one-colour versions."
@@ -18816,149 +18819,79 @@
    "category_name": "Charities",
    "path": "charities/luton-foodbank/",
    "styles": [
-    "logo",
-    "logo-white",
-    "logo-tagline",
-    "gold"
+    "logo"
    ],
-   "original_vector": true,
-   "quality": "redrawn",
+   "original_vector": false,
+   "quality": "hd",
    "details": {
     "website": "https://lutonfoodbank.org.uk",
-    "note": "Parcels from collection points across Luton, given after assessment; no public walk-in address"
+    "note": "Parcels from collection points across Luton, given after assessment; no public walk-in address",
+    "logo_source": "Owner files, 19 Dec 2026"
    },
    "signed_off": false,
    "files": [
     {
-     "file": "luton-foodbank-logo.svg",
-     "variant": "logo",
-     "style": "logo",
-     "vector": true
-    },
-    {
-     "file": "luton-foodbank-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 1600,
-     "h": 635
-    },
-    {
-     "file": "luton-foodbank-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo-white",
-     "vector": true
-    },
-    {
-     "file": "luton-foodbank-logo-white.png",
-     "variant": "logo-white",
-     "style": "logo-white",
-     "w": 1600,
-     "h": 635
-    },
-    {
-     "file": "luton-foodbank-logo-tagline.svg",
-     "variant": "logo-tagline",
-     "style": "logo-tagline",
-     "vector": true,
-     "redrawn": true
-    },
-    {
-     "file": "luton-foodbank-logo-tagline.png",
-     "variant": "logo-tagline",
-     "style": "logo-tagline",
-     "w": 1800,
-     "h": 870
-    },
-    {
      "file": "luton-foodbank-gold.png",
      "variant": "gold",
-     "style": "gold",
-     "w": 1600,
-     "h": 611
+     "style": "logo",
+     "w": 1610,
+     "h": 660
     },
     {
      "file": "luton-foodbank-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
-     "w": 1600,
-     "h": 635,
-     "made": true
+     "w": 1610,
+     "h": 660
+    },
+    {
+     "file": "luton-foodbank-logo-on-dark.png",
+     "variant": "logo-on-dark",
+     "style": "logo",
+     "w": 1610,
+     "h": 660
+    },
+    {
+     "file": "luton-foodbank-logo-tagline-black.png",
+     "variant": "logo-tagline-black",
+     "style": "logo",
+     "w": 1610,
+     "h": 791
+    },
+    {
+     "file": "luton-foodbank-logo-tagline-on-dark.png",
+     "variant": "logo-tagline-on-dark",
+     "style": "logo",
+     "w": 1610,
+     "h": 791
+    },
+    {
+     "file": "luton-foodbank-logo-tagline-white.png",
+     "variant": "logo-tagline-white",
+     "style": "logo",
+     "w": 1610,
+     "h": 791
+    },
+    {
+     "file": "luton-foodbank-logo-tagline.png",
+     "variant": "logo-tagline",
+     "style": "logo",
+     "w": 1610,
+     "h": 791
     },
     {
      "file": "luton-foodbank-logo-white.png",
      "variant": "logo-white",
      "style": "logo",
-     "w": 1600,
-     "h": 635,
-     "made": true
+     "w": 1610,
+     "h": 660
     },
     {
-     "file": "luton-foodbank-logo-black.svg",
-     "variant": "logo-black",
+     "file": "luton-foodbank-logo.png",
+     "variant": "logo",
      "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-white.svg",
-     "variant": "logo-white",
-     "style": "logo",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-brand-colour.png",
-     "variant": "logo-brand-colour",
-     "style": "logo",
-     "w": 1600,
-     "h": 635,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-tagline-black.png",
-     "variant": "logo-tagline-black",
-     "style": "logo-tagline",
-     "w": 1800,
-     "h": 838,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-tagline-white.png",
-     "variant": "logo-tagline-white",
-     "style": "logo-tagline",
-     "w": 1800,
-     "h": 838,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-tagline-black.svg",
-     "variant": "logo-tagline-black",
-     "style": "logo-tagline",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-tagline-white.svg",
-     "variant": "logo-tagline-white",
-     "style": "logo-tagline",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-tagline-on-dark.png",
-     "variant": "logo-tagline-on-dark",
-     "style": "logo-tagline",
-     "w": 1800,
-     "h": 847,
-     "made": true
-    },
-    {
-     "file": "luton-foodbank-logo-tagline-brand-colour.png",
-     "variant": "logo-tagline-brand-colour",
-     "style": "logo-tagline",
-     "w": 1800,
-     "h": 838,
-     "made": true
+     "w": 1610,
+     "h": 660
     }
    ],
    "notes": "Redrawn 24 Nov 2026 (owner approved)."
@@ -19759,9 +19692,8 @@
    "category_name": "Charities",
    "path": "charities/turkish-ca/",
    "styles": [
-    "logo",
     "lockup",
-    "lockup-stacked"
+    "logo"
    ],
    "original_vector": false,
    "quality": "hd",
@@ -19773,75 +19705,72 @@
     "lng": -0.4211,
     "jummah": "12:30",
     "source": "Inspire FM app",
-    "note": "Turkish cultural and community centre (also holds Friday prayers). The white inside the ring is part of the logo; no brand-colour or white one-colour versions (owner 29 Nov 2026)."
+    "note": "Turkish cultural and community centre (also holds Friday prayers). The white inside the ring is part of the logo; no brand-colour or white one-colour versions (owner 29 Nov 2026).",
+    "logo_source": "Owner files, 19 Dec 2026"
    },
    "signed_off": false,
    "files": [
     {
-     "file": "turkish-ca-logo.png",
-     "variant": "logo",
-     "style": "logo",
-     "w": 1000,
-     "h": 1000
+     "file": "turkish-ca-lockup-black.png",
+     "variant": "lockup-black",
+     "style": "lockup",
+     "w": 2510,
+     "h": 642
+    },
+    {
+     "file": "turkish-ca-lockup-on-dark.png",
+     "variant": "lockup-on-dark",
+     "style": "lockup",
+     "w": 2510,
+     "h": 642
+    },
+    {
+     "file": "turkish-ca-lockup-stacked-black.png",
+     "variant": "lockup-stacked-black",
+     "style": "lockup",
+     "w": 1879,
+     "h": 1568
+    },
+    {
+     "file": "turkish-ca-lockup-stacked-on-dark.png",
+     "variant": "lockup-stacked-on-dark",
+     "style": "lockup",
+     "w": 1879,
+     "h": 1568
+    },
+    {
+     "file": "turkish-ca-lockup-stacked.png",
+     "variant": "lockup-stacked",
+     "style": "lockup",
+     "w": 1879,
+     "h": 1568
     },
     {
      "file": "turkish-ca-lockup.png",
      "variant": "lockup",
      "style": "lockup",
-     "w": 1800,
-     "h": 539
-    },
-    {
-     "file": "turkish-ca-lockup-stacked.png",
-     "variant": "lockup-stacked",
-     "style": "lockup-stacked",
-     "w": 1800,
-     "h": 1466
+     "w": 2510,
+     "h": 642
     },
     {
      "file": "turkish-ca-logo-black.png",
      "variant": "logo-black",
      "style": "logo",
      "w": 1000,
-     "h": 1000,
-     "made": true
+     "h": 1000
     },
     {
      "file": "turkish-ca-logo-black.svg",
      "variant": "logo-black",
      "style": "logo",
-     "vector": true,
-     "made": true
+     "vector": true
     },
     {
-     "file": "turkish-ca-lockup-black.png",
-     "variant": "lockup-black",
-     "style": "lockup",
-     "w": 1800,
-     "h": 539,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-black.svg",
-     "variant": "lockup-black",
-     "style": "lockup",
-     "vector": true,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-stacked-black.png",
-     "variant": "lockup-stacked-black",
-     "style": "lockup-stacked",
-     "w": 1800,
-     "h": 1466,
-     "made": true
-    },
-    {
-     "file": "turkish-ca-lockup-stacked-black.svg",
-     "variant": "lockup-stacked-black",
-     "style": "lockup-stacked",
-     "vector": true,
-     "made": true
+     "file": "turkish-ca-logo.png",
+     "variant": "logo",
+     "style": "logo",
+     "w": 975,
+     "h": 972
     }
    ]
   },
