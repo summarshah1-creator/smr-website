@@ -558,7 +558,7 @@ function intro(){const H=document.documentElement;if(!INTRO){H.classList.remove(
    run(K.ra,seq(t=>({transform:`rotate(${Math.min(180,th(t)).toFixed(3)}deg)`})));run(K.rai,seq(t=>({transform:`rotate(${(-Math.min(180,th(t))).toFixed(3)}deg)`})));
    run(K.rb,seq(t=>({transform:`rotate(${Math.max(0,th(t)-180).toFixed(3)}deg)`})));run(K.rbi,seq(t=>({transform:`rotate(${(-Math.max(0,th(t)-180)).toFixed(3)}deg)`})));
    const half=first(t=>th(t)>180),full=first(t=>sw(t)>=1);
-   run(K.rr,stepK(full,1,0));run(K.rf,stepK(full,0,1));
+   const s0=first(t=>th(t)>0.6);run(K.rr,[{opacity:0},{opacity:0,offset:s0},{opacity:1,offset:s0},{opacity:1,offset:full},{opacity:0,offset:full},{opacity:0}]);run(K.rf,stepK(full,0,1));
    run(K.rl,[{opacity:0},{opacity:0,offset:half},{opacity:1,offset:half},{opacity:1,offset:full},{opacity:0,offset:full},{opacity:0}])}
   // lower band fades, then both lines of lettering wipe along their arcs together
   run(K.rib,seq(t=>({opacity:oc(span(t,1.70,2.10))})));
